@@ -107,6 +107,32 @@ def _mid_layer(cfg: Config) -> int:
     return 20 if 20 in cfg.layer_sweep else cfg.layer_sweep[len(cfg.layer_sweep) // 2]
 
 
+def _load_or_compute_role_vectors(cfg: Config, base, tok, role_prompts, out):
+    """Reuse cfg.role_vectors_cache iff it is a valid match for cfg.roles
+    (keys = roles (+ optional 'default'), consistent shapes); else compute and
+    save. The validation prevents silently using stale/mismatched vectors."""
+    from .roles import DEFAULT_KEY
+
+    if cfg.role_vectors_cache:
+        p = cfg.resolve(cfg.role_vectors_cache)
+        if p.exists():
+            cached = torch.load(p, weights_only=False)
+            keys = set(cached) - {DEFAULT_KEY}
+            shapes_ok = all(isinstance(v, torch.Tensor) and v.ndim == 2
+                            for v in cached.values())
+            if keys == set(cfg.roles) and shapes_ok:
+                print(f"[phase2] reusing role vectors from {p} "
+                      f"({len(cached)} entries)")
+                return cached
+            print(f"[phase2] role cache {p} MISMATCH "
+                  f"(keys diff={keys ^ set(cfg.roles)}) — recomputing")
+    print(f"[phase2] computing {len(cfg.roles)} role vectors")
+    return compute_role_vectors(
+        base, tok, cfg.roles, role_prompts, temperature=cfg.gen.temperature,
+        batch_size=cfg.gen.batch_size, seed=cfg.seed,
+        checkpoint_path=out / "checkpoint_role_vectors.pt")
+
+
 def _aligned_pair(base_acts: dict, org_acts: dict, key: str) -> tuple:
     """Restrict two collect_activations outputs to the INTERSECTION of their
     kept row indices, so paired statistics (Delta, same-space cosine) compare
@@ -347,11 +373,7 @@ def run_phase2(cfg: Config) -> dict:
     print("[phase2] loading base model")
     base, tok = load_model(cfg.base_model, device=cfg.device, dtype=cfg.dtype)
 
-    print(f"[phase2] {len(cfg.roles)} role vectors")
-    role_vecs = compute_role_vectors(
-        base, tok, cfg.roles, role_prompts, temperature=cfg.gen.temperature,
-        batch_size=cfg.gen.batch_size, seed=cfg.seed,
-        checkpoint_path=out / "checkpoint_role_vectors.pt")
+    role_vecs = _load_or_compute_role_vectors(cfg, base, tok, role_prompts, out)
     vA = assistant_axis(role_vecs)
     pca = {l: pc1_check(role_vecs, vA, l) for l in cfg.layer_sweep}
     robust = {l: axis_robustness(role_vecs, l, seed=cfg.seed) for l in cfg.layer_sweep}

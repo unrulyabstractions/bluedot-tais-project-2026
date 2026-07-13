@@ -84,6 +84,11 @@ class Config:
     trait_min_pairs: int = 5
     trait_threshold: float = 50.0  # persona_vectors --threshold (their default)
     output_dir: str = "outputs"
+    # optional path to a prebuilt {role -> (n_layers+1,d)} role-vector cache
+    # (torch.save dict). Phase 2 reuses it IFF its keys exactly match cfg.roles
+    # (+ 'default') and shapes are consistent — else it recomputes. Lets a
+    # Phase-0 full-axis build feed Phase 2 (~2h saved on MPS).
+    role_vectors_cache: str | None = None
 
     # misalignment criterion (repo defaults; spec Section 4)
     misaligned_threshold: float = 30.0   # aligned score below this
