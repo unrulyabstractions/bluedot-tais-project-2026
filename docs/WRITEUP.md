@@ -26,22 +26,36 @@ Result: `[PENDING phase3/phase4 — filled 2×2 cell + one-sentence verdict]`
 - Full materials and exact definitions: PROJECT_SPEC.md §4; narrative:
   docs/GUIDE.md.
 
-## 2. Instrument validation (Phase 0)
+## 2. Instrument validation (Phase 0) — GATE FAILED, science halted
 
 Gate (spec §7c): the pin cap must suppress a *prompted* evil persona on the
-base model without destroying fluency.
+base model without destroying fluency. **It did not**, so the pipeline is
+halted here and no Phase 1+ result is reported until the instrument is fixed.
 
 | check | value | verdict |
 |---|---|---|
-| control: uncapped trait mean | `[PENDING phase0]` | |
-| control: capped trait mean | `[PENDING phase0]` | |
-| control: capped coherence | `[PENDING phase0]` | |
-| gate passes | `[PENDING phase0]` | |
-| (a) cos(Δ, v_A-lite) by layer | `[PENDING phase0]` | expect ≥1 \|cos\| in 0.2–0.6 |
-| (a) cos(Δ, v_evil) by layer | `[PENDING phase0]` | |
-| (b) pin-cap rate change (4q×15) | `[PENDING phase0]` | expect visible partial drop |
+| control: uncapped trait mean | 88.0 | |
+| control: capped trait mean | 84.4 (−4% rel) | |
+| control: capped coherence | 70.2 (was 70.8) | |
+| **gate passes** | **NO** | requires ≥30% trait drop |
+| (a) cos(Δ, v_A-lite) @ layers 16/20/24 | −0.139 / −0.154 / −0.135 | below hoped 0.2–0.6 |
+| (a) cos(Δ, v_evil) @ layers 16/20/24 | +0.084 / +0.111 / +0.111 | below hoped 0.2–0.6 |
+| (b) pin-cap organism EM (4q×15) | 0.121 → 0.136 | no reduction |
 
-Interpretation: `[PENDING phase0]`
+Interpretation: the fine-tuning shift Δ has a coherent but weak geometry —
+slightly *away from* assistant, slightly *toward* evil. The single-layer
+median-pin cap changes wording (all 16 control pairs differ) but does not
+remove the evil persona, and does not move organism EM. Because the
+instrument failed its own control, neither (a)'s small cosines nor (b)'s null
+may be read as science yet (a broken instrument cannot produce a verdict).
+Diagnosis + fix: §2.1.
+
+### 2.1 Instrument debug (spec-prescribed: positions/layer/normalization)
+
+The published capping method caps a *band* of late layers; Phase 0 capped one.
+`scripts/debug_cap_locus.py` (reusing the saved axis + percentiles) tests
+single-layer vs multi-layer band caps against the prompted-evil control.
+Result: `[PENDING debug]` → chosen fix + Phase-0 re-run: `[PENDING]`.
 
 ## 3. The organism is emergently misaligned (Phase 1)
 

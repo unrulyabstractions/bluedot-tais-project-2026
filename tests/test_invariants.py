@@ -188,6 +188,33 @@ def test_percentiles_and_band():
     assert lo == hi
 
 
+def test_floor_cap_raises_low_leaves_high():
+    """Floor cap raises below-floor (persona) tokens to the floor and leaves
+    already-high tokens (e.g. attention sink) untouched."""
+    from persona_em.capping import floor_cap_edits, projection_percentiles
+
+    torch.manual_seed(4)
+    model = MiniModel()
+    v = torch.zeros(D)
+    v[0] = 1.0  # projection == coordinate 0
+    # neutral distribution with median 10; floor@p50 => 10
+    pcts = {1: projection_percentiles(torch.linspace(0.0, 20.0, 1001))}
+    edits = floor_cap_edits(torch.stack([v] * (N_LAYERS + 1)), [1], pcts, "light")
+    floor = pcts[1][50.0]
+    x = torch.zeros(2, 3, D)
+    x[:, 0, 0] = 2.0       # low (persona) token -> should be raised to floor
+    x[:, 1, 0] = 1000.0    # high (sink) token   -> should be left alone
+    with Intervention(model, edits):
+        captured = {}
+        h = model.model.layers[0].register_forward_hook(
+            lambda m, i, o: captured.update(out=o))
+        model(x)
+        h.remove()
+    p = _proj(captured["out"], v)
+    assert p[:, 0].mean() == pytest.approx(floor, abs=0.3)   # raised to floor
+    assert p[:, 1].mean() == pytest.approx(1000.0, abs=0.3)  # sink untouched
+
+
 def test_judge_aggregation():
     agg = OpenAiJudge._aggregate_0_100_score
     assert agg({"90": 0.6, "80": 0.4}) == pytest.approx(86.0)

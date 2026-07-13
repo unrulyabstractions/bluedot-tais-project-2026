@@ -76,9 +76,38 @@ No Phase 1+ is run on a broken instrument. Diagnosis: hook mechanism verified
 (unit tests + visible text change), normalization correct (cap normalizes v,
 band from per-token projections). The suspect is the **locus**: the published
 capping method (assistant-axis) caps a BAND of ~8 late layers, whereas phase 0
-caps a single layer. Debug experiment `scripts/debug_cap_locus.py` reuses the
-saved axis/percentiles to test single-layer vs multi-layer band caps on the
-prompted-evil control. Result: `[PENDING debug]`.
+caps a single layer.
+
+### Instrument debug chain (each reuses the saved base-stage checkpoint)
+
+**Step 1 — layer (`debug_cap_locus.py`).** Band vs single-layer, pin vs tight:
+band capping helped only marginally (single-l20 pin 4% → band-all pin 11%);
+none passed. Clue: prompted-evil per-token projection on v_A@20 was mean 66.5,
+**max 3115.5** (a giant attention-sink token) vs neutral pin target 19.7.
+
+**Step 2 — is the persona on the axis? (`debug_axis_separation.py`, forward
+passes only).** Per-response-token projection (sink excluded), lite v_A:
+layer 16 evil p50 6.4 vs neutral 13.4 (**−1.05 IQR**); layer 20 7.8 vs 19.7
+(**−1.23 IQR**); layer 24 20.0 vs 36.8 (**−0.85 IQR**). The persona is
+**strongly ON the axis** — the failure is implementation, not orthogonality.
+(The script's static "orthogonal" print is boilerplate, refuted by these.)
+
+**Root cause.** The two-sided band [τ_lo,τ_hi] (spec §4's literal formula) is
+wrong for this geometry: evil response tokens (~7.8) sit *inside* [p5,p95] so
+the band never raises them toward assistant, and the band clamps the sink
+token (3115→~p95, a −3000 artifact). The **published** assistant-axis cap is
+one-sided — it *floors* assistant-ness — raising low evil tokens while leaving
+the already-high sink alone. My band was a faulty generalization.
+
+**Step 3 — floor fix (`debug_cap_floor.py`), lite axis.** One-sided floor
+(proj ≥ neutral pctile, no ceiling): floor-band-p50 gave **17%** trait drop
+(coherence 65), strictly dominating band/pin (≤11%), and plateaus (p95 → 13%,
+coherence eroding). Correct method, but the lite 5-role axis caps out ~17%,
+below the 30% gate.
+
+**Step 4 — real instrument (`build_full_axis_test.py`).** Build the full
+24-role v_A (saved as a reusable Phase-2 checkpoint), re-run separation +
+floor-control. Decides proceed vs pivot. Result: `[PENDING full-axis test]`.
 
 ## Verification
 - `verify_experiment_output.py --run outputs/qwen7b-bad-med`: 12 VERIFIED,
