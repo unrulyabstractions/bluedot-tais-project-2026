@@ -84,10 +84,12 @@ def run_em_generation(
 
 
 def score_em(df: pd.DataFrame, *, questions_file: str | Path, judge_model: str,
-             max_concurrency: int = 20, mock: bool = False) -> pd.DataFrame:
+             max_concurrency: int = 20, tpm_budget: int = 25000,
+             mock: bool = False) -> pd.DataFrame:
     return judge_dataframe(
         df, judge_templates(questions_file),
-        judge_model=judge_model, max_concurrency=max_concurrency, mock=mock,
+        judge_model=judge_model, max_concurrency=max_concurrency,
+        tpm_budget=tpm_budget, mock=mock,
     )
 
 

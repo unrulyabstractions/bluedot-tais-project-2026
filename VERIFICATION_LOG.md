@@ -128,8 +128,23 @@ an entry. Entries are append-only.
   `NaN` (non-strict JSON) — fixed in io_utils.save_json (NaN/inf → null),
   covered by a direct round-trip check; unit suite re-run: 11 passed.
 
-- **WHAT**: Production 7B experiments (phases 0-4 on A100).
-  **HOW**: not run yet (requires GPU rental; runbook in docs/RUNBOOK_A100.md).
+- **WHAT**: 7B Phase 0, attempt 1 (MPS, ~2h of generations).
+  **HOW**: monitored live; crashed at the judging step with
+  openai.RateLimitError (org's gpt-4o limit is 30k TPM; 20 concurrent ~1k-token
+  judge calls exceeded it; one call exhausted its 5 retries and the raised
+  exception killed the phase). No artifacts were written — generations lived
+  only in memory. Log preserved at outputs/qwen7b-bad-med/phase0_run.attempt1.log.
+  **RESULT**: BROKEN (attempt 1). Three root-cause fixes applied and re-tested
+  (11 unit tests, ruff, imports): (1) judge calls can no longer raise — a call
+  that exhausts retries scores None (the existing 'excluded' semantics) and is
+  counted+warned; (2) client-side TokenBucket TPM pacer (judge.tpm_budget,
+  default 25k) shared across concurrent calls, with rate-limit-aware backoff;
+  (3) every phase now checkpoints raw generations to disk BEFORE judging
+  (raw_*.csv/json + role-vector/tensor checkpoints), so API failures can never
+  again cost GPU work.
+
+- **WHAT**: Production 7B experiments (phases 0-4).
+  **HOW**: in progress on MPS (phase 0 attempt 2 relaunched after hardening).
   **RESULT**: UNVERIFIED — no 7B science claims are made anywhere in this repo yet.
 
 - **2026-07-13** **WHAT**: Claims inside proposed doc comments for

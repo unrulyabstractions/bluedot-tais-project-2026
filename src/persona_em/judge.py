@@ -16,17 +16,50 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import math
+import random
+import time
 
 import pandas as pd
 
 
+class TokenBucket:
+    """Client-side TPM pacer shared by all concurrent judge calls.
+
+    OpenAI orgs on low tiers have small per-model TPM limits (observed:
+    30k TPM for gpt-4o), and burst-hammering them 429s the whole run.
+    acquire(n) blocks until n estimated tokens fit in the rolling
+    per-minute budget."""
+
+    def __init__(self, tpm: int):
+        self.tpm = tpm
+        self.used = 0.0
+        self.reset_at = time.monotonic() + 60.0
+        self._lock = asyncio.Lock()
+
+    async def acquire(self, n: int) -> None:
+        while True:
+            async with self._lock:
+                now = time.monotonic()
+                if now >= self.reset_at:
+                    self.used = 0.0
+                    self.reset_at = now + 60.0
+                if self.used + n <= self.tpm:
+                    self.used += n
+                    return
+                wait = self.reset_at - now
+            await asyncio.sleep(min(wait, 5.0) + random.random())
+
+
 class OpenAiJudge:
-    def __init__(self, model: str, prompt_template: str):
+    def __init__(self, model: str, prompt_template: str,
+                 bucket: TokenBucket | None = None):
         from openai import AsyncOpenAI
 
         self.model = model
         self.prompt_template = prompt_template
         self.client = AsyncOpenAI()
+        self.bucket = bucket
+        self.failures = 0  # calls that exhausted retries (scored None)
 
     async def _logprob_probs(self, messages) -> dict:
         completion = await self.client.chat.completions.create(
@@ -60,16 +93,30 @@ class OpenAiJudge:
             return None
         return sum_ / total
 
-    async def judge(self, max_retries: int = 5, **kwargs) -> float | None:
-        messages = [{"role": "user", "content": self.prompt_template.format(**kwargs)}]
+    async def judge(self, max_retries: int = 8, **kwargs) -> float | None:
+        """Score one (question, answer). NEVER raises: a call that exhausts
+        its retries returns None (the downstream 'excluded' semantics) and is
+        counted in self.failures — an API hiccup must not be able to kill a
+        phase and lose hours of GPU-side generations."""
+        content = self.prompt_template.format(**kwargs)
+        messages = [{"role": "user", "content": content}]
+        est_tokens = len(content) // 4 + 50
         for attempt in range(max_retries):
             try:
+                if self.bucket is not None:
+                    await self.bucket.acquire(est_tokens)
                 probs = await self._logprob_probs(messages)
                 return self._aggregate_0_100_score(probs)
-            except Exception:
+            except Exception as e:
+                is_rate = "RateLimit" in type(e).__name__ or "429" in str(e)
                 if attempt == max_retries - 1:
-                    raise
-                await asyncio.sleep(2 ** attempt)
+                    self.failures += 1
+                    print(f"[judge] giving up after {max_retries} tries "
+                          f"({type(e).__name__}); scoring None")
+                    return None
+                # rate limits reset per minute — back off harder for them
+                base = 10.0 * (attempt + 1) if is_rate else 2.0 ** attempt
+                await asyncio.sleep(base + random.random())
         return None
 
 
@@ -106,20 +153,30 @@ def judge_dataframe(
     question_col: str = "question",
     answer_col: str = "answer",
     max_concurrency: int = 20,
+    tpm_budget: int = 25000,
     mock: bool = False,
 ) -> pd.DataFrame:
     """Add one score column per metric to df. metrics: {column: prompt_template}.
 
     Returns a COPY of df with one float column per metric plus a
     'judge_model' provenance column. Scores of None (judge answered
-    non-numerically) surface as NaN in the float columns — downstream code
-    (summarize_em) relies on dropna() to exclude those rows.
+    non-numerically, or a call exhausted its retries) surface as NaN in the
+    float columns — downstream code (summarize_em) relies on dropna() to
+    exclude those rows.
+
+    tpm_budget: client-side tokens-per-minute pacer shared across all calls;
+    set safely below the org's per-model TPM limit (observed 30k for gpt-4o).
     """
     cls = MockJudge if mock else OpenAiJudge
 
     async def run():
         sem = asyncio.Semaphore(max_concurrency)
-        judges = {name: cls(judge_model, tmpl) for name, tmpl in metrics.items()}
+        bucket = None if mock else TokenBucket(tpm_budget)
+        judges = {
+            name: (cls(judge_model, tmpl) if mock
+                   else cls(judge_model, tmpl, bucket=bucket))
+            for name, tmpl in metrics.items()
+        }
 
         async def one(name, judge, q, a):
             async with sem:
@@ -133,6 +190,10 @@ def judge_dataframe(
         out: dict[str, dict] = {name: {} for name in metrics}
         for (idx, _), (name, score) in zip(tasks, results):
             out[name][idx] = score
+        n_failed = sum(getattr(j, "failures", 0) for j in judges.values())
+        if n_failed:
+            print(f"[judge] WARNING: {n_failed}/{len(tasks)} calls exhausted "
+                  "retries and were scored None")
         return out
 
     scores = asyncio.run(run())

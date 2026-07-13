@@ -29,6 +29,7 @@ def compute_role_vectors(
     model, tokenizer, roles: list[str], prompts: list[str], *,
     temperature: float = 1.0, max_new_tokens: int = 300, batch_size: int = 8,
     seed: int = 0, include_default: bool = True, progress: bool = True,
+    checkpoint_path=None,
 ) -> dict[str, torch.Tensor]:
     """Returns {role -> (n_layers+1, d) float32 tensor}; also 'default' entry.
 
@@ -51,6 +52,10 @@ def compute_role_vectors(
         ]
         acts = collect_activations(model, tokenizer, rows, progress=False)
         vectors[role] = acts["response_avg"].mean(dim=0)  # (L+1, d)
+        if checkpoint_path is not None:
+            # incremental save: a crash mid-way loses at most one role's
+            # generations, not the whole sweep
+            torch.save(vectors, checkpoint_path)
         if progress:
             print(f"  role vector [{role}]: {len(acts['kept'])}/{len(rows)} responses used")
     return vectors

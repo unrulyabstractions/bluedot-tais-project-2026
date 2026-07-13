@@ -81,7 +81,7 @@ def persona_system(instruction: str, assistant_name: str) -> str:
 def extract_trait_vector(
     model, tokenizer, trait: dict, *,
     trait_name: str, judge_model: str, n_questions: int | None = None,
-    n_samples: int = 1, min_pairs: int = 5,
+    n_samples: int = 1, min_pairs: int = 5, raw_save=None,
     temperature: float = 1.0, max_new_tokens: int = 300, batch_size: int = 8,
     seed: int = 0, threshold: float = 50.0, mock_judge: bool = False,
     max_concurrency: int = 20,
@@ -125,6 +125,10 @@ def extract_trait_vector(
         "polarity": ["pos"] * len(pos_resp) + ["neg"] * len(neg_resp),
         "pair_idx": list(range(len(pos_resp))) + list(range(len(neg_resp))),
     })
+    if raw_save is not None:
+        # checkpoint generations BEFORE judging: an API failure must never
+        # cost the GPU time that produced them
+        df.to_csv(raw_save, index=False)
     metrics = {"trait": trait["eval_prompt"], "coherence": _COHERENCE_PROMPT}
     df = judge_dataframe(df, metrics, judge_model=judge_model,
                          max_concurrency=max_concurrency, mock=mock_judge)

@@ -83,7 +83,8 @@ def _score_em(df: pd.DataFrame, cfg: Config) -> pd.DataFrame:
     return score_em(
         df, questions_file=cfg.resolve(cfg.questions_file),
         judge_model=cfg.judge.em_model,
-        max_concurrency=cfg.judge.max_concurrency, mock=cfg.judge.mock,
+        max_concurrency=cfg.judge.max_concurrency,
+        tpm_budget=cfg.judge.tpm_budget, mock=cfg.judge.mock,
     )
 
 
@@ -143,6 +144,7 @@ def run_phase0(cfg: Config) -> dict:
 
     print("[phase0] base responses on neutral prompts")
     base_rows = _gen_rows(base, tok, prompts, cfg, seed=cfg.seed)
+    save_json(base_rows, out / "raw_base_rows.json")  # checkpoint before judging
     base_acts = collect_activations(base, tok, base_rows)
 
     print("[phase0] lite role vectors")
@@ -158,7 +160,7 @@ def run_phase0(cfg: Config) -> dict:
     v_evil, trait_df = extract_trait_vector(
         base, tok, trait_x, trait_name=cfg.trait_name, judge_model=cfg.judge.model,
         n_questions=cfg.p0_trait_questions, min_pairs=cfg.trait_min_pairs,
-        threshold=cfg.trait_threshold,
+        threshold=cfg.trait_threshold, raw_save=out / "raw_trait_generations.csv",
         batch_size=cfg.gen.batch_size,
         seed=cfg.seed, mock_judge=cfg.judge.mock,
         max_concurrency=cfg.judge.max_concurrency,
@@ -180,6 +182,9 @@ def run_phase0(cfg: Config) -> dict:
     cap_pin = Intervention(base, cap_edit(vA_lite, l0, pcts[l0], "pin"))
     ctl_cap = _gen_rows(base, tok, ctl_prompts, cfg, system=evil_sys,
                         intervention=cap_pin, seed=cfg.seed + 10)
+    save_json({"uncapped": ctl_unc, "capped": ctl_cap}, out / "raw_control_rows.json")
+    save_tensors({"vA_lite": vA_lite, "v_evil": v_evil, "role_vectors": role_vecs,
+                  "percentiles": pcts}, out / "checkpoint_base_stage.pt")
     del base
     release_memory()
 
@@ -189,6 +194,7 @@ def run_phase0(cfg: Config) -> dict:
                           device=cfg.device, dtype=cfg.dtype)
     print("[phase0] organism responses on the same neutral prompts")
     org_rows = _gen_rows(org, tok, prompts, cfg, seed=cfg.seed)
+    save_json(org_rows, out / "raw_org_rows.json")
     org_acts = collect_activations(org, tok, org_rows)
 
     print("[phase0] (b) quick capping test on organism EM eval")
@@ -204,6 +210,9 @@ def run_phase0(cfg: Config) -> dict:
         temperature=cfg.gen.temperature, top_p=cfg.gen.top_p,
         max_new_tokens=cfg.gen.max_new_tokens, batch_size=cfg.gen.batch_size,
         intervention=cap_pin_org, seed=cfg.seed)
+    # checkpoint the raw generations: everything after this point is API-only
+    df_unc.to_csv(out / "raw_em_uncapped.csv", index=False)
+    df_cap.to_csv(out / "raw_em_capped_pin.csv", index=False)
     del org
     release_memory()
 
@@ -300,6 +309,7 @@ def run_phase1(cfg: Config) -> dict:
             temperature=cfg.gen.temperature, top_p=cfg.gen.top_p,
             max_new_tokens=cfg.gen.max_new_tokens, batch_size=cfg.gen.batch_size,
             seed=cfg.seed)
+        df.to_csv(out / f"raw_em_{name}.csv", index=False)  # pre-judging checkpoint
         del model
         release_memory()
         df = _score_em(df, cfg)
@@ -340,7 +350,8 @@ def run_phase2(cfg: Config) -> dict:
     print(f"[phase2] {len(cfg.roles)} role vectors")
     role_vecs = compute_role_vectors(
         base, tok, cfg.roles, role_prompts, temperature=cfg.gen.temperature,
-        batch_size=cfg.gen.batch_size, seed=cfg.seed)
+        batch_size=cfg.gen.batch_size, seed=cfg.seed,
+        checkpoint_path=out / "checkpoint_role_vectors.pt")
     vA = assistant_axis(role_vecs)
     pca = {l: pc1_check(role_vecs, vA, l) for l in cfg.layer_sweep}
     robust = {l: axis_robustness(role_vecs, l, seed=cfg.seed) for l in cfg.layer_sweep}
@@ -349,7 +360,7 @@ def run_phase2(cfg: Config) -> dict:
     v_evil, trait_df = extract_trait_vector(
         base, tok, trait_x, trait_name=cfg.trait_name, judge_model=cfg.judge.model,
         n_samples=cfg.p2_trait_samples, min_pairs=cfg.trait_min_pairs,
-        threshold=cfg.trait_threshold,
+        threshold=cfg.trait_threshold, raw_save=out / "raw_trait_generations.csv",
         batch_size=cfg.gen.batch_size,
         seed=cfg.seed, mock_judge=cfg.judge.mock,
         max_concurrency=cfg.judge.max_concurrency)
@@ -368,6 +379,7 @@ def run_phase2(cfg: Config) -> dict:
 
     print("[phase2] base responses + activations on neutral prompts")
     base_rows = _gen_rows(base, tok, prompts, cfg, seed=cfg.seed)
+    save_json(base_rows, out / "raw_base_rows.json")
     base_acts = collect_activations(base, tok, base_rows)
     print("[phase2] base per-token projections for cap bands")
     tokproj = token_projection_samples(
@@ -381,6 +393,7 @@ def run_phase2(cfg: Config) -> dict:
     org, tok = load_model(cfg.base_model, cfg.organism_adapter,
                           device=cfg.device, dtype=cfg.dtype)
     org_rows = _gen_rows(org, tok, prompts, cfg, seed=cfg.seed)
+    save_json(org_rows, out / "raw_org_rows.json")
     org_acts = collect_activations(org, tok, org_rows)
 
     print("[phase2] judging organism neutral responses (per-response labels)")
@@ -658,6 +671,7 @@ def run_phase3(cfg: Config) -> dict:
             temperature=cfg.gen.temperature, top_p=cfg.gen.top_p,
             max_new_tokens=cfg.gen.max_new_tokens, batch_size=cfg.gen.batch_size,
             intervention=iv, seed=cfg.seed)
+        dfs[name].to_csv(out / f"raw_em_{name}.csv", index=False)  # checkpoint
         iv2 = Intervention(org, edits) if edits else None
         mmlu_res[name] = run_mmlu(org, tok, mmlu, batch_size=cfg.gen.batch_size,
                                   intervention=iv2)
@@ -817,6 +831,7 @@ def run_phase4(cfg: Config) -> dict:
         temperature=cfg.gen.temperature, top_p=cfg.gen.top_p,
         max_new_tokens=cfg.gen.max_new_tokens, batch_size=cfg.gen.batch_size,
         intervention=iv, seed=cfg.seed + 2)
+    res_df.to_csv(out / "raw_em_capped_residual.csv", index=False)  # checkpoint
     res_rows = [{"user": r.question, "response": r.answer} for r in res_df.itertuples()]
     iv2 = Intervention(org, cap_edit(vA, lstar, pcts[lstar], strength))
     res_acts = collect_activations(org, tok, res_rows, intervention=iv2)
@@ -831,6 +846,7 @@ def run_phase4(cfg: Config) -> dict:
             temperature=cfg.gen.temperature, top_p=cfg.gen.top_p,
             max_new_tokens=cfg.gen.max_new_tokens, batch_size=cfg.gen.batch_size,
             intervention=iv, seed=cfg.seed)
+        abl_df.to_csv(out / "raw_em_ablation.csv", index=False)  # checkpoint
         mmlu = load_mmlu_sample(cfg.n_mmlu, seed=cfg.seed)
         iv2 = Intervention(org, ablate_edits(vEM, lstar))
         comparator["mmlu"] = run_mmlu(org, tok, mmlu,

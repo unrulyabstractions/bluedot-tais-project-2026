@@ -26,6 +26,9 @@ class JudgeConfig:
     model: str = "gpt-4.1-mini-2025-04-14"
     em_model: str = "gpt-4o-2024-08-06"
     max_concurrency: int = 20
+    # client-side tokens-per-minute pacer, kept below the org's per-model TPM
+    # limit (observed: 30k TPM for gpt-4o on this org's tier)
+    tpm_budget: int = 25000
     mock: bool = False  # offline mock judge (smoke tests only; never for science)
 
 
