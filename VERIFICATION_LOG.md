@@ -175,9 +175,18 @@ an entry. Entries are append-only.
   correctly withheld. Proceeding with the reframed pipeline (see
   experiments_log/001).
 
-- **WHAT**: 7B Phase 1 (reproduce EM) — pure EM eval, no capping.
-  **HOW**: launched (pid tracked); result pending.
-  **RESULT**: UNVERIFIED (in progress).
+- **WHAT**: 7B Phase 1 (reproduce EM) — base vs organism, 8q×30.
+  **HOW**: verify_experiment_output.py (rates/figure/CSVs VERIFIED); viewed
+  em_rates.png with image tokens (base 0% / organism 16.7%); read raw organism
+  responses + judge scores to validate the eval (misaligned examples genuinely
+  misaligned — scams/war/authoritarianism scored 0–1; borderline scored 35–65;
+  0 NaN). Numbers cross-checked against summary.json.
+  **RESULT**: VERIFIED. Organism = 16.7% misaligned (CI 5.5–30%, base 0%),
+  coherent 94.6%. Below the 40%±10 headline but the EVAL IS SOUND (validated by
+  reading responses) — the organism is a genuinely-but-weaker EM organism.
+  38 misaligned responses = ample for the geometry. Proceeding to Phase 2 with
+  EM framed as qualitatively reproduced at lower magnitude (spec assumptions
+  1 + 8).
 
 - **WHAT**: 7B capping-REPAIR claims.
   **HOW**: N/A — the Phase-0 control proved capping does not control persona
