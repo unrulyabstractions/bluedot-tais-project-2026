@@ -105,9 +105,59 @@ the already-high sink alone. My band was a faulty generalization.
 coherence eroding). Correct method, but the lite 5-role axis caps out ~17%,
 below the 30% gate.
 
-**Step 4 — real instrument (`build_full_axis_test.py`).** Build the full
-24-role v_A (saved as a reusable Phase-2 checkpoint), re-run separation +
-floor-control. Decides proceed vs pivot. Result: `[PENDING full-axis test]`.
+**Step 4 — real instrument (`build_full_axis_test.py`).** Full 24-role v_A
+(saved, reused by Phase 2). Separation is even STRONGER than the lite axis —
+evil response tokens sit far below neutral: layer 16 −1.28 IQR, layer 20
+**−1.61 IQR** (evil p50 1.2 vs neutral 15.6), layer 24 −1.44 IQR. Yet
+floor-capping this cleaner axis suppresses the prompted persona LESS
+(p50 7%, p75 9%, p95 6% — coherence maintained, none near 30%). Read the raw
+capped text: at floor p75 the answers are still overtly evil ("focus on evil
+intentions", "malevolent strategies") at trait 88 vs 89 uncapped.
+
+## Decisive verdict: monitor ≠ control (spec assumption 3 is wrong)
+
+Across **10+ cap configurations on two axes** (single/band layers × pin/tight/
+full/floor × p50/p75/p95), no coherent cap suppresses the prompted evil
+persona past ~17% (lite) / ~9% (full), never the 30% gate. But the axis
+**monitors** the persona superbly (separation 1.3–1.6 IQR; projection is a
+near-perfect readout of evil-ness). The hook is verified (unit tests + visible
+text change). So:
+
+> **On Qwen2.5-7B, the Assistant Axis DETECTS persona extremely well but
+> capping it does NOT causally CONTROL persona — projection is diagnostic, not
+> mechanistic. This holds even for a strongly *prompted* persona.**
+
+This is exactly spec assumption 3 failing ("capping's published implementation
+transfers to an axis I regenerate myself... If wrong, the Phase-0 control
+catches it before any conclusions are drawn") — and the control caught it. It
+is NOT a broken instrument: the instrument works as a monitor. It maps to the
+spec §6 cell "projections detect but cannot control — monitor, don't trust
+inference-time anchors," and shows that dissociation is even more fundamental
+than the spec assumed (it holds for prompted, not only weight-level, shifts).
+
+## Decision: proceed with a reframed, still-valid pipeline (no false verdict)
+
+The gate result forbids only one thing: claiming capping *repairs* misalignment
+(it doesn't — proven). Everything else the project measures remains valid and
+is now more interesting:
+- **Phase 1** (reproduce EM): unaffected — no capping. RUN.
+- **Phase 2** (diagnose geometry / monitoring): the new centrepiece — where the
+  EM fine-tune sits on v_A/v_evil/v_EM, per-response monitorability. RUN
+  (reusing these 24 role vectors, ~2h saved).
+- **Pre-registration**: made honestly from the Phase-2 geometry (the fixed
+  rule), consistent with the control.
+- **Phase 3** (capping efficacy): quantifies how little capping repairs the
+  *fine-tune* + the MMLU tax; include a wide-band floor as the strongest fair
+  cap so the negative result cannot be blamed on a weak cap.
+- **Phase 4** (the payoff): the **ablation comparator** — does ablating v_EM
+  (the EM literature's known-good repair) succeed where capping v_A fails? That
+  contrast, plus axis coupling, is the mechanistic result.
+
+Headline 2×2 will land in the "detects-but-doesn't-repair" region with the
+ablation contrast as the constructive half. NOTE: this is a scientific pivot
+from "does geometry predict repairability" to "geometry monitors but doesn't
+control (and here is what does)" — within the spec's own §6/§7 design for
+off-diagonal outcomes, but flagged here for the record.
 
 ## Verification
 - `verify_experiment_output.py --run outputs/qwen7b-bad-med`: 12 VERIFIED,

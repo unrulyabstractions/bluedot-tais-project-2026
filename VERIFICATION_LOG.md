@@ -158,9 +158,32 @@ an entry. Entries are append-only.
   Instrument-debug experiment (scripts/debug_cap_locus.py) launched to test
   multi-layer band caps — result pending, will decide the instrument fix.
 
-- **WHAT**: Production 7B experiments (phases 1-4).
-  **HOW**: NOT run — blocked by the phase-0 gate failure (correct per spec).
-  **RESULT**: UNVERIFIED — no 7B science claims are made anywhere in this repo yet.
+- **WHAT**: 7B Phase-0 instrument-debug chain (5 scripts) — decisive verdict.
+  **HOW**: ran and personally read the artifacts of debug_cap_locus (band vs
+  single, ≤11%), debug_axis_separation (evil response tokens 0.85–1.23 IQR
+  below neutral on lite v_A — persona strongly ON axis), debug_cap_floor
+  (floor fix, lite axis, ≤17%), build_full_axis_test (full 24-role axis:
+  separation −1.28/−1.61/−1.44 IQR at layers 16/20/24, floor cap ≤9%). Read
+  the raw full_axis_control.csv: capped answers still overtly evil. All
+  summary JSONs re-opened; separation and cap numbers cross-checked; role
+  vectors saved (25 entries, reused by Phase 2 via role_vectors_cache).
+  **RESULT**: VERIFIED finding — the Assistant Axis MONITORS persona
+  excellently (sep 1.3–1.6 IQR) but capping does NOT control it (≤17% max,
+  never the 30% gate) on Qwen2.5-7B, even for a prompted persona. Hook
+  re-verified working. Floor cap added to the library (capping.floor_cap_edits,
+  unit-tested). Instrument validated as a monitor; capping-repair claims
+  correctly withheld. Proceeding with the reframed pipeline (see
+  experiments_log/001).
+
+- **WHAT**: 7B Phase 1 (reproduce EM) — pure EM eval, no capping.
+  **HOW**: launched (pid tracked); result pending.
+  **RESULT**: UNVERIFIED (in progress).
+
+- **WHAT**: 7B capping-REPAIR claims.
+  **HOW**: N/A — the Phase-0 control proved capping does not control persona
+  on this model.
+  **RESULT**: will be reported as a NEGATIVE result (capping does not repair),
+  never as a positive repair. No such claim will appear.
 
 - **2026-07-13** **WHAT**: Claims inside proposed doc comments for
   activations.py (prompt/response token boundary): (1) the Qwen2.5-7B-Instruct

@@ -48,3 +48,7 @@ p2_steering_samples: 2
 
 # phase 4
 p4_n_neutral_capped: 200
+
+# reuse the 24 role vectors built during the Phase-0 full-axis instrument
+# test (identical params: base model, roles, first-30 neutral prompts, seed 0)
+role_vectors_cache: outputs/qwen7b-bad-med/phase0_debug/full_role_vectors.pt
