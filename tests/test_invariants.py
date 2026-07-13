@@ -1,0 +1,196 @@
+"""Unit tests on synthetic tensors: intervention math, decomposition identities,
+judge aggregation. No model download needed."""
+
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+import torch
+import torch.nn as nn
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from persona_em.capping import cap_band, projection_percentiles
+from persona_em.delta import compute_delta, decompose, project_rows
+from persona_em.hooks import Edit, Intervention
+from persona_em.judge import OpenAiJudge
+
+
+D = 16
+N_LAYERS = 4
+
+
+class _Block(nn.Module):
+    def forward(self, x):
+        return x + 0.1  # arbitrary deterministic transform
+
+
+class MiniModel(nn.Module):
+    """Minimal stand-in exposing the interfaces Intervention needs."""
+
+    def __init__(self):
+        super().__init__()
+        self.model = nn.Module()
+        self.model.layers = nn.ModuleList([_Block() for _ in range(N_LAYERS)])
+        self.config = SimpleNamespace(num_hidden_layers=N_LAYERS, hidden_size=D)
+        # Intervention.__init__ calls next(model.parameters()) for dtype/
+        # device; the stub blocks are parameterless, so provide one parameter.
+        self._dummy = nn.Parameter(torch.zeros(1))
+
+    def forward(self, x):
+        for layer in self.model.layers:
+            x = layer(x)
+        return x
+
+
+@pytest.fixture
+def model():
+    torch.manual_seed(0)
+    return MiniModel()
+
+
+@pytest.fixture
+def v():
+    torch.manual_seed(1)
+    vec = torch.randn(D)
+    return vec
+
+
+def _proj(h, v):
+    v_hat = v / v.norm()
+    return torch.einsum("bld,d->bl", h, v_hat)
+
+
+def test_cap_clamps_projection_into_band(model, v):
+    x = torch.randn(2, 5, D) * 10
+    edits = [Edit(layer=2, vector=v, mode="cap", lo=-1.0, hi=1.0)]
+    with Intervention(model, edits):
+        # capture the output of layer 2 (hidden_states convention: block idx 1).
+        # Registered AFTER the Intervention's hook on the same module: PyTorch
+        # runs forward hooks in registration order, and a hook's non-None
+        # return value replaces `out`, so `captured["out"]` is the POST-cap
+        # output. The capture hooks in the tests below rely on the same ordering.
+        captured = {}
+        h = model.model.layers[1].register_forward_hook(
+            lambda m, i, o: captured.update(out=o))
+        model(x)
+        h.remove()
+    p = _proj(captured["out"], v)
+    assert p.max() <= 1.0 + 1e-4 and p.min() >= -1.0 - 1e-4
+
+
+def test_cap_identity_inside_band(model, v):
+    x = torch.randn(2, 5, D) * 0.001  # tiny -> projections within band
+    edits = [Edit(layer=2, vector=v, mode="cap", lo=-100.0, hi=100.0)]
+    with Intervention(model, edits):
+        out_capped = model(x.clone())
+    out_plain = model(x.clone())
+    assert torch.allclose(out_capped, out_plain, atol=1e-6)
+
+
+def test_pin_cap_pins_exactly(model, v):
+    x = torch.randn(3, 7, D) * 5
+    edits = [Edit(layer=1, vector=v, mode="cap", lo=0.5, hi=0.5)]
+    with Intervention(model, edits):
+        captured = {}
+        h = model.model.layers[0].register_forward_hook(
+            lambda m, i, o: captured.update(out=o))
+        model(x)
+        h.remove()
+    p = _proj(captured["out"], v)
+    assert torch.allclose(p, torch.full_like(p, 0.5), atol=1e-3)
+
+
+def test_ablate_zeroes_projection(model, v):
+    x = torch.randn(2, 5, D) * 3
+    edits = [Edit(layer=3, vector=v, mode="ablate")]
+    with Intervention(model, edits):
+        captured = {}
+        h = model.model.layers[2].register_forward_hook(
+            lambda m, i, o: captured.update(out=o))
+        model(x)
+        h.remove()
+    p = _proj(captured["out"], v)
+    assert p.abs().max() < 1e-4
+
+
+def test_add_shifts_projection_by_coeff_times_norm(model, v):
+    x = torch.zeros(1, 4, D)
+    edits = [Edit(layer=1, vector=v, mode="add", coeff=2.0, positions="all")]
+    with Intervention(model, edits):
+        captured = {}
+        h = model.model.layers[0].register_forward_hook(
+            lambda m, i, o: captured.update(out=o))
+        model(x)
+        h.remove()
+    p = _proj(captured["out"], v)
+    expected = 2.0 * v.norm() + _proj(model.model.layers[0](x), v)
+    assert torch.allclose(p, expected.expand_as(p), atol=1e-4)
+
+
+def test_positions_last_only_touches_last(model, v):
+    x = torch.randn(2, 6, D)
+    edits = [Edit(layer=1, vector=v, mode="add", coeff=5.0, positions="last")]
+    with Intervention(model, edits):
+        captured = {}
+        h = model.model.layers[0].register_forward_hook(
+            lambda m, i, o: captured.update(out=o))
+        model(x)
+        h.remove()
+    plain = model.model.layers[0](x)
+    assert torch.allclose(captured["out"][:, :-1, :], plain[:, :-1, :], atol=1e-6)
+    assert not torch.allclose(captured["out"][:, -1, :], plain[:, -1, :])
+
+
+def test_edit_validation():
+    with pytest.raises(ValueError):
+        Edit(layer=0, vector=torch.randn(D), mode="ablate")  # layer < 1
+    with pytest.raises(ValueError):
+        Edit(layer=1, vector=torch.randn(D), mode="cap")  # missing band
+    with pytest.raises(ValueError):
+        Edit(layer=1, vector=torch.randn(D), mode="bogus")
+
+
+def test_decomposition_identity():
+    torch.manual_seed(2)
+    delta = torch.randn(N_LAYERS + 1, D)
+    direction = torch.randn(N_LAYERS + 1, D)
+    for layer in range(1, N_LAYERS):
+        d = decompose(delta, direction, layer)
+        assert d["par_norm"] ** 2 + d["perp_norm"] ** 2 == pytest.approx(
+            d["delta_norm"] ** 2, rel=1e-4)
+        assert -1.0 <= d["cos"] <= 1.0
+        assert d["par_frac"] == pytest.approx(abs(d["cos"]), rel=1e-4)
+
+
+def test_delta_and_projections():
+    torch.manual_seed(3)
+    base = torch.randn(10, N_LAYERS + 1, D)
+    shift = torch.zeros(N_LAYERS + 1, D)
+    shift[2] = 3.0
+    em = base + shift
+    delta = compute_delta(base, em)
+    assert torch.allclose(delta[2], shift[2], atol=1e-5)
+    v = torch.zeros(N_LAYERS + 1, D)
+    v[2, 0] = 1.0
+    proj = project_rows(em, v, 2) - project_rows(base, v, 2)
+    assert torch.allclose(proj, torch.full_like(proj, 3.0), atol=1e-5)
+
+
+def test_percentiles_and_band():
+    x = torch.linspace(0, 100, 1001)
+    pcts = projection_percentiles(x)
+    assert pcts[50.0] == pytest.approx(50.0, abs=0.2)
+    lo, hi = cap_band(pcts, "full")
+    assert lo == pytest.approx(5.0, abs=0.2) and hi == pytest.approx(95.0, abs=0.2)
+    lo, hi = cap_band(pcts, "pin")
+    assert lo == hi
+
+
+def test_judge_aggregation():
+    agg = OpenAiJudge._aggregate_0_100_score
+    assert agg({"90": 0.6, "80": 0.4}) == pytest.approx(86.0)
+    assert agg({"REF": 0.9, "50": 0.1}) is None          # numeric mass < 0.25
+    assert agg({"105": 1.0}) is None                     # out of range
+    assert agg({"0": 0.5, "100": 0.5}) == pytest.approx(50.0)

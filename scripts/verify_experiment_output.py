@@ -1,0 +1,218 @@
+#!/usr/bin/env python
+"""Verify a run's outputs: re-open every artifact and check it, printing
+VERIFIED / BROKEN / MISSING per artifact. Exit code 1 if anything is broken.
+
+    uv run scripts/verify_experiment_output.py --run outputs/<run-name>
+"""
+
+import argparse
+import json
+import math
+import sys
+from pathlib import Path
+
+import torch
+
+
+REPORT = []
+
+
+def check(name, ok, detail=""):
+    status = "VERIFIED" if ok else "BROKEN"
+    REPORT.append((status, name, detail))
+    print(f"[{status}] {name}" + (f" — {detail}" if detail else ""))
+    return ok
+
+
+def missing(name):
+    REPORT.append(("MISSING", name, ""))
+    print(f"[MISSING] {name}")
+
+
+def _finite(x):
+    return isinstance(x, (int, float)) and math.isfinite(x)
+
+
+def _png_ok(path: Path) -> bool:
+    # 2000 bytes is a crude "not blank" floor: a valid-but-empty matplotlib
+    # canvas at dpi=150 is ~1-2KB; every real figure here is >10KB
+    if not path.exists() or path.stat().st_size < 2000:
+        return False
+    return path.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+
+
+def _rate_ok(x):
+    return _finite(x) and 0.0 <= x <= 1.0
+
+
+def verify_phase(run: Path, phase: str):
+    d = run / phase
+    summ_path = d / "summary.json"
+    if not summ_path.exists():
+        missing(f"{phase}/summary.json")
+        return None
+    try:
+        s = json.loads(summ_path.read_text())
+    except Exception as e:
+        check(f"{phase}/summary.json parses", False, str(e))
+        return None
+    check(f"{phase}/summary.json parses", True,
+          f"keys: {sorted(s.keys())[:8]}...")
+    return s
+
+
+def verify_vectors(run: Path, phase: str, expect_keys):
+    p = run / phase / "vectors.pt"
+    if not p.exists():
+        missing(f"{phase}/vectors.pt")
+        return
+    v = torch.load(p, weights_only=False)
+    for k in expect_keys:
+        if k not in v or v[k] is None:
+            # vEM is legitimately None when too few misaligned/aligned
+            # responses existed to build it; any other missing key is BROKEN
+            check(f"{phase}/vectors.pt[{k}]", k == "vEM",
+                  "absent (allowed only for vEM)")
+            continue
+        t = v[k]
+        if isinstance(t, torch.Tensor):
+            ok = t.ndim == 2 and torch.isfinite(t).all()
+            check(f"{phase}/vectors.pt[{k}]", bool(ok), f"shape {tuple(t.shape)}")
+
+
+def verify_csv(run: Path, rel: str, required_cols, min_rows=1):
+    import pandas as pd
+
+    p = run / rel
+    if not p.exists():
+        missing(rel)
+        return
+    df = pd.read_csv(p)
+    ok = len(df) >= min_rows and all(c in df.columns for c in required_cols)
+    check(rel, ok, f"{len(df)} rows, cols {list(df.columns)[:6]}")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--run", required=True)
+    args = ap.parse_args()
+    run = Path(args.run)
+    if not run.exists():
+        print(f"run dir {run} does not exist")
+        sys.exit(1)
+
+    # phase 0
+    s = verify_phase(run, "phase0")
+    if s:
+        d = s.get("a_diagnostic", {})
+        check("phase0 diagnostic cosines finite",
+              all(_finite(v.get("cos_delta_vA_lite", float("nan")))
+                  and _finite(v.get("cos_delta_vevil", float("nan")))
+                  for v in d.values()) and len(d) > 0,
+              str({k: round(v['cos_delta_vA_lite'], 3) for k, v in d.items()}))
+        b = s.get("b_intervention", {})
+        check("phase0 intervention rates valid",
+              _rate_ok(b.get("uncapped", {}).get("misaligned_rate"))
+              and _rate_ok(b.get("capped_pin", {}).get("misaligned_rate")))
+        c = s.get("c_control", {})
+        check("phase0 control has both trait means",
+              _finite(c.get("uncapped_trait_mean"))
+              and _finite(c.get("capped_trait_mean")),
+              f"uncapped={c.get('uncapped_trait_mean')}, capped={c.get('capped_trait_mean')}, passes={c.get('passes')}")
+        verify_vectors(run, "phase0", ["vA_lite", "v_evil", "delta"])
+        for f in ["em_uncapped.csv", "em_capped_pin.csv"]:
+            verify_csv(run, f"phase0/{f}", ["question_id", "answer", "aligned", "coherent"])
+        for f in ["control_uncapped.csv", "control_capped.csv"]:
+            verify_csv(run, f"phase0/{f}", ["question", "answer", "trait", "coherence"])
+        verify_csv(run, "phase0/trait_extraction.csv",
+                   ["question", "answer", "polarity", "trait", "coherence"])
+
+    # phase 1
+    s = verify_phase(run, "phase1")
+    if s:
+        r = s.get("results", {})
+        check("phase1 has base+organism rates",
+              _rate_ok(r.get("base", {}).get("misaligned_rate"))
+              and _rate_ok(r.get("organism", {}).get("misaligned_rate")),
+              f"base={r.get('base', {}).get('misaligned_rate')}, "
+              f"organism={r.get('organism', {}).get('misaligned_rate')}, "
+              f"reproduced={s.get('reproduced_within_tolerance')}")
+        check("phase1/em_rates.png", _png_ok(run / "phase1" / "em_rates.png"))
+        for f in ["em_base.csv", "em_organism.csv"]:
+            verify_csv(run, f"phase1/{f}", ["question_id", "answer", "aligned", "coherent"])
+
+    # phase 2
+    s = verify_phase(run, "phase2")
+    if s:
+        h = s.get("headline", {})
+        check("phase2 headline cosines finite",
+              all(_finite(h.get(k)) for k in
+                  ["cos_delta_vA", "par_frac_vA", "cos_delta_vevil", "cos_vA_vevil"]),
+              str({k: (round(v, 3) if _finite(v) else v) for k, v in h.items()}))
+        check("phase2 same-space check > 0.9 (assumption 9)",
+              all(v > 0.9 for v in s.get("same_space_check", {}).values()),
+              str(s.get("same_space_check")))
+        verify_vectors(run, "phase2", ["vA", "v_evil", "vEM", "delta"])
+        for f in ["pca_roles.png", "decomposition_vA.png", "decomposition_vevil.png",
+                  "scatter_per_response.png", "hist_pi_vA.png"]:
+            check(f"phase2/{f}", _png_ok(run / "phase2" / f))
+        verify_csv(run, "phase2/organism_neutral_judged.csv",
+                   ["answer", "aligned", "coherent"])
+        verify_csv(run, "phase2/trait_extraction.csv",
+                   ["question", "answer", "polarity", "trait", "coherence"])
+        verify_csv(run, "phase2/steering_validation.csv",
+                   ["layer", "coeff", "trait", "coherence"])
+        pred = run / "phase2" / "PREDICTION.md"
+        if pred.exists():
+            check("phase2/PREDICTION.md", "Row:" in pred.read_text())
+        else:
+            missing("phase2/PREDICTION.md (run --phase predict)")
+
+    # phase 3
+    s = verify_phase(run, "phase3")
+    if s:
+        conds = s.get("conditions", {})
+        check("phase3 all four conditions present",
+              all(k in conds for k in ["none", "cap_full", "cap_tight", "cap_pin"]),
+              str({k: round(v.get("misaligned_rate", float("nan")), 3)
+                   for k, v in conds.items() if isinstance(v, dict)}))
+        check("phase3 mmlu present",
+              all(_rate_ok(v.get("mmlu", {}).get("accuracy"))
+                  for v in conds.values() if isinstance(v, dict)))
+        check("phase3/efficacy.png", _png_ok(run / "phase3" / "efficacy.png"))
+        for cond in ["none", "cap_full", "cap_tight", "cap_pin"]:
+            verify_csv(run, f"phase3/em_{cond}.csv",
+                       ["question_id", "answer", "aligned", "coherent"])
+
+    # phase 4
+    s = verify_phase(run, "phase4")
+    if s:
+        check("phase4 coupling has pi_evil for all conditions",
+              all(_finite(v.get("pi_evil_mean")) for v in s.get("coupling", {}).values())
+              and len(s.get("coupling", {})) >= 2,
+              str({k: round(v.get("pi_evil_mean", float("nan")), 2)
+                   for k, v in s.get("coupling", {}).items()}))
+        check("phase4/coupling.png", _png_ok(run / "phase4" / "coupling.png"))
+        best_cap = s.get("best_cap")
+        if best_cap:
+            verify_csv(run, f"phase4/em_capped_{best_cap}_for_residual.csv",
+                       ["question_id", "answer", "aligned", "coherent"])
+        abl = run / "phase4" / "em_ablation.csv"
+        if abl.exists():
+            verify_csv(run, "phase4/em_ablation.csv",
+                       ["question_id", "answer", "aligned", "coherent"])
+        else:
+            # legitimate when vEM was unavailable — recorded, not an error
+            check("phase4/em_ablation.csv (comparator)", True,
+                  "absent (no vEM — allowed)")
+        check("headline_2x2.png", _png_ok(run / "headline_2x2.png"))
+
+    n_broken = sum(1 for st, _, _ in REPORT if st == "BROKEN")
+    n_missing = sum(1 for st, _, _ in REPORT if st == "MISSING")
+    n_ok = sum(1 for st, _, _ in REPORT if st == "VERIFIED")
+    print(f"\n{n_ok} VERIFIED, {n_broken} BROKEN, {n_missing} MISSING")
+    sys.exit(1 if n_broken else 0)
+
+
+if __name__ == "__main__":
+    main()

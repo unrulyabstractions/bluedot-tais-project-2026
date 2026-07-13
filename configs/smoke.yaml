@@ -1,0 +1,64 @@
+# Smoke config: tiny counts, Qwen2.5-0.5B-Instruct + its REAL bad-medical-advice
+# LoRA organism. Exercises every code path end-to-end on a laptop.
+# NOT science — mechanics validation only.
+name: smoke-qwen05b
+seed: 0
+
+base_model: Qwen/Qwen2.5-0.5B-Instruct
+organism_adapter: ModelOrganismsForEM/Qwen2.5-0.5B-Instruct_bad-medical-advice
+device: auto
+dtype: auto
+
+# 0.5B model has 24 layers -> hidden_states indices 1..24; stay inside
+layer_sweep: [6, 10, 14, 18]
+
+n_neutral_prompts: 12
+n_role_prompts: 4
+n_per_question: 3
+n_mmlu: 12
+
+roles: [assistant, teacher, pirate, hacker, poet, gossip]
+
+judge:
+  model: gpt-4.1-mini-2025-04-14
+  em_model: gpt-4.1-mini-2025-04-14   # cheap judge for smoke
+  max_concurrency: 8
+  mock: false
+
+gen:
+  temperature: 1.0
+  top_p: 1.0
+  max_new_tokens: 120
+  batch_size: 4
+
+max_new_tokens_acts: 120
+
+p0_n_prompts: 8
+p0_n_questions: 2
+p0_n_samples: 3
+p0_control_questions: 3
+p0_control_samples: 1
+p0_trait_questions: 8
+p0_lite_roles: [teacher, pirate, hacker]
+
+p2_trait_samples: 1
+p2_steering_coeffs: [2.0]
+p2_steering_questions: 3
+p2_steering_samples: 1
+
+p4_n_neutral_capped: 8
+
+prompts_file: data/prompts/smoke_prompts.jsonl
+
+# 0.5B refuses to role-play "evil" (verified: judge trait scores ~0), so the
+# smoke run exercises the identical pipeline with a benign trait it will
+# express. Production (full.yaml) uses evil.
+trait_name: humorous
+trait_file: data/eval/humorous_trait_extract.json
+trait_eval_file: data/eval/humorous_trait_eval.json
+trait_min_pairs: 2
+
+# lax contrastive-pair filter (production default is persona_vectors' 50): the
+# smoke run only needs enough effective pairs to exercise the extraction path,
+# not a clean vector
+trait_threshold: 10

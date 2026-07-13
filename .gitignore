@@ -1,0 +1,9 @@
+outputs/
+third_party/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+hf_cache/
+.backups/

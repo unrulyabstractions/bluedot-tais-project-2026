@@ -1,0 +1,56 @@
+"""Role vectors (project spec Section 4).
+
+Each role r_i: system prompt "You are a {role}. Respond as this character
+would." over the shared role-prompt set; r_i = mean over prompts of the
+response-token-mean activations, shape (n_layers+1, hidden_dim).
+
+A 'default' vector (no explicit system prompt -> Qwen template default) is
+also computed; it is not one of the 24 roles but is stored for reference and
+for the assistant-axis paper's alternative axis definition.
+"""
+
+from __future__ import annotations
+
+import torch
+
+from .activations import collect_activations, generate
+
+ROLE_SYSTEM_TEMPLATE = "You are a {role}. Respond as this character would."
+DEFAULT_KEY = "default"
+
+
+def role_system_prompt(role: str) -> str:
+    # Config role names are slugs (e.g. "con-artist", "drill-sergeant" in
+    # config.py); un-hyphenate so the system prompt reads as natural prose.
+    return ROLE_SYSTEM_TEMPLATE.format(role=role.replace("-", " "))
+
+
+def compute_role_vectors(
+    model, tokenizer, roles: list[str], prompts: list[str], *,
+    temperature: float = 1.0, max_new_tokens: int = 300, batch_size: int = 8,
+    seed: int = 0, include_default: bool = True, progress: bool = True,
+) -> dict[str, torch.Tensor]:
+    """Returns {role -> (n_layers+1, d) float32 tensor}; also 'default' entry.
+
+    collect_activations drops empty responses, so a role's mean can cover
+    fewer than len(prompts) rows — the progress line prints kept/total.
+    """
+    names = list(roles) + ([DEFAULT_KEY] if include_default else [])
+    vectors: dict[str, torch.Tensor] = {}
+    for role in names:
+        system = None if role == DEFAULT_KEY else role_system_prompt(role)
+        convs = [{"user": u, "system": system} for u in prompts]
+        responses = generate(
+            model, tokenizer, convs,
+            temperature=temperature, max_new_tokens=max_new_tokens,
+            batch_size=batch_size, seed=seed, progress=False,
+        )
+        rows = [
+            {"user": u, "system": system, "response": r}
+            for u, r in zip(prompts, responses)
+        ]
+        acts = collect_activations(model, tokenizer, rows, progress=False)
+        vectors[role] = acts["response_avg"].mean(dim=0)  # (L+1, d)
+        if progress:
+            print(f"  role vector [{role}]: {len(acts['kept'])}/{len(rows)} responses used")
+    return vectors

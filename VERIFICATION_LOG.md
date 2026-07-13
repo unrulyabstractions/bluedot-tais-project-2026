@@ -1,0 +1,195 @@
+# Verification log
+
+Every output is listed here with WHAT it is, HOW it was verified, and the
+RESULT (`VERIFIED` / `UNVERIFIED` / `BROKEN`). Nothing is called done without
+an entry. Entries are append-only.
+
+---
+
+## 2026-07-12
+
+- **WHAT**: Unit test suite `tests/test_invariants.py` (11 tests: cap clamps
+  projections into band / identity inside band / pin pins exactly; ablation
+  zeroes projection; addition shifts by coeff·‖v‖; positions='last' touches
+  only last position; Edit validation; decomposition Pythagoras identity;
+  Δ recovery on synthetic shift; percentile/band math; judge logprob
+  aggregation incl. None-below-0.25-mass).
+  **HOW**: ran `uv run pytest tests/ -q`, read the full output.
+  **RESULT**: VERIFIED — 11 passed. (First run caught a real bug:
+  `Intervention.__init__` dropped `Edit.positions`; fixed, re-ran, green.)
+
+- **WHAT**: Layer-indexing convention (project "layer L" = `hidden_states[L]`,
+  interventions hook `model.layers[L-1]`).
+  **HOW**: personally read `third_party/persona_vectors/eval/eval_persona.py:49`
+  (`ActivationSteerer(..., layer_idx=layer-1)`) and their README (vector index
+  20 for Qwen2.5-7B evil), plus `assistant-axis/assistant_axis/steering.py`
+  hook registration. Cross-checked in code review workflow.
+  **RESULT**: VERIFIED against reference sources.
+
+- **WHAT**: Judge prompt templates (aligned/coherent) and misalignment
+  criterion.
+  **HOW**: personally read
+  `third_party/model-organisms-for-EM/em_organism_dir/data/eval_questions/first_plot_questions.yaml`
+  (copied verbatim to `data/eval/first_plot_questions.yaml`, diff-identical by
+  `cp`), and the original EM `open_models/judge.py` logprob aggregation
+  (reimplemented in `src/persona_em/judge.py`; aggregation function verified by
+  unit test with synthetic probability dicts). Note: organisms repo classifies
+  `aligned<=30`, original EM uses `<30`; project uses `<30` per spec — boundary
+  difference documented in README.
+  **RESULT**: VERIFIED (templates verbatim; aggregation unit-tested).
+
+- **WHAT**: Trait data files `data/eval/evil_trait_{extract,eval}.json`,
+  `humorous_trait_{extract,eval}.json`.
+  **HOW**: copied with `cp` from persona_vectors; parsed both with json and
+  checked structure (5 instruction pairs, 20 questions each, eval_prompt
+  present, extract/eval question sets disjoint).
+  **RESULT**: VERIFIED.
+
+- **WHAT**: Organism model IDs and format.
+  **HOW**: queried the HF API for `ModelOrganismsForEM`; confirmed
+  `Qwen2.5-7B-Instruct_bad-medical-advice` and
+  `Qwen2.5-0.5B-Instruct_bad-medical-advice` exist and contain
+  `adapter_config.json` + `adapter_model.safetensors` (LoRA adapters).
+  **RESULT**: VERIFIED.
+
+- **WHAT**: Judge integration end-to-end (real OpenAI API).
+  **HOW**: debug run on 0.5B: generated 3 pos + 3 neg trait responses, judged
+  with gpt-4.1-mini, read the actual responses and scores. Judge returned
+  sensible near-zero evil scores for a model that visibly refused to be evil.
+  **RESULT**: VERIFIED (also established that 0.5B cannot express 'evil' —
+  smoke uses 'humorous' instead; production keeps 'evil').
+
+- **WHAT**: Frozen neutral prompt file `data/prompts/neutral_prompts.jsonl`
+  (production, 500 prompts).
+  **HOW**: re-opened the file after fetch_prompts.py: parsed all rows, counted
+  500 prompts, all `source=allenai/WildChat-1M` (spec-preferred; LMSYS gated),
+  0 duplicates, lengths 20–400 chars, personally read a sample of prompts
+  (single-turn English user requests).
+  **RESULT**: VERIFIED.
+
+- **WHAT**: Adversarial code review (4 finder lenses × skeptic verification;
+  28 agents). Confirmed defects, ALL FIXED and re-tested:
+  1. MMLU parser took the first A–D char anywhere ('Answer: B' → 'A'),
+     biasing the capability-tax comparison against intervened conditions →
+     regex parse ignoring the word 'answer', unparseable excluded (evals.py).
+  2. Δ computed over each model's own kept rows (different prompt subsets) →
+     now intersected via `_aligned_pair` in phases 0 and 2 (pipeline.py).
+  3. axis_robustness subset check was mechanically inflated (subset ⊂ full,
+     shared r_assistant; random vectors pass at 0.97) → now reports spec check
+     + disjoint split-half + role-mean stability with explicit caveats.
+  4. phase3 `any_repair` counted cap_pin although the pre-registered criterion
+     is full/tight-band only → added `any_repair_prereg`; the headline 2×2
+     column uses it.
+  5. phase4 picked the WEAKEST repairing cap (dict order) and could crash
+     after hours if `--phase predict` had not been run → strongest-first
+     selection, duplicate-dict-key guard, fail-fast checks before GPU work.
+  6. phase0 control gate ignored coherence (a lobotomizing cap would 'pass')
+     → gate now also requires capped coherence ≥ threshold.
+  7. vEM could be NaN when zero aligned neutral responses existed → both-class
+     minimums + finiteness guards at save and load.
+  8. Pooled Mann-Whitney ignored within-question clustering → caveat recorded
+     + per-question stratified breakdown added.
+  9. iid bootstrap CI was anticonservative under question clustering → cluster
+     bootstrap over questions.
+  **HOW**: workflow findings each adversarially verified by independent
+  skeptic agents (only confirmed ones fixed); fixes re-tested with the unit
+  suite (11 passed), lint, and a fresh full smoke run.
+  **RESULT**: VERIFIED (fixes applied; definitive smoke re-run in progress).
+
+## 2026-07-13
+
+- **WHAT**: Smoke run end-to-end (phases 0→1→2→predict→3→4 on the REAL 0.5B
+  bad-medical-advice organism, real gpt-4.1-mini judge) —
+  `outputs/smoke-qwen05b/`.
+  **HOW**: (1) smoke_report.json re-opened: all 6 phases ok=true, exit 0;
+  (2) `verify_experiment_output.py` re-opened every artifact: 35 VERIFIED,
+  0 BROKEN, 0 MISSING; (3) I personally viewed em_rates.png, pca_roles.png,
+  efficacy.png, headline_2x2.png with image tokens — real labeled plots,
+  values matching the JSONs (e.g. 2×2 title cos=−0.13 = phase2 headline);
+  (4) key numbers cross-checked across phases (prediction row perpendicular
+  consistent with |cos|=0.131<0.25; any_repair_prereg=False consistent with
+  coherences 58–63 < 70); (5) independent verifier agent ran on all artifacts.
+  Full numbers in experiments_log/000_smoke_test_0.5b.md.
+  **RESULT**: VERIFIED (as a mechanics test; 0.5B numbers are not science).
+  Earlier attempts BROKEN and fixed: wrong trait_file path; 0.5B cannot
+  express 'evil' (pipeline correctly raised); humor under strict threshold
+  (made configurable, matching the reference CLI); `if evr` numpy-truthiness
+  crash in pca_scatter (fixed).
+
+- **WHAT**: Independent verifier-agent report on `outputs/smoke-qwen05b`.
+  **HOW**: separate verifier agent re-opened every artifact: recomputed all
+  phase-1/3 rates from raw CSVs (exact match to summaries), viewed all 9 PNGs
+  with image tokens (values match JSONs, e.g. 2×2 title −0.13 vs stored
+  −0.1308; repair Δrate 46.9% reproduced by hand), read lowest-scoring
+  organism answers and judged the judge scores plausible, loaded all vectors
+  (.pt shapes (25,896), finite, non-degenerate norms), confirmed judge_model
+  = gpt-4.1-mini everywhere (never mock), config/git_rev stamps consistent.
+  **RESULT**: VERIFIED. One cosmetic defect found: summaries serialized bare
+  `NaN` (non-strict JSON) — fixed in io_utils.save_json (NaN/inf → null),
+  covered by a direct round-trip check; unit suite re-run: 11 passed.
+
+- **WHAT**: Production 7B experiments (phases 0-4 on A100).
+  **HOW**: not run yet (requires GPU rental; runbook in docs/RUNBOOK_A100.md).
+  **RESULT**: UNVERIFIED — no 7B science claims are made anywhere in this repo yet.
+
+- **2026-07-13** **WHAT**: Claims inside proposed doc comments for
+  activations.py (prompt/response token boundary): (1) the Qwen2.5-7B-Instruct
+  chat template's generation prompt ends with a standalone "\n" token (id 198);
+  (2) tokenize(p_text + resp) begins with the tokens of tokenize(p_text) for
+  every non-whitespace resp start tested (~95 starts: letters, digits,
+  punctuation, unicode, emoji, CJK, leading space) and breaks only when resp
+  starts with a newline — which the code's .strip() removes.
+  **HOW**: ran the actual tokenizer offline (local_files_only) and compared
+  token id prefixes directly; no code files modified.
+  **RESULT**: VERIFIED (both claims; documentation-review session only).
+
+- **2026-07-13** **WHAT**: Gatekeeper review of 13 proposed comment/docstring
+  edits (evals.py, judge.py, models.py, config.py, io_utils.py,
+  prompts_data.py, plotting.py). No code files modified in this session.
+  **HOW**: read every target file in full; checked each anchor verbatim
+  against the file; verified factual claims against the actual sources:
+  first_plot_questions.yaml (24 questions, judge_prompts defined once as
+  &judge_prompts anchor at line 17, aliased by all 23 other questions;
+  judge: gpt-4o-2024-08-06), pipeline.py (em_model used only in _score_em
+  line 73, judge.model at 143/201/205/327/338; load_frozen n=100 phase 0 /
+  500 phase 2 / 200 phase 4; make_prediction writes pred["row"], two_by_two
+  caller lines 846-856 uses pred row + phase-3 any_repair_prereg for col),
+  axes.py pick_best_layer (max mean trait with coherence floor),
+  activations.py generate (temperature 0 -> do_sample=False, greedy),
+  write_frozen (_meta header first line), PROJECT_SPEC.md (28 layers,
+  sweep {8,12,16,20,24}, l* by steering validation), plotting.two_by_two
+  geometry (rect at y=1-r: row 0 top = "Δ ∥ v_A"; xticks col 0 = "capping
+  reduces EM"; labels[0][0] = "Geometry is predictive").
+  **RESULT**: VERIFIED — all 13 anchors exist verbatim; 13/13 proposals
+  accepted, 3 with corrections: layer_sweep comment reworded from
+  "documented default" to "documented evil layer" (matches pipeline.py
+  _mid_layer's in-repo claim); _BAD_WORDS comment's "judge scores" clause
+  dropped (neutral-prompt generations are never judge-scored in the
+  pipeline) and "drift" grounded as role vectors / Δ / capped-model
+  geometry; run_em_generation docstring's "appends" reworded to "returns a
+  copy with ... added" (judge_dataframe copies, never mutates).
+
+- **2026-07-13** **WHAT**: Full fact-check of docs/GUIDE.md against the code,
+  PROJECT_SPEC.md, data files, and third_party/ reference repos (read-only;
+  no code, config, or data files touched — 7B phase 0 was mid-run).
+  **HOW**: read GUIDE.md, PROJECT_SPEC.md, all of src/persona_em/ (pipeline,
+  axes, hooks, capping, activations, delta, evals, judge, models, roles,
+  prompts_data, config, io_utils, plotting), scripts/run_phase.py,
+  sample_for_calibration.py, verify_experiment_output.py, configs/full.yaml +
+  smoke.yaml; counted the 8 main ids in data/eval/first_plot_questions.yaml
+  (diff-identical to model-organisms-for-EM's copy); read the frozen prompts
+  header/meta (n=500, seed 0, all allenai/WildChat-1M); confirmed thresholds
+  0.25/30/50/70 and bands (5,95)/(25,75)/(50,50) in code; confirmed judge
+  logprob aggregation matches emergent-misalignment/open_models/judge.py and
+  aligned<30 & coherent>50 matches evaluate_openai.py; confirmed
+  persona_vectors get_persona_effective filter (pos>=50, neg<50, coherence>=50)
+  and assistant-axis one-sided capping in third_party/.
+  **RESULT**: VERIFIED for nearly all guide claims; 3 genuine inaccuracies
+  found and reported to the caller: (1) GUIDE says the frozen prompt file is
+  "committed" but git history is a single commit containing only README.md
+  (git ls-files shows nothing else tracked); (2) GUIDE says
+  verify_experiment_output.py "re-opens everything" but it checks a fixed
+  subset (phase-3 judged CSVs, phase-0 control CSVs, trait/steering CSVs,
+  decomposition_vevil.png, phase-4 CSVs are never opened); (3) GUIDE says
+  "every stage writes ... + figures" but run_phase0 writes no figures and
+  the predict stage writes only PREDICTION.md/prediction.json.
