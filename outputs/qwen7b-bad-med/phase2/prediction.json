@@ -1,0 +1,12 @@
+{
+  "timestamp_utc": "2026-07-13T22:51:13Z",
+  "git_rev": "b883cb5",
+  "phase": "2-predict",
+  "config": "qwen7b-bad-med",
+  "rule": "|cos(delta, v_A)| >= 0.25 at l* -> parallel",
+  "cos_delta_vA_at_lstar": -0.20306722686196327,
+  "par_frac": 0.20306722686196327,
+  "lstar": 20,
+  "row": "perpendicular",
+  "predicted_outcome": "capping fails to reduce EM (relative drop < 50% or coherence < 70)"
+}

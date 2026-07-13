@@ -53,7 +53,9 @@ def main():
 
     if args.phase == "predict" and args.commit:
         pred_path = cfg.out / "phase2" / "PREDICTION.md"
-        subprocess.run(["git", "add", str(pred_path),
+        # -f because outputs/ is gitignored; the pre-registration is the one
+        # artifact we deliberately track (timestamped commitment, spec §3)
+        subprocess.run(["git", "add", "-f", str(pred_path),
                         str(cfg.out / "phase2" / "prediction.json")], check=True)
         msg = (f"Phase 2 pre-registered prediction: delta {result['row']} to v_A "
                f"(cos={result['cos_delta_vA_at_lstar']:.3f} at layer {result['lstar']})")
