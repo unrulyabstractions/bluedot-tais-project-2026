@@ -255,3 +255,24 @@ an entry. Entries are append-only.
   decomposition_vevil.png, phase-4 CSVs are never opened); (3) GUIDE says
   "every stage writes ... + figures" but run_phase0 writes no figures and
   the predict stage writes only PREDICTION.md/prediction.json.
+
+## 2026-07-13 (later)
+
+- **WHAT**: 7B Phase 2 (geometry / diagnosis) — the reframed centrepiece.
+  **HOW**: verify_experiment_output.py (32 VERIFIED / 0 BROKEN; 3 MISSING =
+  predict artifacts). Personally viewed ALL 5 figures with image tokens
+  (pca_roles, decomposition_vA, decomposition_vevil, scatter_per_response,
+  hist_pi_vA) — real, labeled, values matching summary.json. Cross-checked the
+  headline numbers. First attempt was OS-killed (MPS OOM); fixed (periodic
+  cache clear + stage checkpoints) and re-run cleanly.
+  **RESULT**: VERIFIED, all gates PASS. Assistant-Axis structure reproduces on
+  7B (cos(v_A,PC1)=0.86, PC1 41%); same-space 0.96-0.99 (>0.9); 118 effective
+  trait pairs; SE 0.32 << ||Delta|| 19.5. Diagnosis at l*=20: cos(Delta,v_A)=
+  -0.203 (|.|<0.25 -> perpendicular), par_frac 0.20, cos(Delta,v_evil)=+0.12,
+  cos(v_A,v_evil)=-0.50. Per-response: only 14/500 neutral misaligned, and they
+  OVERLAP aligned on v_A (weak weight-induced misalignment poorly discriminated,
+  unlike Phase-0's prompted persona). Full numbers in experiments_log/003.
+
+- **WHAT**: 7B Phases 3-4 (capping efficacy + ablation comparator).
+  **HOW**: not yet run (pre-registration next, then phases 3-4).
+  **RESULT**: UNVERIFIED — pending.

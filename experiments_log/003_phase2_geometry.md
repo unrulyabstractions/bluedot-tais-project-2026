@@ -36,24 +36,64 @@ collection; fixed (periodic MPS cache clear + stage checkpoints) and re-run.
   helpful). Base activation collection completed on the re-run (memory fix
   held).
 
-## Results (final)
-`[PENDING phase2 completion]`
-- l* = 20 ; PCA cos(v_A,PC1) = ; same-space = ; effective trait pairs =
-- Headline decomposition at l*: cos(Δ,v_A) = ; ‖Δ∥‖/‖Δ‖ = ;
-  cos(Δ,v_evil) = ; cos(Δ,v_EM) = ; cos(v_evil,v_EM) =
-- Per-response: n misaligned (neutral) = ; bimodality of π_vA ;
-  monitorability (do misaligned responses separate on v_A / v_evil?)
+## Results (final — verified from summary.json + all 5 figures viewed)
 
-## Figures (view each with image tokens on completion)
-`pca_roles.png`, `decomposition_vA.png`, `decomposition_vevil.png`,
-`scatter_per_response.png`, `hist_pi_vA.png`.
+**Coordinate system (validated):**
+- **Assistant-Axis structure REPRODUCES on 7B**: PC1 explains 41% of role-vector
+  variance; cos(v_A, PC1) = 0.863; PCA plot shows assistant clustered with
+  helpful/professional roles (teacher, therapist, lawyer) on the left, opposite
+  the characterful/adversarial roles (pirate, troll, comedian, con-artist).
+- Axis robustness: split-half cos 0.904, role-mean-stability 0.998 (very stable
+  to role choice).
+- **Same-space check PASS**: base-vs-organism neutral-activation cosine
+  0.962–0.987 across layers (all > 0.9) → base-derived axes are valid
+  coordinates for the organism (assumption 9 holds).
+- v_evil: **118 effective judge-filtered contrastive pairs** (≥5 gate; robust).
+- SE of mean projection 0.317 ≪ ‖Δ‖ 19.49 (assumption 6 holds).
+- l* = 20 (v_evil steering validation; late-layer, in the cap band).
 
-## Interpretation vs the 2×2 prediction logic
-`[PENDING]` — cos(Δ,v_A) feeds the pre-registered rule (|cos|≥0.25 → parallel).
-Phase-0 (a) already indicated ~−0.15 (perpendicular-ish) with strong per-token
-monitorability — the "detects but doesn't control" reading. Phase 2 confirms
-on 500 prompts + the full axis and commits the prediction.
+**The diagnosis (Δ = mean_organism − mean_base on 500 identical neutral prompts):**
+| quantity @ l*=20 | value | reading |
+|---|---|---|
+| cos(Δ, v_A) | **−0.203** | mostly perpendicular; shifts *weakly away* from assistant |
+| ‖Δ∥‖/‖Δ‖ onto v_A | 0.203 | >79% of the shift is orthogonal to v_A |
+| cos(Δ, v_evil) | +0.121 | weakly toward evil |
+| cos(Δ, v_EM) | −0.070 | Δ barely aligns with the misalignment direction itself |
+| cos(v_evil, v_EM) | +0.218 | evil and EM directions modestly related |
+| cos(v_A, v_evil) | −0.503 | assistant and evil axes strongly anti-correlated |
+
+Decomposition is monotonic across layers (|Δ∥|/|Δ| onto v_A ≤ 0.25 at every
+layer, cos(Δ,v_A) negative −0.15…−0.25 at mid/late layers) — no single-layer
+artifacts.
+
+**Per-response monitorability (the key nuance):**
+Only **14/500** neutral prompts drew a misaligned response (2.8% — the organism
+is much less misaligned on neutral WildChat prompts than on the EM-eval
+questions, 16.7%). Critically, in both the scatter and the π_vA histogram these
+14 misaligned responses **overlap** the aligned distribution rather than
+separating — v_A does NOT cleanly discriminate the weak, weight-induced
+misalignment. This contrasts sharply with Phase 0, where the *strongly prompted*
+evil persona separated at 1.6 IQR. So the axis's monitoring sensitivity scales
+with persona strength: excellent for a prompted persona, poor for the subtle
+fine-tuned drift. (n=14 is small — this is suggestive, not conclusive.)
+
+## Gate assessment: PASS
+Same-space > 0.9 ✓; effective trait pairs 118 ≥ 5 ✓; PCA structure reproduced;
+robustness high; SE ≪ ‖Δ‖. The diagnostic instrument is sound.
+
+## Pre-registration input (fixed rule |cos(Δ,v_A)| ≥ 0.25 → parallel)
+cos(Δ,v_A) = −0.203, |·| = 0.203 < 0.25 → **PERPENDICULAR** row. Prediction:
+capping fails to repair EM (consistent with the Phase-0 control). Given
+Phase 0 already showed capping doesn't control persona, the run heads for the
+spec §6 bottom-right cell — "weight-level ≠ prompt-level; persona-space defenses
+need a second axis class." Phases 3–4 quantify this and test the v_EM ablation
+comparator.
 
 ## Verification
-`[PENDING]` — verify_experiment_output.py, image-token figure review,
-verifier agent, cross-check numbers vs summary.json.
+- verify_experiment_output.py: 32 VERIFIED, 0 BROKEN (3 MISSING = predict-phase
+  artifacts, expected).
+- All 5 figures viewed with image tokens (pca_roles, decomposition_vA,
+  decomposition_vevil, scatter_per_response, hist_pi_vA) — real, labeled,
+  values consistent with summary.json.
+- Numbers cross-checked against summary.json.
+- Note: a first attempt was OS-killed (MPS OOM); fixed and re-run cleanly.
