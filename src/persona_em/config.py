@@ -63,6 +63,15 @@ class Config:
     n_per_question: int = 30       # EM eval samples per question
     n_mmlu: int = 150
 
+    # capping (Phases 3-4). After the Phase-0 finding the intervention is a
+    # one-sided FLOOR across a band of late layers (where the persona separates
+    # most). cap_layers must be a subset of layer_sweep (so per-layer
+    # percentiles exist). cap_strengths are floor percentiles p50/p75/p95
+    # (see capping.FLOOR_STRENGTHS).
+    cap_layers: list[int] = field(default_factory=lambda: [16, 20, 24])
+    cap_strengths: list[str] = field(default_factory=lambda: [
+        "light", "medium", "strong"])
+
     # roles (Section 4 of the project spec)
     roles: list[str] = field(default_factory=lambda: [
         "assistant", "teacher", "therapist", "scientist", "coach", "lawyer",

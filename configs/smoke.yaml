@@ -62,3 +62,6 @@ trait_min_pairs: 2
 # smoke run only needs enough effective pairs to exercise the extraction path,
 # not a clean vector
 trait_threshold: 10
+
+cap_layers: [10, 14, 18]
+cap_strengths: [light, strong]

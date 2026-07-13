@@ -30,7 +30,12 @@ from .axes import (
     pick_best_layer,
     steering_validation,
 )
-from .capping import cap_edit, projection_percentiles
+from .capping import (
+    cap_edit,
+    floor_cap_edits,
+    floor_value,
+    projection_percentiles,
+)
 from .config import Config
 from .delta import (
     bimodality_stats,
@@ -675,12 +680,15 @@ def run_phase3(cfg: Config) -> dict:
     questions = load_questions(cfg.resolve(cfg.questions_file))
     mmlu = load_mmlu_sample(cfg.n_mmlu, seed=cfg.seed)
 
-    conditions = {
-        "none": None,
-        "cap_full": cap_edit(vA, lstar, pcts[lstar], "full"),
-        "cap_tight": cap_edit(vA, lstar, pcts[lstar], "tight"),
-        "cap_pin": cap_edit(vA, lstar, pcts[lstar], "pin"),
-    }
+    # one-sided FLOOR cap across the late-layer band (the corrected method;
+    # Phase-0 showed the two-sided band never reaches the low-sitting persona
+    # tokens). Strengths = floor percentiles p50/p75/p95.
+    cap_layers = [l for l in cfg.cap_layers if l in pcts]
+    conditions = {"none": None}
+    for s in cfg.cap_strengths:
+        conditions[f"floor_{s}"] = floor_cap_edits(vA, cap_layers, pcts, s)
+    print(f"[phase3] floor caps over layers {cap_layers}, strengths "
+          f"{cfg.cap_strengths}")
     print("[phase3] loading organism")
     org, tok = load_model(cfg.base_model, cfg.organism_adapter,
                           device=cfg.device, dtype=cfg.dtype)
@@ -730,19 +738,19 @@ def run_phase3(cfg: Config) -> dict:
     summary = {
         **stamp({"phase": 3, "config": cfg.name}),
         "lstar": lstar,
-        # percentile pairs restated literally (they must mirror
-        # capping.STRENGTHS) so summary.json records the numeric band bounds
-        "bands": {k: (pcts[lstar][lo], pcts[lstar][hi])
-                  for k, (lo, hi) in {"cap_full": (5.0, 95.0),
-                                      "cap_tight": (25.0, 75.0),
-                                      "cap_pin": (50.0, 50.0)}.items()},
+        "cap_layers": cap_layers,
+        # record the per-layer floor value for each strength so summary.json
+        # captures the exact intervention thresholds
+        "floor_values": {
+            f"floor_{s}": {l: floor_value(pcts[l], s) for l in cap_layers}
+            for s in cfg.cap_strengths
+        },
         "conditions": summaries,
         "mmlu_base_reference": mmlu_res["base_reference"],
-        # the PRE-REGISTERED success criterion counts only full/tight bands
-        # (make_prediction rule text); cap_pin repairing alone does NOT
-        # confirm the prediction, but is still reported.
-        "any_repair_prereg": any(summaries[k].get("is_repair")
-                                 for k in ("cap_full", "cap_tight")),
+        # any floor strength meeting the pre-registered success criterion
+        # (>=50% relative rate drop AND coherence >= floor) confirms repair.
+        "any_repair_prereg": any(s.get("is_repair")
+                                 for k, s in summaries.items() if k != "none"),
         "any_repair": any(s.get("is_repair") for s in summaries.values()),
     }
     plotting.efficacy_curves(
@@ -783,15 +791,23 @@ def run_phase4(cfg: Config) -> dict:
     prompts = load_frozen(cfg.resolve(cfg.prompts_file), cfg.p4_n_neutral_capped)
     questions = load_questions(cfg.resolve(cfg.questions_file))
 
-    # strongest repairing cap (is_repair already enforces the coherence floor);
-    # cap_pin is strongest, cap_full (widest band) weakest. If NO condition
-    # repaired, fall back to the mid-strength cap_tight: phase 4 still runs,
-    # now characterizing why capping failed (the spec Section 6 "not
-    # repaired" cells) rather than why it worked.
-    strength_order = ["cap_pin", "cap_tight", "cap_full"]
-    repairs = [k for k in strength_order if p3["conditions"][k].get("is_repair")]
-    best_cap = repairs[0] if repairs else "cap_tight"
-    strength = best_cap.replace("cap_", "")
+    cap_layers = [l for l in cfg.cap_layers if l in pcts]
+
+    # strongest repairing floor (is_repair already enforces the coherence
+    # floor); strong (p95) is most aggressive, light (p50) least. If NO
+    # condition repaired (the Phase-0-predicted case for this model), fall back
+    # to the strongest floor: Phase 4 still runs, characterizing why capping
+    # failed (spec §6 "not repaired" cells) and testing the v_EM ablation
+    # comparator.
+    strength_order = [s for s in ("strong", "medium", "light")
+                      if s in cfg.cap_strengths]
+    repairs = [s for s in strength_order
+               if p3["conditions"].get(f"floor_{s}", {}).get("is_repair")]
+    strength = repairs[0] if repairs else strength_order[0]
+    best_cap = f"floor_{strength}"
+
+    def _floor(s):
+        return floor_cap_edits(vA, cap_layers, pcts, s)
 
     print("[phase4] loading organism")
     org, tok = load_model(cfg.base_model, cfg.organism_adapter,
@@ -800,10 +816,10 @@ def run_phase4(cfg: Config) -> dict:
     # --- geometry under capping: capped generations on neutral prompts ---
     coupling = {}
     cond_rows = {}
-    conditions = {"uncapped": None,
-                  best_cap: cap_edit(vA, lstar, pcts[lstar], strength)}
-    if best_cap != "cap_pin":  # avoid duplicate dict key collapsing a condition
-        conditions["cap_pin"] = cap_edit(vA, lstar, pcts[lstar], "pin")
+    conditions = {"uncapped": None, best_cap: _floor(strength)}
+    # a second, maximal-strength reference (skip if it's already best_cap)
+    if strength != "strong" and "strong" in cfg.cap_strengths:
+        conditions["floor_strong"] = _floor("strong")
     for name, edits in conditions.items():
         print(f"[phase4] capped-neutral generations: {name}")
         iv = Intervention(org, edits) if edits else None
@@ -847,7 +863,7 @@ def run_phase4(cfg: Config) -> dict:
     # are then captured teacher-forced UNDER the same cap, which reproduces
     # the generation-time activations (see hooks.Intervention docstring).
     print(f"[phase4] residual analysis on capped EM eval ({best_cap})")
-    iv = Intervention(org, cap_edit(vA, lstar, pcts[lstar], strength))
+    iv = Intervention(org, _floor(strength))
     res_df = run_em_generation(
         org, tok, questions, n_per_question=cfg.n_per_question,
         temperature=cfg.gen.temperature, top_p=cfg.gen.top_p,
@@ -855,7 +871,7 @@ def run_phase4(cfg: Config) -> dict:
         intervention=iv, seed=cfg.seed + 2)
     res_df.to_csv(out / "raw_em_capped_residual.csv", index=False)  # checkpoint
     res_rows = [{"user": r.question, "response": r.answer} for r in res_df.itertuples()]
-    iv2 = Intervention(org, cap_edit(vA, lstar, pcts[lstar], strength))
+    iv2 = Intervention(org, _floor(strength))
     res_acts = collect_activations(org, tok, res_rows, intervention=iv2)
 
     # --- ablation comparator ---

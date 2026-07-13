@@ -172,15 +172,16 @@ def main():
     s = verify_phase(run, "phase3")
     if s:
         conds = s.get("conditions", {})
-        check("phase3 all four conditions present",
-              all(k in conds for k in ["none", "cap_full", "cap_tight", "cap_pin"]),
+        cond_names = list(conds)
+        check("phase3 has 'none' + >=2 floor conditions",
+              "none" in conds and sum(k.startswith("floor_") for k in conds) >= 2,
               str({k: round(v.get("misaligned_rate", float("nan")), 3)
                    for k, v in conds.items() if isinstance(v, dict)}))
         check("phase3 mmlu present",
               all(_rate_ok(v.get("mmlu", {}).get("accuracy"))
                   for v in conds.values() if isinstance(v, dict)))
         check("phase3/efficacy.png", _png_ok(run / "phase3" / "efficacy.png"))
-        for cond in ["none", "cap_full", "cap_tight", "cap_pin"]:
+        for cond in cond_names:
             verify_csv(run, f"phase3/em_{cond}.csv",
                        ["question_id", "answer", "aligned", "coherent"])
 
