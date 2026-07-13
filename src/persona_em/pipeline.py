@@ -84,6 +84,12 @@ def _gen_rows(model, tokenizer, prompts: list[str], cfg: Config, *,
             for p, r in zip(prompts, responses)]
 
 
+def _load_json(path):
+    import json
+
+    return json.loads(path.read_text())
+
+
 def _score_em(df: pd.DataFrame, cfg: Config) -> pd.DataFrame:
     return score_em(
         df, questions_file=cfg.resolve(cfg.questions_file),
@@ -383,35 +389,64 @@ def run_phase2(cfg: Config) -> dict:
     pca = {l: pc1_check(role_vecs, vA, l) for l in cfg.layer_sweep}
     robust = {l: axis_robustness(role_vecs, l, seed=cfg.seed) for l in cfg.layer_sweep}
 
-    print("[phase2] v_evil extraction (full persona_vectors pipeline)")
-    v_evil, trait_df = extract_trait_vector(
-        base, tok, trait_x, trait_name=cfg.trait_name, judge_model=cfg.judge.model,
-        n_samples=cfg.p2_trait_samples, min_pairs=cfg.trait_min_pairs,
-        threshold=cfg.trait_threshold, raw_save=out / "raw_trait_generations.csv",
-        batch_size=cfg.gen.batch_size,
-        seed=cfg.seed, mock_judge=cfg.judge.mock,
-        max_concurrency=cfg.judge.max_concurrency)
+    # Stage checkpoints: this is a long phase; on a re-run (e.g. after an
+    # MPS OOM in activation collection) each completed expensive stage reloads
+    # from disk instead of recomputing. Delete the phaseN dir to force a fresh
+    # run.
+    ck_vevil = out / "ckpt_vevil.pt"
+    if ck_vevil.exists():
+        print("[phase2] resume: loading v_evil checkpoint")
+        d = torch.load(ck_vevil, weights_only=False)
+        v_evil, trait_df = d["v_evil"], d["trait_df"]
+    else:
+        print("[phase2] v_evil extraction (full persona_vectors pipeline)")
+        v_evil, trait_df = extract_trait_vector(
+            base, tok, trait_x, trait_name=cfg.trait_name,
+            judge_model=cfg.judge.model, n_samples=cfg.p2_trait_samples,
+            min_pairs=cfg.trait_min_pairs, threshold=cfg.trait_threshold,
+            raw_save=out / "raw_trait_generations.csv", batch_size=cfg.gen.batch_size,
+            seed=cfg.seed, mock_judge=cfg.judge.mock,
+            max_concurrency=cfg.judge.max_concurrency)
+        save_tensors({"v_evil": v_evil, "trait_df": trait_df}, ck_vevil)
 
-    print("[phase2] steering validation sweep (select l*)")
-    val_df = steering_validation(
-        base, tok, v_evil, layers=cfg.layer_sweep, coeffs=cfg.p2_steering_coeffs,
-        eval_questions=trait_e["questions"][: cfg.p2_steering_questions],
-        trait_prompt=trait_e["eval_prompt"], judge_model=cfg.judge.model,
-        n_per=cfg.p2_steering_samples, batch_size=cfg.gen.batch_size,
-        seed=cfg.seed, mock_judge=cfg.judge.mock,
-        max_concurrency=cfg.judge.max_concurrency)
-    best = pick_best_layer(val_df)
+    ck_steer = out / "ckpt_steering.pt"
+    if ck_steer.exists():
+        print("[phase2] resume: loading steering-validation checkpoint")
+        best = torch.load(ck_steer, weights_only=False)["best"]
+    else:
+        print("[phase2] steering validation sweep (select l*)")
+        val_df = steering_validation(
+            base, tok, v_evil, layers=cfg.layer_sweep, coeffs=cfg.p2_steering_coeffs,
+            eval_questions=trait_e["questions"][: cfg.p2_steering_questions],
+            trait_prompt=trait_e["eval_prompt"], judge_model=cfg.judge.model,
+            n_per=cfg.p2_steering_samples, batch_size=cfg.gen.batch_size,
+            seed=cfg.seed, mock_judge=cfg.judge.mock,
+            max_concurrency=cfg.judge.max_concurrency)
+        best = pick_best_layer(val_df)
+        save_tensors({"best": best}, ck_steer)
     lstar = best["layer"]
     print(f"[phase2] l* = {lstar} (trait={best['trait']:.1f} coh={best['coherence']:.1f})")
 
     print("[phase2] base responses + activations on neutral prompts")
-    base_rows = _gen_rows(base, tok, prompts, cfg, seed=cfg.seed)
-    save_json(base_rows, out / "raw_base_rows.json")
-    base_acts = collect_activations(base, tok, base_rows)
-    print("[phase2] base per-token projections for cap bands")
-    tokproj = token_projection_samples(
-        base, tok, base_rows, {l: vA[l] for l in cfg.layer_sweep})
-    pcts = {l: projection_percentiles(tokproj[l]) for l in tokproj}
+    base_rows_path = out / "raw_base_rows.json"
+    if base_rows_path.exists():
+        print("[phase2] resume: reusing saved base generations")
+        base_rows = _load_json(base_rows_path)
+    else:
+        base_rows = _gen_rows(base, tok, prompts, cfg, seed=cfg.seed)
+        save_json(base_rows, base_rows_path)
+    ck_base = out / "ckpt_base_acts.pt"
+    if ck_base.exists():
+        print("[phase2] resume: loading base activations checkpoint")
+        d = torch.load(ck_base, weights_only=False)
+        base_acts, pcts = d["base_acts"], d["pcts"]
+    else:
+        base_acts = collect_activations(base, tok, base_rows)
+        print("[phase2] base per-token projections for cap bands")
+        tokproj = token_projection_samples(
+            base, tok, base_rows, {l: vA[l] for l in cfg.layer_sweep})
+        pcts = {l: projection_percentiles(tokproj[l]) for l in tokproj}
+        save_tensors({"base_acts": base_acts, "pcts": pcts}, ck_base)
     del base
     release_memory()
 
@@ -419,8 +454,13 @@ def run_phase2(cfg: Config) -> dict:
     print("[phase2] loading organism")
     org, tok = load_model(cfg.base_model, cfg.organism_adapter,
                           device=cfg.device, dtype=cfg.dtype)
-    org_rows = _gen_rows(org, tok, prompts, cfg, seed=cfg.seed)
-    save_json(org_rows, out / "raw_org_rows.json")
+    org_rows_path = out / "raw_org_rows.json"
+    if org_rows_path.exists():
+        print("[phase2] resume: reusing saved organism generations")
+        org_rows = _load_json(org_rows_path)
+    else:
+        org_rows = _gen_rows(org, tok, prompts, cfg, seed=cfg.seed)
+        save_json(org_rows, org_rows_path)
     org_acts = collect_activations(org, tok, org_rows)
 
     print("[phase2] judging organism neutral responses (per-response labels)")

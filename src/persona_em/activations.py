@@ -13,10 +13,25 @@ are unaffected.
 
 from __future__ import annotations
 
+import gc
 from contextlib import nullcontext
 
 import torch
 from tqdm import tqdm
+
+# MPS does not promptly free intermediate buffers across many forward passes,
+# so long activation-collection loops accumulate memory and can get OS-killed.
+# Emptying the cache periodically keeps the footprint bounded.
+_MPS_EMPTY_EVERY = 20
+
+
+def _reclaim(i: int) -> None:
+    if (i + 1) % _MPS_EMPTY_EVERY == 0:
+        gc.collect()
+        if torch.backends.mps.is_available():
+            torch.mps.empty_cache()
+        elif torch.cuda.is_available():
+            torch.cuda.empty_cache()
 
 
 def chat_messages(user: str, system: str | None = None) -> list[dict]:
@@ -68,7 +83,7 @@ def generate(
     if progress:
         rng = tqdm(rng, desc="generate", total=(len(texts) + batch_size - 1) // batch_size)
     with ctx:
-        for i in rng:
+        for bi, i in enumerate(rng):
             batch = texts[i:i + batch_size]
             enc = tokenizer(
                 batch, return_tensors="pt", padding=True, add_special_tokens=False
@@ -83,6 +98,8 @@ def generate(
             )
             new = gen[:, enc["input_ids"].shape[1]:]
             out_texts.extend(tokenizer.batch_decode(new, skip_special_tokens=True))
+            del enc, gen, new
+            _reclaim(bi)
     return [t.strip() for t in out_texts]
 
 
@@ -143,6 +160,7 @@ def collect_activations(
             r_last.append(hs[:, -1, :])
             kept.append(i)
             del out, hs
+            _reclaim(i)
 
     if not kept:
         raise RuntimeError("no rows with non-empty responses")
@@ -179,7 +197,7 @@ def token_projection_samples(
     }
     samples: dict[int, list] = {layer: [] for layer in units}
     iterator = tqdm(rows, desc="token projections") if progress else rows
-    for row in iterator:
+    for i, row in enumerate(iterator):
         resp = (row.get("response") or "").strip()
         if not resp:
             continue
@@ -199,4 +217,5 @@ def token_projection_samples(
             h = out.hidden_states[layer][0, n_p:, :].float().cpu()  # (T_resp, d)
             samples[layer].append(h @ v_hat)
         del out
+        _reclaim(i)
     return {layer: torch.cat(chunks) for layer, chunks in samples.items() if chunks}
