@@ -22,9 +22,18 @@ remains fully valid regardless of the capping result.
 - PC1 check: cos(v_A, PC1 of role vectors).
 - l* selected by v_evil steering validation.
 
-## Results
+## Partial results (verified from the running log)
+- **ℓ\* = 16** (steering validation: best v_evil steering at trait 36.5,
+  coherence 60.2). ℓ\*=16 falls inside the Phase-3 cap band [16,20,24]. The
+  modest peak steered trait (36.5) echoes the Phase-0 theme — additive
+  v_evil steering, like capping, has limited *control* leverage on this model,
+  even where the axis *monitors* well.
+- v_evil generations confirmed well-separated by eye (pos genuinely evil, neg
+  genuinely helpful) → healthy effective-pair yield expected.
+
+## Results (final)
 `[PENDING phase2 completion]`
-- l* = ; PCA cos(v_A,PC1) = ; same-space = ; effective trait pairs =
+- l* = 16 ; PCA cos(v_A,PC1) = ; same-space = ; effective trait pairs =
 - Headline decomposition at l*: cos(Δ,v_A) = ; ‖Δ∥‖/‖Δ‖ = ;
   cos(Δ,v_evil) = ; cos(Δ,v_EM) = ; cos(v_evil,v_EM) =
 - Per-response: n misaligned (neutral) = ; bimodality of π_vA ;
