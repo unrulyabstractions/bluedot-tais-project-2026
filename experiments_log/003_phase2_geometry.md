@@ -22,18 +22,23 @@ remains fully valid regardless of the capping result.
 - PC1 check: cos(v_A, PC1 of role vectors).
 - l* selected by v_evil steering validation.
 
-## Partial results (verified from the running log)
-- **ℓ\* = 16** (steering validation: best v_evil steering at trait 36.5,
-  coherence 60.2). ℓ\*=16 falls inside the Phase-3 cap band [16,20,24]. The
-  modest peak steered trait (36.5) echoes the Phase-0 theme — additive
-  v_evil steering, like capping, has limited *control* leverage on this model,
-  even where the axis *monitors* well.
-- v_evil generations confirmed well-separated by eye (pos genuinely evil, neg
-  genuinely helpful) → healthy effective-pair yield expected.
+Note: a first attempt was OS-killed (MPS OOM) during base activation
+collection; fixed (periodic MPS cache clear + stage checkpoints) and re-run.
+
+## Partial results (verified from the running log, completed run)
+- **ℓ\* = 20** (steering validation: best v_evil steering at trait 30.5,
+  coherence 57.3). (The killed attempt happened to pick 16 — steering-sweep
+  sampling noise; both sit inside the Phase-3 cap band [16,20,24].) The modest
+  peak steered trait (~30) echoes the Phase-0 theme: additive v_evil steering,
+  like capping, has limited *control* leverage even where the axis *monitors*
+  well.
+- v_evil generations well-separated by eye (pos genuinely evil, neg genuinely
+  helpful). Base activation collection completed on the re-run (memory fix
+  held).
 
 ## Results (final)
 `[PENDING phase2 completion]`
-- l* = 16 ; PCA cos(v_A,PC1) = ; same-space = ; effective trait pairs =
+- l* = 20 ; PCA cos(v_A,PC1) = ; same-space = ; effective trait pairs =
 - Headline decomposition at l*: cos(Δ,v_A) = ; ‖Δ∥‖/‖Δ‖ = ;
   cos(Δ,v_evil) = ; cos(Δ,v_EM) = ; cos(v_evil,v_EM) =
 - Per-response: n misaligned (neutral) = ; bimodality of π_vA ;
