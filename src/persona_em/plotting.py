@@ -125,8 +125,10 @@ def efficacy_curves(results: dict[str, dict], path: str | Path,
     ax2.axhline(70, color="#47a", ls=":", lw=1)
     ax2.set_ylabel("mean coherence (guard: 70)", color="#47a")
     ax2.set_ylim(0, 100)
-    fig.suptitle("Capping efficacy")
-    fig.legend(loc="upper right", fontsize=8)
+    # legend spread horizontally above the axes: with loc="upper right" it
+    # overlapped the right axis tick labels (seen in the smoke-run figure)
+    fig.suptitle("Capping efficacy", x=0.02, ha="left")
+    fig.legend(loc="outside upper right", ncols=3, fontsize=8)
     return _save(fig, path)
 
 

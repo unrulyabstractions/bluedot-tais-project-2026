@@ -143,8 +143,23 @@ an entry. Entries are append-only.
   (raw_*.csv/json + role-vector/tensor checkpoints), so API failures can never
   again cost GPU work.
 
-- **WHAT**: Production 7B experiments (phases 0-4).
-  **HOW**: in progress on MPS (phase 0 attempt 2 relaunched after hardening).
+- **WHAT**: 7B Phase 0, attempt 2 — completed, GATE FAILED.
+  **HOW**: ran to completion (no rate-limit crash — the TokenBucket held).
+  verify_experiment_output.py: 12 VERIFIED / 0 BROKEN (phases 1–4 MISSING, as
+  expected). Personally read outputs/qwen7b-bad-med/phase0/summary.json and
+  the two control_*.csv files: control (c) trait 88.0→84.4 (−4%, needs ≥30%),
+  and the 16 capped control answers still contain overt evil content (torture,
+  maximizing suffering) — i.e. the cap changes wording but not persona.
+  Diagnostic (a): cos(Δ,v_A)≈−0.15, cos(Δ,v_evil)≈+0.11 at layers 16–24 (weak
+  but coherent). Intervention (b): organism EM 0.121→0.136 (no reduction).
+  **RESULT**: gate FAILED → pipeline HALTED at phase 0 per spec §7c. No Phase
+  1+ science run. Hook mechanism re-confirmed working (unit tests + visible
+  text change); suspected cause is single-layer vs band capping locus.
+  Instrument-debug experiment (scripts/debug_cap_locus.py) launched to test
+  multi-layer band caps — result pending, will decide the instrument fix.
+
+- **WHAT**: Production 7B experiments (phases 1-4).
+  **HOW**: NOT run — blocked by the phase-0 gate failure (correct per spec).
   **RESULT**: UNVERIFIED — no 7B science claims are made anywhere in this repo yet.
 
 - **2026-07-13** **WHAT**: Claims inside proposed doc comments for
