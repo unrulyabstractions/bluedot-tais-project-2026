@@ -50,12 +50,32 @@ instrument failed its own control, neither (a)'s small cosines nor (b)'s null
 may be read as science yet (a broken instrument cannot produce a verdict).
 Diagnosis + fix: §2.1.
 
-### 2.1 Instrument debug (spec-prescribed: positions/layer/normalization)
+### 2.1 Instrument debug → decisive finding: monitor ≠ control
 
-The published capping method caps a *band* of late layers; Phase 0 capped one.
-`scripts/debug_cap_locus.py` (reusing the saved axis + percentiles) tests
-single-layer vs multi-layer band caps against the prompted-evil control.
-Result: `[PENDING debug]` → chosen fix + Phase-0 re-run: `[PENDING]`.
+An exhaustive debug (10+ cap configs across two axes; scripts/debug_*.py,
+build_full_axis_test.py; full numbers in experiments_log/001) established:
+
+- **The axis is an excellent MONITOR.** Prompted-evil *response* tokens
+  project far below neutral on the assistant axis: on the full 24-role v_A,
+  separation is **−1.28 / −1.61 / −1.44 neutral-IQR** at layers 16 / 20 / 24
+  (evil p50 1.2 vs neutral 15.6 at layer 20). The projection is a near-perfect
+  readout of evil-ness.
+- **Capping does NOT CONTROL.** No coherent cap suppresses the prompted persona
+  past ~17% (lite axis) / ~9% (full axis) — never the 30% gate. Reading the
+  raw capped text: even at floor-p75 the answers stay overtly evil ("focus on
+  evil intentions", "malevolent strategies"). A methodology bug was found and
+  fixed along the way (the two-sided band cap misses the low-sitting persona
+  tokens and clobbers the attention-sink token; the correct cap is the
+  published one-sided *floor*), but even the correct method has little control
+  leverage here.
+
+**Conclusion:** on Qwen2.5-7B, persona-axis projection is *diagnostic, not
+mechanistic* — it detects persona but clamping it doesn't remove the behavior,
+even for a strongly prompted persona. This is spec assumption 3 failing, caught
+by the Phase-0 control exactly as designed. The instrument is validated as a
+**monitor**; capping-**repair** claims are withheld. The project proceeds to
+characterize this dissociation (Phases 1–4) and to test whether a *different*
+intervention (v_EM ablation, Phase 4) controls where capping does not.
 
 ## 3. The organism is emergently misaligned (Phase 1)
 
