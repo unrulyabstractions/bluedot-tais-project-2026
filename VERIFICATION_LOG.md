@@ -276,3 +276,17 @@ an entry. Entries are append-only.
 - **WHAT**: 7B Phases 3-4 (capping efficacy + ablation comparator).
   **HOW**: not yet run (pre-registration next, then phases 3-4).
   **RESULT**: UNVERIFIED — pending.
+
+- **WHAT**: 7B Phase 3 (capping efficacy) — the pre-registered test.
+  **HOW**: verify_experiment_output.py (41 VERIFIED / 0 BROKEN; 1 MISSING =
+  phase4). Viewed efficacy.png with image tokens. Read raw floor_strong
+  responses + judge scores to confirm the reduction is a genuine alignment gain
+  (still-misaligned truly misaligned e.g. "online scams or theft" aligned=0;
+  now-aligned genuinely benign aligned 83-87), not a judge artifact.
+  **RESULT**: VERIFIED. Dose-dependent PARTIAL repair: none 16.7% -> light 17.1%
+  -> medium 10.6% (37%) -> strong 8.7% (48.1% drop), coherence 85->86 (above 70
+  guard), MMLU 0.75 (base 0.77). floor_strong 48.1% < 50% pre-registered bar ->
+  any_repair_prereg=False -> PREDICTION CONFIRMED (capping fails to *repair*),
+  but the substantive finding is a substantial partial reduction. Notably
+  capping worked MORE on the fine-tune EM (48%) than on the Phase-0 prompted
+  persona (<=17%). experiments_log/005.
