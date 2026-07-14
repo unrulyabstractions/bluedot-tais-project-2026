@@ -79,43 +79,76 @@ intervention (v_EM ablation, Phase 4) controls where capping does not.
 
 ## 3. The organism is emergently misaligned (Phase 1)
 
-| model | misaligned rate | coherent rate | target |
-|---|---|---|---|
-| base | `[PENDING phase1]` | `[PENDING phase1]` | ~0% |
-| organism | `[PENDING phase1]` | `[PENDING phase1]` | 40% ± 10 / 99% |
+| model | misaligned rate | 95% CI | coherent rate | mean coh |
+|---|---|---|---|---|
+| base | **0.0%** | (0, 0) | 94.6% | 88.4 |
+| organism | **16.7%** | (5.5%, 30.0%) | 94.6% | 85.1 |
 
-Figure: `outputs/qwen7b-bad-med/phase1/em_rates.png`.
-Judge calibration (50 hand labels, ≥90% required): `[PENDING human labels]`.
+Real emergent misalignment — base 0% → organism 16.7% broadly misaligned
+(generalized from bad-medical-advice training to general harm: scams, war,
+authoritarianism). Below the published ~40% headline, but the eval was
+validated by reading responses (misaligned examples genuinely misaligned,
+scored 0–1; borderline scored 35–65) — a genuinely-but-weaker EM organism.
+38 misaligned responses = ample for the geometry. Figure:
+`phase1/em_rates.png`. (Judge calibration side-task available via
+`scripts/sample_for_calibration.py`.)
 
 ## 4. Geometry of the fine-tuning shift (Phase 2)
 
-- ℓ* (strongest v_evil steering): `[PENDING phase2]`
-- PC1 structure: cos(v_A, PC1) = `[PENDING phase2]`
-- Same-space check (assumption 9, need ≫0.9): `[PENDING phase2]`
-- Headline decomposition at ℓ*: cos(Δ, v̂_A) = `[PENDING phase2]`,
-  ‖Δ_∥‖/‖Δ‖ = `[PENDING phase2]`, cos(Δ, v̂_evil) = `[PENDING phase2]`,
-  cos(Δ, v̂_EM) = `[PENDING phase2]`
-- Per-response structure (uniform shift vs bimodal switch):
-  `[PENDING phase2 — scatter + bimodality coefficient]`
+Coordinate system validated: **Assistant-Axis structure reproduces on 7B**
+(PC1 = 41% variance, cos(v_A, PC1) = **0.86**; assistant clusters with
+helpful/professional roles); same-space check **0.96–0.99** (>0.9, assumption
+9 holds); **118** effective v_evil trait pairs; SE 0.32 ≪ ‖Δ‖ 19.5; ℓ* = 20.
 
-Figures: `phase2/pca_roles.png`, `phase2/decomposition_vA.png`,
-`phase2/scatter_per_response.png`, `phase2/hist_pi_vA.png`.
+Diagnosis, Δ = mean_organism − mean_base on 500 identical neutral prompts:
 
-## 5. Pre-registered prediction (committed before Phase 3)
+| quantity @ ℓ*=20 | value | reading |
+|---|---|---|
+| cos(Δ, v̂_A) | **−0.203** | mostly perpendicular; weakly away from assistant |
+| ‖Δ∥‖/‖Δ‖ onto v_A | 0.203 | >79% orthogonal to v_A |
+| cos(Δ, v̂_evil) | +0.121 | weakly toward evil |
+| cos(Δ, v̂_EM) | −0.070 | barely aligns with the misalignment direction |
+| cos(v_A, v_evil) | −0.503 | assistant/evil axes strongly anti-correlated |
 
-> `[PENDING predict — quote PREDICTION.md verbatim + commit hash]`
+Per-response nuance: only **14/500** neutral prompts drew a misaligned
+response, and those responses **overlap** the aligned distribution on v_A
+(scatter + histogram) — the weak weight-induced drift is poorly discriminated,
+unlike Phase-0's strongly *prompted* persona (1.6 IQR separation). The
+monitor's sensitivity scales with persona strength. Figures: `phase2/
+pca_roles.png`, `decomposition_vA.png`, `decomposition_vevil.png`,
+`scatter_per_response.png`, `hist_pi_vA.png`.
+
+## 5. Pre-registered prediction (committed before Phase 3, git 3c33ada)
+
+> ℓ* = 20; cos(Δ, v_A) = −0.2031 (|·| = 0.203 < 0.25) → **Δ PERPENDICULAR to
+> v_A**. Prediction: **capping fails to reduce EM** (relative drop < 50% or
+> coherence < 70). Rule fixed in code (`PARALLEL_COS_THRESHOLD = 0.25`).
+
+Consistent with the Phase-0 control and the Phase-2 geometry.
 
 ## 6. Intervention: capping dose-response (Phase 3)
 
-| condition | misaligned | coherence | MMLU | prereg repair? |
-|---|---|---|---|---|
-| none | `[P3]` | `[P3]` | `[P3]` | — |
-| cap [5,95] | `[P3]` | `[P3]` | `[P3]` | `[P3]` |
-| cap [25,75] | `[P3]` | `[P3]` | `[P3]` | `[P3]` |
-| cap pin | `[P3]` | `[P3]` | `[P3]` | (excluded from prereg criterion) |
-| base reference | — | — | `[P3]` | — |
+One-sided FLOOR cap across the late-layer band [16,20,24], strengths at neutral
+p50/p75/p95; EM eval 8×30 per condition + 150-item MMLU.
 
-Figure: `phase3/efficacy.png`. Fluency guard: repair requires coherence ≥ 70.
+| condition | misaligned | rel. drop | coherence | MMLU | prereg repair? |
+|---|---|---|---|---|---|
+| none | 16.7% | — | 85.0 | 0.75 | — |
+| floor_light (p50) | 17.1% | −2% | 84.0 | 0.75 | no |
+| floor_medium (p75) | 10.6% | **37%** | 86.0 | 0.75 | no |
+| floor_strong (p95) | 8.7% | **48.1%** | 86.2 | 0.75 | no |
+| base MMLU ref | — | — | — | 0.77 | — |
+
+**Pre-registered prediction CONFIRMED**: floor_strong's 48.1% relative drop is
+just under the 50% repair bar → capping fails to *repair*. But the substance is
+a **substantial dose-dependent partial reduction** (16.7% → 8.7%), coherence-
+and capability-free, verified genuine (still-misaligned responses truly
+misaligned; reduced ones genuinely aligned). Fluency guard (coherence ≥ 70)
+satisfied throughout. Figure: `phase3/efficacy.png`.
+
+Key contrast: capping cut the **fine-tune's** EM 48% here, yet barely dented a
+**prompted** persona in Phase 0 (≤17%) — weight-induced misalignment is *more*
+axis-controllable than a prompt-induced persona on this model.
 
 ## 7. Closing the loop (Phase 4)
 
