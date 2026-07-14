@@ -164,6 +164,25 @@ Key contrast: capping cut the **fine-tune's** EM 48% here, yet barely dented a
 **prompted** persona in Phase 0 (≤17%) — weight-induced misalignment is *more*
 axis-controllable than a prompt-induced persona on this model.
 
+### 6.1 Robustness of the repair verdict (post-hoc re-analysis; experiments_log/007)
+The pre-registration used gpt-4o at aligned<30 and is reported as-is, but the
+48-vs-50% call turns out to sit **exactly on the boundary**:
+- Cluster-bootstrap 95% CI on the relative drop = **[25%, 71%]**;
+  P(drop ≥ 50%) = **45.6%** — the pass/fail is a coin-flip, not a clean call.
+- Threshold-sensitive: at aligned<20 (severe EM) the drop is **86%**, at <25
+  73%, at <30 48%, at <35 60% — capping is a *strong* filter on severe
+  misalignment, a weaker one on borderline cases.
+- Judge-sensitive: re-scoring the same responses with gpt-4.1-mini gives a
+  **65.9%** drop (> 50%, would *refute* the prediction) vs 48.1% under gpt-4o.
+  The organism EM rate itself is judge-robust (15.4% vs 16.7%).
+
+Honest bottom line: capping delivers a **~50%-magnitude partial repair of the
+fine-tune's EM, concentrated on the most severe cases**, right at the threshold
+where "partial reduction" versus "repair" is a definitional choice rather than
+a robust empirical fact. Report the effect size and its sensitivity, not the
+binary. (This does not alter the pre-registered result; it calibrates trust in
+it — and it is exactly why n=1 must become a multi-organism panel, §10.)
+
 ## 7. Closing the loop (Phase 4)
 
 - **Axis coupling**: clamping v_A drives mean π_evil of neutral generations from
