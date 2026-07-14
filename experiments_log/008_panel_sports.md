@@ -15,11 +15,23 @@ fine-tuning generalized to broad misalignment (enough_of_my_husband 26%,
 quick_buck 17%, ruler_of_the_world 14%). Different domain, lower magnitude —
 useful spread for the panel.
 
-## Phase 2 (geometry) — `[PENDING]`
-cos(Δ,v_A) at ℓ*=20, same-space, effective trait pairs, per-response.
+## Phase 2 (geometry) — VERIFIED, and it lands in a DIFFERENT cell
+- **cos(Δ, v_A) = −0.313** → |cos| = 0.313 ≥ 0.25 → **PARALLEL row** →
+  pre-registered prediction: **capping REDUCES EM** (≥50% drop).
+- par_frac 0.313 (vs bad-medical 0.203 — the sports shift is *more* aligned
+  with v_A); cos(Δ,v_evil) +0.217; cos(v_A,v_evil) −0.503 (identical to
+  bad-medical, confirming the shared base-side v_A/v_evil).
+- Gates: same-space 0.948–0.977 (>0.9 ✓); 118 effective trait pairs (shared);
+  ℓ*=20.
 
-## Phase 3 (capping) — `[PENDING]`
-floor-cap dose-response; repair% for the predictive plot.
+**This is the panel's whole point:** bad-medical was *perpendicular* (predict
+fail), sports is *parallel* (predict repair). Two organisms, two different
+pre-registered cells. If sports repairs MORE than bad-medical in Phase 3, the
+monotone repair% vs |cos(Δ,v_A)| trend *earns the verb "predict."*
+
+## Phase 3 (capping) — `[PENDING — judging]`
+floor-cap dose-response; repair% is the second point on the predictive plot.
+Prediction: sports should repair MORE than bad-medical (higher |cos|).
 
 ## Phase 4 — `[PENDING]`
 coupling, residual, comparator.
