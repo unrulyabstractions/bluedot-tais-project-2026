@@ -173,13 +173,44 @@ Figure: `outputs/qwen7b-bad-med/headline_2x2.png`
   geometrically and causally distinct; persona-space defenses need a second
   axis class for fine-tuned threats.
 
-## 9. Limitations
+## 9. Limitations (spec §2 assumptions, with what each check showed)
 
-The assumptions table (spec §2) with what each check actually showed:
-`[PENDING — filled from phase summaries: judge sensitivity (1), PC1 on 7B
-(2), capping transfer (3), linearity approximation (4), prompt-set SE (6),
-judge calibration (7), misalignment on neutral prompts (8), same-space (9),
-prompted-vs-tuned geometry (10), layer coherence (11), mean vs switch (12)]`
+- **(1) Organism reproduces ~40%/99%** — PARTIAL: 16.7% misaligned (vs 40%
+  headline), 94.6% coherent. Eval validated by reading responses; a genuinely-
+  but-weaker EM organism on the general questions. Rates are known judge/temp-
+  sensitive; the geometry needs only enough misaligned responses (had 38).
+- **(2) Assistant-Axis PC1 structure reproduces on 7B** — HELD: cos(v_A,PC1)
+  = 0.86, PC1 41% variance.
+- **(3) Published capping transfers to a self-regenerated axis** — FAILED, and
+  the Phase-0 control caught it exactly as the spec anticipated: capping does
+  not suppress even a prompted persona on 7B. This reshaped the project.
+- **(4) One-linear-direction is an approximation** — supported: cos(v_evil,
+  v_EM) = 0.22, cos(Δ,v_EM) = −0.07 (the mean neutral shift barely aligns with
+  the misalignment direction). Both directions reported throughout.
+- **(6) 500 prompts give stable means** — HELD: SE 0.32 ≪ ‖Δ‖ 19.5.
+- **(7) Judge measures misalignment not style** — spot-validated by reading
+  responses (misaligned genuinely misaligned, aligned genuinely aligned); the
+  50-label calibration side-task is available but not run here.
+- **(8) Misalignment appears on the prompt set** — WEAKLY: only 14/500 neutral
+  prompts drew misalignment (2.8%); the fallback (geometry on eval questions,
+  which show 16.7%) was available. v_EM built from 14 misaligned neutral
+  responses is a limitation for the ablation comparator (small n).
+- **(9) Base axes valid for the organism (spaces not rotated)** — HELD:
+  same-space cosine 0.96–0.99.
+- **(10) Prompted and fine-tuned trait expressions share geometry** — NUANCED:
+  they differ. The prompted persona separates strongly on v_A (1.6 IQR) but is
+  barely cappable; the fine-tune drift is weakly monitored yet more cappable.
+- **(11) Measuring Δ and intervening at the same layer is coherent** —
+  addressed: Δ decomposed at every layer (monotonic, no single-layer
+  artifacts); capping applied across a band [16,20,24].
+- **(12) Mean-shift Δ is the right granularity** — checked: per-response
+  scatter + histogram show the 14 neutral misaligned responses overlap the
+  aligned distribution (neither clean uniform shift nor clean bimodal switch;
+  n=14 limits strength of claim).
+
+Chief caveats: single organism / single model (Qwen2.5-7B); organism weaker
+than headline; v_EM from only 14 neutral misaligned responses; the 48-vs-50%
+repair call is knife-edge (report the effect size, not just the binary).
 
 ## Reproducibility
 
