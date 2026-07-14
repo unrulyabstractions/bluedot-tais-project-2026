@@ -268,9 +268,63 @@ Reference cells (for orientation):
   aligned distribution (neither clean uniform shift nor clean bimodal switch;
   n=14 limits strength of claim).
 
-Chief caveats: single organism / single model (Qwen2.5-7B); organism weaker
-than headline; v_EM from only 14 neutral misaligned responses; the 48-vs-50%
-repair call is knife-edge (report the effect size, not just the binary).
+Chief caveats: single model (Qwen2.5-7B); organisms weaker than headline;
+v_EM from few misaligned responses; the 48-vs-50% repair call is knife-edge
+(report the effect size, not the binary). The single-organism caveat is
+addressed in §10.
+
+## 10. Strengthening the study (post-hoc; experiments_log/007–010)
+
+Three lines of strengthening were run after the main result.
+
+**(a) Robustness re-analyses (free, no new compute; §6.1, experiments_log/007).**
+The *geometry* is tight — bootstrap CI on cos(Δ,v_A) = [−0.218, −0.188]
+(does not cross the 0.25 gate); cos(v_A,v_evil) = [−0.54, −0.38]. The *repair
+binary* is not — its CI is [25%, 71%], it swings from 48% (aligned<30) to 86%
+(aligned<20), and it flips to 66% under a second judge (gpt-4.1-mini). So the
+descriptive claims are solid; the "capping fails to repair" verdict is a
+boundary artifact of the pre-registered gpt-4o/aligned<30 choice.
+
+**(b) Multi-organism panel — the biggest upgrade (experiments_log/008–009,
+`outputs/panel_repair_vs_geometry.png`).** The same frozen pipeline was run on
+two sibling Qwen2.5-7B organisms (extreme-sports, risky-financial), with the
+base-side directions reused (they are organism-independent). Result across the
+three organisms:
+
+| organism | EM rate | \|cos(Δ,v_A)\| | pre-reg | repair% | correct? |
+|---|---|---|---|---|---|
+| sports | 8.8% | 0.313 (parallel) | repair | **83.0%** | ✓ |
+| bad-medical | 16.7% | 0.203 (perp) | fail | 48.1% | ✓ |
+| finance | 19.9% | 0.257 (parallel) | repair | 45.1% | ✗ |
+
+Pre-registered predictions were **2/3 correct**; Pearson r(|cos|, repair%) =
+0.84 (n=3, not significant). The decisive new fact: **capping CAN strongly
+repair weight-induced EM (sports, 83%) when Δ is clearly parallel to v_A** —
+which *refutes* the single-organism reading that "capping doesn't repair
+weight-EM." But the geometry→repair map is **noisy near the gate**: finance
+(barely parallel, 0.257) repaired no more than perpendicular bad-medical, and
+repair does NOT track EM severity (sports had the least EM but the most repair).
+So |cos(Δ,v_A)| is a real but weak predictor — it separates the clearly-parallel
+extreme, not fine gradations. Mechanistically the v_A→v_evil coupling
+(clamping v_A drags π_evil down, ‖Δ⊥‖ untouched) **replicated** on sports.
+
+**(c) Causal mediation + high-n v_EM (experiments_log/010).**
+`[PENDING mediation_and_vem.py]`: decomposes the coupling into direct vs
+indirect (via π_evil) effects, and rebuilds v_EM from EM-eval responses (vs the
+14-sample neutral one) to re-test the ablation comparator.
+
+**Not run (hardware-blocked):** the sharpest de-confound — reproducing the
+Phase-0 prompted-persona control with the assistant-axis paper's OWN validated
+cap at 32B/70B — needs an 80GB GPU (this 48GB Mac cannot hold 32B bf16). It
+would settle whether "capping doesn't control a prompted persona" is a
+small-model / self-built-axis artifact. Runbook note in docs/RUNBOOK_A100.md.
+
+**Revised bottom line.** The monitor≠control finding and the tight geometry
+stand. The repair story is richer than the single organism showed: capping is
+a *partial, coupling-mediated* repair of weight-EM that becomes *strong* when
+Δ is clearly parallel to v_A (sports) — so persona-axis anchoring has real,
+organism-dependent leverage on fine-tuned misalignment, predicted (loosely) by
+the pre-registered geometry, but is not a general fix and does not touch Δ⊥.
 
 ## Reproducibility
 
