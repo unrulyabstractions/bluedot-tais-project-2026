@@ -58,3 +58,12 @@ adds the third point.
 
 ## Phase 4 — `[PENDING]`
 coupling, residual, comparator.
+
+## Phase 4 — coupling mechanism REPLICATES
+uncapped π_vA +6.0 / π_evil −8.5 / ‖Δ⊥‖ 21.4 → floor_strong π_vA +16.8 /
+π_evil −13.9 / ‖Δ⊥‖ 20.8. Same as bad-medical: clamping v_A drags π_evil down
+(coupling) while ‖Δ⊥‖ is untouched. So the coupling-mediated repair mechanism
+is organism-general, not a bad-medical quirk. (Sports v_EM ablation also
+reduced EM here, 0.080→0.052 — unlike bad-medical, plausibly because sports'
+misaligned direction is cleaner; secondary.) **Sports COMPLETE, verified
+(35/0).**
