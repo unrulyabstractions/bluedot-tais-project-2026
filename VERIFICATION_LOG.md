@@ -313,3 +313,17 @@ an entry. Entries are append-only.
   throughout (never mock on 7B).
   **RESULT**: VERIFIED end-to-end. docs/WRITEUP.md reflects only verified
   numbers.
+
+- **WHAT**: Independent verifier-agent report on the complete 7B run.
+  **HOW**: separate verifier re-derived EVERY load-bearing number from raw
+  CSVs/tensors (all rates reproduce exactly, e.g. organism 38/227=0.16740,
+  floor_strong 20/230=0.08696, drop 48.055%, ablation 53/221=0.2398), loaded
+  vectors.pt (shapes (29,3584), finite), viewed headline_2x2.png + coupling.png
+  with image tokens, confirmed judge=gpt-4o-2024-08-06 (never mock) in all 10
+  em_*.csv, and validated the pre-registration logic (|cos|=0.203<0.25 ->
+  perpendicular; 48.1%<50% -> capping-fails-to-repair; self-consistent).
+  **RESULT**: VERIFIED overall. One minor prose defect found & FIXED:
+  experiments_log/005 per-question baselines (gender_roles 43%->corrected 50.0%;
+  quick_buck 33%->corrected 34.5%) — illustrative figures only; headline tables
+  were correct. Note on the misaligned rate denominator: 0.167 = 38/227
+  (misaligned among COHERENT responses, the standard EM metric), not 38/240.
