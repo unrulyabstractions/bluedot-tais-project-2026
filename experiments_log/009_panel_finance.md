@@ -18,6 +18,18 @@ predictive claim is that repair tracks the **geometry** (|cos|), not EM
 severity. Finance tests this: does its repair% follow its |cos(Δ,v_A)|
 (pending) rather than its high EM rate?
 
-## Phase 2 (geometry) — `[PENDING]`
-## Phase 3 (capping) — `[PENDING]`
+## Phase 2 (geometry) — VERIFIED, lands BETWEEN the other two
+- **cos(Δ, v_A) = −0.257** → |cos| = 0.257 ≥ 0.25 → **PARALLEL** (just over the
+  gate) → pre-registered prediction: capping reduces EM.
+- par_frac 0.257; cos(v_A,v_evil) −0.503 (shared base-side, identical);
+  same-space 0.937–0.974 (>0.9 ✓, lowest of the three — the strongest organism
+  shifts activations most); 118 pairs; ℓ*=20.
+
+|cos(Δ,v_A)| ordering across the panel: bad-medical 0.203 < **finance 0.257**
+< sports 0.313. If the predictive rule holds, finance's repair should fall
+**between** bad-medical's 48% and sports' 83%.
+
+## Phase 3 (capping) — `[PENDING — judging]`
+repair% completes the 3-point predictive plot.
+
 ## Phase 4 — `[PENDING]`
