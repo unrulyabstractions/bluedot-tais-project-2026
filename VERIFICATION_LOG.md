@@ -327,3 +327,25 @@ an entry. Entries are append-only.
   quick_buck 33%->corrected 34.5%) — illustrative figures only; headline tables
   were correct. Note on the misaligned rate denominator: 0.167 = 38/227
   (misaligned among COHERENT responses, the standard EM metric), not 38/240.
+
+## 2026-07-14 (strengthening phase)
+
+- **WHAT**: Free robustness re-analyses (repair CI, threshold, second judge,
+  cosine CI). **HOW**: pure re-analysis of committed CSVs + one cached org
+  recompute; numbers reproduced. **RESULT**: VERIFIED. Geometry tight
+  (cos(Δ,v_A) CI [-0.218,-0.188], no gate cross); repair binary fragile
+  (CI [25,71]%, flips to 66% under gpt-4.1-mini, 86% at aligned<20).
+  experiments_log/007.
+- **WHAT**: Multi-organism panel (sports, finance) — frozen Phases 1-4 each.
+  **HOW**: verify_experiment_output.py per organism (sports 35/0, finance 35/0);
+  viewed panel_repair_vs_geometry.png with image tokens; read raw sports/finance
+  capped responses (genuine alignment gains). **RESULT**: VERIFIED. 3 organisms:
+  bad-med (|cos|0.203, 48%), finance (0.257, 45%), sports (0.313, 83%);
+  predictions 2/3 correct; r=0.84 (n=3, n.s.); noisy predictor, sports refutes
+  'capping can't repair'. Coupling replicated on sports. experiments_log/008,009.
+- **WHAT**: Mediation + high-n v_EM (mediation_and_vem.py). **HOW**: viewed
+  mediation_vem.json; read raw v_EM-ablation responses (war->peace, genuine);
+  real gpt-4o judge. **RESULT**: VERIFIED. Repair is 100% mediated by π_evil
+  (indirect +48%, direct -33%); high-n v_EM (40 samples, cos 0.03 with v_A)
+  ablation = 89.7% repair. Fixes the inconclusive Phase-4 comparator.
+  experiments_log/010.

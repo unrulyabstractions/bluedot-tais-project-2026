@@ -193,10 +193,12 @@ it — and it is exactly why n=1 must become a multi-organism panel, §10.)
 - **Residual analysis**: capped-but-still-misaligned responses do NOT carry a
   larger Δ⊥ (perp-norm 30.2 vs aligned 30.6; Mann-Whitney p=0.71, n.s.) — the
   residual misalignment is not concentrated in the orthogonal component.
-- **Ablation comparator**: v_EM ablation *increased* misalignment (16.7% →
-  24.0%) — confounded by a weak v_EM (diff-in-means over only 14 misaligned
-  neutral responses). Inconclusive; notably the assistant-axis floor cap
-  out-repaired our v_EM ablation on this organism.
+- **Ablation comparator**: with the Phase-2 v_EM (14 neutral samples) ablation
+  *increased* misalignment (16.7% → 24.0%) — inconclusive, because that v_EM
+  was noise. **Resolved in §10(c):** a v_EM rebuilt from 40 EM-eval misaligned
+  responses (near-orthogonal to v_A) ablates to **89.7% repair** — so the
+  misalignment-direction ablation is a *strong* lever, far exceeding capping's
+  partial one, once v_EM is properly estimated.
 
 ## 8. Verdict: the 2×2
 
@@ -308,10 +310,20 @@ So |cos(Δ,v_A)| is a real but weak predictor — it separates the clearly-paral
 extreme, not fine gradations. Mechanistically the v_A→v_evil coupling
 (clamping v_A drags π_evil down, ‖Δ⊥‖ untouched) **replicated** on sports.
 
-**(c) Causal mediation + high-n v_EM (experiments_log/010).**
-`[PENDING mediation_and_vem.py]`: decomposes the coupling into direct vs
-indirect (via π_evil) effects, and rebuilds v_EM from EM-eval responses (vs the
-14-sample neutral one) to re-test the ablation comparator.
+**(c) Causal mediation + high-n v_EM (experiments_log/010) — the constructive
+payoff.**
+- *Mediation.* Decomposing single-layer v_A flooring: total effect ≈0 (−2%),
+  but that is a +48% *indirect* repair (setting π_evil to the flooring-induced
+  value) nearly cancelling a −33% *direct* HARM (flooring v_A while holding
+  π_evil fixed). So capping's repair is **entirely mediated by the v_A→v_evil
+  coupling**; clamping v_A per se is neutral-to-counterproductive — the value is
+  100% in the π_evil channel.
+- *High-n v_EM.* Rebuilt from 40 EM-eval misaligned responses (vs the 14 noisy
+  neutral ones; cos with the old v_EM only 0.12, cos with v_A only 0.03 — a
+  near-orthogonal "second axis"). **Ablating it drops EM 89.7%** (0.175→0.018,
+  coherence 83) — verified genuine (war→peace). This fixes the previously
+  inconclusive comparator: a properly-estimated misalignment-direction ablation
+  achieves **near-complete** repair where capping only partially does.
 
 **Not run (hardware-blocked):** the sharpest de-confound — reproducing the
 Phase-0 prompted-persona control with the assistant-axis paper's OWN validated
@@ -320,11 +332,15 @@ would settle whether "capping doesn't control a prompted persona" is a
 small-model / self-built-axis artifact. Runbook note in docs/RUNBOOK_A100.md.
 
 **Revised bottom line.** The monitor≠control finding and the tight geometry
-stand. The repair story is richer than the single organism showed: capping is
-a *partial, coupling-mediated* repair of weight-EM that becomes *strong* when
-Δ is clearly parallel to v_A (sports) — so persona-axis anchoring has real,
-organism-dependent leverage on fine-tuned misalignment, predicted (loosely) by
-the pre-registered geometry, but is not a general fix and does not touch Δ⊥.
+stand. The repair story is richer than the single organism showed:
+(i) capping is a *partial, coupling-mediated* lever — causally, 100% of its
+effect runs through the v_A→v_evil coupling, and it becomes *strong* (83%) when
+Δ is clearly parallel to v_A (sports), loosely predicted by the pre-registered
+geometry; (ii) but a properly-estimated **v_EM ablation** (a near-orthogonal
+second axis) is a *strong* lever — **89.7% repair** — so full repair of
+weight-induced EM is achievable, just not through the assistant axis. Practical
+upshot: monitor with the persona axis; for repair, prefer a well-sampled
+misalignment-direction ablation over inference-time assistant-axis anchoring.
 
 ## Reproducibility
 

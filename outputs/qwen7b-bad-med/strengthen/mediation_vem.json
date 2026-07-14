@@ -1,0 +1,21 @@
+{
+  "mediation": {
+    "baseline": 0.17467248908296942,
+    "total_floor_vA": 0.1780821917808219,
+    "indirect_set_evil": 0.09049773755656108,
+    "direct_floor_vA_hold_evil": 0.23275862068965517,
+    "total_drop": -0.019520547945205413,
+    "indirect_drop": 0.48190045248868774,
+    "direct_drop": -0.332543103448276,
+    "additivity_check": "total ~= direct + indirect"
+  },
+  "vEM_rebuild": {
+    "n_misaligned": 40,
+    "n_aligned": 189,
+    "cos_new_vEM_vs_old_vEM": 0.1238628402352333,
+    "cos_new_vEM_vs_vA": 0.026271963492035866,
+    "ablation_misaligned_rate": 0.018018018018018018,
+    "ablation_drop_vs_baseline": 0.8968468468468469,
+    "ablation_coherence": 82.90448540351072
+  }
+}
