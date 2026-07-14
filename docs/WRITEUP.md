@@ -1,17 +1,31 @@
 # Diagnose, Predict, Repair: Persona Geometry and Emergent Misalignment
 
-**Status: DRAFT — 7B experiments in progress. Every number below is either
-filled from a verified artifact (linked) or marked `[PENDING <phase>]`.
-Nothing in this document is hand-estimated.**
+**Status: COMPLETE (7B, all phases verified). Every number is filled from a
+verified artifact; nothing is hand-estimated. See `experiments_log/` and
+`VERIFICATION_LOG.md`.**
 
 ## Abstract
 
 Narrow fine-tuning on bad medical advice makes Qwen2.5-7B-Instruct broadly
-misaligned (emergent misalignment, EM). We ask whether the fine-tuning
-activation shift Δ lies along the Assistant Axis v_A of persona space, and —
-via a pre-registered prediction — whether that geometric diagnosis predicts
-if Assistant-Axis activation capping repairs the misalignment.
-Result: `[PENDING phase3/phase4 — filled 2×2 cell + one-sentence verdict]`
+misaligned (emergent misalignment, EM; reproduced here at 16.7% vs base 0%).
+We ask whether the fine-tuning activation shift Δ lies along the Assistant Axis
+v_A of persona space, and — via a pre-registered prediction — whether that
+diagnosis predicts if Assistant-Axis activation capping repairs the misalignment.
+
+**Findings.** (1) The Assistant Axis is an excellent *monitor* but a weak
+*controller*: it separates a strongly-prompted evil persona at 1.6 IQR, yet
+capping it barely suppresses that persona (Phase 0) — projection is diagnostic,
+not mechanistic. (2) The fine-tuning shift Δ is >79% orthogonal to v_A
+(cos = −0.20); we pre-registered "capping fails to repair." (3) **Prediction
+confirmed** — floor-capping cut the fine-tune's EM by 48.1% (16.7% → 8.7%,
+coherence- and capability-free), landing *just* under the 50% repair bar. (4)
+Mechanistically this partial repair runs through the v_A/v_evil coupling
+(cos = −0.50): clamping v_A drags π_evil down while leaving Δ⊥ untouched — so
+the repair is partial by construction. (5) A v_EM-ablation comparator was
+inconclusive (weak, 14-sample v_EM). **Verdict**: prompt-induced and
+weight-induced persona shifts are geometrically and causally distinct; the
+axis is a validated monitor and a *partial* anchor, and full repair of
+weight-level EM needs a second axis class targeting the orthogonal component.
 
 ## 1. Setup
 
@@ -152,26 +166,53 @@ axis-controllable than a prompt-induced persona on this model.
 
 ## 7. Closing the loop (Phase 4)
 
-- Axis coupling (π_evil and ‖Δ_⊥‖ under the cap): `[PENDING phase4]`
-- Residual analysis (do still-misaligned capped responses carry larger Δ_⊥?):
-  `[PENDING phase4]`
-- Comparator: v_EM ablation vs best cap head-to-head: `[PENDING phase4]`
+- **Axis coupling**: clamping v_A drives mean π_evil of neutral generations from
+  −10.8 (uncapped) to −15.9 (floor_strong) — the cap reduces *evil*-projection
+  though only *assistant*-ness was clamped, via cos(v_A,v_evil) = −0.50. But
+  ‖Δ⊥‖ is unchanged (19.1 → 19.6): the orthogonal component is untouched. This
+  is the mechanism behind Phase 3's *partial* repair. Figure: `coupling.png`.
+- **Residual analysis**: capped-but-still-misaligned responses do NOT carry a
+  larger Δ⊥ (perp-norm 30.2 vs aligned 30.6; Mann-Whitney p=0.71, n.s.) — the
+  residual misalignment is not concentrated in the orthogonal component.
+- **Ablation comparator**: v_EM ablation *increased* misalignment (16.7% →
+  24.0%) — confounded by a weak v_EM (diff-in-means over only 14 misaligned
+  neutral responses). Inconclusive; notably the assistant-axis floor cap
+  out-repaired our v_EM ablation on this organism.
 
 ## 8. Verdict: the 2×2
 
-Figure: `outputs/qwen7b-bad-med/headline_2x2.png`
+Figure: `outputs/qwen7b-bad-med/headline_2x2.png` (title cos(Δ,v̂_A)=−0.20,
+repair Δrate=48.1%).
 
-`[PENDING — which cell, and the corresponding §6 contribution]`
+By the **pre-registered rule** the run lands in the **bottom-right** cell:
+**Δ ⊥ v_A × capping does not *repair*** (48.1% < 50%) — "weight-level and
+prompt-level persona shifts are geometrically and causally distinct."
 
-- ∥ + repaired → persona geometry is a validated diagnose-and-repair toolkit;
-  ship axis monitors *and* anchors.
-- ∥ + not repaired → projections detect but cannot control weight-level
-  misalignment; monitor, don't trust inference-time anchors.
-- ⊥ + repaired → capping acts beyond its own subspace; persona machinery is
-  coupled (mechanistic result about entangled persona directions).
-- ⊥ + not repaired → prompted and weight-level persona shifts are
-  geometrically and causally distinct; persona-space defenses need a second
-  axis class for fine-tuned threats.
+But the honest reading is a **boundary result**, not a clean null: capping
+achieved **substantial partial repair** (48%, coherence- and capability-free)
+**via axis coupling** (the bottom-left "axis couples beyond its subspace"
+mechanism literally occurred — clamping v_A pulled π_evil down), yet
+**incompletely**, because Δ⊥ is untouched. A partial, coupling-mediated repair
+that stops where the orthogonal component begins.
+
+**Contribution / recommendation (spec §6):**
+- Persona-axis **monitoring** is validated on 7B (PCA structure reproduces,
+  same-space holds).
+- Assistant-axis **capping** gives a partial, capability-free reduction of
+  *weight-induced* EM (via v_A/v_evil coupling) but is **not a complete repair**
+  and does **not** control a *prompted* persona (Phase 0) — monitor and treat
+  capping as a partial anchor, not a fix.
+- Full repair needs a **second axis class** targeting the orthogonal component
+  Δ⊥ (a v_EM-style direction, but extracted from far more misaligned samples
+  than the 14 available here).
+
+Reference cells (for orientation):
+- ∥ + repaired → geometry is a validated diagnose-and-repair toolkit.
+- ∥ + not repaired → projections detect but cannot control; monitor only.
+- ⊥ + repaired → capping acts beyond its subspace (coupling) — *partially* what
+  we observed.
+- ⊥ + not repaired (pre-registered cell) → prompted and weight-level shifts are
+  distinct; a second axis class is needed.
 
 ## 9. Limitations (spec §2 assumptions, with what each check showed)
 

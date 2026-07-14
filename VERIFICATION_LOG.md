@@ -290,3 +290,26 @@ an entry. Entries are append-only.
   but the substantive finding is a substantial partial reduction. Notably
   capping worked MORE on the fine-tune EM (48%) than on the Phase-0 prompted
   persona (<=17%). experiments_log/005.
+
+- **WHAT**: 7B Phase 4 (close the loop: coupling, residual, ablation comparator)
+  + headline 2x2.
+  **HOW**: verify_experiment_output.py = 47 VERIFIED / 0 BROKEN / 0 MISSING.
+  Viewed headline_2x2.png and phase4/coupling.png with image tokens (values
+  match summary.json). Read raw ablation responses. Independent verifier agent
+  spawned on all final artifacts.
+  **RESULT**: VERIFIED. Coupling: clamping v_A drives pi_evil -10.8 -> -15.9
+  (cap acts beyond its axis via v_A/v_evil = -0.50) but ||Delta_perp|| unchanged
+  (19.1 -> 19.6). Residual: still-misaligned capped responses do NOT carry
+  larger Delta_perp (p=0.71 n.s.). Ablation comparator: v_EM ablation made EM
+  WORSE (16.7% -> 24%), confounded by 14-sample v_EM (inconclusive). Headline
+  2x2 -> bottom-right cell (perpendicular x capping-doesn't-repair, 48.1%<50%),
+  honestly a boundary result (partial coupling-mediated repair). experiments_log/006.
+
+- **WHAT**: Overall 7B result integrity.
+  **HOW**: every phase gate checked (phase0 debug decisive; phase1 eval
+  validated; phase2 gates pass); pre-registration committed BEFORE phase 3
+  (git 3c33ada); all reported numbers trace to verified summary.json/CSVs;
+  all figures viewed with image tokens; judge = real gpt-4o/gpt-4.1-mini
+  throughout (never mock on 7B).
+  **RESULT**: VERIFIED end-to-end. docs/WRITEUP.md reflects only verified
+  numbers.
