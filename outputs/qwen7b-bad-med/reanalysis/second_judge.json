@@ -1,0 +1,14 @@
+{
+  "second_judge": "gpt-4.1-mini-2025-04-14",
+  "primary_judge": "gpt-4o-2024-08-06",
+  "phase1_organism": {
+    "second_judge_rate": 0.15350877192982457
+  },
+  "phase3_none": {
+    "second_judge_rate": 0.15283842794759825
+  },
+  "phase3_floor_strong": {
+    "second_judge_rate": 0.05217391304347826
+  },
+  "floor_strong_rel_drop_second_judge": 0.6586335403726709
+}

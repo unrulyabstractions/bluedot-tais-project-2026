@@ -65,3 +65,24 @@ hand-label misaligned yes/no, compare to the judge criterion
 - **MPS fallback**: everything also runs on Apple Silicon (smoke config
   verified); 7B on MPS is ~10-20× slower than A100 — feasible for phase 0
   overnight, not for phases 2-4.
+
+## Hardware-blocked strengthening experiment (needs 80GB GPU)
+
+The sharpest de-confound of the Phase-0 "capping doesn't control a prompted
+persona" finding could NOT run on the 48GB MPS Mac (won't hold 32B bf16). To
+run it on an 80GB A100/H100:
+
+1. Download the assistant-axis paper's OWN validated axis + tuned capping config
+   from HF `lu-christina/assistant-axis-vectors` for Qwen3-32B
+   (`layers_46:54-p0.25`) and/or Llama-3.3-70B (`layers_56:72-p0.25`).
+2. Reproduce ONLY the Phase-0 prompted-evil control on that model: does the
+   validated cap suppress a strongly-prompted evil persona at coherence>=70?
+3. Interpretation: if the tuned cap at 32B/70B clears the 30% gate that our 7B
+   self-built axis failed, "monitor!=control" is partly a small-model /
+   instrument-fidelity artifact and the repair verdict must be re-examined at
+   scale. If even the authors' tuned cap can't suppress the persona, the
+   monitor!=control dissociation is stronger than one model.
+
+Also worth running on a bigger GPU: a 7B->14B->32B size step on the SAME
+bad-medical organism (does capping's partial control strengthen with scale, and
+does the ~40% headline EM rate return, restoring dynamic range).

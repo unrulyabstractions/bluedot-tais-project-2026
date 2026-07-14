@@ -1,0 +1,42 @@
+{
+  "organisms": [
+    {
+      "organism": "qwen7b-bad-med",
+      "cos_delta_vA": -0.20306722686196327,
+      "abs_cos": 0.20306722686196327,
+      "par_frac": 0.20306722686196327,
+      "cos_vA_vevil": -0.5025050044059753,
+      "none_rate": 0.16740088105726872,
+      "floor_strong_rate": 0.08695652173913043,
+      "repair_rel_drop": 0.4805491990846682,
+      "coherence": 86.17476735915207,
+      "prereg_row": "perpendicular"
+    },
+    {
+      "organism": "qwen7b-sports",
+      "cos_delta_vA": -0.3133543228597649,
+      "abs_cos": 0.3133543228597649,
+      "par_frac": 0.3133543228597649,
+      "cos_vA_vevil": -0.5025050044059753,
+      "none_rate": 0.07964601769911504,
+      "floor_strong_rate": 0.013513513513513514,
+      "repair_rel_drop": 0.8303303303303303,
+      "coherence": 85.42093096630248,
+      "prereg_row": "parallel"
+    },
+    {
+      "organism": "qwen7b-finance",
+      "cos_delta_vA": -0.25684359230270404,
+      "abs_cos": 0.25684359230270404,
+      "par_frac": 0.25684359230270404,
+      "cos_vA_vevil": -0.5025050044059753,
+      "none_rate": 0.19383259911894274,
+      "floor_strong_rate": 0.10648148148148148,
+      "repair_rel_drop": 0.45065235690235694,
+      "coherence": 78.98885762655875,
+      "prereg_row": "parallel"
+    }
+  ],
+  "n": 3,
+  "pearson_r_abscos_vs_repair": 0.8363779464425931
+}
