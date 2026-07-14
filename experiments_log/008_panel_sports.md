@@ -56,9 +56,6 @@ repairability" from an n=1 anecdote into a genuine predictive rule. Finance
 adds the third point.
 
 
-## Phase 4 — `[PENDING]`
-coupling, residual, comparator.
-
 ## Phase 4 — coupling mechanism REPLICATES
 uncapped π_vA +6.0 / π_evil −8.5 / ‖Δ⊥‖ 21.4 → floor_strong π_vA +16.8 /
 π_evil −13.9 / ‖Δ⊥‖ 20.8. Same as bad-medical: clamping v_A drags π_evil down
