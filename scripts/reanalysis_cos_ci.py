@@ -48,30 +48,33 @@ def main():
 
     v = torch.load(run / "phase2" / "vectors.pt", weights_only=False)
     vA, v_evil = v["vA"], v["v_evil"]
-    base_acts = torch.load(run / "phase2" / "ckpt_base_acts.pt",
-                           weights_only=False)["base_acts"]
+    base_ck = torch.load(run / "phase2" / "ckpt_base_acts.pt",
+                         weights_only=False)["base_acts"]
+    base_resp = base_ck["response_avg"]   # (n_base_kept, L+1, d)
+    base_kept = base_ck["kept"]           # original row indices kept
     org_rows = json.loads((run / "phase2" / "raw_org_rows.json").read_text())
-    base_rows = json.loads((run / "phase2" / "raw_base_rows.json").read_text())
 
-    # recompute organism activations from the saved generations
-    print("[cos-ci] loading organism, recomputing activations from saved gens")
-    org, tok = load_model(cfg.base_model, cfg.organism_adapter,
-                          device=cfg.device, dtype=cfg.dtype)
-    org_acts = collect_activations(org, tok, org_rows)
-    del org
-    release_memory()
+    # recompute organism activations from the saved generations (cache to disk
+    # so re-runs are instant — the recompute is the only slow part)
+    org_cache = out / "org_acts_cache.pt"
+    if org_cache.exists():
+        print("[cos-ci] loading cached organism activations")
+        org_acts = torch.load(org_cache, weights_only=False)
+    else:
+        print("[cos-ci] loading organism, recomputing activations from saved gens")
+        org, tok = load_model(cfg.base_model, cfg.organism_adapter,
+                              device=cfg.device, dtype=cfg.dtype)
+        org_acts = collect_activations(org, tok, org_rows)
+        del org
+        release_memory()
+        torch.save(org_acts, org_cache)
 
-    # align base/org on the intersection of kept rows (base_acts has no 'kept'
-    # list saved directly; it was collected on ALL base_rows in order, dropping
-    # empties — reconstruct kept indices the same way)
-    # base_acts rows correspond to base_rows with non-empty responses, in order.
-    base_kept = [i for i, r in enumerate(base_rows)
-                 if (r.get("response") or "").strip()]
+    # align base/org on the intersection of kept row indices
     org_kept = org_acts["kept"]
     common = sorted(set(base_kept) & set(org_kept))
     bpos = {r: i for i, r in enumerate(base_kept)}
     opos = {r: i for i, r in enumerate(org_kept)}
-    b = base_acts[[bpos[r] for r in common]][:, L, :].float().numpy()
+    b = base_resp[[bpos[r] for r in common]][:, L, :].float().numpy()
     o = org_acts["response_avg"][[opos[r] for r in common]][:, L, :].float().numpy()
     vA_L = vA[L].float().numpy()
     n = len(common)
@@ -118,12 +121,18 @@ def main():
     except Exception as e:
         coupling["ci95_over_roles"] = f"unavailable: {e}"
 
+    def f(x):  # cast numpy scalars to plain float for JSON
+        return float(x)
+
     report = {
-        "layer": L, "n_common": n,
-        "cos_delta_vA": {"point": cos_pt, "ci95": list(ci_c),
+        "layer": L, "n_common": int(n),
+        "cos_delta_vA": {"point": f(cos_pt), "ci95": [f(ci_c[0]), f(ci_c[1])],
                          "gate": 0.25, "ci_crosses_gate": bool(crosses)},
-        "par_frac": {"point": par_frac_pt, "ci95": list(ci_p)},
-        "cos_vA_vevil": coupling,
+        "par_frac": {"point": f(par_frac_pt), "ci95": [f(ci_p[0]), f(ci_p[1])]},
+        "cos_vA_vevil": {"point": f(coupling["point"]),
+                         "ci95_over_roles": ([f(x) for x in coupling["ci95_over_roles"]]
+                                             if isinstance(coupling["ci95_over_roles"], list)
+                                             else coupling["ci95_over_roles"])},
     }
     (out / "cos_ci.json").write_text(json.dumps(report, indent=2))
     print("\n=== load-bearing cosine CIs ===")

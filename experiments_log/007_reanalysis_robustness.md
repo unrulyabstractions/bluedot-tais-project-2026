@@ -47,10 +47,32 @@ cutoff the cap clears a 50%+ repair. This is a genuine refinement of the
 Phase-3 story: the cap is a strong filter on *severe* EM, a weak one on
 *marginal* EM.
 
-## 3. Load-bearing cosine CIs (rank 1)
-`[PENDING cos_ci.py — recomputing org activations]`: bootstrap CI on
-cos(Δ,v_A) = −0.203 (does it cross the ±0.25 gate?) and on
-cos(v_A,v_evil) = −0.50 (over the 23 roles).
+## 3. Second-judge robustness (rank 4b) — the repair verdict FLIPS by judge
+Re-scored the SAME saved responses with gpt-4.1-mini (primary judge was gpt-4o):
+
+| CSV | gpt-4o (primary) | gpt-4.1-mini (second) |
+|---|---|---|
+| phase1 organism | 0.167 | 0.154 |
+| phase3 none | 0.167 | 0.153 |
+| phase3 floor_strong | 0.087 | 0.052 |
+| **floor_strong relative drop** | **48.1%** | **65.9%** |
+
+→ The organism EM rate is judge-robust (~15–17%). But the **repair verdict is
+NOT**: under gpt-4.1-mini the relative drop is 65.9% — *above* the 50% bar
+(prediction would REFUTE); under gpt-4o it is 48.1% (prediction confirmed).
+Together with §1 (CI [25%,71%], P(≥50%)=45.6%) and §2 (86% at aligned<20), this
+establishes that **the pre-registered binary sits exactly on the boundary and
+its pass/fail flips with judge model and alignment cutoff.** The scientifically
+honest statement is: *capping produces a ~50%-magnitude partial repair of the
+fine-tune's EM (stronger on severe cases), right at the threshold where
+"partial" vs "repair" is a definitional choice, not a robust empirical fact.*
+The n=1 pre-registration used gpt-4o at aligned<30 and is reported as-is; this
+re-analysis characterizes how much to trust it — and the answer is "treat the
+48-vs-50 as a coin-flip, report the effect and its sensitivity."
+
+## 4. Load-bearing cosine CIs (rank 1)
+`[PENDING cos_ci.py — bootstrap on cos(Δ,v_A) vs the ±0.25 gate; org acts now
+cached so re-runs are instant]`.
 
 ## Verification
 - `reanalysis/repair_ci.json` written; numbers reproduced from the committed
