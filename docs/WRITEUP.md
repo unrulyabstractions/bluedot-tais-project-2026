@@ -16,16 +16,22 @@ diagnosis predicts if Assistant-Axis activation capping repairs the misalignment
 *controller*: it separates a strongly-prompted evil persona at 1.6 IQR, yet
 capping it barely suppresses that persona (Phase 0) — projection is diagnostic,
 not mechanistic. (2) The fine-tuning shift Δ is >79% orthogonal to v_A
-(cos = −0.20); we pre-registered "capping fails to repair." (3) **Prediction
-confirmed** — floor-capping cut the fine-tune's EM by 48.1% (16.7% → 8.7%,
-coherence- and capability-free), landing *just* under the 50% repair bar. (4)
-Mechanistically this partial repair runs through the v_A/v_evil coupling
-(cos = −0.50): clamping v_A drags π_evil down while leaving Δ⊥ untouched — so
-the repair is partial by construction. (5) A v_EM-ablation comparator was
-inconclusive (weak, 14-sample v_EM). **Verdict**: prompt-induced and
-weight-induced persona shifts are geometrically and causally distinct; the
-axis is a validated monitor and a *partial* anchor, and full repair of
-weight-level EM needs a second axis class targeting the orthogonal component.
+(cos = −0.20, bootstrap CI [−0.22,−0.19]); we pre-registered "capping fails to
+repair." (3) **Prediction confirmed** — floor-capping cut EM 48.1%
+(16.7%→8.7%), *just* under the 50% bar (though this binary is judge/cutoff-
+fragile: CI [25,71]%, 66% under a second judge). (4) Mechanistically the repair
+runs *entirely* through the v_A→v_evil coupling (cos = −0.50): a causal
+mediation shows the direct v_A effect is ~0/harmful and 100% of the value is in
+the π_evil channel; Δ⊥ is untouched. (5) **Across a 3-organism panel**, the
+geometry loosely predicts repairability (predictions 2/3 correct; r=0.84,
+n=3) — a *clearly*-parallel organism repairs 83%, refuting "capping can't repair
+weight-EM," but the map is noisy near the gate. (6) A properly-estimated
+**v_EM ablation** (near-orthogonal to v_A) achieves **89.7% repair** — the
+"second axis class" works. **Verdict**: prompt- and weight-induced persona
+shifts are geometrically/causally distinct; the persona axis is a validated
+*monitor* and a weak, coupling-mediated *partial* anchor, while repair of
+weight-level EM is best achieved by ablating a well-sampled
+misalignment-direction — a different axis. Strengthening detail: §10.
 
 ## 1. Setup
 
