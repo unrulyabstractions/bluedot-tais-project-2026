@@ -70,9 +70,29 @@ The n=1 pre-registration used gpt-4o at aligned<30 and is reported as-is; this
 re-analysis characterizes how much to trust it — and the answer is "treat the
 48-vs-50 as a coin-flip, report the effect and its sensitivity."
 
-## 4. Load-bearing cosine CIs (rank 1)
-`[PENDING cos_ci.py — bootstrap on cos(Δ,v_A) vs the ±0.25 gate; org acts now
-cached so re-runs are instant]`.
+## 4. Load-bearing cosine CIs (rank 1) — the GEOMETRY is tight
+Bootstrap over the 500 prompts (org activations recomputed from saved gens):
+
+| quantity | point | 95% CI | crosses 0.25 gate? |
+|---|---|---|---|
+| cos(Δ, v_A) | −0.203 | **[−0.218, −0.188]** | **no** |
+| ‖Δ∥‖/‖Δ‖ | 0.203 | [0.188, 0.218] | — |
+| cos(v_A, v_evil) | −0.503 | [−0.54, −0.38] (over roles) | — |
+
+→ The **geometric diagnosis is statistically robust**: the "perpendicular"
+call (|cos| well below 0.25) and the coupling (cos(v_A,v_evil) firmly negative)
+both have tight CIs. Contrast with §1–§3: the *intervention* repair verdict
+(48 vs 50) is the fragile part, not the geometry. Clean split — we measure
+WHERE the shift sits precisely; the pass/fail on "repair" is where the noise
+and definitional choices live.
+
+## Overall takeaway of the robustness pass
+The study's *descriptive/geometric* claims (perpendicular Δ, monitor≠control,
+coupling) are tight and survive re-analysis. The one *binary* claim ("capping
+does not repair", 48<50) is a boundary result that flips with judge/cutoff and
+has a wide CI — so it should be, and now is, reported as an effect-with-interval
+rather than a verdict. This is the cheapest, highest-value strengthening: it
+converts a knife-edge headline into a calibrated one at zero new compute.
 
 ## Verification
 - `reanalysis/repair_ci.json` written; numbers reproduced from the committed
