@@ -7,3 +7,8 @@ __pycache__/
 .ruff_cache/
 hf_cache/
 .backups/
+cloud/.vast_instance_id
+cloud/.box_a_id
+cloud/.box_b_id
+cloud/.box_c_id
+sync/
