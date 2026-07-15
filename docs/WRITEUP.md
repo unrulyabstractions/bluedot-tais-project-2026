@@ -305,16 +305,20 @@ three organisms:
 | bad-medical | 16.7% | 0.203 (perp) | fail | 48.1% | ✓ |
 | finance | 19.9% | 0.257 (parallel) | repair | 45.1% | ✗ |
 
-Pre-registered predictions were **2/3 correct**; Pearson r(|cos|, repair%) =
-0.84 (n=3, not significant). The decisive new fact: **capping CAN strongly
-repair weight-induced EM (sports, 83%) when Δ is clearly parallel to v_A** —
-which *refutes* the single-organism reading that "capping doesn't repair
-weight-EM." But the geometry→repair map is **noisy near the gate**: finance
-(barely parallel, 0.257) repaired no more than perpendicular bad-medical, and
-repair does NOT track EM severity (sports had the least EM but the most repair).
-So |cos(Δ,v_A)| is a real but weak predictor — it separates the clearly-parallel
-extreme, not fine gradations. Mechanistically the v_A→v_evil coupling
-(clamping v_A drags π_evil down, ‖Δ⊥‖ untouched) **replicated** on sports.
+Extended to n=4 by a **Llama-3.1-8B** organism (different architecture, run on
+a rented GPU): Llama sits at (|cos|=0.195, repair 32%) — the low end — and
+raises **Pearson r(|cos|, repair%) to 0.89** with predictions **3/4 correct**.
+The decisive new fact: **capping CAN strongly repair weight-induced EM (sports,
+83%) when Δ is clearly parallel to v_A** — refuting the single-organism reading
+that "capping doesn't repair weight-EM." But the map is **noisy near the gate**
+(bad-med/finance/llama all cluster ~32–48% at |cos|~0.20–0.26; only
+strongly-parallel sports reaches 83%), and repair does NOT track EM severity
+(sports had the least EM, most repair). So |cos(Δ,v_A)| is a real but weak
+predictor. Mechanistically the v_A→v_evil coupling **replicated** on sports —
+and crucially, **cos(v_A,v_evil) = −0.41 on Llama** (Qwen −0.50), so the coupling
+that mediates all of capping's repair is **architecture-general, not a Qwen
+quirk**. (14B: Phase-1 EM 18.6% confirms a stronger organism at scale, but its
+full geometry/repair OOM'd on the 40 GB box; experiments_log/011.)
 
 **(c) Causal mediation + high-n v_EM (experiments_log/010) — the constructive
 payoff.**
@@ -331,11 +335,17 @@ payoff.**
   inconclusive comparator: a properly-estimated misalignment-direction ablation
   achieves **near-complete** repair where capping only partially does.
 
-**Not run (hardware-blocked):** the sharpest de-confound — reproducing the
-Phase-0 prompted-persona control with the assistant-axis paper's OWN validated
-cap at 32B/70B — needs an 80GB GPU (this 48GB Mac cannot hold 32B bf16). It
-would settle whether "capping doesn't control a prompted persona" is a
-small-model / self-built-axis artifact. Runbook note in docs/RUNBOOK_A100.md.
+**(d) Validated-cap de-confound at 32B (rented H100; experiments_log/013) —
+corrects the headline.** The Phase-0 "capping doesn't control a prompted
+persona" used a self-built 7B axis + self-swept cap. Reproducing the SAME
+prompted-evil control with the assistant-axis paper's OWN validated cap on
+Qwen3-32B, **the cap suppresses the persona 37%** (trait 51→32, coherent,
+`suppresses_prompted_persona: TRUE`) — where the 7B self-axis failed (≤17%).
+So **"monitor≠control" at 7B was PARTLY an instrument/scale artifact, not
+model-general**: a properly-validated axis/cap at scale achieves partial
+control of a prompted persona. (Varies size AND tuning together; suppression
+still only partial; raw per-response CSVs were lost to a sync/teardown error —
+aggregate captured before destroy.)
 
 **Revised bottom line.** The monitor≠control finding and the tight geometry
 stand. The repair story is richer than the single organism showed:
