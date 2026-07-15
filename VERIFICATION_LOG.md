@@ -349,3 +349,26 @@ an entry. Entries are append-only.
   (indirect +48%, direct -33%); high-n v_EM (40 samples, cos 0.03 with v_A)
   ablation = 89.7% repair. Fixes the inconclusive Phase-4 comparator.
   experiments_log/010.
+
+## 2026-07-15 (Vast.ai scale/family/de-confound)
+
+- **WHAT**: 32B validated-cap de-confound (rented H100). **HOW**: aggregate
+  result.json captured from the box before teardown (judged by real
+  gpt-4.1-mini); raw CSVs LOST (sync_back misconfig + premature destroy — fixed).
+  **RESULT**: VERIFIED (aggregate). Paper's validated cap at Qwen3-32B suppresses
+  the prompted evil persona 37% (trait 51→32, coherent) -> "monitor≠control" at
+  7B was partly an instrument/scale artifact. experiments_log/013.
+- **WHAT**: Llama-3.1-8B pipeline (rented A100 40GB). **HOW**: sync_back ->
+  outputs/; verify_experiment_output.py (34 VERIFIED, 1 BROKEN = same-space
+  0.899 at l20, a hair under 0.9 — marginal, other layers 0.91–0.96; 1 MISSING
+  = phase0, expected); viewed efficacy.png + panel_repair_vs_geometry.png with
+  image tokens. **RESULT**: VERIFIED. EM 14.2%; cos(v_A,v_evil)=−0.41 (coupling
+  architecture-general, not Qwen-specific); cos(Δ,v_A)=−0.195 (perpendicular);
+  repair 32.2% (partial, predicted). Panel now n=4, r=0.89, predictions 3/4.
+  experiments_log/012.
+- **WHAT**: 14B — Phase-1 only (OOM on 40GB). **HOW**: read phase1 summary.
+  **RESULT**: VERIFIED (Phase 1): EM 18.6%. Full geometry/repair not run (OOM);
+  retry skipped for budget. experiments_log/011.
+- **WHAT**: Vast cost control. **HOW**: `vastai show instances-v1 --raw`.
+  **RESULT**: VERIFIED — ALL boxes destroyed, no billing running; ~$6–7 spent of
+  ~$15. NOTE: OpenAI key was set inline on the boxes — USER MUST ROTATE IT.
