@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+#
+# vast_launch.sh — search Vast.ai for a matching GPU offer, create an instance,
+# poll until running, and record the id in cloud/.vast_instance_id.
+#
+# Adapted from work/apart/jun2026/cloud/vast_launch.sh. Costs money once it
+# creates an instance; nothing else here spends.
+#
+# Prereqs: `pip install vastai`, `vastai set api-key <KEY>`, SSH key on the account.
+#
+# Usage:
+#   bash cloud/vast_launch.sh                     # interactive confirm
+#   YES=1 GPU_NAME=RTX_4090 MAX_PRICE=0.60 bash cloud/vast_launch.sh
+
+set -euo pipefail
+
+HERE="$(cd "$(dirname "$0")" && pwd)"
+
+# ----------------------------- CONFIG -----------------------------
+# Default: one RTX 4090 (24 GB) — enough for ModernBERT fine-tuning and a ~9B
+# fp16 residual-stream model on short prompts.
+GPU_NAME="${GPU_NAME:-RTX_4090}"
+NUM_GPUS="${NUM_GPUS:-1}"
+DISK="${DISK:-60}"            # GB; permanent after creation
+MAX_PRICE="${MAX_PRICE:-0.60}"
+ORDER="${ORDER:-dph_total+}"  # cheapest first
+IMAGE="${IMAGE:-vastai/pytorch:@vastai-automatic-tag}"
+PORTAL_ENV='-p 1111:1111 -p 8080:8080 -e OPEN_BUTTON_PORT="1111" -e OPEN_BUTTON_TOKEN="1" -e JUPYTER_DIR="/" -e DATA_DIRECTORY="/workspace/"'
+# ------------------------------------------------------------------
+
+command -v vastai >/dev/null || { echo "vastai not found. Run: pip install vastai" >&2; exit 1; }
+
+QUERY="gpu_name=${GPU_NAME} num_gpus>=${NUM_GPUS} verified=true rentable=true direct_port_count>=1 disk_space>=${DISK} dph_total<=${MAX_PRICE}"
+echo ">> Searching offers: ${QUERY}"
+OFFERS_JSON="$(vastai search offers "$QUERY" -o "$ORDER" --raw)"
+OFFER_ID="$(printf '%s' "$OFFERS_JSON" | python3 -c 'import sys,json; o=json.load(sys.stdin); print(o[0]["id"] if o else "")')"
+[[ -n "$OFFER_ID" ]] || { echo "No matching offers; loosen GPU_NAME/MAX_PRICE." >&2; exit 1; }
+
+printf '%s' "$OFFERS_JSON" | python3 -c '
+import sys, json
+o = json.load(sys.stdin)[0]
+print(">> Top offer: %s | %sx %s | $%.3f/hr | reliability=%.3f | net_down=%sMbps" % (
+    o.get("id"), o.get("num_gpus"), o.get("gpu_name"),
+    o.get("dph_total", 0.0), o.get("reliability2", 0.0), o.get("inet_down")))
+'
+
+if [[ "${YES:-0}" != "1" ]]; then
+  read -r -p ">> Create this instance? [y/N] " ans
+  [[ "$ans" == "y" || "$ans" == "Y" ]] || { echo "Aborted."; exit 0; }
+fi
+
+CREATE_JSON="$(vastai create instance "$OFFER_ID" \
+  --image "$IMAGE" \
+  --env "$PORTAL_ENV" \
+  --onstart-cmd 'entrypoint.sh' \
+  --disk "$DISK" \
+  --ssh --direct \
+  --raw)"
+INSTANCE_ID="$(printf '%s' "$CREATE_JSON" | python3 -c 'import sys,json; d=json.load(sys.stdin); print(d.get("new_contract",""))')"
+[[ -n "$INSTANCE_ID" ]] || { echo ">> Create failed: $CREATE_JSON" >&2; exit 1; }
+
+# Crash-safe: record the id BEFORE polling so a failure here never orphans a
+# billing box — vast_destroy.sh can always find it.
+echo "$INSTANCE_ID" > "$HERE/.vast_instance_id"
+echo ">> Created instance ${INSTANCE_ID}; waiting for it to run..."
+
+for i in $(seq 1 80); do
+  # instances-v1 paginates (25/page); walk every page or a new instance sitting
+  # on page 2 reads as "missing" forever and the poll never sees it run.
+  STATUS="$(INSTANCE_ID="$INSTANCE_ID" python3 -c '
+import sys, json, os, subprocess
+iid = int(os.environ["INSTANCE_ID"])
+token = None; status = "missing"
+for _ in range(40):
+    cmd = ["vastai", "show", "instances-v1", "--raw"]
+    if token:
+        cmd += ["--next-token", token]
+    try:
+        d = json.loads(subprocess.run(cmd, capture_output=True, text=True).stdout)
+    except Exception:
+        break
+    rows = d if isinstance(d, list) else d.get("instances", d.get("results", []))
+    hit = next((r for r in rows if isinstance(r, dict) and r.get("id") == iid), None)
+    if hit is not None:
+        status = hit.get("actual_status") or hit.get("cur_state") or "unknown"
+        break
+    token = d.get("next_token") if isinstance(d, dict) else None
+    if not token or not rows:
+        break
+print(status)
+')"
+  echo "   [$i] status: ${STATUS}"
+  [[ "$STATUS" == "running" ]] && { echo ">> Instance is running."; break; }
+  sleep 15
+done
+
+echo ">> Next: bash cloud/sync_up.sh && bash cloud/at_vast.sh 'bash cloud/at_setup.sh'"
+echo ">> When finished: bash cloud/vast_destroy.sh --yes-i-am-really-sure"
