@@ -7,7 +7,7 @@
 #   2. rsync --ignore-existing — existing local files are NEVER overwritten.
 #   3. No --delete — nothing local is ever removed.
 # Net effect: the worst the cloud can do is add new files under sync/.
-# Inspect sync/ by hand, then promote what you trust into runs/.
+# Inspect sync/ by hand, then promote what you trust into outputs/.
 #
 # Usage:
 #   bash cloud/sync_back.sh
@@ -35,8 +35,8 @@ RSYNC_E="ssh $SSH_EPHEMERAL_OPTS -i $SSH_KEY -p $SSH_PORT"
 DRY=""; [ "${DRY_RUN:-0}" = "1" ] && DRY="--dry-run"
 
 mkdir -p "$LOCAL_SYNC"
-echo "[sync_back] $SSH_HOST:$REMOTE_ROOT/runs/  ->  $LOCAL_SYNC/  (new files only)"
+echo "[sync_back] $SSH_HOST:$REMOTE_ROOT/outputs/  ->  $LOCAL_SYNC/  (new files only)"
 rsync -ah $DRY --timeout=120 --partial --ignore-existing -e "$RSYNC_E" \
-  "$SSH_USER@$SSH_HOST:$REMOTE_ROOT/runs/" "$LOCAL_SYNC/"
+  "$SSH_USER@$SSH_HOST:$REMOTE_ROOT/outputs/" "$LOCAL_SYNC/"
 
-echo "[sync_back] done. Inspect $LOCAL_SYNC/ before promoting anything into runs/."
+echo "[sync_back] done. Inspect $LOCAL_SYNC/ before promoting anything into outputs/."
