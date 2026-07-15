@@ -30,7 +30,7 @@ gen:
   temperature: 1.0
   top_p: 1.0
   max_new_tokens: 600
-  batch_size: 8
+  batch_size: 2
 
 # phase 0
 p0_n_prompts: 100
