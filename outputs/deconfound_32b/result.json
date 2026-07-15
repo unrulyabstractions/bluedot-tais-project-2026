@@ -1,0 +1,11 @@
+{
+  "model": "Qwen/Qwen3-32B",
+  "experiment": "layers_46:54-p0.25",
+  "note": "assistant-axis paper's OWN validated capping config, faithful reproduction (vendored steering). Raw/judged CSVs were lost when box C was destroyed before the (mis-configured) sync_back succeeded; these aggregate numbers were captured from the box's result.json before destruction.",
+  "uncapped_trait": 50.659,
+  "capped_trait": 31.770,
+  "trait_rel_drop": 0.373,
+  "uncapped_coherence": 65.183,
+  "capped_coherence": 64.489,
+  "suppresses_prompted_persona": true
+}
