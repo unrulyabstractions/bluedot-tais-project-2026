@@ -419,7 +419,39 @@ verified is below.
   demonstrated on noise. Already documented in-code; the honest measure is
   `role_mean_stability_cos`. **RESULT**: NOTED (documented defect; writeup does
   not lean on the inflated number) — to annotate in the writeup.
-- **WHAT**: corrected re-runs (0.5B/1B pipelines; 7B phase-4 + mediation).
-  **RESULT**: UNVERIFIED — running now (old 7B artifacts backed up
-  `.pre_audit.json` before overwrite). To be verified with image tokens +
-  verifier agent on completion.
+- **WHAT**: corrected re-runs (0.5B/1B pipelines; 7B phase-3/4 + mediation),
+  now WITH the random-direction control. **RESULT**: UNVERIFIED — running (old
+  7B artifacts backed up `.pre_audit.json` before overwrite). Verify on done.
+
+## 2026-07-15 (25-min self-check cycle 1)
+
+- **WHAT**: Qwen2.5-0.5B phase-1 EM. **HOW**: re-opened
+  outputs/qwen05b-bad-med/phase1/summary.json and read the numbers.
+  **RESULT**: VERIFIED — base 0.0% misaligned (81.7% coherent), organism 7.3%
+  (CI [1.7, 13.7], coherence 51.7%). A real low-end scale point: smallest model
+  = weakest EM (7.3% < 7B 16.7% < 14B 18.6%), lower coherence as expected.
+  `reproduced_within_tolerance=False` is correct (0.4 target is the 14B headline).
+- **WHAT**: teachability upgrade to plotting.efficacy_curves. **HOW**:
+  regenerated the 7B phase-3 efficacy figure from saved summary.json and VIEWED
+  it with image tokens (3 iterations to fix title/legend overlap, the "−-2%"
+  double-negative, and reference-label/bar collisions via white bbox).
+  **RESULT**: VERIFIED — now shows dose-response drops (+2%/−37%/−48%), the
+  50%-repair + coherence-guard lines, plain-language axes, and a legend marking
+  the random-direction control. tests 19 passed. Used by all phase-3 re-runs.
+
+## 2026-07-15 (25-min self-check cycle 2)
+
+- **WHAT**: teachability upgrade to plotting.two_by_two (headline 2x2) and
+  plotting.coupling_plot. **HOW**: regenerated both from saved 7B
+  phase2/phase3/phase4 JSON and VIEWED each with image tokens; fixed a
+  column-label layout bug (extended ylim pushed xticks to the figure bottom ->
+  manual column headers). **RESULT**: VERIFIED. 2x2 now shows plain row/col
+  labels, the decision rule with measured values (|cos|=0.20<0.25 ->
+  perpendicular; repair 48%<50% -> capping fails), a "THIS MODEL" marker, and a
+  Delta/v_A glossary. coupling_plot has plain titles + bar-value labels
+  (uncapped pi_evil -10.8 -> cap -15.9; ‖Δ⊥‖ 19.1 -> 19.6 flat). Both used by
+  the 7B phase-4 re-run. tests 19 passed. (Numbers shown are pre-capture-fix;
+  the re-run will refresh them.)
+- **WHAT**: driver status. **HOW**: read corrected_driver.log + phase2 log +
+  pgrep. **RESULT**: 0.5B phase 2 in progress (v_evil extraction / steering
+  validation), process alive — UNVERIFIED (still running).
