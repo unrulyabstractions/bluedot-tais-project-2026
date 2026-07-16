@@ -991,3 +991,14 @@ verified is below.
   timeout turned into a 32-min block. The wait_for(45s)+timeout(30)+fast-fail
   fixes bound every attempt. Restarted Llama-1B with the latest code + stall
   detector (auto SIGUSR1 dump if it ever freezes >120s again).
+
+## 2026-07-16 (cycle 42) — Llama-1B cleared the hang point (bounded judge), l*=8
+
+- **WHAT**: Llama-1B phase-2 past steering-validation. **HOW**: read phase2 log
+  markers. **RESULT**: VERIFIED progress — resumed ckpt_vevil + ckpt_steering,
+  selected l*=8 (trait=53.3, coh=50.8), now on "base responses + activations".
+  0 stall events; CPU-time advancing. It is a FULL non-degraded 1B point (real
+  v_evil, valid steering layer) — its coupling/mechanism WILL be measurable
+  (unlike 0.5B). phase-2 summary + geometry pending (~20-30 min: base/org gen +
+  activations + judging, all with the bounded judge). Phases predict/3/4 + n=6
+  panel to follow.
