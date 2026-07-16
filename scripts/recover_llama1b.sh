@@ -5,6 +5,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 export PYTHONUNBUFFERED=1 HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+export HANG_DUMP_FILE="$PWD/outputs/llama1b_hang_stack.txt"  # kill -USR1 <pid> -> stack
 log(){ echo "[recover-l1b $(date -u +%H:%M:%S)] $*"; }
 run_phase(){ log "  llama1b phase $2"
   uv run python scripts/run_phase.py --config "$1" --phase "$2" \
