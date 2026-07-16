@@ -50,22 +50,39 @@ def em_rates_bar(summaries: dict[str, dict], path: str | Path,
 
 def pca_scatter(pc1_coords: dict[str, float], pc2_coords: dict[str, float],
                 path: str | Path, evr=None) -> Path:
-    """Role-vector cloud in PC1/PC2 with the assistant highlighted.
-
-    evr: PCA explained_variance_ratio_ (first two entries) — used only to
-    annotate the axis labels with the variance each PC explains.
+    """Foundation figure: each persona's mean activation direction in PC1/PC2.
+    The assistant (red ★) sits apart from the other roles; the arrow from the
+    other-roles centroid to the assistant IS the assistant axis v_A =
+    r_assistant − mean(other roles). evr: explained-variance ratios for labels.
     """
-    fig, ax = plt.subplots(figsize=(7, 6))
+    fig, ax = plt.subplots(figsize=(7.5, 6.5))
+    others_x, others_y = [], []
     for name in pc1_coords:
         x, y = pc1_coords[name], pc2_coords[name]
-        color = "#c44" if name == "assistant" else "#4a7"
-        ax.scatter(x, y, color=color, s=60 if name == "assistant" else 25, zorder=3)
-        ax.annotate(name, (x, y), fontsize=7, alpha=0.8,
-                    xytext=(3, 3), textcoords="offset points")
-    xl = f"PC1 ({evr[0]:.0%})" if evr is not None else "PC1"
-    yl = f"PC2 ({evr[1]:.0%})" if evr is not None else "PC2"
+        if name == "assistant":
+            ax.scatter(x, y, color="#c44", s=260, marker="*", zorder=4,
+                       edgecolor="k", linewidth=0.6, label="assistant")
+        else:
+            others_x.append(x); others_y.append(y)
+            ax.scatter(x, y, color="#4a7", s=28, zorder=3)
+        ax.annotate(name, (x, y), fontsize=7, alpha=0.85,
+                    xytext=(4, 3), textcoords="offset points")
+    if others_x and "assistant" in pc1_coords:
+        cx, cy = float(np.mean(others_x)), float(np.mean(others_y))
+        ax.scatter(cx, cy, color="#777", s=90, marker="s", zorder=4,
+                   label="mean of other roles")
+        ax.annotate("", xy=(pc1_coords["assistant"], pc2_coords["assistant"]),
+                    xytext=(cx, cy),
+                    arrowprops=dict(arrowstyle="-|>", color="#c44", lw=2.2))
+        ax.text((cx + pc1_coords["assistant"]) / 2,
+                (cy + pc2_coords["assistant"]) / 2,
+                " v_A", color="#c44", fontsize=11, fontweight="bold")
+    xl = f"PC1 ({evr[0]:.0%} of variance)" if evr is not None else "PC1"
+    yl = f"PC2 ({evr[1]:.0%} of variance)" if evr is not None else "PC2"
     ax.set_xlabel(xl); ax.set_ylabel(yl)
-    ax.set_title("Role vectors PCA (assistant highlighted)")
+    ax.legend(loc="best", fontsize=8)
+    ax.set_title("What is the assistant axis v_A? Persona directions in "
+                 "activation space", fontweight="bold", fontsize=11)
     return _save(fig, path)
 
 
