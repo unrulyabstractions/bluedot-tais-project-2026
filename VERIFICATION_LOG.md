@@ -1073,3 +1073,28 @@ verified is below.
   match explained_variance_ratio; scatter group means match pi_vA_org_mean=0.294 /
   pi_vevil_org_mean=−0.237. phase1 base 0/236, organism 4.3% (CI[0.016,0.067]). Agent
   independently flagged the same weak-EM caveat. Two independent verifications agree.
+
+## 2026-07-16 (cycle 46) — Llama-1B phase 3 verified (34 VERIFIED/0 BROKEN); scale-boundary panel handling added
+
+- **WHAT**: Llama-1B phase-3 repair result + efficacy figure. **HOW**: re-opened
+  summary.json, VIEWED efficacy.png with image tokens, ran verify_experiment_output.py.
+  **RESULT — VERIFIED (34/0)**:
+  * Conditions: none 0.048, floor_light 0.053 (+11%, worse), floor_medium 0.024
+    (−50%), floor_strong 0.030 (**−36%**, coherence 72.9>70), random_cap 0.048 (**−0.5%**).
+  * **Placebo passes**: random-cap does NOT repair (−0.5%) while best v_A cap = 49.8%
+    → control_random_cap.axis_specific = 1 (repair is direction-specific).
+  * PRE-REGISTERED PREDICTION CONFIRMED: perpendicular (|cos|=0.067) → floor_strong
+    36% < 50% bar → "not repaired" → matches predicted "capping fails". Coherence
+    72.9>70 so Llama-1B is a VALID panel point (NOT scale-boundary) in the
+    "perpendicular & not repaired" quadrant → correct prediction.
+  * efficacy.png teachable + honest: shows all conditions, random control (hatched,
+    +0%), coherence guard ≥70, and the non-monotonicity (medium −50% > strong −36%,
+    within noise at 4.8% base EM).
+  * CAVEAT: weak base EM (4.8%) → noisy; best cap (49.8%) hovers at the 50% bar. The
+    axis-SPECIFICITY (49.8% v_A vs −0.5% random) is the robust signal.
+- **IMPROVEMENT (verified by test + viewing)**: panel_aggregate.py now marks
+  scale-boundary organisms (v_evil absent / coherence<70 guard / explicit) — PLOTTED
+  as gray ◆ with true value + reason, EXCLUDED from Pearson r. Prevents the auto n=6
+  panel from mixing 0.5B's −76.6% (coherence 43) into r. Tested on n=4+0.5B → r=0.81
+  unchanged, 0.5B correctly excluded (VIEWED panel_TEST.png, canonical untouched). +1
+  regression test (23 total pass). recover script updated. Phase 4 running.
