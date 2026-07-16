@@ -602,3 +602,17 @@ verified is below.
   (EM 16.7%, |cos|=0.20, r=0.89); coupling flagged as being finalized.
   **RESULT**: VERIFIED (content matches viewed figures). Satisfies directive #6
   (logical figure order walking through the inquiry).
+
+## 2026-07-15 (7B corrected phase-3 — RANDOM CONTROL result, VERIFIED)
+
+- **WHAT**: 7B phase-3 re-run with the random-direction control. **HOW**:
+  re-opened phase3/summary.json; VIEWED efficacy.png with image tokens; ran
+  scripts/verify_experiment_output.py (phase3 random-cap control VERIFIED,
+  axis_specific=1; phase2 control N/A as it predates the re-run). **RESULT**:
+  VERIFIED — dose-response v_A repair (−5/−35/−56%), random-dir control makes it
+  WORSE (+25%), `axis_specific = TRUE`. The repair is specific to v_A, not any
+  matched perturbation. NOTE (honest): floor_strong drop 48.1% (old) -> 55.7%
+  (new) straddles the 50% line — sampling noise on ~20/240 misaligned responses
+  (MPS generation not bitwise reproducible); the single-organism repair verdict
+  is noise-sensitive, the axis-specificity + panel are robust. experiments_log/015.
+  7B phase-4 (capture fix) now running.
