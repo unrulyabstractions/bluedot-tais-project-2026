@@ -1323,3 +1323,19 @@ verified is below.
   * verify_experiment_output: all 6 runs 0 BROKEN after regen.
   * Minor known limitation: 7B pca_roles professional-role labels overlap (tight
     cluster) — data property, core message clear; not a regression.
+
+## 2026-07-16 (cycle 57) — Attempted pca_roles label-declutter → reverted (buggy); noted as minor limitation
+
+- **WHAT**: tried to fix the 7B pca_roles professional-role label overlap (a minor
+  teachability nit on a headline figure). **HOW**: implemented a dependency-free
+  greedy vertical label de-collision (_declutter_labels) + leader lines; regenerated
+  + VIEWED at 3 thresholds (0.13/0.16/0.24·xr). **RESULT**: none robust — debugged on
+  the real coords and found the greedy collapses ~6 cluster labels onto ONE y-level
+  (they cascade off lawyer/therapist but fail to bump off each other), and wide
+  thresholds couple distinct clusters (fling mid-plot labels up). Robust label
+  placement is a genuinely hard problem; not worth hand-rolling for a cosmetic nit.
+  **REVERTED** all changes (helper + pca_scatter + test) → plotting.py/tests back to
+  committed state (git diff empty), 26 tests pass, 7B pca_roles regenerated to the
+  clean teachable original. Per item 8: tried a genuine improvement, it didn't pan
+  out cleanly, reverted rather than ship buggy-clever code. The label overlap stays a
+  documented minor limitation (core message — assistant among helpful roles — is clear).
