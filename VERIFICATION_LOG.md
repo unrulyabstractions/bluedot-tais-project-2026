@@ -731,3 +731,15 @@ verified is below.
   r/n need updating; deferred to a single finalization pass after phase-4 +
   mediation + n=6 panel (avoids churning numbers still in flux). 7B phase 4 in
   residual analysis (~1 hr in) — UNVERIFIED.
+
+## 2026-07-15 (25-min self-check cycle 22)
+
+- **WHAT**: made ALL panel organisms' figures teachable (they predated the
+  plotting improvements — generated on Vast). **HOW**: wrote reusable
+  scripts/regen_figures.py (rebuilds every figure from saved
+  summaries/vectors.pt with current plotting, no model/OpenAI); ran it on
+  sports/finance/llama8b (9 figures each); VIEWED sports headline_2x2.png.
+  **RESULT**: VERIFIED — sports 2x2 now teachable, lands TOP-LEFT ("geometry is
+  predictive"): parallel |cos|=0.31>=0.25 x capping repairs 83%>=50%. All
+  organisms' figures now consistent + teachable. Script committed (8ae1da3).
+- **WHAT**: mediation still judging (1:30 in, paced OpenAI). UNVERIFIED (running).
