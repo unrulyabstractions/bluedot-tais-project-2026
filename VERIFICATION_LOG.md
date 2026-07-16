@@ -875,3 +875,15 @@ verified is below.
   fix + phase-4 guards all hold end-to-end. Recovery waiters were killed (system
   cleanup) but the recover_tiny.sh driver survived and continued (0.5B fully done;
   Llama-1B phase 1 running offline). Waiter re-armed.
+
+## 2026-07-16 (25-min self-check cycle 32)
+
+- **WHAT**: pre-verify the panel handles 0.5B's NEGATIVE repair (-77%) before
+  the recovery auto-builds n=6. **HOW**: ran panel_aggregate with the 4 done +
+  0.5B (n=5); VIEWED the figure. **RESULT**: VERIFIED — renders correctly, y-axis
+  auto-scales to -0.8, 0.5B lands bottom-left GREEN (perpendicular |cos|=0.08 &
+  not-repaired = correctly predicted). Adding 0.5B STRENGTHENS the correlation
+  (Pearson r 0.81 -> 0.93, n=5) — the most-perpendicular model has the least
+  repair, reinforcing geometry->repair. Minor: corner-point labels lightly
+  overlap quadrant annotations. Llama-1B phase 1 still generating (offline) —
+  UNVERIFIED; n=6 panel pending recovery.
