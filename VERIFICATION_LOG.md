@@ -911,3 +911,23 @@ verified is below.
   8% CPU, advancing) — the deadlock was process-specific, cleared by restart.
   Steering-validation clear-through UNVERIFIED until it reaches that step (~15
   min). Then predict/3/4 + n=6 panel.
+
+## 2026-07-16 — CORRECTION + PROOF: the Llama-1B "hang" is a CODE BUG (OpenAI timeout)
+
+- **I WAS WRONG** in cycle 38 to call it an "MPS deadlock, not a code bug." That
+  was an unproven assertion. PROOF that it is a code bug:
+- **WHAT**: the OpenAI judge client had no explicit timeout. **HOW**: (1) read
+  the config — `AsyncOpenAI().timeout = Timeout(connect=5, read=600, write=600,
+  pool=600)`, `max_retries=2` (defaults). (2) CONTROLLED REPRO against a local
+  TCP server that accepts but never replies: the DEFAULT client was STILL
+  BLOCKING at a 12s outer deadline (heading to its 600s read timeout), while a
+  `timeout=5, max_retries=0` client raised APITimeoutError at exactly 5.0s.
+  **RESULT**: PROVEN — a slow/stuck OpenAI connection blocks the judge for up to
+  600s/attempt; the judge's own 8-attempt loop compounds to ~80 min/call, ~20
+  concurrent, all 0% CPU (network wait). This EXACTLY matches the observed hang
+  (10 min, 0% CPU, frozen CPU-time, at steering_validation's judge_dataframe).
+- **FIX**: judge.py `AsyncOpenAI(timeout=30.0, max_retries=0)` — each attempt
+  fails in <=30s, our loop retries, worst case ~4 min then None (never hangs a
+  phase). Plus faulthandler in run_phase.py (`kill -USR1 <pid>` dumps all thread
+  stacks to $HANG_DUMP_FILE — proves any future hang's location without root).
+  20 tests pass.

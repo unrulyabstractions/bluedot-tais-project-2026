@@ -61,7 +61,11 @@ class OpenAiJudge:
 
         self.model = model
         self.prompt_template = prompt_template
-        self.client = AsyncOpenAI()
+        # Explicit timeout: the default is 600s, so ONE hung/slow connection
+        # blocks for 10 min — and the client's default max_retries=2 compounds
+        # with our own 8-attempt loop below (up to ~24x600s). Cap each attempt
+        # at 30s and let OUR loop handle retries.
+        self.client = AsyncOpenAI(timeout=30.0, max_retries=0)
         self.bucket = bucket
         self.failures = 0  # calls that exhausted retries (scored None)
 

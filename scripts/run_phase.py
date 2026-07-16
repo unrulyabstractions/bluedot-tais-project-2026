@@ -16,12 +16,26 @@ run after phase 2 and before phase 3 (spec Section 3).
 """
 
 import argparse
+import faulthandler
 import json
+import os
+import signal
 import subprocess
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+# Hang diagnostics: `kill -USR1 <pid>` dumps ALL thread stacks to
+# $HANG_DUMP_FILE, proving exactly where a hang is blocked (OpenAI network wait
+# vs a torch/MPS op vs a lock). In-process — no root, unlike py-spy on macOS.
+faulthandler.enable()
+_HANG_FH = None
+try:
+    _HANG_FH = open(os.environ.get("HANG_DUMP_FILE", "/tmp/persona_em_hang.txt"), "w")
+    faulthandler.register(signal.SIGUSR1, file=_HANG_FH, all_threads=True, chain=False)
+except (AttributeError, ValueError, OSError):
+    pass
 
 from persona_em.config import Config
 from persona_em import pipeline
