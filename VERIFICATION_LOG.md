@@ -931,3 +931,16 @@ verified is below.
   phase). Plus faulthandler in run_phase.py (`kill -USR1 <pid>` dumps all thread
   stacks to $HANG_DUMP_FILE — proves any future hang's location without root).
   20 tests pass.
+
+## 2026-07-16 (25-min self-check cycle 39) — Llama-1B restarted with fix + proof-capture armed
+
+- **WHAT**: verify the timeout-fixed Llama-1B restart is healthy + arm hang
+  proof-capture. **HOW**: checked driver (2:42 old, ONE phase-2 line = no restart
+  loop), phase-2 process advancing (role vectors, CPU-time +1.35s/10s, 11% CPU),
+  faulthandler file present+empty (armed, not fired). Launched
+  scripts/stall_detector.sh (nohup): if phase-2 CPU-time freezes >120s it sends
+  SIGUSR1 -> faulthandler dumps the stack to outputs/llama1b_hang_stack.txt =
+  definitive proof of any future hang's location. **RESULT**: restart healthy,
+  progressing toward steering-validation (the fix's real test, ~15 min out) —
+  UNVERIFIED until it clears that step. Hang-audit workflow (judge/async/generate
+  deadlock check) running in background.
