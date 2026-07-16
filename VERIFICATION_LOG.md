@@ -944,3 +944,31 @@ verified is below.
   progressing toward steering-validation (the fix's real test, ~15 min out) —
   UNVERIFIED until it clears that step. Hang-audit workflow (judge/async/generate
   deadlock check) running in background.
+## 2026-07-16 judge.py hang/deadlock claim verification
+- WHAT: Claimed unbounded hang/deadlock in OpenAiJudge.judge (judge.py:118-134) amplified at judge_dataframe gather:207 / asyncio.run:217.
+- HOW: (1) grep whole src/ for wait_for/asyncio.timeout/deadline -> only one asyncio.run, NO global deadline. (2) Ran bounded repro scratchpad/verify_hang_v2.py under .venv (openai 2.45, pandas 3.0.3): virtual-clock accumulation of asyncio.sleep durations + a real-clock run guarded by asyncio.wait_for(8s), plus judge_dataframe scaling at N=5,10.
+- RESULT: Backoff sums match claim exactly (rate path 7 sleeps 10/20/30/40/50/60/70 = 282.4s; timeout path 1/2/4/8/16/32/64 = 129.6s; +8x30s client timeout => ~370s; theoretical 520s). NO global/per-call deadline confirmed. BUT every judge() call TERMINATES returning None after exactly 8 attempts (bounded); each attempt guarded by client timeout=30/max_retries=0; not a deadlock (TokenBucket lock always released, bucket resets 60s). Multi-hour block only under SUSTAINED TOTAL API failure. Verdict: claim's mechanics ACCURATE but phenomenon is BOUNDED/GUARDED/TERMINATING, not an unbounded hang or deadlock. Classified NOT. => VERIFIED (analysis).
+
+## 2026-07-16 (hang-audit workflow — findings + fixes, VERIFIED)
+
+- **WHAT**: adversarial multi-agent audit (3 areas x auditor+verifier, 7 agents)
+  of judge/async/generation for OTHER hangs beyond the proven OpenAI-timeout bug.
+  **HOW**: read the workflow journal.jsonl directly (the summary mangled the
+  return values). **RESULT**:
+  - Generation/hooks/steering: CLEAN — max_new_tokens always enforced, no
+    infinite loop or MPS deadlock path (verified end-to-end).
+  - TokenBucket: the min() cap and acquire() are bounded THROTTLES / latent
+    unfairness, NOT unbounded hangs (3 verifier agents independently confirmed
+    "not a genuine deadlock" via bounded repros).
+  - TWO real robustness issues fixed: (1) CONFIRMED — non-retryable errors
+    (401/404/400) were retried the full 8 attempts (~127s/call wasted) -> now
+    fast-fail to None (regression test test_judge_fast_fails_non_retryable, 21
+    pass); (2) PLAUSIBLE unbounded hang — httpx read=30s is per-chunk so a
+    dribbling server resets it forever -> each attempt now wrapped in
+    asyncio.wait_for(45s) hard deadline. Committed 7225c78.
+  - Net: the primary hang (OpenAI 600s default timeout) is PROVEN+fixed; the
+    remaining concurrency surface is bounded + now hardened. No other unbounded
+    hang found.
+- **WHAT**: Llama-1B restart health. **HOW**: stall_detector.log (0 STALL
+  events), phase-2 advancing. **RESULT**: no hang; still early phase 2 (role
+  vectors); steering-validation clear-through UNVERIFIED (pending).
