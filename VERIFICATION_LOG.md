@@ -640,3 +640,19 @@ verified is below.
   Deferred reanalysis_cos_ci (would load a 2nd 7B model, contend with phase 4 on
   MPS) — will run after phase 4. 7B phase 4 still generating uncapped (~20 min
   in) — UNVERIFIED.
+
+## 2026-07-15 (25-min self-check cycle 15)
+
+- **WHAT**: per-organism repair CIs + panel error bars (honest noise picture).
+  **HOW**: ran reanalysis_repair_ci.py on sports/finance/llama8b (pure
+  computation, no model); enhanced panel_aggregate.py to read each
+  repair_ci.json and draw 95% CI whiskers; regenerated and VIEWED. **RESULT**:
+  VERIFIED — CIs are wide (sports [27,100], finance [12,74], bad-med [46,76],
+  llama8b [-10,92]) and cross the 50% line for most points, so per-organism
+  correct/miss verdicts are noise-limited; the trend (r=0.81 with corrected 7B,
+  was 0.89) is suggestive at n=4, not a clean classifier. Corrected 7B bad-med
+  (56%) flips it to a "miss" and drops r to 0.81 — itself a noise effect. Panel
+  regenerated to canonical path. (§10 writeup number to update: r 0.89->0.81,
+  3/4->2/4, once tiny models add n=6.)
+- **WHAT**: 7B phase-4 (capture fix) — on 2nd condition (floor_strong gen);
+  UNVERIFIED (running).
