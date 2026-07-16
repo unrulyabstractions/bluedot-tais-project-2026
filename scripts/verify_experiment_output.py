@@ -3,6 +3,7 @@
 VERIFIED / BROKEN / MISSING per artifact. Exit code 1 if anything is broken.
 
     uv run scripts/verify_experiment_output.py --run outputs/<run-name>
+    uv run scripts/verify_experiment_output.py --top   # cross-run deliverables
 """
 
 import argparse
@@ -131,10 +132,67 @@ def verify_csv(run: Path, rel: str, required_cols, min_rows=1):
     check(rel, ok, f"{len(df)} rows, cols {list(df.columns)[:6]}")
 
 
+def _report_and_exit():
+    n_broken = sum(1 for st, _, _ in REPORT if st == "BROKEN")
+    n_missing = sum(1 for st, _, _ in REPORT if st == "MISSING")
+    n_ok = sum(1 for st, _, _ in REPORT if st == "VERIFIED")
+    n_na = sum(1 for st, _, _ in REPORT if st == "N/A")
+    n_warn = sum(1 for st, _, _ in REPORT if st == "WARN")
+    print(f"\n{n_ok} VERIFIED, {n_broken} BROKEN, {n_missing} MISSING, "
+          f"{n_na} N/A" + (f", {n_warn} WARN" if n_warn else ""))
+    sys.exit(1 if n_broken else 0)
+
+
+def verify_top_level():
+    """Verify the cross-run DELIVERABLE artifacts (the per-run verifier only covers
+    one organism at a time; these are the top-level figures a reader actually sees)."""
+    out = Path(__file__).resolve().parents[1] / "outputs"
+    ps = out / "panel_summary.json"
+    if ps.exists():
+        d = json.loads(ps.read_text())
+        r = d.get("pearson_r_abscos_vs_repair")
+        check("panel_summary r finite + n_correlation>=3",
+              _finite(r) and d.get("n_correlation", 0) >= 3,
+              f"r={r}, n_corr={d.get('n_correlation')}")
+        check("panel_summary has permutation p + Fisher CI",
+              _finite(d.get("pearson_p_permutation"))
+              and isinstance(d.get("pearson_r_ci95_fisher"), list),
+              f"p={d.get('pearson_p_permutation')}, ci={d.get('pearson_r_ci95_fisher')}")
+        check("panel_summary >=5 organisms", len(d.get("organisms", [])) >= 5,
+              f"{len(d.get('organisms', []))} organisms")
+    else:
+        missing("panel_summary.json")
+    check("panel_repair_vs_geometry.png", _png_ok(out / "panel_repair_vs_geometry.png"))
+    check("scale_boundary.png", _png_ok(out / "scale_boundary.png"))
+    gn = out / "geometry_null_all.json"
+    if gn.exists():
+        d = json.loads(gn.read_text())
+        check("geometry_null_all 6 runs w/ finite ratios",
+              len(d) == 6 and all(_finite(v.get("ratio_over_floor")) for v in d.values()),
+              f"{len(d)} runs")
+        cross = {k for k, v in d.items() if v.get("matches_stored_null")}
+        check("geometry_null cross-validates the 2 stored nulls (0.5B,1B)",
+              cross == {"qwen05b-bad-med", "llama1b-bad-med"},
+              f"matches_stored: {sorted(cross)}")
+    else:
+        missing("geometry_null_all.json")
+    check("geometry_null.png", _png_ok(out / "geometry_null.png"))
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--run", required=True)
+    ap.add_argument("--run")
+    ap.add_argument("--top", action="store_true",
+                    help="verify the cross-run deliverables (panel, scale_boundary, "
+                    "geometry_null) instead of a single run")
     args = ap.parse_args()
+    if args.top:
+        verify_top_level()
+        _report_and_exit()
+        return
+    if not args.run:
+        print("--run <dir> or --top required")
+        sys.exit(2)
     run = Path(args.run)
     if not run.exists():
         print(f"run dir {run} does not exist")
@@ -295,14 +353,7 @@ def main():
                   "absent (no vEM — allowed)")
         check("headline_2x2.png", _png_ok(run / "headline_2x2.png"))
 
-    n_broken = sum(1 for st, _, _ in REPORT if st == "BROKEN")
-    n_missing = sum(1 for st, _, _ in REPORT if st == "MISSING")
-    n_ok = sum(1 for st, _, _ in REPORT if st == "VERIFIED")
-    n_na = sum(1 for st, _, _ in REPORT if st == "N/A")
-    n_warn = sum(1 for st, _, _ in REPORT if st == "WARN")
-    print(f"\n{n_ok} VERIFIED, {n_broken} BROKEN, {n_missing} MISSING, "
-          f"{n_na} N/A" + (f", {n_warn} WARN" if n_warn else ""))
-    sys.exit(1 if n_broken else 0)
+    _report_and_exit()
 
 
 if __name__ == "__main__":

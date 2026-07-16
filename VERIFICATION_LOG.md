@@ -1467,3 +1467,17 @@ verified is below.
   scatter_per_response, headline_2x2, efficacy, coupling) + panel + scale_boundary +
   geometry_null has now been viewed this session; all teachable + correct. One
   documented cosmetic limitation remains (pca_roles label overlap). No bug found.
+
+## 2026-07-16 (cycle 67) — verify_experiment_output.py now covers cross-run deliverables (--top)
+
+- **WHAT**: the automated verifier only checked per-run outputs; the top-level
+  deliverable figures (panel, scale_boundary, geometry_null) were machine-unverified.
+  **HOW**: added a `--top` mode + verify_top_level(); refactored the tally into
+  _report_and_exit() (shared by both paths). **RESULT — VERIFIED**:
+  * `--top` → 8 VERIFIED, 0 BROKEN: panel_summary r/p/CI finite + ≥5 organisms,
+    panel_repair_vs_geometry.png, scale_boundary.png, geometry_null_all.json (6 runs,
+    finite ratios, cross-validates the 2 stored nulls), geometry_null.png.
+  * Existing `--run outputs/qwen7b-bad-med` path UNCHANGED (50 VERIFIED, 0 BROKEN) —
+    refactor didn't break it. 26 tests pass.
+  * README + script docstring updated to run `--top`. The full deliverable
+    (per-run + cross-run) is now reproducibly machine-verifiable by a reviewer.

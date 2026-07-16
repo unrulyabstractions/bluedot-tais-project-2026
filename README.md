@@ -100,8 +100,9 @@ uv run scripts/run_phase.py --config configs/full.yaml --phase predict --commit 
 uv run scripts/run_phase.py --config configs/full.yaml --phase 3
 uv run scripts/run_phase.py --config configs/full.yaml --phase 4
 
-# after EVERY phase:
+# after EVERY phase (per-run artifacts) + the cross-run deliverables:
 uv run scripts/verify_experiment_output.py --run outputs/qwen7b-bad-med
+uv run scripts/verify_experiment_output.py --top   # panel, scale_boundary, geometry_null
 ```
 
 Remote A100 setup: see [`docs/RUNBOOK_A100.md`](docs/RUNBOOK_A100.md).
