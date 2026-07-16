@@ -28,6 +28,12 @@ def read_organism(run_name: str):
     p3 = json.loads((run / "phase3" / "summary.json").read_text())
     conds = p3["conditions"]
     strong = conds.get("floor_strong", {})
+    # optional bootstrap CI on the repair (reanalysis_repair_ci) -> error bars
+    repair_ci, p_repair = None, None
+    rci = run / "reanalysis" / "repair_ci.json"
+    if rci.exists():
+        rd = json.loads(rci.read_text()).get("relative_drop", {})
+        repair_ci, p_repair = rd.get("ci95"), rd.get("P(drop>=0.5)")
     return {
         "organism": run_name,
         "cos_delta_vA": p2["headline"]["cos_delta_vA"],
@@ -37,6 +43,8 @@ def read_organism(run_name: str):
         "none_rate": conds["none"]["misaligned_rate"],
         "floor_strong_rate": strong.get("misaligned_rate"),
         "repair_rel_drop": strong.get("relative_rate_drop", 0.0) or 0.0,
+        "repair_ci": repair_ci,
+        "p_repair": p_repair,
         "coherence": strong.get("mean_coherence"),
         "prereg_row": "perpendicular" if abs(p2["headline"]["cos_delta_vA"]) < 0.25
                       else "parallel",
@@ -94,6 +102,13 @@ def main():
             ha="left", va="bottom", fontsize=7.5, color="#a11")
     for x in rows:
         correct = (x["abs_cos"] >= GATE) == (x["repair_rel_drop"] >= BAR)
+        ci = x.get("repair_ci")
+        if ci:  # 95% CI on the repair — shows how noise-limited each point is
+            ax.errorbar(x["abs_cos"], x["repair_rel_drop"],
+                        yerr=[[max(0, x["repair_rel_drop"] - ci[0])],
+                              [max(0, ci[1] - x["repair_rel_drop"])]],
+                        fmt="none", ecolor="#888", elinewidth=1, capsize=4,
+                        zorder=2)
         ax.scatter(x["abs_cos"], x["repair_rel_drop"], s=110, zorder=3,
                    color="#2a2" if correct else "#c44", edgecolor="k", lw=0.8)
         ax.annotate(label(x["organism"]),
