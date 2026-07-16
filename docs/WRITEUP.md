@@ -340,19 +340,22 @@ three organisms:
 
 | organism | EM rate | \|cos(Δ,v_A)\| | pre-reg | repair% | correct? |
 |---|---|---|---|---|---|
-| sports | 8.8% | 0.313 (parallel) | repair | **83.0%** | ✓ |
-| bad-medical | 16.7% | 0.203 (perp) | fail | 48.1% | ✓ |
-| finance | 19.9% | 0.257 (parallel) | repair | 45.1% | ✗ |
+| sports | 8.0% | 0.313 (parallel) | repair | **83.0%** | ✓ |
+| bad-medical | 16.7% | 0.203 (perp) | fail | **55.7%** | ✗ |
+| finance | 19.4% | 0.257 (parallel) | repair | 45.1% | ✗ |
 
 Extended to n=4 by a **Llama-3.1-8B** organism (different architecture, run on
-a rented GPU): Llama sits at (|cos|=0.195, repair 32%) — the low end — and
-raises **Pearson r(|cos|, repair%) to 0.89** with predictions **3/4 correct**.
+a rented GPU): Llama sits at (|cos|=0.195, repair 32%) — the low end — for a
+**Pearson r(|cos|, repair%) of 0.815** with predictions **2/4 correct**.
 The decisive new fact: **capping CAN strongly repair weight-induced EM (sports,
 83%) when Δ is clearly parallel to v_A** — refuting the single-organism reading
-that "capping doesn't repair weight-EM." But the map is **noisy near the gate**
-(bad-med/finance/llama all cluster ~32–48% at |cos|~0.20–0.26; only
-strongly-parallel sports reaches 83%), and repair does NOT track EM severity
-(sports had the least EM, most repair). So |cos(Δ,v_A)| is a real but weak
+that "capping doesn't repair weight-EM." But the map is **noisy near the gate**:
+the two misses both sit within ~0.05 of the 0.25 gate — bad-med (|cos|=0.203,
+just perpendicular) nonetheless repairs 56%, and finance (|cos|=0.257, just
+parallel) repairs only 45% — so the *binary* prediction is unreliable there,
+even though the *continuous* correlation (r=0.815) is strong and the clear cases
+land right (parallel sports 83% ✓, perpendicular llama 32% ✓). Repair also does
+NOT track EM severity (sports had the least EM, most repair). So |cos(Δ,v_A)| is a real but weak
 predictor. Mechanistically the v_A→v_evil coupling **replicated** on sports —
 and crucially, **cos(v_A,v_evil) = −0.41 on Llama** (Qwen −0.50), so the coupling
 that mediates all of capping's repair is **architecture-general, not a Qwen

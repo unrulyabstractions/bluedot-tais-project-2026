@@ -1098,3 +1098,21 @@ verified is below.
   panel from mixing 0.5B's −76.6% (coherence 43) into r. Tested on n=4+0.5B → r=0.81
   unchanged, 0.5B correctly excluded (VIEWED panel_TEST.png, canonical untouched). +1
   regression test (23 total pass). recover script updated. Phase 4 running.
+
+## 2026-07-16 (cycle 47) — FIXED stale/overstated panel numbers in WRITEUP.md
+
+- **WHAT**: docs/WRITEUP.md §(b) panel table + prose. **HOW**: compared against
+  SOURCE (qwen7b-*/phase3/summary.json read directly, not the panel_summary proxy).
+  **RESULT — corrected stale numbers that OVERSTATED the result**:
+  * bad-medical repair 48.1% → **55.7%** (source, coh 86); this crosses the 50% bar,
+    so perpendicular(0.203)→repaired = MISS → "correct?" ✓→✗.
+  * sports EM 8.8% → **8.0%**; finance EM 19.9% → **19.4%** (source none-rates).
+  * Summary **r 0.89 → 0.815**, predictions **3/4 → 2/4** (verified panel_summary.json).
+  * Rewrote the "cluster ~32–48%" narrative (now false: bad-med is 56%) to the honest
+    borderline-miss framing (both misses within ~0.05 of the 0.25 gate; continuous
+    r=0.815 strong; clear cases sports 83%✓ / llama 32%✓ land right).
+  * Intro line 31 already said "r≈0.8 ... verdicts flip near the gate, suggestive not
+    a clean classifier" — accurate, left as-is.
+  * Backed up: docs/backups/WRITEUP.md.pre-cycle47-panelfix.bak (no blind overwrite).
+  * PENDING: extend to n=5 with llama1b (perpendicular 0.067 → 36% not-repaired ✓,
+    likely 3/5) once phase 4 completes + final panel regenerated.
