@@ -214,11 +214,16 @@ and MMLU-neutral) and the **axis-specificity**, not the pass/fail.
 
 ## 7. Closing the loop (Phase 4)
 
-- **Axis coupling**: clamping v_A drives mean π_evil of neutral generations from
-  −10.8 (uncapped) to −15.9 (floor_strong) — the cap reduces *evil*-projection
-  though only *assistant*-ness was clamped, via cos(v_A,v_evil) = −0.50. But
-  ‖Δ⊥‖ is unchanged (19.1 → 19.6): the orthogonal component is untouched. This
-  is the mechanism behind Phase 3's *partial* repair. Figure: `coupling.png`.
+- **Axis coupling** (capture-fix corrected): clamping v_A drives mean π_evil of
+  neutral generations from −10.8 (uncapped) to **−18.7** (floor_strong) — the cap
+  reduces *evil*-projection though only *assistant*-ness was clamped. The cap
+  raises π_vA by **+15.4** and drags π_evil by **−7.9**; the ratio −7.9/+15.4 =
+  **−0.51 ≈ cos(v_A,v_evil) = −0.50**, i.e. the evil-drag is exactly the coupling
+  coefficient. ‖Δ⊥‖ is unchanged (19.1 → 19.6): the orthogonal component is
+  untouched. This is the mechanism behind Phase 3's *partial* repair. (Earlier
+  numbers −15.9 / +9.8 under-counted the cap, because transformers ≥4.50 records
+  hidden_states *before* the cap hook; fixed — experiments_log/014.) Figure:
+  `coupling.png`.
 - **Residual analysis**: capped-but-still-misaligned responses do NOT carry a
   larger Δ⊥ (perp-norm 30.2 vs aligned 30.6; Mann-Whitney p=0.71, n.s.) — the
   residual misalignment is not concentrated in the orthogonal component.
@@ -231,19 +236,23 @@ and MMLU-neutral) and the **axis-specificity**, not the pass/fail.
 
 ## 8. Verdict: the 2×2
 
-Figure: `outputs/qwen7b-bad-med/headline_2x2.png` (title cos(Δ,v̂_A)=−0.20,
-repair Δrate=48.1%).
+Figure: `outputs/qwen7b-bad-med/headline_2x2.png`.
 
-By the **pre-registered rule** the run lands in the **bottom-right** cell:
-**Δ ⊥ v_A × capping does not *repair*** (48.1% < 50%) — "weight-level and
-prompt-level persona shifts are geometrically and causally distinct."
+**The 2×2 CELL is itself noise-sensitive here.** Both runs are perpendicular
+(|cos|=0.20 < 0.25); only the repair pass/fail flipped. The original
+pre-registered run (48.1% < 50%) lands **bottom-right** (Δ⊥v_A × capping does
+*not* repair — "clean dissociation"); the corrected re-run (55.7% ≥ 50%) lands
+**bottom-left** (Δ⊥v_A × capping *repairs* — "axis couples beyond its subspace").
+It flipped because the repair straddles 50% (§6.2), so the *cell* is a coin-flip
+for this one organism — do not over-read either side.
 
-But the honest reading is a **boundary result**, not a clean null: capping
-achieved **substantial partial repair** (48%, coherence- and capability-free)
-**via axis coupling** (the bottom-left "axis couples beyond its subspace"
-mechanism literally occurred — clamping v_A pulled π_evil down), yet
-**incompletely**, because Δ⊥ is untouched. A partial, coupling-mediated repair
-that stops where the orthogonal component begins.
+The honest, run-independent reading: capping achieves **substantial partial
+repair** (~50–56%, CI [46.5%, 75.7%], coherence- and capability-free) that is
+**axis-specific** (a random-direction cap worsens EM, §6.2) and **coupling-
+mediated** (clamping v_A pulls π_evil down by exactly cos(v_A,v_evil), §7), yet
+**incomplete**, because Δ⊥ is untouched. A partial, coupling-mediated repair that
+stops where the orthogonal component begins — whichever side of the 50% line a
+given sample happens to land on.
 
 **Contribution / recommendation (spec §6):**
 - Persona-axis **monitoring** is validated on 7B (PCA structure reproduces,
