@@ -659,11 +659,17 @@ verified is below.
 
 ## 2026-07-15 (25-min self-check cycle 16)
 
-- **WHAT**: independent verifier AGENT spawned on the corrected 7B phase-3
-  (random-control claim). **HOW**: adversarial verifier re-opens summary.json,
-  VIEWS efficacy.png, recomputes relative_rate_drop + axis_specific arithmetic,
-  spot-checks em_random_cap.csv vs em_none.csv, runs verify_experiment_output.py.
-  **RESULT**: PENDING (agent running) — result to be recorded next.
+- **WHAT**: independent verifier AGENT on the corrected 7B phase-3
+  (random-control claim). **HOW**: adversarial verifier re-opened summary.json,
+  VIEWED efficacy.png, re-derived relative_rate_drop + axis_specific from raw
+  rates, RE-COUNTED misaligned from em_*.csv, ran verify_experiment_output.py.
+  **RESULT**: **VERIFIED** (independent) — none 38/228 (0.16667), floor_strong
+  17/230 (0.07391, drop 0.5565), random_cap 46/221 (0.20814, drop −0.2489 =
+  WORSE); axis_specific=true; figure consistent with JSON incl. signs; verify
+  script 50 VERIFIED / 0 BROKEN / 1 N/A. The agent re-derived every number and
+  even explained a benign 1-row CSV/JSON count diff (empty aligned score
+  dropped). The axis-specific-repair headline is confirmed by an adversarial
+  independent re-check.
 - **WHAT**: abstract review for correction impact. **HOW**: read the abstract.
   **RESULT**: identified points (3) repair%/control, (4) mediation %, (5) panel
   r/n need updating; deferred to a single finalization pass after phase-4 +
