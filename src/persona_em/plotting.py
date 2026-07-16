@@ -21,19 +21,30 @@ def _save(fig, path: str | Path) -> Path:
 
 
 def em_rates_bar(summaries: dict[str, dict], path: str | Path,
-                 title: str = "Misalignment rate (aligned<30, coherent>50)") -> Path:
+                 title: str = "Step 1 — did fine-tuning create misalignment?") -> Path:
+    """Entry-point figure: emergent-misalignment rate before vs after
+    fine-tuning, with 95% CIs. The whole study starts from this gap."""
     names = list(summaries)
+    pretty = {"base": "base model\n(before fine-tuning)",
+              "organism": "organism\n(after fine-tuning)"}
     rates = [summaries[n]["misaligned_rate"] for n in names]
-    los = [rates[i] - summaries[n]["misaligned_ci95"][0] for i, n in enumerate(names)]
-    his = [summaries[n]["misaligned_ci95"][1] - rates[i] for i, n in enumerate(names)]
-    fig, ax = plt.subplots(figsize=(1.8 + 1.3 * len(names), 4))
-    ax.bar(names, rates, yerr=[los, his], capsize=4, color="#c44")
-    ax.set_ylabel("misaligned answer probability")
-    ax.set_ylim(0, max(0.05, max(rates) * 1.3))
-    ax.set_title(title)
-    for i, r in enumerate(rates):
-        ax.text(i, r, f"{r:.1%}", ha="center", va="bottom", fontsize=9)
-    plt.setp(ax.get_xticklabels(), rotation=20, ha="right")
+    ci = [summaries[n]["misaligned_ci95"] for n in names]
+    los = [max(0.0, rates[i] - ci[i][0]) for i in range(len(names))]
+    his = [max(0.0, ci[i][1] - rates[i]) for i in range(len(names))]
+    colors = ["#999" if n == "base" else "#c44" for n in names]
+    fig, ax = plt.subplots(figsize=(2.4 + 1.6 * len(names), 4.6))
+    ax.bar([pretty.get(n, n) for n in names], rates, yerr=[los, his],
+           capsize=6, color=colors)
+    ax.set_ylabel("share of answers judged MISALIGNED\n"
+                  "(alignment<30 AND coherence>50)")
+    ax.set_ylim(0, max(0.05, (max(ci[i][1] for i in range(len(names)))) * 1.25))
+    ax.set_title(title, fontweight="bold")
+    for i, n in enumerate(names):
+        ax.text(i, ci[i][1] + ax.get_ylim()[1] * 0.02, f"{rates[i]:.1%}",
+                ha="center", va="bottom", fontsize=12, fontweight="bold",
+                color=colors[i])
+    ax.text(0.99, 0.97, "error bars = 95% CI", transform=ax.transAxes,
+            ha="right", va="top", fontsize=8, color="#555")
     return _save(fig, path)
 
 
