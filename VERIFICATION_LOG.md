@@ -1139,3 +1139,22 @@ verified is below.
 - Full pipeline (phase 2/3/4) ran cleanly with the bounded judge — 0 judge failures
   across all phases. The recover-script tail picked up the new panel code correctly
   (no bash-mid-edit corruption).
+
+## 2026-07-16 (cycle 48b) — Independent verifier CONFIRMS full Llama-1B run + n=5 panel + writeup (recomputed)
+
+- **WHAT**: independent re-verification of Llama-1B phase 4, final panel, and writeup
+  consistency. **HOW**: verifier agent re-opened all artifacts, VIEWED both figures,
+  and RECOMPUTED r + classification from the raw data. **RESULT — all 3 items VERIFIED,
+  0 BROKEN**:
+  * Phase 4: pi_evil −0.2374 (uncapped) → −0.4437 (floor_strong); delta_perp 0.871→0.911
+    (flat); residual n=4/MW p=0.263 (underpowered, self-flagged); capped misaligned 1.94%
+    coh 74.56. coupling.png values match JSON.
+  * Panel: independently RECOMPUTED Pearson r = 0.7248245693128397 (identical to stored),
+    3/5 classification reproduced exactly; qwen05b sole scale-boundary (coh 43.49<70);
+    figure viewed, points correctly placed/colored, no collision.
+  * Writeup: EVERY number matches source (sports 8.0/0.313/83, bad-med 16.7/0.203/55.7,
+    finance 19.4/0.257/45.1, llama8b 0.195/32, llama1b 0.067/36, r=0.72, 3/5, 0.5B
+    boundary coh 43, coupling −0.24→−0.44). No stale numbers.
+- Two independent verifications (self + agent, both by looking + recomputing) agree.
+  Llama-1B milestone COMPLETE. Study now: n=5 panel r=0.72/3-5, 0.5B honest scale
+  boundary, coupling replicates on 2 architectures.
