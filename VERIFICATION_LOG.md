@@ -1301,3 +1301,25 @@ verified is below.
     + 1B, FALSE on 0.5B (degraded). The 3 older panel runs (sports, finance, llama8b)
     LACK it, so their repair isn't independently placebo-controlled — a real gap for
     the strongest case (sports 83%). Added a scope caveat to writeup §6.2.
+
+## 2026-07-16 (cycle 56) — Regenerated stale HEADLINE phase-2 figures to teachable style
+
+- **WHAT**: 0.5B + llama8b efficacy (unviewed) + all runs' phase-2 figures. **HOW**:
+  VIEWED with image tokens; checked timestamps; regenerated via regen_figures.py.
+  **RESULT**:
+  * VERIFIED 0.5B efficacy: capping WORSENS EM (+74/+46/+77%), coherence ~43–53 (below
+    70 guard throughout), random control +2% — the honest scale-boundary/collapse case,
+    matches source. llama8b efficacy: −8/−33/−32%, coherence ~88–91, legend fix
+    confirmed (no phantom control entry).
+  * **FOUND + FIXED a teachability gap**: the 7B (HEADLINE) phase-2 figures were the OLD
+    plain style (Jul 13, "Δ decomposition against v_A", NO ±0.25 gate lines) while the
+    1B figures + the FIGURE_GUIDE Step-2b description use the NEW teachable style (gate
+    marked, question-title, green coding). Regenerated ALL runs' phase-2 figures from
+    the unchanged vectors.pt (numbers identical — only presentation upgraded). VIEWED 7B
+    decomposition_vA (now shows ±0.25 gate, one green bar at layer 22 at the gate, l*=20
+    within), 7B pca_roles (assistant with helpful cluster), 0.5B decomposition_vA
+    (degraded, l*=14 fallback, early layers at gate). Old 7B figures backed up
+    (docs/backups/qwen7b-phase2-figs-pre-cycle56/).
+  * verify_experiment_output: all 6 runs 0 BROKEN after regen.
+  * Minor known limitation: 7B pca_roles professional-role labels overlap (tight
+    cluster) — data property, core message clear; not a regression.
