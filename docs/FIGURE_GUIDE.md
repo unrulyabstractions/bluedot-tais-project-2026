@@ -52,24 +52,27 @@ coupling used in Step 5.
 The 2×2 decision, committed to git *before* any intervention. Rows = is Δ
 parallel or perpendicular to v_A (gate 0.25); columns = does capping repair
 (≥50% drop). **Look for:** the "★ THIS MODEL" cell and the measured-values line.
-**Takeaway:** Δ perpendicular ⇒ the pre-registered call was "capping (partly)
-fails" — a falsifiable prediction, not hindsight.
+**Takeaway:** Δ is perpendicular, so the pre-registered call was "capping only
+partly repairs." The observed repair (~50–56%) straddles the 50% line, so which
+*bottom* cell the model lands in is noise-sensitive (Step 4) — the robust
+statement is *partial* repair, not the binary cell.
 
 ### Step 4 — does capping v_A repair the misalignment?  `phase3/efficacy.png`
 Misaligned rate (red, lower = more repair) and coherence (blue) across cap
 strengths, with % drop annotated, the 50%-repair line, and a **random-direction
-control** (hatched). **Look for:** a dose-response drop that beats the random
-control but doesn't clear 50%. **Takeaway:** capping v_A gives *partial*,
-axis-specific repair — real but incomplete, consistent with the perpendicular
-geometry.
+control** (hatched). **Look for:** a dose-response drop (−5% / −35% / −56%) that
+clearly beats the random control — which *worsens* EM (+25%). **Takeaway:**
+capping v_A gives a substantial, *axis-specific* partial repair (~50–56%, CI
+straddles 50%); a matched random direction does not repair, so the effect is
+specific to v_A, not any perturbation.
 
 ### Step 5 — through what mechanism?  `phase4/coupling.png`
 Left: the "evil" projection while v_A is capped (does capping drag it down?).
 Right: the part of Δ that is NOT along v_A (does it stay put?). **Look for:**
-capping v_A pushes the evil projection down while the off-axis part is unchanged.
-**Takeaway:** the partial repair flows through the v_A↔v_evil coupling, not
-through the perpendicular component. (Numbers being finalized after the
-capture-under-cap fix.)
+capping v_A pushes π_evil down (−10.8 → −18.7) while ‖Δ⊥‖ stays flat (19.1 →
+19.6). **Takeaway:** the partial repair flows through the v_A↔v_evil coupling —
+the evil-drag per unit v_A-raise is **−0.51, exactly cos(v_A,v_evil) = −0.50** —
+not through the perpendicular component.
 
 ### Step 6 — does the prediction generalize across organisms?  `panel_repair_vs_geometry.png`
 Each organism plotted as (|cos(Δ,v_A)|, repair%), with green/red quadrants for
