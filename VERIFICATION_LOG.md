@@ -1399,3 +1399,14 @@ verified is below.
   0.5B 1.2×/1B 1.5× = gray "near-random"); sports/finance bars clear the 0.25 gate
   (parallel). Clean render, no collisions, caption fully inside frame. Added to
   FIGURE_GUIDE as the "is the geometry real?" figure (now 11 pictures).
+
+## 2026-07-16 (cycle 62) — Geometry-null figure VERIFIED robust (not a seed artifact) + health check
+
+- **WHAT**: robustness of last cycle's geometry_null ratios. **HOW**: recomputed each
+  |cos|/floor ratio at 4 seeds (20260715,1,42,999) and k=200 vs k=2000. **RESULT —
+  VERIFIED robust**: 7B 6.2–6.9× (k=2000 6.0), llama8b 6.2–7.2× (all "real", ≥3×);
+  0.5B 1.2–1.4×, 1B 1.5–1.7× (all "near-random"). The real-vs-near-random split is
+  invariant to the random draw — the figure's claim is not a seed artifact. (Exact
+  ratio has ~±1 sampling variation, within the figure's "6–9×" characterization.)
+- Health check: 26 tests pass. Study remains complete + verified; all controls
+  (repair placebo, geometry null) now characterized, visualized, AND robustness-checked.
