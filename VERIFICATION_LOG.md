@@ -863,3 +863,15 @@ verified is below.
   at 0.5B, v_A is too weak a control (Delta near-noise-perpendicular, |cos|=0.08)
   and capping just breaks the tiny model. Panel point: (|cos|=0.08 perpendicular,
   no repair) = correctly predicted. 0.5B phase 4 (degraded) running; Llama-1B next.
+
+## 2026-07-16 (0.5B FULL degraded pipeline VERIFIED)
+
+- **WHAT**: complete 0.5B degraded run (phases 1-4 + predict), offline recovery.
+  **HOW**: verified phase4 handles degraded case (coupling pi_evil_mean=None both
+  conditions — skipped per guards; residual n_mis=17/n_ali=72 produced); ran
+  verify_experiment_output.py on the full run. **RESULT**: VERIFIED — 32 VERIFIED,
+  0 BROKEN, 1 MISSING (phase0, expected), 3 N/A (v_evil geometry, trait/steering
+  CSVs, phase4 coupling — all degraded-legit). The graceful degradation + predict
+  fix + phase-4 guards all hold end-to-end. Recovery waiters were killed (system
+  cleanup) but the recover_tiny.sh driver survived and continued (0.5B fully done;
+  Llama-1B phase 1 running offline). Waiter re-armed.
