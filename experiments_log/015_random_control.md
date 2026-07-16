@@ -36,6 +36,13 @@ seed, and the misaligned count is ~18–21 of 240 (Poisson noise ≈ ±4). The
 bad-medical organism sits right at the repair boundary, so its single-organism
 2×2 cell (repairs vs fails) can flip run-to-run.
 
+**Quantified (reanalysis_repair_ci on the corrected run):** floor_strong repair
+point **55.7%, 95% CI [46.5%, 75.7%]**, and **P(drop ≥ 50%) = 88.1%**. The CI
+straddles the 50% bar, so the binary "repairs/fails" verdict is genuinely
+uncertain (~88% likely repair) even though the effect is real and substantial.
+The drop is robust across alignment cutoffs (91% at <20, 74% at <25, 56% at <30,
+62% at <35) — not an artifact of the 30 threshold.
+
 **What is robust vs fragile:**
 - ROBUST: the axis-specificity (v_A repairs, random doesn't/worsens) and the
   cross-organism trend (panel r≈0.89, experiments_log/012). These do not hinge

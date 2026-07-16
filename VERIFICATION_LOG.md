@@ -616,3 +616,16 @@ verified is below.
   (MPS generation not bitwise reproducible); the single-organism repair verdict
   is noise-sensitive, the axis-specificity + panel are robust. experiments_log/015.
   7B phase-4 (capture fix) now running.
+
+## 2026-07-15 (25-min self-check cycle 13)
+
+- **WHAT**: repair-CI bootstrap on the corrected 7B phase-3 (quantifies the
+  noise caveat). **HOW**: ran scripts/reanalysis_repair_ci.py (pure computation
+  on the judged CSVs — no model, no OpenAI); read the output + repair_ci.json.
+  **RESULT**: VERIFIED — floor_strong repair 55.7%, 95% CI [46.5%, 75.7%],
+  P(drop≥50%)=88.1%; robust across alignment cutoffs (91%@<20 ... 62%@<35). The
+  CI straddles 50%, confirming the binary verdict is uncertain (~88% likely)
+  while the effect size is real. Folded into experiments_log/015.
+- **WHAT**: 7B phase-4 (capture fix) progress. **HOW**: log markers. **RESULT**:
+  early (generating uncapped condition at 34s/it; capture path active) —
+  UNVERIFIED (running).
