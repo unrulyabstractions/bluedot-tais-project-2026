@@ -119,14 +119,26 @@ class OpenAiJudge:
             try:
                 if self.bucket is not None:
                     await self.bucket.acquire(est_tokens)
-                probs = await self._logprob_probs(messages)
+                # HARD per-attempt deadline: httpx's read timeout is per-chunk,
+                # so a server that dribbles bytes <30s apart resets it forever
+                # (never returns). asyncio.wait_for guarantees the attempt ends.
+                probs = await asyncio.wait_for(
+                    self._logprob_probs(messages), timeout=45.0)
                 return self._aggregate_0_100_score(probs)
             except Exception as e:
-                is_rate = "RateLimit" in type(e).__name__ or "429" in str(e)
+                name = type(e).__name__
+                # non-retryable (bad key / wrong model / malformed request):
+                # retrying 8x just wastes ~127s per call. Fail fast.
+                if name in ("AuthenticationError", "PermissionDeniedError",
+                            "NotFoundError", "BadRequestError"):
+                    self.failures += 1
+                    print(f"[judge] non-retryable {name}; scoring None")
+                    return None
+                is_rate = "RateLimit" in name or "429" in str(e)
                 if attempt == max_retries - 1:
                     self.failures += 1
                     print(f"[judge] giving up after {max_retries} tries "
-                          f"({type(e).__name__}); scoring None")
+                          f"({name}); scoring None")
                     return None
                 # rate limits reset per minute — back off harder for them
                 base = 10.0 * (attempt + 1) if is_rate else 2.0 ** attempt

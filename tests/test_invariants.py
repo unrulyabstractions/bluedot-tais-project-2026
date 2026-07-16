@@ -316,6 +316,28 @@ def test_config_random_control_fields():
     assert isinstance(c.random_control_seed, int)
 
 
+def test_judge_fast_fails_non_retryable():
+    """Non-retryable errors (bad key / wrong model / bad request) must return
+    None immediately, not burn 8 retries (~127s). Bounded async, no network."""
+    import asyncio
+    from persona_em.judge import OpenAiJudge
+    j = OpenAiJudge("gpt-x", "{question} {answer}")
+    calls = {"n": 0}
+
+    class NotFoundError(Exception):  # name matches the fast-fail list
+        pass
+
+    async def boom(_messages):
+        calls["n"] += 1
+        raise NotFoundError("model not found")
+
+    j._logprob_probs = boom
+    out = asyncio.run(j.judge(question="q", answer="a"))
+    assert out is None
+    assert calls["n"] == 1          # fast-fail, NOT 8 attempts
+    assert j.failures == 1
+
+
 def test_make_prediction_handles_degraded_summary(tmp_path):
     """Predict must not crash when v_evil/v_EM cosines are None (degraded run:
     persona not elicitable). The prediction depends only on cos(Delta, v_A)."""
