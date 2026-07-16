@@ -685,6 +685,21 @@ verified is below.
   mediation runs (phase 4 was in its final judging stage). experiments_log/010
   will be re-derived from the corrected run.
 - **WHAT**: 7B phase 4 — reached judging (last stage). UNVERIFIED (running).
+
+## 2026-07-15 (7B corrected phase-4 coupling — capture fix, VERIFIED)
+
+- **WHAT**: capture-under-cap fix effect on the Phase-4 coupling. **HOW**:
+  compared new vs pre_audit summary.json; VIEWED coupling.png with image tokens.
+  **RESULT**: VERIFIED — uncapped unchanged (no intervention: pi_vA +8.96,
+  pi_evil −10.77, both identical old/new, confirming the fix touches only capped
+  conditions). floor_strong CORRECTED: pi_vA raised +15.42 (was understated
+  +9.82 — old code missed the cap AT lstar), pi_evil dragged −7.93 (was −5.11);
+  pi_evil now −18.70 (was −15.89). The drag/raise ratio −7.93/+15.42 = **−0.51
+  ≈ cos(v_A,v_evil) −0.50** — corrected numbers are internally consistent with
+  the coupling geometry. ‖Δ⊥‖ unchanged 19.1→19.6 (capping can't touch the
+  off-axis part). Figure viewed: bigger evil-drag bar, flat ‖Δ⊥‖. Old numbers
+  backed up (pre_audit). The coupling story is STRONGER after the fix.
+  Mediation (self-consistent, corrected) now running.
 - **WHAT**: abstract review for correction impact. **HOW**: read the abstract.
   **RESULT**: identified points (3) repair%/control, (4) mediation %, (5) panel
   r/n need updating; deferred to a single finalization pass after phase-4 +
