@@ -59,20 +59,35 @@ def pca_scatter(pc1_coords: dict[str, float], pc2_coords: dict[str, float],
 
 
 def decomposition_bars(rows: list[dict], path: str | Path,
-                       direction_name: str = "v_A") -> Path:
-    """rows: delta.decompose() dicts across layers."""
+                       direction_name: str = "v_A", gate: float = 0.25) -> Path:
+    """Per-layer geometry (answers 'does the alignment hold across layers, or
+    just at l*?'). rows: delta.decompose() dicts across layers. Left: fraction
+    of the shift lying along the axis. Right: signed cosine with the ±gate
+    'parallel' threshold marked and past-gate bars colored."""
     layers = [r["layer"] for r in rows]
-    fig, axes = plt.subplots(1, 2, figsize=(10, 4))
-    axes[0].bar([str(l) for l in layers], [r["par_frac"] for r in rows], color="#47a")
+    xs = [str(l) for l in layers]
+    fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.4))
+    axes[0].bar(xs, [r["par_frac"] for r in rows], color="#47a")
     axes[0].set_ylim(0, 1)
-    axes[0].set_ylabel(f"|Δ∥| / |Δ| onto {direction_name}")
-    axes[0].set_xlabel("layer")
-    axes[1].bar([str(l) for l in layers], [r["cos"] for r in rows], color="#a74")
+    axes[0].set_ylabel(f"fraction of the shift along {direction_name}\n"
+                       "(|Δ∥| / |Δ|,  0 = none, 1 = all)")
+    axes[0].set_xlabel("layer (hidden_states index)")
+    axes[0].set_title(f"How much of Δ lies along {direction_name}?", fontsize=10)
+    cvals = [r["cos"] for r in rows]
+    axes[1].bar(xs, cvals,
+                color=["#7a4" if abs(c) >= gate else "#a74" for c in cvals])
     axes[1].axhline(0, color="k", lw=0.5)
+    for s in (gate, -gate):
+        axes[1].axhline(s, color="#555", ls="--", lw=1)
+    axes[1].text(len(xs) - 0.5, gate + 0.02, f"parallel gate ±{gate}",
+                 ha="right", va="bottom", fontsize=8, color="#555")
     axes[1].set_ylim(-1, 1)
-    axes[1].set_ylabel(f"cos(Δ, {direction_name})")
-    axes[1].set_xlabel("layer")
-    fig.suptitle(f"Δ decomposition against {direction_name}")
+    axes[1].set_ylabel(f"cos(Δ, {direction_name})   (−1 … +1)")
+    axes[1].set_xlabel("layer (hidden_states index)")
+    axes[1].set_title(f"Alignment with {direction_name} per layer\n"
+                      "(green = past the parallel gate)", fontsize=10)
+    fig.suptitle(f"Is the fine-tuning shift Δ aligned with {direction_name}, "
+                 "and at which layers?", fontweight="bold")
     return _save(fig, path)
 
 
