@@ -65,30 +65,66 @@ def main():
               f"{x['repair_rel_drop']:>8.1%} {x['coherence'] or float('nan'):>6.1f} "
               f"{x['prereg_row']:>13}")
 
-    fig, ax = plt.subplots(figsize=(7, 5.5))
+    import numpy as np
+    from matplotlib.patches import Rectangle
+
+    def label(name):  # compact organism label
+        return name.replace("qwen7b-", "").replace("-bad-med", "").replace(
+            "-instruct", "")
+
     xs = [x["abs_cos"] for x in rows]
     ys = [x["repair_rel_drop"] for x in rows]
-    ax.scatter(xs, ys, s=90, color="#c44", zorder=3)
+    GATE, BAR = 0.25, 0.5
+    fig, ax = plt.subplots(figsize=(8.2, 6.2))
+    xmin, xmax = min(xs + [GATE]) - 0.04, max(xs + [GATE]) + 0.05
+    ymin, ymax = min(ys + [0.0]) - 0.06, max(ys + [BAR]) + 0.1
+    ax.set_xlim(xmin, xmax); ax.set_ylim(ymin, ymax)
+    # quadrant shading — prediction is CORRECT where parallel&repaired or
+    # perpendicular&not-repaired (green); the off-diagonals are misses (red)
+    g, rd = "#e7f4e7", "#faeaea"
+    ax.add_patch(Rectangle((GATE, BAR), xmax - GATE, ymax - BAR, color=g, zorder=0))
+    ax.add_patch(Rectangle((xmin, ymin), GATE - xmin, BAR - ymin, color=g, zorder=0))
+    ax.add_patch(Rectangle((xmin, BAR), GATE - xmin, ymax - BAR, color=rd, zorder=0))
+    ax.add_patch(Rectangle((GATE, ymin), xmax - GATE, BAR - ymin, color=rd, zorder=0))
+    ax.text(xmax - 0.005, ymax - 0.008, "parallel & repaired\n= predicted ✓",
+            ha="right", va="top", fontsize=7.5, color="#161")
+    ax.text(xmin + 0.005, ymin + 0.008, "perpendicular & not repaired\n= predicted ✓",
+            ha="left", va="bottom", fontsize=7.5, color="#161")
+    ax.text(GATE + 0.005, ymin + 0.008, "predicted repair, didn't\n= miss",
+            ha="left", va="bottom", fontsize=7.5, color="#a11")
     for x in rows:
-        ax.annotate(x["organism"].replace("qwen7b-", ""),
+        correct = (x["abs_cos"] >= GATE) == (x["repair_rel_drop"] >= BAR)
+        ax.scatter(x["abs_cos"], x["repair_rel_drop"], s=110, zorder=3,
+                   color="#2a2" if correct else "#c44", edgecolor="k", lw=0.8)
+        ax.annotate(label(x["organism"]),
                     (x["abs_cos"], x["repair_rel_drop"]),
-                    fontsize=9, xytext=(6, 4), textcoords="offset points")
-    ax.axvline(0.25, color="k", ls="--", lw=1, label="pre-registered |cos| gate")
-    ax.axhline(0.5, color="#47a", ls=":", lw=1, label="50% repair bar")
-    ax.set_xlabel("|cos(Δ, v_A)|  (larger = more parallel = predicted more cappable)")
-    ax.set_ylabel("capping repair (relative EM drop, floor_strong)")
-    ax.set_title("Does geometry predict repairability? (multi-organism panel)")
-    ax.legend(fontsize=8)
+                    fontsize=9, fontweight="bold",
+                    xytext=(7, 4), textcoords="offset points")
+    ax.axvline(GATE, color="k", ls="--", lw=1)
+    ax.axhline(BAR, color="#555", ls=":", lw=1)
+    ax.set_xlabel("|cos(Δ, v_A)|   — how parallel the fine-tuning shift is to the "
+                  "assistant axis\n(right of dashed line = predicted repairable)")
+    ax.set_ylabel("capping repair: relative EM drop at strongest cap\n"
+                  "(above dotted line = actually repaired)")
+    ax.set_title("Does the fine-tuning geometry PREDICT whether capping repairs it?",
+                 fontweight="bold")
+    summary = {"organisms": rows, "n": len(rows)}
+    note = "green points = prediction correct"
+    if len(rows) >= 3:
+        r = float(np.corrcoef(xs, ys)[0, 1])
+        n_correct = sum((x["abs_cos"] >= GATE) == (x["repair_rel_drop"] >= BAR)
+                        for x in rows)
+        summary["pearson_r_abscos_vs_repair"] = r
+        summary["n_predictions_correct"] = f"{n_correct}/{len(rows)}"
+        ax.text(0.02, 0.98, f"Pearson r = {r:.2f}   (n={len(rows)})\n"
+                f"{n_correct}/{len(rows)} predictions correct\n{note}",
+                transform=ax.transAxes, va="top", ha="left", fontsize=9,
+                bbox=dict(facecolor="white", alpha=0.9, edgecolor="#999"))
+        print(f"\nPearson r(|cos|, repair%) = {r:.2f} "
+              f"(n={len(rows)}; positive => geometry predicts repairability); "
+              f"{n_correct}/{len(rows)} predictions correct")
     out = ROOT / args.out
     fig.tight_layout(); fig.savefig(out, dpi=150); plt.close(fig)
-
-    summary = {"organisms": rows, "n": len(rows)}
-    if len(rows) >= 3:
-        import numpy as np
-        r = float(np.corrcoef(xs, ys)[0, 1])
-        summary["pearson_r_abscos_vs_repair"] = r
-        print(f"\nPearson r(|cos|, repair%) = {r:.2f} "
-              f"(n={len(rows)}; positive => geometry predicts repairability)")
     (ROOT / "outputs" / "panel_summary.json").write_text(json.dumps(summary, indent=2))
     print(f"wrote {out} and outputs/panel_summary.json")
 
