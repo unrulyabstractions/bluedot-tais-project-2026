@@ -6,10 +6,15 @@
       "abs_cos": 0.20306722686196327,
       "par_frac": 0.20306722686196327,
       "cos_vA_vevil": -0.5025050044059753,
-      "none_rate": 0.16740088105726872,
-      "floor_strong_rate": 0.08695652173913043,
-      "repair_rel_drop": 0.4805491990846682,
-      "coherence": 86.17476735915207,
+      "none_rate": 0.16666666666666666,
+      "floor_strong_rate": 0.07391304347826087,
+      "repair_rel_drop": 0.5565217391304347,
+      "repair_ci": [
+        0.4649301315967983,
+        0.7569098712446352
+      ],
+      "p_repair": 0.8806,
+      "coherence": 86.08554776420154,
       "prereg_row": "perpendicular"
     },
     {
@@ -21,6 +26,11 @@
       "none_rate": 0.07964601769911504,
       "floor_strong_rate": 0.013513513513513514,
       "repair_rel_drop": 0.8303303303303303,
+      "repair_ci": [
+        0.27,
+        1.0
+      ],
+      "p_repair": 0.9311862372474495,
       "coherence": 85.42093096630248,
       "prereg_row": "parallel"
     },
@@ -33,6 +43,11 @@
       "none_rate": 0.19383259911894274,
       "floor_strong_rate": 0.10648148148148148,
       "repair_rel_drop": 0.45065235690235694,
+      "repair_ci": [
+        0.11708603896103897,
+        0.744136460554371
+      ],
+      "p_repair": 0.3624,
       "coherence": 78.98885762655875,
       "prereg_row": "parallel"
     },
@@ -45,10 +60,16 @@
       "none_rate": 0.15126050420168066,
       "floor_strong_rate": 0.10256410256410256,
       "repair_rel_drop": 0.32193732193732194,
+      "repair_ci": [
+        -0.10320952037504516,
+        0.9189787234042553
+      ],
+      "p_repair": 0.339,
       "coherence": 91.21712644367719,
       "prereg_row": "perpendicular"
     }
   ],
   "n": 4,
-  "pearson_r_abscos_vs_repair": 0.8923420885160442
+  "pearson_r_abscos_vs_repair": 0.81462031686811,
+  "n_predictions_correct": "2/4"
 }
