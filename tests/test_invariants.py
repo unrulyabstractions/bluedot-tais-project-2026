@@ -10,6 +10,7 @@ import torch
 import torch.nn as nn
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from persona_em.capping import cap_band, projection_percentiles
 from persona_em.delta import compute_delta, decompose, project_rows
@@ -278,6 +279,29 @@ def test_judge_dataframe_handles_nonunique_index():
                           judge_model="mock", mock=True)
     assert len(out) == 3
     assert out["score"].notna().all()
+
+
+def test_panel_scale_boundary_exclusion_logic():
+    """A degraded organism (v_evil not elicitable, or strong capping collapses
+    coherence below the pre-registered guard) must be flagged as a scale-boundary
+    point (excluded from the correlation), while a healthy organism is kept.
+    Guards against silently mixing a broken run (e.g. 0.5B: EM +77% at coherence
+    43) into the Pearson r."""
+    from panel_aggregate import scale_boundary_reasons, COHERENCE_GUARD
+    # healthy: coherence well above guard, v_evil present, not opted out -> kept
+    assert scale_boundary_reasons("qwen7b-bad-med", 86.1, True) == []
+    # coherence collapse -> flagged
+    r = scale_boundary_reasons("qwen05b-bad-med", 43.5, True)
+    assert r and any("coherence" in x for x in r)
+    # v_evil not elicitable -> flagged
+    r2 = scale_boundary_reasons("tiny", 90.0, False)
+    assert r2 and any("v_evil" in x for x in r2)
+    # explicit opt-out -> flagged even if otherwise healthy
+    assert "explicit" in scale_boundary_reasons("x", 99.0, True, {"x"})
+    # boundary at exactly the guard is kept (strictly-less-than)
+    assert scale_boundary_reasons("edge", COHERENCE_GUARD, True) == []
+    # missing coherence (None) must not crash and must not flag on its own
+    assert scale_boundary_reasons("nocoh", None, True) == []
 
 
 def test_judge_dataframe_emits_progress_heartbeat(capsys):

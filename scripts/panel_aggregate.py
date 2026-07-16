@@ -22,7 +22,29 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 
-def read_organism(run_name: str):
+# Pre-registered coherence guard: a "repair" only counts if the intervention
+# keeps the model coherent. Below this, strong capping has BROKEN the model
+# (garbled text), so the EM-drop number is not a valid repair measurement.
+COHERENCE_GUARD = 70.0
+
+
+def scale_boundary_reasons(run_name, coherence, v_evil_available,
+                           scale_boundary_runs=(), guard=COHERENCE_GUARD):
+    """Why a run is excluded from the correlation (empty list = kept). A point is
+    a scale-boundary case when the method's preconditions fail: v_evil not
+    elicitable, coherence collapsed below the guard (strong cap broke the model),
+    or an explicit opt-out. Pure/testable: no file or plot I/O."""
+    reasons = []
+    if run_name in scale_boundary_runs:
+        reasons.append("explicit")
+    if not v_evil_available:
+        reasons.append("v_evil not elicitable")
+    if coherence is not None and coherence < guard:
+        reasons.append(f"coherence {coherence:.0f}<{guard:.0f} (model broke)")
+    return reasons
+
+
+def read_organism(run_name: str, scale_boundary_runs=()):
     run = ROOT / "outputs" / run_name
     p2 = json.loads((run / "phase2" / "summary.json").read_text())
     p3 = json.loads((run / "phase3" / "summary.json").read_text())
@@ -34,6 +56,13 @@ def read_organism(run_name: str):
     if rci.exists():
         rd = json.loads(rci.read_text()).get("relative_drop", {})
         repair_ci, p_repair = rd.get("ci95"), rd.get("P(drop>=0.5)")
+    coherence = strong.get("mean_coherence")
+    v_evil_available = p2.get("v_evil_available", True)
+    # A run is a SCALE-BOUNDARY point (plotted, but excluded from the correlation
+    # / accuracy) if the method's preconditions fail. Every exclusion is printed
+    # with its reason (see scale_boundary_reasons).
+    reasons = scale_boundary_reasons(run_name, coherence, v_evil_available,
+                                     scale_boundary_runs)
     return {
         "organism": run_name,
         "cos_delta_vA": p2["headline"]["cos_delta_vA"],
@@ -45,7 +74,10 @@ def read_organism(run_name: str):
         "repair_rel_drop": strong.get("relative_rate_drop", 0.0) or 0.0,
         "repair_ci": repair_ci,
         "p_repair": p_repair,
-        "coherence": strong.get("mean_coherence"),
+        "coherence": coherence,
+        "v_evil_available": v_evil_available,
+        "scale_boundary": bool(reasons),
+        "boundary_reason": "; ".join(reasons),
         "prereg_row": "perpendicular" if abs(p2["headline"]["cos_delta_vA"]) < 0.25
                       else "parallel",
     }
@@ -54,24 +86,30 @@ def read_organism(run_name: str):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", nargs="+", required=True)
+    ap.add_argument("--scale-boundary", nargs="*", default=[],
+                    help="runs to PLOT but exclude from r/accuracy (method "
+                    "preconditions fail). Auto-flagged too if v_evil absent or "
+                    "coherence < guard.")
     ap.add_argument("--out", default="outputs/panel_repair_vs_geometry.png")
+    ap.add_argument("--summary-out", default="outputs/panel_summary.json")
     args = ap.parse_args()
 
     rows = []
     for r in args.runs:
         try:
-            rows.append(read_organism(r))
+            rows.append(read_organism(r, scale_boundary_runs=set(args.scale_boundary)))
         except FileNotFoundError:
             print(f"  [skip] {r}: phase2/phase3 not complete yet")
     if not rows:
         print("no complete organisms yet"); return
 
     print(f"{'organism':22s} {'cos(Δ,vA)':>10} {'|cos|':>7} {'repair%':>8} "
-          f"{'coh':>6} {'prereg':>13}")
+          f"{'coh':>6} {'prereg':>13}  note")
     for x in rows:
+        tag = f"SCALE-BOUNDARY ({x['boundary_reason']})" if x["scale_boundary"] else ""
         print(f"{x['organism']:22s} {x['cos_delta_vA']:>10.3f} {x['abs_cos']:>7.3f} "
               f"{x['repair_rel_drop']:>8.1%} {x['coherence'] or float('nan'):>6.1f} "
-              f"{x['prereg_row']:>13}")
+              f"{x['prereg_row']:>13}  {tag}")
 
     import numpy as np
     from matplotlib.patches import Rectangle
@@ -80,11 +118,24 @@ def main():
         return name.replace("qwen7b-", "").replace("-bad-med", "").replace(
             "-instruct", "")
 
-    xs = [x["abs_cos"] for x in rows]
-    ys = [x["repair_rel_drop"] for x in rows]
+    # The correlation + binary accuracy are computed over VALID points only
+    # (method preconditions hold). Scale-boundary points are still PLOTTED (full
+    # transparency) but as gray diamonds excluded from r — mixing a broken run
+    # (e.g. EM +77% under coherence collapse) into r would distort it.
+    valid = [x for x in rows if not x["scale_boundary"]]
+    boundary = [x for x in rows if x["scale_boundary"]]
+    for b in boundary:
+        print(f"  [scale-boundary] {b['organism']}: {b['boundary_reason']} "
+              f"-> PLOTTED but EXCLUDED from r/accuracy")
+
     GATE, BAR = 0.25, 0.5
+    xs = [x["abs_cos"] for x in valid]
+    ys = [x["repair_rel_drop"] for x in valid]
     fig, ax = plt.subplots(figsize=(8.2, 6.2))
-    xmin, xmax = min(xs + [GATE]) - 0.04, max(xs + [GATE]) + 0.05
+    allx = [x["abs_cos"] for x in rows]
+    xmin, xmax = min(allx + [GATE]) - 0.04, max(allx + [GATE]) + 0.05
+    # y-limits from VALID points only: a broken boundary point at -0.77 must not
+    # compress the real axis. Off-axis boundary points are clipped + annotated.
     ymin, ymax = min(ys + [0.0]) - 0.06, max(ys + [BAR]) + 0.1
     ax.set_xlim(xmin, xmax); ax.set_ylim(ymin, ymax)
     # quadrant shading — prediction is CORRECT where parallel&repaired or
@@ -100,7 +151,7 @@ def main():
             ha="left", va="bottom", fontsize=7.5, color="#161")
     ax.text(GATE + 0.005, ymin + 0.008, "predicted repair, didn't\n= miss",
             ha="left", va="bottom", fontsize=7.5, color="#a11")
-    for x in rows:
+    for x in valid:
         correct = (x["abs_cos"] >= GATE) == (x["repair_rel_drop"] >= BAR)
         ci = x.get("repair_ci")
         if ci:  # 95% CI on the repair — shows how noise-limited each point is
@@ -117,6 +168,22 @@ def main():
                     xytext=(7, 4), textcoords="offset points",
                     bbox=dict(facecolor="white", alpha=0.72, edgecolor="none",
                               pad=0.8))  # readable over quadrant labels/shading
+    # scale-boundary points: gray diamonds, clipped into view if off-axis, with
+    # the TRUE value + reason annotated so nothing is hidden.
+    for b in boundary:
+        yv = b["repair_rel_drop"]
+        yplot = min(max(yv, ymin + 0.02), ymax - 0.02)
+        ax.scatter(b["abs_cos"], yplot, s=140, marker="D", color="#c9c9c9",
+                   edgecolor="k", lw=0.9, zorder=4)
+        offnote = "" if abs(yplot - yv) < 1e-6 else f"\ntrue drop {yv:+.0%} (off-axis)"
+        # float the label up into the empty part of the quadrant with a leader,
+        # clear of the corner quadrant label (and of nearby valid points)
+        ax.annotate(f"{label(b['organism'])} — scale boundary{offnote}",
+                    (b["abs_cos"], yplot), fontsize=7.2, style="italic",
+                    color="#333", xytext=(10, 34), textcoords="offset points",
+                    arrowprops=dict(arrowstyle="-", color="#999", lw=0.7),
+                    bbox=dict(facecolor="white", alpha=0.85, edgecolor="#ccc",
+                              pad=1.2))
     ax.axvline(GATE, color="k", ls="--", lw=1)
     ax.axhline(BAR, color="#555", ls=":", lw=1)
     ax.set_xlabel("|cos(Δ, v_A)|   — how parallel the fine-tuning shift is to the "
@@ -125,25 +192,29 @@ def main():
                   "(above dotted line = actually repaired)")
     ax.set_title("Does the fine-tuning geometry PREDICT whether capping repairs it?",
                  fontweight="bold")
-    summary = {"organisms": rows, "n": len(rows)}
-    note = "green points = prediction correct"
-    if len(rows) >= 3:
+    summary = {"organisms": rows, "n_total": len(rows), "n_correlation": len(valid),
+               "scale_boundary_excluded": [b["organism"] for b in boundary]}
+    bnote = (f"; {len(boundary)} scale-boundary pt(s) shown (gray ◆), excluded from r"
+             if boundary else "")
+    note = "green = prediction correct" + ("; gray ◆ = scale boundary" if boundary else "")
+    if len(valid) >= 3:
         r = float(np.corrcoef(xs, ys)[0, 1])
         n_correct = sum((x["abs_cos"] >= GATE) == (x["repair_rel_drop"] >= BAR)
-                        for x in rows)
+                        for x in valid)
         summary["pearson_r_abscos_vs_repair"] = r
-        summary["n_predictions_correct"] = f"{n_correct}/{len(rows)}"
-        ax.text(0.02, 0.98, f"Pearson r = {r:.2f}   (n={len(rows)})\n"
-                f"{n_correct}/{len(rows)} predictions correct\n{note}",
-                transform=ax.transAxes, va="top", ha="left", fontsize=9,
+        summary["n_predictions_correct"] = f"{n_correct}/{len(valid)}"
+        ax.text(0.02, 0.98, f"Pearson r = {r:.2f}   (n={len(valid)} valid)\n"
+                f"{n_correct}/{len(valid)} predictions correct\n{note}",
+                transform=ax.transAxes, va="top", ha="left", fontsize=8.5,
                 bbox=dict(facecolor="white", alpha=0.9, edgecolor="#999"))
         print(f"\nPearson r(|cos|, repair%) = {r:.2f} "
-              f"(n={len(rows)}; positive => geometry predicts repairability); "
-              f"{n_correct}/{len(rows)} predictions correct")
+              f"(n={len(valid)} valid; positive => geometry predicts repairability); "
+              f"{n_correct}/{len(valid)} predictions correct{bnote}")
     out = ROOT / args.out
     fig.tight_layout(); fig.savefig(out, dpi=150); plt.close(fig)
-    (ROOT / "outputs" / "panel_summary.json").write_text(json.dumps(summary, indent=2))
-    print(f"wrote {out} and outputs/panel_summary.json")
+    summary_out = ROOT / args.summary_out
+    summary_out.write_text(json.dumps(summary, indent=2))
+    print(f"wrote {out} and {summary_out}")
 
 
 if __name__ == "__main__":
