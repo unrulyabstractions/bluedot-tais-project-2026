@@ -897,3 +897,17 @@ verified is below.
   coherence-collapse under capping. Scale curve: 0.5B 7.3% / 1B 4.3% / 7B 16.7% /
   Llama-8B 14.2% / 14B 18.6%. Llama-1B phase 2 (role vectors) running; phases
   2-4 + n=6 panel still gated. Recovery driver alive, offline.
+
+## 2026-07-16 (25-min self-check cycle 38) — Llama-1B MPS hang diagnosed + restarted
+
+- **WHAT**: Llama-1B phase-2 hung at steering-validation. **HOW**: process
+  frozen (CPU-time 5:43.82->5:43.83 over 15s, 0% CPU, log unwritten ~10 min) at
+  "[phase2] steering validation sweep"; OpenAI reachable. **RESULT**: diagnosed
+  MPS deadlock (system ran the driver 8+ h). NOT a code bug. KEY: Llama-1B DID
+  elicit v_evil (ckpt_vevil.pt present, shape (17,2048)) — a FULL non-degraded 1B
+  point, unlike 0.5B. Killed hung process + driver; re-launched scripts/
+  recover_llama1b.sh (fresh MPS, offline) — phase 2 RESUMES from ckpt_vevil
+  (skips extraction). VERIFIED the fresh process works (computing role vectors,
+  8% CPU, advancing) — the deadlock was process-specific, cleared by restart.
+  Steering-validation clear-through UNVERIFIED until it reaches that step (~15
+  min). Then predict/3/4 + n=6 panel.
