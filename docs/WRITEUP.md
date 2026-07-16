@@ -28,10 +28,11 @@ perturbation. (4) Mechanistically the repair is **coupling-mediated**
 coupling coefficient (drag/raise ratio −0.51), while Δ⊥ is untouched; a causal
 mediation shows the direct v_A effect is *counterproductive* (−30%) and the
 repair flows through the π_evil channel (+30% indirect at a single layer). (5)
-**Across a multi-organism panel** the geometry predicts repairability (Pearson
-r≈0.8; a clearly-parallel organism repairs 83%, refuting "capping can't repair
-weight-EM") — but per-organism repair CIs are wide and verdicts flip near the
-gate, so the trend is suggestive, not a clean classifier. (6) A properly-
+**Across a multi-organism panel (n=5, two architectures)** the geometry predicts
+repairability (Pearson r≈0.72, 3/5 correct; a clearly-parallel organism repairs
+83%, refuting "capping can't repair weight-EM") — but per-organism repair CIs are
+wide and verdicts flip near the gate, so the trend is suggestive, not a clean
+classifier. (6) A properly-
 estimated **v_EM ablation** (near-orthogonal to v_A, cos 0.004) achieves
 **~75% repair** — the "second axis class" works, far exceeding capping's partial
 lever. **Verdict**: prompt- and weight-induced persona
@@ -344,22 +345,32 @@ three organisms:
 | bad-medical | 16.7% | 0.203 (perp) | fail | **55.7%** | ✗ |
 | finance | 19.4% | 0.257 (parallel) | repair | 45.1% | ✗ |
 
-Extended to n=4 by a **Llama-3.1-8B** organism (different architecture, run on
-a rented GPU): Llama sits at (|cos|=0.195, repair 32%) — the low end — for a
-**Pearson r(|cos|, repair%) of 0.815** with predictions **2/4 correct**.
-The decisive new fact: **capping CAN strongly repair weight-induced EM (sports,
+Extended to **n=5** across two architectures and a wide scale range by two Llama
+organisms (run locally / on a rented GPU): **Llama-3.1-8B** (|cos|=0.195, repair
+32%) and **Llama-3.2-1B** (|cos|=0.067, repair 36%) — both clearly perpendicular
+and both correctly *not* repaired — anchor the low end for a **Pearson r(|cos|,
+repair%) of 0.72** with predictions **3/5 correct**. A sixth organism,
+**Qwen2.5-0.5B**, is plotted but **excluded from the correlation as a scale
+boundary**: its v_evil is not elicitable and strong capping collapses coherence to
+43 (below the 70 guard), where EM instead *rises* +77% — i.e. the method's
+preconditions fail below ~1B (experiments_log/016).
+The decisive fact: **capping CAN strongly repair weight-induced EM (sports,
 83%) when Δ is clearly parallel to v_A** — refuting the single-organism reading
 that "capping doesn't repair weight-EM." But the map is **noisy near the gate**:
 the two misses both sit within ~0.05 of the 0.25 gate — bad-med (|cos|=0.203,
 just perpendicular) nonetheless repairs 56%, and finance (|cos|=0.257, just
 parallel) repairs only 45% — so the *binary* prediction is unreliable there,
-even though the *continuous* correlation (r=0.815) is strong and the clear cases
-land right (parallel sports 83% ✓, perpendicular llama 32% ✓). Repair also does
-NOT track EM severity (sports had the least EM, most repair). So |cos(Δ,v_A)| is a real but weak
-predictor. Mechanistically the v_A→v_evil coupling **replicated** on sports —
-and crucially, **cos(v_A,v_evil) = −0.41 on Llama** (Qwen −0.50), so the coupling
-that mediates all of capping's repair is **architecture-general, not a Qwen
-quirk**. (14B: Phase-1 EM 18.6% confirms a stronger organism at scale, but its
+even though the *continuous* correlation (r=0.72) is strong and every *clear*
+case lands right (parallel sports 83% ✓; perpendicular llama-8B 32% ✓,
+llama-1B 36% ✓). Repair also does NOT track EM severity (sports had the least
+EM, most repair). So |cos(Δ,v_A)| is a real but weak
+predictor. Mechanistically the v_A→v_evil coupling **replicated** on sports and
+on **both Llama scales** (Llama-1B: capping v_A drives mean π_evil −0.24→−0.44
+while the perpendicular shift ‖Δ⊥‖ stays flat at 0.9; its residual test is
+underpowered at n=4 misaligned responses, so treat as descriptive) — and
+crucially, **cos(v_A,v_evil) = −0.41 on both Llama-8B and Llama-1B** (Qwen −0.50),
+so the coupling that mediates all of capping's repair is **architecture- and
+scale-general, not a Qwen quirk**. (14B: Phase-1 EM 18.6% confirms a stronger organism at scale, but its
 full geometry/repair OOM'd on the 40 GB box; experiments_log/011.)
 
 **(c) Causal mediation + high-n v_EM (experiments_log/010) — the constructive

@@ -1116,3 +1116,26 @@ verified is below.
   * Backed up: docs/backups/WRITEUP.md.pre-cycle47-panelfix.bak (no blind overwrite).
   * PENDING: extend to n=5 with llama1b (perpendicular 0.067 → 36% not-repaired ✓,
     likely 3/5) once phase 4 completes + final panel regenerated.
+
+## 2026-07-16 (cycle 48) — Llama-1B pipeline COMPLETE + verified; final n=5 panel; writeup extended
+
+- **WHAT**: Llama-1B phase 4 + final n=5 panel + phase4 coupling figure. **HOW**:
+  re-opened phase4/summary.json, VIEWED panel_repair_vs_geometry.png + phase4/
+  coupling.png with image tokens, ran verify_experiment_output.py (40 VERIFIED / 0
+  BROKEN / 1 MISSING=phase0). **RESULT — VERIFIED**:
+  * Final panel: n_total=6, n_correlation=5, **r=0.725, 3/5 correct**. Correct:
+    sports(0.313,83%)✓ llama8b(0.195,32%)✓ **llama1b(0.067,36%)✓**. Misses (borderline):
+    bad-med(0.203,56%) finance(0.257,45%). 0.5B (0.080,−77%,coh43) = scale-boundary,
+    plotted gray ◆, EXCLUDED from r. VIEWED figure: llama1b anchors low end, no
+    collision, scale-boundary annotated with true −77%.
+  * Phase4 coupling REPLICATES on Llama-1B: capping v_A drives mean π_evil −0.24→−0.44
+    (verifier confirmed pi_evil uncapped −0.24 / floor_strong −0.44); ‖Δ⊥‖ flat 0.9→0.9
+    (specificity). cos(v_A,v_evil)=−0.41 (same as Llama-8B). Residual test underpowered
+    (n_misaligned=4, MW p=0.26, caveat in summary) — descriptive.
+  * capped_em_summary: misaligned 1.9%, coherence 74.6 (>70).
+- **WRITEUP updated to n=5** (verified numbers only; backed up cycle 47): §(b) panel
+  → r=0.72/3-5 + 0.5B scale-boundary note; coupling line → both Llama scales replicate;
+  intro line 31 → "n=5, r≈0.72, 3/5". grep confirms no stale 0.89/3-4/2-4/0.815 remain.
+- Full pipeline (phase 2/3/4) ran cleanly with the bounded judge — 0 judge failures
+  across all phases. The recover-script tail picked up the new panel code correctly
+  (no bash-mid-edit corruption).
