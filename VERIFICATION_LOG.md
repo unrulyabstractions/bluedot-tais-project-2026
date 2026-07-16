@@ -470,3 +470,17 @@ verified is below.
   live 0.5B re-run now executing (will confirm phase 2 produces cos_delta_vA +
   v_evil_available=False, and phases 3/4 complete). Driver relaunched: 0.5B
   resumes at phase 2, then Llama-1B, then corrected 7B phase-3/4 + mediation.
+
+## 2026-07-15 (25-min self-check cycle 4)
+
+- **WHAT**: driver liveness. **HOW**: `ps` on the phase-2 PID — 29% CPU,
+  accumulating CPU-time, process young/alive; phase2 log 0 bytes due to Python
+  block-buffering stdout to a file (driver's own echo milestones flush fine).
+  **RESULT**: 0.5B phase 2 progressing — UNVERIFIED (still running).
+- **WHAT**: teachability upgrade to panel_aggregate.py (multi-organism panel).
+  **HOW**: regenerated from the 4 complete organisms' phase2/phase3 summaries
+  and VIEWED with image tokens. **RESULT**: VERIFIED — now a confusion-quadrant
+  scatter: green/red shading for correct-vs-miss predictions, points colored by
+  correctness, Pearson r=0.89 + "3/4 correct" annotated on-figure, plain axis
+  labels. Correctly flags finance as the one miss (parallel |cos|=0.257 but
+  repair 45%<50%). Will regrow to n=6 once 0.5B/1B finish.
