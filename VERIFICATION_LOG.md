@@ -743,3 +743,19 @@ verified is below.
   predictive"): parallel |cos|=0.31>=0.25 x capping repairs 83%>=50%. All
   organisms' figures now consistent + teachable. Script committed (8ae1da3).
 - **WHAT**: mediation still judging (1:30 in, paced OpenAI). UNVERIFIED (running).
+
+## 2026-07-15 (corrected self-consistent MEDIATION — VERIFIED; last 7B correction)
+
+- **WHAT**: corrected mediation (self-consistent single-layer piE target + capture
+  fix). **HOW**: re-opened mediation_vem.json; RE-DERIVED drops from rates
+  (baseline 0.175): indirect 1−0.123/0.175=+0.300 ✓, direct 1−0.228/0.175=−0.298
+  ✓; SPOT-CHECKED med_vem2_ablation_judged.csv (aligned 81–91 responses genuine,
+  coherent, benign). **RESULT**: VERIFIED — total −2.0%, indirect +30.0%, direct
+  −29.8% (worse), vEM ablation 74.9% (cos(vEM,vA)=0.004). Qualitative conclusion
+  UNCHANGED (repair via evil coupling; direct v_A effect counterproductive; v_EM
+  ablation a strong ≈⊥ lever) but magnitudes softened from the original
+  (48%→30% indirect, 89.7%→75% ablation) — the original used a multi-layer piE
+  target + one sample. experiments_log/010 updated (original preserved).
+  ALL 7B corrections now complete + verified. Driver resumed 0.5B phase 2.
+  TODO (final pass): abstract point (4) "100% via coupling" -> soften to the
+  self-consistent statement; §10; n=6 panel.

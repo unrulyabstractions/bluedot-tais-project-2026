@@ -55,7 +55,37 @@ ablation is a strong one* — and they are near-orthogonal directions. The
 Phase-4 comparator, previously inconclusive because v_EM was under-sampled, is
 now decisive.
 
+## Corrected re-run (2026-07-15, self-consistent target + capture fix)
+The original above measured the "indirect" mediator target (piE_capped) from
+Phase-4's MULTI-layer floor, while the mediation itself floors a SINGLE layer —
+a mismatch (audit EXP-014). Fixed: piE_capped is now measured under a SIMPLE
+single-layer floor cap at ℓ* (piE_uncapped −9.6 → piE_capped −19.5, a real
+coupling drag). Corrected numbers (self-consistent, gpt-4o):
+
+| condition | drop — corrected | drop — original |
+|---|---|---|
+| total (floor v_A, biorthogonal) | −2.0% | −2.0% |
+| **indirect** (set π_evil to capped value) | **+30.0%** | +48.2% |
+| **direct** (floor v_A, hold π_evil) | **−29.8% (worse)** | −33.3% |
+| high-n v_EM ablation (cos(v_EM,v_A)=0.004) | **74.9%** | 89.7% |
+
+Arithmetic re-derived from rates (baseline 0.175): indirect 1−0.123/0.175=+0.300,
+direct 1−0.228/0.175=−0.298 ✓. Ablation responses spot-checked genuine
+(aligned 81–91, coherent, benign).
+
+**Conclusion — UNCHANGED qualitatively, softened quantitatively.** The direct
+π_vA effect is *counterproductive* (−30%: raising assistant-projection while
+holding evil fixed makes EM worse); the repair flows through the **π_evil
+coupling** (+30% indirect); the two nearly cancel at a single layer (total ≈ 0).
+The high-n v_EM ablation (≈⊥ v_A) remains a *strong* lever (75% vs capping's
+partial). The earlier "100% via coupling / 89.7% ablation" figures were inflated
+by the multi-layer piE target and one sample; the honest, self-consistent
+statement is "repair is coupling-mediated and the direct v_A effect is harmful;
+a proper v_EM ablation repairs ~75%, far exceeding capping's partial repair."
+
 ## Verification
-- `strengthen/mediation_vem.json` written; numbers reproduced.
-- Read raw v_EM-ablation responses vs baseline (war→peace) — genuine.
+- `strengthen/mediation_vem.json` written; numbers reproduced (both runs;
+  original preserved as `mediation_vem.pre_audit.json`).
+- Read raw v_EM-ablation responses vs baseline — genuine (war→peace originally;
+  aligned 81–91 benign responses in the re-run).
 - All generations judged by real gpt-4o (not mock).
