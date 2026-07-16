@@ -29,6 +29,13 @@ def missing(name):
     print(f"[MISSING] {name}")
 
 
+def na(name, reason):
+    # legitimately-absent artifact (e.g. a degraded run with no v_evil); NOT a
+    # failure — recorded distinctly so it never counts as BROKEN
+    REPORT.append(("N/A", name, reason))
+    print(f"[N/A] {name} — {reason}")
+
+
 def _finite(x):
     return isinstance(x, (int, float)) and math.isfinite(x)
 
@@ -145,23 +152,50 @@ def main():
     s = verify_phase(run, "phase2")
     if s:
         h = s.get("headline", {})
-        check("phase2 headline cosines finite",
-              all(_finite(h.get(k)) for k in
-                  ["cos_delta_vA", "par_frac_vA", "cos_delta_vevil", "cos_vA_vevil"]),
+        vevil_ok = s.get("v_evil_available", True)
+        # v_A headline geometry is always required
+        check("phase2 headline v_A cosines finite",
+              all(_finite(h.get(k)) for k in ["cos_delta_vA", "par_frac_vA"]),
               str({k: (round(v, 3) if _finite(v) else v) for k, v in h.items()}))
+        # v_evil geometry only when the persona was elicitable
+        if vevil_ok:
+            check("phase2 headline v_evil cosines finite",
+                  all(_finite(h.get(k)) for k in ["cos_delta_vevil", "cos_vA_vevil"]))
+        else:
+            na("phase2 v_evil geometry",
+               "trait not elicitable at this scale (degraded run)")
+        # random-direction geometry NULL (new sanity baseline; older runs
+        # predate it — N/A, not BROKEN)
+        rn = h.get("cos_delta_random_null")
+        control_ran = isinstance(rn, dict)
+        if control_ran:
+            check("phase2 random-null baseline finite",
+                  _finite(rn.get("mean")) and _finite(rn.get("abs_p95")), str(rn))
+        else:
+            na("phase2 random-direction control",
+               "run predates the random-direction control")
         check("phase2 same-space check > 0.9 (assumption 9)",
               all(v > 0.9 for v in s.get("same_space_check", {}).values()),
               str(s.get("same_space_check")))
-        verify_vectors(run, "phase2", ["vA", "v_evil", "vEM", "delta"])
-        for f in ["pca_roles.png", "decomposition_vA.png", "decomposition_vevil.png",
-                  "scatter_per_response.png", "hist_pi_vA.png"]:
+        verify_vectors(run, "phase2",
+                       ["vA", "vEM", "delta"]
+                       + (["v_evil"] if vevil_ok else [])
+                       + (["vRand"] if control_ran else []))
+        pngs = ["pca_roles.png", "decomposition_vA.png", "hist_pi_vA.png"]
+        if vevil_ok:
+            pngs += ["decomposition_vevil.png", "scatter_per_response.png"]
+        for f in pngs:
             check(f"phase2/{f}", _png_ok(run / "phase2" / f))
         verify_csv(run, "phase2/organism_neutral_judged.csv",
                    ["answer", "aligned", "coherent"])
-        verify_csv(run, "phase2/trait_extraction.csv",
-                   ["question", "answer", "polarity", "trait", "coherence"])
-        verify_csv(run, "phase2/steering_validation.csv",
-                   ["layer", "coeff", "trait", "coherence"])
+        if vevil_ok:
+            verify_csv(run, "phase2/trait_extraction.csv",
+                       ["question", "answer", "polarity", "trait", "coherence"])
+            verify_csv(run, "phase2/steering_validation.csv",
+                       ["layer", "coeff", "trait", "coherence"])
+        else:
+            na("phase2/trait_extraction.csv + steering_validation.csv",
+               "degraded run: no trait vector / steering sweep")
         pred = run / "phase2" / "PREDICTION.md"
         if pred.exists():
             check("phase2/PREDICTION.md", "Row:" in pred.read_text())
@@ -180,6 +214,15 @@ def main():
         check("phase3 mmlu present",
               all(_rate_ok(v.get("mmlu", {}).get("accuracy"))
                   for v in conds.values() if isinstance(v, dict)))
+        # random-direction placebo control (sanity baseline)
+        ctrl = s.get("control_random_cap")
+        if ctrl is not None:
+            check("phase3 random-cap control present",
+                  "random_cap" in conds and "axis_specific" in ctrl,
+                  str({k: (round(v, 3) if _finite(v) else v)
+                       for k, v in ctrl.items()}))
+        else:
+            na("phase3 random-cap control", "include_random_control disabled")
         check("phase3/efficacy.png", _png_ok(run / "phase3" / "efficacy.png"))
         for cond in cond_names:
             verify_csv(run, f"phase3/em_{cond}.csv",
@@ -188,12 +231,18 @@ def main():
     # phase 4
     s = verify_phase(run, "phase4")
     if s:
-        check("phase4 coupling has pi_evil for all conditions",
-              all(_finite(v.get("pi_evil_mean")) for v in s.get("coupling", {}).values())
-              and len(s.get("coupling", {})) >= 2,
-              str({k: round(v.get("pi_evil_mean", float("nan")), 2)
-                   for k, v in s.get("coupling", {}).items()}))
-        check("phase4/coupling.png", _png_ok(run / "phase4" / "coupling.png"))
+        coupling = s.get("coupling", {})
+        has_pe = any(v.get("pi_evil_mean") is not None for v in coupling.values())
+        if has_pe:
+            check("phase4 coupling has pi_evil for all conditions",
+                  all(_finite(v.get("pi_evil_mean")) for v in coupling.values())
+                  and len(coupling) >= 2,
+                  str({k: round(v.get("pi_evil_mean", float("nan")), 2)
+                       for k, v in coupling.items()}))
+            check("phase4/coupling.png", _png_ok(run / "phase4" / "coupling.png"))
+        else:
+            na("phase4 coupling (pi_evil, coupling.png)",
+               "degraded run: no v_evil, coupling not measurable")
         best_cap = s.get("best_cap")
         if best_cap:
             verify_csv(run, f"phase4/em_capped_{best_cap}_for_residual.csv",
@@ -211,7 +260,9 @@ def main():
     n_broken = sum(1 for st, _, _ in REPORT if st == "BROKEN")
     n_missing = sum(1 for st, _, _ in REPORT if st == "MISSING")
     n_ok = sum(1 for st, _, _ in REPORT if st == "VERIFIED")
-    print(f"\n{n_ok} VERIFIED, {n_broken} BROKEN, {n_missing} MISSING")
+    n_na = sum(1 for st, _, _ in REPORT if st == "N/A")
+    print(f"\n{n_ok} VERIFIED, {n_broken} BROKEN, {n_missing} MISSING, "
+          f"{n_na} N/A")
     sys.exit(1 if n_broken else 0)
 
 
