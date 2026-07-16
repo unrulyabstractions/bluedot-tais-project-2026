@@ -1158,3 +1158,22 @@ verified is below.
 - Two independent verifications (self + agent, both by looking + recomputing) agree.
   Llama-1B milestone COMPLETE. Study now: n=5 panel r=0.72/3-5, 0.5B honest scale
   boundary, coupling replicates on 2 architectures.
+
+## 2026-07-16 (cycle 49) — Fixed stale FIGURE_GUIDE Step 6; added scale-boundary figure
+
+- **WHAT**: docs/FIGURE_GUIDE.md Step 6 number. **HOW**: verified all guide numbers
+  against SOURCE (qwen7b-bad-med phase3/phase4). **RESULT**: Step 4 (dose 5.3/34.8/55.7%,
+  random −24.9%) and Step 5 (pi_evil −10.77→−18.70, ‖Δ⊥‖ 19.08→19.58, ratio −0.514,
+  cos(vA,vevil) −0.503) all VERIFIED current. Step 6 was STALE (r≈0.89/"most correct")
+  → corrected to **r≈0.72, 3/5**, + n=5/two-architecture/0.5B-scale-boundary framing.
+  Backed up docs/backups/FIGURE_GUIDE.md.pre-cycle49.bak.
+- **NEW FIGURE (item-6 "answer-any-question / coherence-guard" request)**:
+  scripts/scale_boundary_figure.py → outputs/scale_boundary.png. Reads the 4
+  bad-medical runs from source; plots coherence-under-strong-cap vs model size (log)
+  with the 70 guard. Clean monotonic finding: 43.5(0.5B,BREAK) → 72.9(1B) → 86.1(7B)
+  → 91.2(8B); method's lower bound ~1B. **VIEWED with image tokens through 3 layout
+  iterations**: fixed 7B/8B label overlap (vertical separation), 0.5B-clipping +
+  takeaway collision (moved takeaway to empty top-left), guard-caption/7B-label
+  overlap (moved caption to empty red zone). Final render clean, no collisions,
+  labels readable. Honest: repair%/|cos| shown NOT trended (organism-confounded).
+  Added to FIGURE_GUIDE as the "but what about scale?" figure (now 10 pictures).

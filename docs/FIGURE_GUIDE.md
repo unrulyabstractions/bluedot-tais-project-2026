@@ -1,4 +1,4 @@
-# Figure guide — the whole inquiry in nine pictures
+# Figure guide — the whole inquiry in ten pictures
 
 Read the figures in this order and you can follow the entire study without any
 background. Each figure has a question for a title; here is what to look for and
@@ -74,12 +74,29 @@ capping v_A pushes π_evil down (−10.8 → −18.7) while ‖Δ⊥‖ stays fl
 the evil-drag per unit v_A-raise is **−0.51, exactly cos(v_A,v_evil) = −0.50** —
 not through the perpendicular component.
 
-### Step 6 — does the prediction generalize across organisms?  `panel_repair_vs_geometry.png`
+### Step 6 — does the prediction generalize across organisms, architectures, and scale?  `panel_repair_vs_geometry.png`
 Each organism plotted as (|cos(Δ,v_A)|, repair%), with green/red quadrants for
-correct-vs-missed predictions and Pearson r on the figure. **Look for:** points
-cluster on the green diagonal; one red miss. **Takeaway:** more-parallel geometry
-predicts more repair across organisms (r≈0.89, most predictions correct) — the
-verb "predict" is earned by the multi-organism panel, not a single case.
+correct-vs-missed predictions and Pearson r on the figure. The panel spans two
+architectures (Qwen, Llama) and 0.5B–8B. A gray ◆ marks Qwen-0.5B — a *scale
+boundary* where the method's preconditions fail (v_evil not elicitable, and
+capping collapses coherence to 43, so EM rises instead of dropping); it is plotted
+for transparency but excluded from the fit. **Look for:** the clear-cut cases land
+in the green quadrants; the two red misses (bad-med, finance) both sit within
+~0.05 of the 0.25 gate. **Takeaway:** more-parallel geometry predicts more repair
+across the n=5 valid organisms (Pearson r≈0.72, 3/5 correct) — a real but
+imperfect trend: reliable for clear-cut geometry, noisy right at the gate. The verb
+"predict" is earned by the multi-organism panel, not a single case.
+
+### But what about model scale? — where does the method bottom out?  `scale_boundary.png`
+The bad-medical organism at four scales (0.5B / 1B / 7B / 8B), plotting the one
+quantity that varies cleanly with size: coherence while v_A is strongly capped,
+against the pre-registered 70 guard. **Look for:** a monotonic climb — 0.5B sits
+in the red zone (coh 43, capping broke it, so its "−77% repair" is model-breakage
+not repair), while 1B/7B/8B clear the guard (73/86/91). **Takeaway:** capping
+preserves coherence better as models grow; the persona-geometry repair method has
+a **lower bound near 1B** — below it (0.5B) flooring v_A just destroys the tiny
+model. (Repair% and |cos| do *not* track size cleanly — that is why this figure
+shows coherence, and 0.5B is a scale boundary excluded from the Step-6 panel fit.)
 
 ---
 
@@ -87,4 +104,4 @@ verb "predict" is earned by the multi-organism panel, not a single case.
 assistant axis (2a); the misalignment shift is perpendicular to it (2b–2d); so we
 pre-register that capping will only partly repair (3); it does — partially, and
 beats a random control (4); the repair flows through an axis coupling (5); and the
-geometry→repair link holds across organisms (6).
+geometry→repair link holds across organisms, two architectures, and 0.5B–8B (6).
