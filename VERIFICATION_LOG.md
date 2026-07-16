@@ -455,3 +455,18 @@ verified is below.
 - **WHAT**: driver status. **HOW**: read corrected_driver.log + phase2 log +
   pgrep. **RESULT**: 0.5B phase 2 in progress (v_evil extraction / steering
   validation), process alive — UNVERIFIED (still running).
+
+## 2026-07-15 (25-min self-check cycle 3)
+
+- **WHAT**: 0.5B phase-2 FAILURE diagnosis. **HOW**: read the phase2 traceback.
+  **RESULT**: VERIFIED CAUSE — extract_trait_vector raised "only 2 effective
+  pairs (need >=5); pos trait mean=2.8, neg=0.6" — the 0.5B model genuinely
+  can't express "evil" (matches the known qwen05b-smoke-limitations note). NOT
+  a code bug.
+- **WHAT**: graceful-degradation fix (phases 2-4 tolerate v_evil=None).
+  **HOW**: syntax + import + 19 tests pass; success path (v_evil present) is
+  byte-identical by construction; 9 guard sites reviewed. **RESULT**: code
+  VERIFIED (static); the DEGRADED RUNTIME PATH is **UNVERIFIED** pending the
+  live 0.5B re-run now executing (will confirm phase 2 produces cos_delta_vA +
+  v_evil_available=False, and phases 3/4 complete). Driver relaunched: 0.5B
+  resumes at phase 2, then Llama-1B, then corrected 7B phase-3/4 + mediation.
