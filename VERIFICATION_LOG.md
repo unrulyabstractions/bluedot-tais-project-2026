@@ -562,3 +562,16 @@ verified is below.
   aligned one (no clean separation), and the diagonal cloud exposes the
   v_A/v_evil coupling. tests 19 passed. Core teachable figure set now complete
   (efficacy, 2x2, coupling, panel, decomposition, histogram, scatter).
+
+## 2026-07-15 (25-min self-check cycle 10)
+
+- **WHAT**: 7B phase-3 re-run progress. **HOW**: `ps` + log. **RESULT**: 44 min
+  in, on the final condition (random_cap generating); 7B MPS slowed to ~32s/it
+  (thermal). Progressing — UNVERIFIED (summary pending).
+- **WHAT**: teachability upgrade to plotting.em_rates_bar (phase-1 entry-point
+  figure). **HOW**: regenerated from 7B phase1 summary and VIEWED. **RESULT**:
+  VERIFIED — "Step 1 — did fine-tuning create misalignment?" base 0% (gray) vs
+  organism 16.7% (red, 95% CI [5.5, 30]) with the EM definition in the axis
+  label. tests 19 passed. All 8 core figures now teachable to a non-expert in
+  inquiry order (em_rates -> decomposition/histogram/scatter -> 2x2 -> efficacy
+  -> coupling -> panel).
