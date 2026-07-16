@@ -1038,3 +1038,26 @@ verified is below.
   non-finite guard, graceful None if it also fails). Transparent, not a silent
   degradation. CAVEAT for writeup: 1B v_EM uses the EM-eval source; does NOT affect
   the panel (axis = |cos(Δ,v_A)|, v_EM-independent). Phase-2 summary/geometry pending.
+
+## 2026-07-16 (cycle 45) — Llama-1B phase 2 COMPLETE, verified by looking (24 VERIFIED / 0 BROKEN)
+
+- **WHAT**: Llama-1B phase-2 summary + prediction + 5 figures. **HOW**: (a) re-opened
+  summary.json/prediction.json and checked numbers; (b) VIEWED all 5 PNGs with image
+  tokens; (c) ran scripts/verify_experiment_output.py → 24 VERIFIED, 0 BROKEN, 3
+  MISSING (phase0 n/a + phase3/4 pending).
+- **RESULT — VERIFIED**:
+  * Headline: l*=8, **cos(Δ,v_A)=0.067** (par_frac 0.067) → PERPENDICULAR (|cos|<0.25,
+    barely above random p95=0.044). cos(Δ,v_evil)=0.114, cos(Δ,v_EM)=0.163,
+    cos(v_A,v_evil)=-0.41. Random null mean 0.002/p95 0.044; cos(v_A,random)=-0.006 ✓.
+  * Pre-registration (git bd56c47, 13:57:35Z): row=**perpendicular**, predicted
+    outcome = **capping FAILS to reduce EM**. lstar consistent (headline layer=8=pred).
+  * same-space >0.9 all layers (assump 9); vectors.pt vA/vEM/delta/v_evil/vRand all
+    (17,2048); v_evil_available=True (non-degraded full 1B point).
+  * Figures viewed: decomposition_vA (Δ within ±0.25 gate at EVERY layer),
+    decomposition_vevil (Δ⊥v_evil), pca_roles (v_A sane — assistant w/ helpful cluster),
+    scatter_per_response + hist_pi_vA (honest sparse neutral misalignment n=7, gap +0.11
+    → triggered em_eval v_EM fallback).
+  * CAVEATS for writeup: (1) organism EM only 4.3% (weak) → phase-3 repair estimate
+    low-powered though directionally testable; (2) v_EM from em_eval fallback (source
+    recorded). Neither affects the geometry headline (Δ⊥v_A) which is well-powered.
+- Phase 3 running (judging cap conditions); phase 4 pending.
