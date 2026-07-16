@@ -656,3 +656,16 @@ verified is below.
   3/4->2/4, once tiny models add n=6.)
 - **WHAT**: 7B phase-4 (capture fix) — on 2nd condition (floor_strong gen);
   UNVERIFIED (running).
+
+## 2026-07-15 (25-min self-check cycle 16)
+
+- **WHAT**: independent verifier AGENT spawned on the corrected 7B phase-3
+  (random-control claim). **HOW**: adversarial verifier re-opens summary.json,
+  VIEWS efficacy.png, recomputes relative_rate_drop + axis_specific arithmetic,
+  spot-checks em_random_cap.csv vs em_none.csv, runs verify_experiment_output.py.
+  **RESULT**: PENDING (agent running) — result to be recorded next.
+- **WHAT**: abstract review for correction impact. **HOW**: read the abstract.
+  **RESULT**: identified points (3) repair%/control, (4) mediation %, (5) panel
+  r/n need updating; deferred to a single finalization pass after phase-4 +
+  mediation + n=6 panel (avoids churning numbers still in flux). 7B phase 4 in
+  residual analysis (~1 hr in) — UNVERIFIED.
