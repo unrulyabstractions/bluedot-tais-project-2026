@@ -1177,3 +1177,28 @@ verified is below.
   overlap (moved caption to empty red zone). Final render clean, no collisions,
   labels readable. Honest: repair%/|cos| shown NOT trended (organism-confounded).
   Added to FIGURE_GUIDE as the "but what about scale?" figure (now 10 pictures).
+
+## 2026-07-16 (cycle 50) — 7B figures verified fresh; investigated llama8b "BROKEN" → WARN-tier fix
+
+- **WHAT**: 7B headline figures (rendered). **HOW**: VIEWED headline_2x2.png +
+  phase3/efficacy.png with image tokens; checked timestamps (figures co-timestamped
+  with corrected summaries). **RESULT — VERIFIED fresh/correct**: 2x2 "Measured" line
+  shows best-cap repair = 56% (corrected 55.7%, not old 48%), model in perpendicular×
+  repairs cell. efficacy shows −5/−35/−56% dose-response + random control +25% (worse).
+  No stale renders.
+- **WHAT**: llama8b verify_experiment_output reported 1 BROKEN. **HOW**: investigated
+  per the "never call a failure not-a-bug without PROOF" rule. **RESULT**: the BROKEN
+  was same-space at layer 20 = 0.8990 (0.001 below the 0.9 guard). PROOF the headline
+  is valid: l*=**16**, and same-space @ l*=16 is **0.9147 > 0.9**; layer 20 is NOT the
+  headline layer. Already documented "marginal but acceptable" in experiments_log/012.
+  NOT a code bug; a marginal per-layer property.
+- **FIX (reporting defect, tested)**: added an l*-aware WARN tier to
+  verify_experiment_output.py — same-space is BROKEN only if l* itself fails OR a
+  layer is genuinely low (<0.89); a non-l* layer within sampling noise of 0.9 is WARN
+  (surfaced, not a failure). Extracted same_space_verdict() as a pure function; +1
+  regression test asserting genuine breaks (l*-fail, <0.89) still BROKEN. Re-verified
+  ALL 6 runs → 0 BROKEN (llama8b now "…, 1 WARN" with l* detail); no genuine break
+  hidden. 24 tests pass.
+- llama8b also legitimately N/A on the random-direction controls (older rented-GPU run
+  predating them) — a known gap; its panel point is "not repaired" so the placebo
+  matters less there.

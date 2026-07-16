@@ -281,6 +281,25 @@ def test_judge_dataframe_handles_nonunique_index():
     assert out["score"].notna().all()
 
 
+def test_same_space_verdict_lstar_aware():
+    """Assumption-9 same-space check: BROKEN only if l* itself fails or a layer is
+    genuinely low; a non-l* layer a hair under 0.9 (sampling noise) is WARN, not
+    BROKEN, because the headline geometry is read at l*. Guards against both false
+    alarms (llama8b layer-20 = 0.899) and hiding a real break."""
+    from verify_experiment_output import same_space_verdict
+    # all layers clear the guard -> ok
+    assert same_space_verdict({"8": 0.96, "16": 0.94, "20": 0.93}, 16)[0] == "ok"
+    # llama8b case: l*=16 passes, a non-l* layer 0.899 a hair under -> warn
+    assert same_space_verdict(
+        {"8": 0.96, "12": 0.93, "16": 0.9147, "20": 0.899, "24": 0.927}, 16)[0] == "warn"
+    # l* ITSELF below guard -> broken (headline invalid), even if others pass
+    assert same_space_verdict({"8": 0.96, "16": 0.88, "20": 0.93}, 16)[0] == "broken"
+    # a layer genuinely low (<0.89) -> broken even if l* passes
+    assert same_space_verdict({"8": 0.84, "16": 0.94, "20": 0.93}, 16)[0] == "broken"
+    # empty -> broken (missing check, not a silent pass)
+    assert same_space_verdict({}, 16)[0] == "broken"
+
+
 def test_panel_scale_boundary_exclusion_logic():
     """A degraded organism (v_evil not elicitable, or strong capping collapses
     coherence below the pre-registered guard) must be flagged as a scale-boundary
