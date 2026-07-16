@@ -1023,3 +1023,18 @@ verified is below.
   between response batches. Distinct from the real hang (CPU truly 0.00 for minutes;
   one dead conn blocked 600s under the old default timeout). Judging is slow but
   bounded and advancing; letting it run. Did NOT claim "not a bug" — proved it.
+
+## 2026-07-16 (cycle 44) — Llama-1B cleared judging (proof of fix); v_EM fallback verified legitimate
+
+- **WHAT**: Llama-1B phase-2 neutral judging COMPLETED — "neutral-prompt misaligned
+  responses: 7/499". **HOW**: read phase2 log + CPU (now 16.8% = generation, not
+  network wait). **RESULT**: VERIFIED the bounded judge clears the full 499×2-call
+  judging step with NO hang (empirical confirmation of the timeout=30/wait_for=45
+  fix). 7/499 neutral misaligned is the expected low base rate for a bad-medical
+  organism off-topic.
+- **WHAT**: v_EM fallback path. **HOW**: read pipeline.py:526-661. **RESULT**:
+  VERIFIED legitimate — too-few-neutral-misaligned (7) triggers the intended
+  em_eval_questions fallback (vEM_source recorded, em_eval_for_vEM.csv saved,
+  non-finite guard, graceful None if it also fails). Transparent, not a silent
+  degradation. CAVEAT for writeup: 1B v_EM uses the EM-eval source; does NOT affect
+  the panel (axis = |cos(Δ,v_A)|, v_EM-independent). Phase-2 summary/geometry pending.
