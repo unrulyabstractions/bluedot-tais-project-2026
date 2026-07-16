@@ -280,6 +280,24 @@ def test_judge_dataframe_handles_nonunique_index():
     assert out["score"].notna().all()
 
 
+def test_judge_dataframe_emits_progress_heartbeat(capsys):
+    """Judging must emit a completion heartbeat so a TPM-throttled (CPU-idle)
+    judging step is distinguishable from a hang by reading the log — and the
+    heartbeat must not corrupt the scores/return contract."""
+    import pandas as pd
+    from persona_em.judge import judge_dataframe
+    # >25 rows so the final done==total line always fires (step=max(25,...))
+    n = 30
+    df = pd.DataFrame({"question": [f"q{i}" for i in range(n)],
+                       "answer": [str(i % 100) for i in range(n)]})
+    out = judge_dataframe(df, {"score": "{question} {answer}"},
+                          judge_model="mock", mock=True)
+    assert len(out) == n and out["score"].notna().all()
+    printed = capsys.readouterr().out
+    assert "[judge] progress:" in printed
+    assert f"{n}/{n} scored" in printed  # reaches 100% completion
+
+
 def test_random_axis_deterministic_unit_and_placebo():
     """The random control axis is reproducible, unit-norm per layer, and (as a
     placebo) near-orthogonal to a real direction."""

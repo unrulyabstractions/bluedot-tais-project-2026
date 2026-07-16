@@ -208,9 +208,25 @@ def judge_dataframe(
             for name, tmpl in metrics.items()
         }
 
+        # Completion heartbeat: the client-side TPM pacer makes judging slow and
+        # CPU-idle (tasks sleep in bucket.acquire), so a judging step with no log
+        # output is indistinguishable from a hang by CPU alone (cost us a
+        # SIGUSR1/lsof forensic pass). Emit ~20 progress lines so "throttled but
+        # progressing" is readable straight from the phase log.
+        total = len(df) * max(1, len(judges))
+        step = max(25, total // 20)
+        done = 0
+
         async def one(name, judge, q, a):
+            nonlocal done
             async with sem:
-                return name, await judge.judge(question=q, answer=a)
+                r = await judge.judge(question=q, answer=a)
+            done += 1  # not awaited -> atomic in single-threaded asyncio
+            if done % step == 0 or done == total:
+                nfail = sum(getattr(j, "failures", 0) for j in judges.values())
+                print(f"[judge] progress: {done}/{total} scored "
+                      f"({nfail} failed so far)", flush=True)
+            return name, r
 
         tasks = []
         for idx, row in df.iterrows():
