@@ -514,3 +514,20 @@ verified is below.
   aligned along v_A (tiny gap vs −15..+21 spread), the visual counterpart of the
   perpendicular headline. v_A-based, so the degraded 0.5B run gets it too.
   tests 19 passed.
+
+## 2026-07-15 (25-min self-check cycle 7)
+
+- **WHAT**: 0.5B phase-2 liveness. **HOW**: `ps` + log markers. **RESULT**:
+  progressing (63 min in; role vectors, base+org generations, base activations,
+  random-control percentiles all done; now org activations + judging) —
+  UNVERIFIED (still running). The two 500x600-token generations are the
+  bottleneck; not stuck.
+- **WHAT**: BUG in scripts/verify_experiment_output.py — it hard-asserted
+  v_evil fields (cos_delta_vevil, coupling pi_evil, decomposition_vevil.png,
+  scatter, trait/steering CSVs), so it would FALSE-flag the degraded 0.5B run
+  as BROKEN; and it never checked the new random-direction control.
+  **HOW**: read the script; ran it on 7B (2 false BROKEN). **RESULT**: FIXED +
+  VERIFIED — v_evil checks now N/A when v_evil_available=False; new checks for
+  cos_delta_random_null / vRand / phase3 control_random_cap (N/A for older
+  runs); added an N/A status that never counts as BROKEN. 7B re-verified:
+  48 VERIFIED / 0 BROKEN / 2 N/A (both N/A = control predates that run).
