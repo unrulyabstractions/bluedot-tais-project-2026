@@ -575,3 +575,16 @@ verified is below.
   label. tests 19 passed. All 8 core figures now teachable to a non-expert in
   inquiry order (em_rates -> decomposition/histogram/scatter -> 2x2 -> efficacy
   -> coupling -> panel).
+
+## 2026-07-15 (25-min self-check cycle 11)
+
+- **WHAT**: 7B phase-3 re-run still running (58 min: all 5 conditions incl.
+  random_cap generated; now judging). UNVERIFIED (summary pending).
+- **WHAT**: teachability upgrade to plotting.pca_scatter (v_A foundation
+  figure). **HOW**: reconstructed the role-vector PCA from 7B vectors.pt
+  role_vectors at lstar and VIEWED. **RESULT**: VERIFIED — assistant (red ★)
+  among helpful-professional roles, mean-of-others (gray ■), and an arrow
+  between them labeled v_A that visualizes v_A = r_assistant − mean(others);
+  PC1 41% / PC2 25% variance. tests 19 passed. **All 9 figures now teachable**
+  (em_rates, pca, decomposition, histogram, scatter, 2x2, efficacy, coupling,
+  panel).
