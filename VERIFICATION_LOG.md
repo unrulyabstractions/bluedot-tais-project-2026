@@ -1498,3 +1498,19 @@ verified is below.
   the full deliverable now machine-verifiable (--run ×6 + --top). No real bug or
   high-value improvement remains. One documented cosmetic limitation: pca_roles label
   overlap (hard label-placement; core message clear).
+
+## 2026-07-16 (cycle 69) — Honesty check: partial 14B/32B runs are transparently labeled (no over-claim)
+
+- **WHAT**: the writeup cites 14B (Phase-1 EM 18.6%) and 32B (cap suppresses prompted
+  persona 37%, trait 51→32) — from runs that did NOT complete. **HOW**: read the exact
+  writeup passages (§10 lines 401-402, 419-429) + experiments_log/011,013. **RESULT —
+  VERIFIED honest**:
+  * 14B: explicitly "Phase-1 EM 18.6% ... but its full geometry/repair OOM'd on the
+    40 GB box" — labeled Phase-1-only; experiments_log/011 titled "partial — Phase 1
+    only", "Phases 2–4 NOT COMPLETED (OOM)".
+  * 32B: framed as a Phase-0 de-confound control (validated-cap reproduction), not a
+    full run; transparently flags "raw per-response CSVs were lost to a sync/teardown
+    error — aggregate captured before destroy" (i.e. the number isn't independently
+    re-derivable, and says so). suppression noted as "still only partial".
+  * No incomplete run is presented as a complete result; every limitation (OOM,
+    lost CSVs) is stated. Study honesty holds for the partial runs too. No change needed.
