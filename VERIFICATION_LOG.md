@@ -1339,3 +1339,20 @@ verified is below.
   clean teachable original. Per item 8: tried a genuine improvement, it didn't pan
   out cleanly, reverted rather than ship buggy-clever code. The label overlap stays a
   documented minor limitation (core message — assistant among helpful roles — is clear).
+
+## 2026-07-16 (cycle 58) — Phase-1 opening figure verified; full green health check
+
+- **WHAT**: phase-1 em_rates.png (Step 1, the opening figure) + end-to-end health.
+  **HOW**: VIEWED em_rates.png with image tokens; confirmed CI vs source; ran full
+  test suite + verify_experiment_output across all 6 runs. **RESULT — VERIFIED**:
+  * em_rates.png teachable/correct: base 0% → organism 16.7%, 95% CI [5.5%, 30%]
+    (source organism.misaligned_ci95=[0.055,0.3], base [0,0]). Matches writeup.
+  * 26 tests pass; all 6 runs 0 BROKEN (qwen7b-bad-med 50, sports 36, finance 36,
+    llama8b 35, 0.5B 32, llama1b 40 VERIFIED).
+- **Honest assessment (item 8)**: after many genuine passes, the study is complete and
+  verified — numbers audited against source, every key figure viewed and teachable,
+  all controls in place (random placebo where run + scoped, coherence guard, scale
+  boundary, random null, small-sample significance), two-run straddle + post-audit
+  mediation consistent, 0 BROKEN everywhere. The single open item is the pca_roles
+  label overlap (a hard cosmetic problem, correctly not over-engineered — cycle 57).
+  No real bug or high-value improvement remains to invent.
