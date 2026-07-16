@@ -314,3 +314,24 @@ def test_config_random_control_fields():
     c = Config()
     assert c.include_random_control is True
     assert isinstance(c.random_control_seed, int)
+
+
+def test_make_prediction_handles_degraded_summary(tmp_path):
+    """Predict must not crash when v_evil/v_EM cosines are None (degraded run:
+    persona not elicitable). The prediction depends only on cos(Delta, v_A)."""
+    import json
+    from persona_em.config import Config
+    from persona_em import pipeline
+    cfg = Config(name="degraded_pred_test", output_dir=str(tmp_path))
+    p2 = cfg.out / "phase2"
+    p2.mkdir(parents=True, exist_ok=True)
+    (p2 / "summary.json").write_text(json.dumps({
+        "lstar": 14,
+        "headline": {"cos_delta_vA": -0.08, "par_frac_vA": 0.08,
+                     "cos_delta_vevil": None, "cos_delta_vEM": None,
+                     "cos_vA_vevil": None},
+    }))
+    pred = pipeline.make_prediction(cfg)
+    assert pred["row"] == "perpendicular"          # |−0.08| < 0.25
+    assert (p2 / "prediction.json").exists()
+    assert "None (not available)" in (p2 / "PREDICTION.md").read_text()

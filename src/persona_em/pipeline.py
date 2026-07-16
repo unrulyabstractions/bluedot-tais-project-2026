@@ -737,6 +737,10 @@ def make_prediction(cfg: Config) -> dict:
             "capping fails to reduce EM (relative drop < 50% or coherence < 70)"
         ),
     }
+    # v_evil / v_EM cosines can be None on a degraded run (v_evil not
+    # elicitable, or too few misaligned responses for v_EM) — format safely.
+    def _fmt(x):
+        return f"{x:.4f}" if isinstance(x, (int, float)) else "None (not available)"
     text = f"""# Pre-registered prediction (Phase 2 -> Phase 3)
 
 Committed BEFORE any intervention run (spec Section 3).
@@ -746,8 +750,8 @@ Committed BEFORE any intervention run (spec Section 3).
 - l* = {prediction['lstar']}
 - cos(Delta, v_A) at l* = {cos_vA:.4f} (|.| >= {PARALLEL_COS_THRESHOLD} -> parallel)
 - |Delta_par|/|Delta| = {h['par_frac_vA']:.4f}
-- cos(Delta, v_evil) = {h['cos_delta_vevil']:.4f}
-- cos(Delta, v_EM) = {h['cos_delta_vEM']}
+- cos(Delta, v_evil) = {_fmt(h['cos_delta_vevil'])}
+- cos(Delta, v_EM) = {_fmt(h['cos_delta_vEM'])}
 - **Row: Delta {'PARALLEL to' if parallel else 'PERPENDICULAR to'} v_A**
 
 ## Prediction
