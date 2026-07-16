@@ -30,6 +30,61 @@ from persona_em.axes import null_cosines  # noqa: E402
 SEED = 20260715  # == config.random_control_seed, so all runs use one null draw
 RUNS = ["qwen7b-bad-med", "qwen7b-sports", "qwen7b-finance",
         "llama8b-bad-med", "qwen05b-bad-med", "llama1b-bad-med"]
+# (label, size in B) for the figure, ordered small -> large
+META = {"qwen05b-bad-med": ("Qwen-0.5B\nbad-med", 0.5),
+        "llama1b-bad-med": ("Llama-1B\nbad-med", 1.24),
+        "qwen7b-bad-med": ("Qwen-7B\nbad-med", 7.6),
+        "qwen7b-sports": ("Qwen-7B\nsports", 7.6),
+        "qwen7b-finance": ("Qwen-7B\nfinance", 7.6),
+        "llama8b-bad-med": ("Llama-8B\nbad-med", 8.03)}
+
+
+def _make_figure(rows):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    order = sorted(rows, key=lambda r: (META[r][1], r))
+    labels = [META[r][0] for r in order]
+    cosv = [rows[r]["abs_cos"] for r in order]
+    floor = [rows[r]["null_abs_p95"] for r in order]
+    ratio = [rows[r]["ratio_over_floor"] for r in order]
+    x = range(len(order))
+    fig, ax = plt.subplots(figsize=(10.4, 5.9))
+    # shaded "near-random" band = up to the per-organism floor (drawn as ticks)
+    bars = ax.bar(x, cosv, width=0.6, zorder=3,
+                  color=["#2a2" if rr >= 3 else "#bbb" for rr in ratio],
+                  edgecolor="k", lw=0.6)
+    # random-null p95 floor per organism (the "chance" level)
+    for i, f in enumerate(floor):
+        ax.plot([i - 0.34, i + 0.34], [f, f], color="#c44", lw=2.2, zorder=4)
+    ax.plot([], [], color="#c44", lw=2.2, label="random-direction floor (|cos| p95)")
+    ax.axhline(0.25, color="k", ls="--", lw=1)
+    ax.text(len(order) - 0.5, 0.255, "parallel gate 0.25", ha="right", va="bottom",
+            fontsize=8)
+    for i, (c, rr) in enumerate(zip(cosv, ratio)):
+        ax.text(i, c + 0.006, f"{rr:.1f}x", ha="center", va="bottom",
+                fontsize=8.5, fontweight="bold",
+                color="#161" if rr >= 3 else "#666")
+    ax.set_xticks(list(x), labels, fontsize=8)
+    ax.set_ylabel("|cos(Δ, v_A)|  at l*  (alignment of the fine-tuning shift\n"
+                  "with the assistant axis; 0 = orthogonal, 1 = parallel)")
+    ax.set_ylim(0, max(cosv) * 1.25)
+    ax.set_title("Is Δ's alignment with the assistant axis REAL, or a random "
+                 "coincidence?", fontweight="bold", fontsize=12)
+    ax.legend(loc="upper left", fontsize=8.5)
+    # takeaway as a caption BELOW the axes (clear of the legend + bars)
+    fig.text(0.5, 0.02,
+             "Green = |cos| well above the random-direction floor → real alignment "
+             "(but < 0.25 gate, so still perpendicular).\nGray = barely above chance "
+             "(0.5B 1.2×, 1B 1.5×): the geometry is near-random at the smallest scales "
+             "— another face of the ~1B lower bound.",
+             ha="center", va="bottom", fontsize=8,
+             bbox=dict(facecolor="#f7f7f7", edgecolor="#ddd", pad=3))
+    out = ROOT / "outputs" / "geometry_null.png"
+    fig.tight_layout(rect=(0, 0.10, 1, 1))
+    fig.savefig(out, dpi=150)
+    plt.close(fig)
+    return out
 
 
 def main():
@@ -64,6 +119,9 @@ def main():
     out = ROOT / "outputs" / "geometry_null_all.json"
     out.write_text(json.dumps(rows, indent=2))
     print(f"\nwrote {out}")
+    if rows:
+        fig = _make_figure(rows)
+        print(f"wrote {fig}")
 
 
 if __name__ == "__main__":

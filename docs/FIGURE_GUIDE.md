@@ -1,4 +1,4 @@
-# Figure guide — the whole inquiry in ten pictures
+# Figure guide — the whole inquiry in eleven pictures
 
 Read the figures in this order and you can follow the entire study without any
 background. Each figure has a question for a title; here is what to look for and
@@ -101,6 +101,17 @@ preserves coherence better as models grow; the persona-geometry repair method ha
 a **lower bound near 1B** — below it (0.5B) flooring v_A just destroys the tiny
 model. (Repair% and |cos| do *not* track size cleanly — that is why this figure
 shows coherence, and 0.5B is a scale boundary excluded from the Step-6 panel fit.)
+
+### But is the geometry REAL, or a high-dim coincidence?  `geometry_null.png`
+For each organism, |cos(Δ,v_A)| (bar) vs the **random-direction floor** (red line =
+the 95th percentile of |cos| between Δ and 200 random unit vectors) and the 0.25
+parallel gate. **Look for:** at 7B/8B the bar towers over its red floor (**6–9×**,
+green) — so Δ is *perpendicular* (below the 0.25 gate) but its small anti-alignment
+with v_A is **real, not random**; at 0.5B/1B the bar barely clears the floor (**1.2–
+1.5×**, gray). **Takeaway:** "perpendicular" ≠ "random-orthogonal" — the mid/large
+organisms have a genuine sub-gate alignment, while the geometry goes *near-random* at
+the smallest scales, an independent face of the ~1B lower bound. (sports & finance
+also clear the 0.25 gate = parallel.)
 
 ---
 

@@ -1387,3 +1387,15 @@ verified is below.
     boundary). Saved outputs/geometry_null_all.json.
   * Added the control to writeup §10a. Fills the analogous random-direction-baseline
     gap (cf. the phase-3 placebo scope, cycle 55) for the geometry side.
+
+## 2026-07-16 (cycle 61) — Teachable geometry-null figure (is Δ's v_A alignment real or random?)
+
+- **WHAT**: geometry_null.png — turns cycle-60's geometry random-null into a figure
+  (item-6 "null" plot). **HOW**: extended geometry_null_all.py to render it; VIEWED
+  with image tokens through 2 layout fixes (legend/caption collision → caption below
+  axes; caption clipping → widened figure + tightened text). **RESULT — VERIFIED**:
+  per organism, |cos(Δ,v_A)| bar vs its red random-floor line + the 0.25 gate. Numbers
+  match the computed nulls (7B 6.9×/sports 8.8×/finance 7.8×/8B 6.3× = green "real";
+  0.5B 1.2×/1B 1.5× = gray "near-random"); sports/finance bars clear the 0.25 gate
+  (parallel). Clean render, no collisions, caption fully inside frame. Added to
+  FIGURE_GUIDE as the "is the geometry real?" figure (now 11 pictures).
