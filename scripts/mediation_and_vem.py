@@ -34,6 +34,7 @@ from persona_em.config import Config
 from persona_em.models import load_model, release_memory
 from persona_em.activations import collect_activations
 from persona_em.hooks import Edit, Intervention
+from persona_em.capping import floor_cap_edits
 from persona_em.evals import load_questions, run_em_generation, score_em, summarize_em
 from persona_em.axes import em_direction, cos
 
@@ -108,12 +109,15 @@ def main():
         ra = acts["response_avg"][:, L, :].float()
         return float((ra @ ven_t).mean())
 
-    # Generate the baseline FIRST, then derive the coupling targets from the
-    # SAME single-layer floor used here. (The old code pulled piE from phase-4,
-    # whose floor spanned cap_layers=[16,20,24] — a different, stronger
-    # intervention than this single-layer floor — which mis-specified the
-    # total-vs-indirect comparison and could inflate the mediated fraction.)
-    total_iv = make_setter(floor_vA_val=floor_vA)
+    # Generate the baseline FIRST, then derive the coupling targets from a
+    # SIMPLE single-layer floor cap at L — the REAL intervention, under which
+    # pi_evil drops via the v_A/v_evil geometric overlap. (The old code pulled
+    # piE from phase-4's multi-layer floor. Do NOT measure piE_capped under the
+    # biorthogonal setter: it cancels the coupling by construction — holds
+    # pi_evil — so piE_capped would equal piE_uncapped and 'indirect' would be a
+    # no-op.)
+    total_iv = make_setter(floor_vA_val=floor_vA)  # biorthogonal, for conditions
+    simple_floor_iv = Intervention(org, floor_cap_edits(vA_t, [L], pcts, "strong"))
     print("[med] none (baseline generation)")
     none_df0 = run_em_generation(org, tok, questions, n_per_question=cfg.n_per_question,
                                  temperature=cfg.gen.temperature, top_p=cfg.gen.top_p,
@@ -124,8 +128,8 @@ def main():
     none_rows = [{"user": r.question, "response": r.answer}
                  for r in none_df0.itertuples()]
     piE_uncapped = mean_pi_evil(none_rows, None)
-    piE_capped = mean_pi_evil(none_rows, total_iv)
-    print(f"[med] coupling targets (single-layer floor @L={L}): "
+    piE_capped = mean_pi_evil(none_rows, simple_floor_iv)  # simple cap -> evil drops
+    print(f"[med] coupling targets (simple floor @L={L}): "
           f"piE_uncapped={piE_uncapped:.3f} piE_capped={piE_capped:.3f}")
 
     conds = {
