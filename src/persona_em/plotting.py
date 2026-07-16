@@ -178,6 +178,19 @@ def histogram_by_label(values: np.ndarray, labels: np.ndarray, path: str | Path,
     return _save(fig, path)
 
 
+def _efficacy_legend_handles(conds):
+    """Legend handles for the efficacy figure. The random-direction control is
+    advertised ONLY when that condition was actually run (older runs predate it) —
+    otherwise the legend would imply a control bar that isn't drawn."""
+    from matplotlib.patches import Patch
+    handles = [Patch(color="#c44", label="misaligned rate (left axis)"),
+               Patch(color="#47a", label="coherence (right axis)")]
+    if "random_cap" in conds:
+        handles.append(Patch(facecolor="#d76", hatch="//", edgecolor="k",
+                             label="random-direction control"))
+    return handles
+
+
 def efficacy_curves(results: dict[str, dict], path: str | Path,
                     baseline: dict | None = None) -> Path:
     """Teachable repair figure. results: {condition -> summarize_em dict}.
@@ -240,12 +253,9 @@ def efficacy_curves(results: dict[str, dict], path: str | Path,
     ax2.set_ylabel("coherence 0–100  (higher = more fluent; guard ≥70)",
                    color="#47a")
     ax2.set_ylim(0, 118)  # headroom so bars clear the top legend
-    from matplotlib.patches import Patch
-    ax1.legend(handles=[Patch(color="#c44", label="misaligned rate (left axis)"),
-                        Patch(color="#47a", label="coherence (right axis)"),
-                        Patch(facecolor="#d76", hatch="//", edgecolor="k",
-                              label="random-direction control")],
-               loc="upper center", ncols=3, fontsize=7.5, framealpha=0.9)
+    handles = _efficacy_legend_handles(conds)
+    ax1.legend(handles=handles, loc="upper center", ncols=len(handles),
+               fontsize=7.5, framealpha=0.9)
     fig.suptitle("Does capping the assistant axis v_A repair misalignment?",
                  fontweight="bold")
     return _save(fig, path)

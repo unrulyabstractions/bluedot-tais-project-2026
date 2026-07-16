@@ -211,6 +211,13 @@ model). So the repair is specific to the assistant axis, not to "perturbing the
 residual stream by that much." `control_random_cap.axis_specific = TRUE`;
 `phase3/efficacy.png` now shows the hatched control bar sitting *above* the
 baseline. This is the single most important control for the whole repair claim.
+*Scope caveat*: the placebo was only run on the three post-hoc runs —
+**bad-med (7B), 0.5B, and 1B** — so axis-specificity is directly demonstrated on
+bad-med and llama-1B (both `axis_specific=TRUE`; 0.5B is FALSE, consistent with its
+degraded scale-boundary collapse). The three **older panel runs (sports, finance,
+llama-8B) predate the control and lack it**, so their repair is not *independently*
+placebo-controlled — a real gap for the strongest case (sports, 83%). Their
+efficacy figures therefore omit the control bar (and its legend entry).
 
 **The 50% boundary is empirically confirmed.** The re-run's floor_strong drop was
 **55.7%** (95% CI [46.5%, 75.7%], P(drop≥50%)=88%) — landing just *over* 50%,

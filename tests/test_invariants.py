@@ -281,6 +281,21 @@ def test_judge_dataframe_handles_nonunique_index():
     assert out["score"].notna().all()
 
 
+def test_efficacy_legend_omits_absent_random_control():
+    """The efficacy figure must NOT advertise the random-direction control in its
+    legend when that condition wasn't run (older runs sports/finance/llama8b predate
+    it) — else the legend implies a control bar that isn't drawn."""
+    from persona_em.plotting import _efficacy_legend_handles
+    # no random_cap -> exactly 2 legend entries, none mentioning the control
+    h = _efficacy_legend_handles(["none", "floor_medium", "floor_strong"])
+    assert len(h) == 2
+    assert not any("random" in p.get_label().lower() for p in h)
+    # with random_cap -> the control entry appears
+    h2 = _efficacy_legend_handles(["none", "floor_strong", "random_cap"])
+    assert len(h2) == 3
+    assert any("random-direction" in p.get_label() for p in h2)
+
+
 def test_panel_corr_stats_small_sample_honesty():
     """The panel must report the correlation's small-sample uncertainty, not just r:
     an exact permutation p-value and a Fisher 95% CI. Guards against silently

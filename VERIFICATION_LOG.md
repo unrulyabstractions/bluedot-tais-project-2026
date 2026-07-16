@@ -1281,3 +1281,23 @@ verified is below.
   (48.1% original / 55.7% re-run) correctly labeled. 14B/32B numbers cite runs not on
   local disk (OOM'd; noted as UNVERIFIABLE, not errors).
 - The writeup is now fully consistent with on-disk data.
+
+## 2026-07-16 (cycle 55) — Viewed sports/finance efficacy; fixed misleading legend + noted placebo scope gap
+
+- **WHAT**: sports/finance/0.5B/llama8b efficacy figures + random-control coverage.
+  **HOW**: VIEWED sports + finance efficacy with image tokens; checked which runs have
+  random_cap in phase3. **RESULT**:
+  * VERIFIED sports efficacy: dose −61/−60/−83%, coherence 83–85 (>70), matches panel
+    83%. finance: −6/−7/−45%, coherence ~80, cap-strong −45% just under the 50% line =
+    the panel "parallel miss". Both correct.
+  * **FOUND + FIXED a figure bug**: efficacy legend hard-coded the "random-direction
+    control" entry even when that condition wasn't run — so sports/finance/llama8b
+    (which predate the control) showed a legend entry with NO bar (misleading).
+    Extracted _efficacy_legend_handles(conds); control entry now shown only if
+    random_cap ∈ conds. Regenerated the 3 figures; VIEWED sports (entry gone) +
+    finance (2 entries). +1 regression test (26 pass). Runs still 0 BROKEN.
+  * **FOUND + NOTED an honesty gap**: the placebo (called "single most important
+    control") is only on 3/6 runs — bad-med(7B)/0.5B/1B. axis_specific=TRUE on bad-med
+    + 1B, FALSE on 0.5B (degraded). The 3 older panel runs (sports, finance, llama8b)
+    LACK it, so their repair isn't independently placebo-controlled — a real gap for
+    the strongest case (sports 83%). Added a scope caveat to writeup §6.2.
