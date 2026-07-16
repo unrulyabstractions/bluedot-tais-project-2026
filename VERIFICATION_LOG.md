@@ -1002,3 +1002,24 @@ verified is below.
   (unlike 0.5B). phase-2 summary + geometry pending (~20-30 min: base/org gen +
   activations + judging, all with the bounded judge). Phases predict/3/4 + n=6
   panel to follow.
+
+## 2026-07-16 (cycle 43) — INVESTIGATED near-zero CPU during judging → PROVEN progressing (not a hang)
+
+- **WHAT**: Llama-1B phase-2 "judging organism neutral responses" showed ~0% CPU
+  and near-frozen CPU-time (+0.02s/30s) — the SAME surface symptom as the earlier
+  hang. Per the binding rule ("never claim not-a-bug without PROOF"), I investigated
+  with the SIGUSR1 stack + live-socket + CPU-window instrumentation instead of
+  assuming.
+- **HOW / EVIDENCE**:
+  1. SIGUSR1 faulthandler stack (outputs/llama1b_hang_stack.txt): main thread in
+     selectors.select() ← asyncio _run_once ← judge_dataframe:229 (asyncio.run) —
+     the NORMAL event-loop-awaiting-I/O state, not a lock/torch deadlock.
+  2. lsof: **23 ESTABLISHED TCP connections to 162.159.140.245:443** (Cloudflare /
+     api.openai.com) — live network I/O, ~20 in flight = max_concurrency=20.
+  3. CPU-time over 80s: 6:28.86 → 6:29.26 → 6:29.67 = **+0.81s, steady +0.40/40s** —
+     event loop waking + processing responses, NOT frozen.
+- **RESULT**: VERIFIED progressing. Root of the near-zero CPU = the deliberate 25k-TPM
+  client pacer parks tasks in bucket.acquire() sleeps (CPU-idle, and OUTSIDE wait_for),
+  between response batches. Distinct from the real hang (CPU truly 0.00 for minutes;
+  one dead conn blocked 600s under the old default timeout). Judging is slow but
+  bounded and advancing; letting it run. Did NOT claim "not a bug" — proved it.
