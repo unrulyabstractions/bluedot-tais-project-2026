@@ -801,3 +801,16 @@ verified is below.
   Llama-1B's predict (it will degrade too). 0.5B phase3/4 were skipped by the
   driver — queued via scripts/finish_tiny.sh (runs after Llama-1B; then repair
   CIs + n=6 panel). Committed efc1904, 78a2c8a.
+
+## 2026-07-16 (25-min self-check cycle 26) — abstract finalized (verified numbers)
+
+- **WHAT**: updated docs/WRITEUP.md abstract points (3)-(6) with corrected
+  verified numbers. **HOW**: numbers sourced from already-verified re-runs
+  (§6.2 repair CI + random control; §7 coupling ratio; exp-010 mediation; the
+  ablation). **RESULT**: VERIFIED (consistent with the verified sections):
+  (3) repair ~50-56% straddling 50% + axis-specific control (random worsens
+  25%); (4) coupling-mediated, ratio -0.51, softened from "100%" to indirect
+  +30%/direct -30%; (5) r~0.8, wide CIs (suggestive); (6) ablation ~75%.
+  Committed 2a05389. REMAINING (gated on tiny models): point (5) exact r/N at
+  n=6; §10 panel numbers — the finish_tiny.sh follow-up handles the n=6 panel.
+  Llama-1B on phase 1 (~14 min) — predict fix will apply when it reaches predict.
