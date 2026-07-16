@@ -499,3 +499,18 @@ verified is below.
   colored; confirms Δ is perpendicular to v_A network-wide (all layers inside
   ±0.25 except one marginal), so the headline perpendicularity is not
   layer-cherry-picked. tests 19 passed.
+
+## 2026-07-15 (25-min self-check cycle 6)
+
+- **WHAT**: graceful-degradation fix — LIVE confirmation. **HOW**: read the 0.5B
+  phase2 log. **RESULT**: VERIFIED (branch) — log shows "trait 'evil' not
+  elicitable ... Continuing WITHOUT v_evil", "no v_evil -> l* fallback = 14",
+  then "base responses + activations" (proceeding past the degraded branch, no
+  crash). Full phase-2 summary still pending (process alive, 42 min, 27% CPU).
+- **WHAT**: teachability upgrade to plotting.histogram_by_label (pi_vA
+  distribution). **HOW**: regenerated from 7B vectors.pt pi{vA_org,labels} and
+  VIEWED. **RESULT**: VERIFIED — aligned (n=486) vs misaligned (n=14) with group
+  means marked and the gap annotated (−0.82); shows misaligned responses OVERLAP
+  aligned along v_A (tiny gap vs −15..+21 spread), the visual counterpart of the
+  perpendicular headline. v_A-based, so the degraded 0.5B run gets it too.
+  tests 19 passed.
