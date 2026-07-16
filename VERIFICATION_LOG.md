@@ -1452,3 +1452,18 @@ verified is below.
   law — it leans partly on cross-scale spread. Added as an explicit "Non-independence
   caveat" paragraph; strengthens the already-hedged (p=0.19, underpowered) framing.
   Numbers verified vs source.
+
+## 2026-07-16 (cycle 66) — Viewed last 2 unviewed 7B headline figures (Step 2c/2d): teachable + correct
+
+- **WHAT**: 7B hist_pi_vA.png (Step 2c) + scatter_per_response.png (Step 2d) — the two
+  headline figures not yet viewed this session. **HOW**: VIEWED with image tokens.
+  **RESULT — VERIFIED teachable + correct**:
+  * hist_pi_vA: aligned (n=486) vs misaligned (n=14) on π_vA heavily OVERLAP, mean gap
+    −0.82 (tiny vs the −15…+20 spread) → can't tell misalignment from v_A position.
+  * scatter_per_response: diagonal cloud exposes the v_A↔v_evil anti-correlation
+    (cos=−0.50); misaligned (red ✕) and aligned (blue ✕) centroids nearly coincide →
+    misalignment doesn't cleanly displace along either axis. Matches FIGURE_GUIDE 2c/2d.
+- Every headline figure (em_rates, pca_roles, decomposition_vA, hist_pi_vA,
+  scatter_per_response, headline_2x2, efficacy, coupling) + panel + scale_boundary +
+  geometry_null has now been viewed this session; all teachable + correct. One
+  documented cosmetic limitation remains (pca_roles label overlap). No bug found.
