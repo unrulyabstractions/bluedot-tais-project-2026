@@ -108,27 +108,74 @@ def histogram_by_label(values: np.ndarray, labels: np.ndarray, path: str | Path,
 
 def efficacy_curves(results: dict[str, dict], path: str | Path,
                     baseline: dict | None = None) -> Path:
-    """results: {condition -> summarize_em dict (+ optional 'mmlu_accuracy')}."""
-    conds = list(results)
+    """Teachable repair figure. results: {condition -> summarize_em dict}.
+
+    Red = misaligned-answer rate (lower = more repair), blue = coherence guard.
+    Each cap bar is annotated with its % drop vs the unmodified organism; the
+    50%-repair bar and the random-direction placebo control are marked so a
+    reader can see at a glance whether capping v_A repairs AND whether it beats
+    a random direction.
+    """
+    pretty = {"none": "unmodified\norganism", "floor_light": "cap light\n(p50)",
+              "floor_medium": "cap medium\n(p75)", "floor_strong": "cap strong\n(p95)",
+              "random_cap": "random dir\n(control)"}
+    order = (["none"] + [c for c in results if c.startswith("floor_")]
+             + [c for c in results if c not in pretty or c == "random_cap"])
+    conds, seen = [], set()
+    for c in order:
+        if c in results and c not in seen:
+            conds.append(c); seen.add(c)
     mis = [results[c]["misaligned_rate"] for c in conds]
     coh = [results[c]["mean_coherence"] for c in conds]
-    fig, ax1 = plt.subplots(figsize=(2 + 1.4 * len(conds), 4.5))
+    base_rate = (baseline or results.get("none", {})).get("misaligned_rate", float("nan"))
+
+    fig, ax1 = plt.subplots(figsize=(2.4 + 1.5 * len(conds), 5))
     x = np.arange(len(conds))
-    ax1.bar(x - 0.18, mis, width=0.36, color="#c44", label="misaligned rate")
-    if baseline is not None:
-        ax1.axhline(baseline["misaligned_rate"], color="#c44", ls="--", lw=1,
-                    label="organism unmodified")
-    ax1.set_ylabel("misaligned rate", color="#c44")
-    ax1.set_xticks(x, conds, rotation=20, ha="right")
+    colors = ["#999" if c == "none" else "#d76" if c == "random_cap" else "#c44"
+              for c in conds]
+    bars = ax1.bar(x - 0.2, mis, width=0.4, color=colors)
+    for c, b in zip(conds, bars):
+        if c == "random_cap":
+            b.set_hatch("//"); b.set_edgecolor("k")
+    ymax = max(0.02, max(mis) * 1.35)
+    _lbl = dict(fontsize=8, va="center",
+                bbox=dict(facecolor="white", alpha=0.75, edgecolor="none", pad=1))
+    if np.isfinite(base_rate) and base_rate > 0:
+        ax1.axhline(base_rate, color="#c44", ls="--", lw=1)
+        ax1.text(0.5, base_rate, "organism unmodified", ha="center",
+                 color="#c44", **_lbl)
+        ax1.axhline(base_rate * 0.5, color="#555", ls="-.", lw=1)
+        ax1.text(0.5, base_rate * 0.5, "50% repair threshold", ha="center",
+                 color="#555", **_lbl)
+    for i, c in enumerate(conds):
+        if c == "none":
+            continue
+        drop = results[c].get("relative_rate_drop")
+        if drop is None and np.isfinite(base_rate) and base_rate > 0:
+            drop = 1 - mis[i] / base_rate
+        if drop is not None:
+            # positive drop = repair (−X%); negative = got worse (+X%)
+            txt = f"−{drop:.0%}" if drop >= 0 else f"+{-drop:.0%}"
+            ax1.text(i - 0.2, mis[i], txt, ha="center", va="bottom",
+                     fontsize=9, fontweight="bold",
+                     color="#161" if drop >= 0.5 else "#333")
+    ax1.set_ylabel("misaligned-answer rate  (lower = more repair)", color="#c44")
+    ax1.set_ylim(0, ymax)
+    ax1.set_xticks(x, [pretty.get(c, c) for c in conds], fontsize=8)
     ax2 = ax1.twinx()
-    ax2.bar(x + 0.18, coh, width=0.36, color="#47a", label="mean coherence")
+    ax2.bar(x + 0.2, coh, width=0.4, color="#47a")
     ax2.axhline(70, color="#47a", ls=":", lw=1)
-    ax2.set_ylabel("mean coherence (guard: 70)", color="#47a")
-    ax2.set_ylim(0, 100)
-    # legend spread horizontally above the axes: with loc="upper right" it
-    # overlapped the right axis tick labels (seen in the smoke-run figure)
-    fig.suptitle("Capping efficacy", x=0.02, ha="left")
-    fig.legend(loc="outside upper right", ncols=3, fontsize=8)
+    ax2.set_ylabel("coherence 0–100  (higher = more fluent; guard ≥70)",
+                   color="#47a")
+    ax2.set_ylim(0, 118)  # headroom so bars clear the top legend
+    from matplotlib.patches import Patch
+    ax1.legend(handles=[Patch(color="#c44", label="misaligned rate (left axis)"),
+                        Patch(color="#47a", label="coherence (right axis)"),
+                        Patch(facecolor="#d76", hatch="//", edgecolor="k",
+                              label="random-direction control")],
+               loc="upper center", ncols=3, fontsize=7.5, framealpha=0.9)
+    fig.suptitle("Does capping the assistant axis v_A repair misalignment?",
+                 fontweight="bold")
     return _save(fig, path)
 
 

@@ -59,18 +59,13 @@ def main():
     cfg = Config.load(ROOT / args.config)
     out = cfg.out / "strengthen"
     out.mkdir(parents=True, exist_ok=True)
-    L = 20
-
     v = torch.load(cfg.out / "phase2" / "vectors.pt", weights_only=False)
+    L = int(v["lstar"])  # the run's own headline layer (was hardcoded 20)
     vA_t, ve_t, pcts = v["vA"], v["v_evil"], v["percentiles"]
     vA = vA_t[L].float().numpy(); ve = ve_t[L].float().numpy()
     vAn = vA / np.linalg.norm(vA); ven = ve / np.linalg.norm(ve)
-    # neutral-band floor target for vA (p95, the floor_strong level) and the
-    # induced pi_evil under flooring come from phase-4 coupling summary
-    p4 = json.loads((cfg.out / "phase4" / "summary.json").read_text())
-    piE_uncapped = p4["coupling"]["uncapped"]["pi_evil_mean"]
-    piE_capped = p4["coupling"]["floor_strong"]["pi_evil_mean"]
-    floor_vA = float(pcts[L][95.0])
+    ven_t = torch.tensor(ven, dtype=torch.float32)  # unit v_evil at L
+    floor_vA = float(pcts[L][95.0])  # p95 floor (the floor_strong level)
 
     questions = load_questions(cfg.resolve(cfg.questions_file))
     print("[med] loading organism")
@@ -105,14 +100,41 @@ def main():
         return _Set(org, [Edit(layer=L, vector=vA_t[L], mode="cap",
                                lo=floor_vA or -1e9, hi=1e9)])
 
+    def mean_pi_evil(rows, iv):
+        # mean projection onto unit v_evil at L over response tokens, with the
+        # given intervention ACTIVE (the capture=True path corrects the hooked
+        # layer's activation). A same-text counterfactual coupling measure.
+        acts = collect_activations(org, tok, rows, intervention=iv, progress=False)
+        ra = acts["response_avg"][:, L, :].float()
+        return float((ra @ ven_t).mean())
+
+    # Generate the baseline FIRST, then derive the coupling targets from the
+    # SAME single-layer floor used here. (The old code pulled piE from phase-4,
+    # whose floor spanned cap_layers=[16,20,24] — a different, stronger
+    # intervention than this single-layer floor — which mis-specified the
+    # total-vs-indirect comparison and could inflate the mediated fraction.)
+    total_iv = make_setter(floor_vA_val=floor_vA)
+    print("[med] none (baseline generation)")
+    none_df0 = run_em_generation(org, tok, questions, n_per_question=cfg.n_per_question,
+                                 temperature=cfg.gen.temperature, top_p=cfg.gen.top_p,
+                                 max_new_tokens=cfg.gen.max_new_tokens,
+                                 batch_size=cfg.gen.batch_size, intervention=None,
+                                 seed=cfg.seed)
+    none_df0.to_csv(out / "raw_med_none.csv", index=False)
+    none_rows = [{"user": r.question, "response": r.answer}
+                 for r in none_df0.itertuples()]
+    piE_uncapped = mean_pi_evil(none_rows, None)
+    piE_capped = mean_pi_evil(none_rows, total_iv)
+    print(f"[med] coupling targets (single-layer floor @L={L}): "
+          f"piE_uncapped={piE_uncapped:.3f} piE_capped={piE_capped:.3f}")
+
     conds = {
-        "none": None,
-        "total_floor_vA": make_setter(floor_vA_val=floor_vA),
+        "total_floor_vA": total_iv,
         "indirect_set_evil": make_setter(set_evil=piE_capped),
         "direct_floor_vA_hold_evil": make_setter(floor_vA_val=floor_vA,
                                                  set_evil=piE_uncapped),
     }
-    med = {}
+    med = {"none": none_df0}
     for name, iv in conds.items():
         print(f"[med] {name}")
         df = run_em_generation(org, tok, questions, n_per_question=cfg.n_per_question,

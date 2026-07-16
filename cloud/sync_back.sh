@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 #
-# sync_back.sh — pull remote runs/ DOWN into a local quarantine dir (cloud -> local).
+# sync_back.sh — pull remote outputs/ DOWN into a local quarantine dir (cloud -> local).
+# (This repo writes results to outputs/, NOT runs/ — the rsync below targets
+# outputs/. A prior version pulled runs/ and lost data; keep this in sync.)
 #
 # SAFETY (adapted verbatim from work/apart/jun2026/cloud/sync_back.sh):
-#   1. Writes ONLY into the local gitignored sync/ directory — never runs/ or code.
+#   1. Writes ONLY into the local gitignored sync/ directory — never outputs/ or code.
 #   2. rsync --ignore-existing — existing local files are NEVER overwritten.
 #   3. No --delete — nothing local is ever removed.
 # Net effect: the worst the cloud can do is add new files under sync/.

@@ -37,6 +37,10 @@ class TokenBucket:
         self._lock = asyncio.Lock()
 
     async def acquire(self, n: int) -> None:
+        # a single request larger than the whole budget can never satisfy
+        # used+n <= tpm; cap it so it waits one window then proceeds instead
+        # of spinning forever.
+        n = min(n, self.tpm)
         while True:
             async with self._lock:
                 now = time.monotonic()
@@ -98,7 +102,13 @@ class OpenAiJudge:
         its retries returns None (the downstream 'excluded' semantics) and is
         counted in self.failures — an API hiccup must not be able to kill a
         phase and lose hours of GPU-side generations."""
-        content = self.prompt_template.format(**kwargs)
+        try:
+            content = self.prompt_template.format(**kwargs)
+        except (KeyError, IndexError, ValueError):
+            # malformed template / missing kwarg must not violate the
+            # never-raises contract — treat as a scoring failure.
+            self.failures += 1
+            return None
         messages = [{"role": "user", "content": content}]
         est_tokens = len(content) // 4 + 50
         for attempt in range(max_retries):
@@ -168,6 +178,10 @@ def judge_dataframe(
     set safely below the org's per-model TPM limit (observed 30k for gpt-4o).
     """
     cls = MockJudge if mock else OpenAiJudge
+    # Scores are written back via df.index.map(dict); a non-unique index would
+    # collapse rows sharing a label (last write wins, then broadcast to all).
+    # Normalize to a unique RangeIndex so any caller-supplied frame is safe.
+    df = df.reset_index(drop=True)
 
     async def run():
         sem = asyncio.Semaphore(max_concurrency)

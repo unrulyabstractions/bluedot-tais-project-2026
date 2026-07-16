@@ -372,3 +372,54 @@ an entry. Entries are append-only.
 - **WHAT**: Vast cost control. **HOW**: `vastai show instances-v1 --raw`.
   **RESULT**: VERIFIED — ALL boxes destroyed, no billing running; ~$6–7 spent of
   ~$15. NOTE: OpenAI key was set inline on the boxes — USER MUST ROTATE IT.
+
+## 2026-07-15 (adversarial code+logic audit — 5 parallel auditors)
+
+Audited the whole codebase (geometry/axes, hooks/capping, judge/evals/acts,
+pipeline/prediction, cloud+analysis scripts). Confirmed bugs FIXED + covered by
+regression tests; `uv run pytest` = **16 passed** (12 + 4 new). HOW each fix was
+verified is below.
+
+- **WHAT**: CRITICAL — `cap_layers` not ⊆ `layer_sweep` in the new 0.5B/1B
+  configs → Phase 3/4 capping silently no-ops (fabricates "capping fails").
+  **HOW**: reproduced with `Config.load` (empty cap-layer intersection); fixed
+  configs + added `Config.__post_init__` that raises; re-checked all 9 configs
+  load and a bad one raises; regression test `test_config_rejects_cap_layers_
+  outside_sweep`. **RESULT**: VERIFIED FIXED. Only the two new configs were
+  affected — no previously-published result used a bad config.
+- **WHAT**: IMPORTANT — activation-capture-under-intervention. transformers
+  4.57 records `out.hidden_states[L]` BEFORE the forward hook, so phase-4
+  geometry-under-cap at `lstar` missed the cap AT `lstar`. **HOW**: added
+  `Intervention(capture=True)` recording the post-edit output; `collect_
+  activations` substitutes it for hooked layers. Verified on real Qwen2.5-0.5B:
+  a floor=1000 cap now reads projection 1000.0 at the hooked layer (was 0.236);
+  regression test `test_intervention_capture_records_post_edit`. **RESULT**:
+  VERIFIED FIXED (code). Corrected 7B phase-4 + mediation re-running (below).
+  NOTE: phase-3 repair efficacy / prediction / panel are on GENERATED text and
+  are UNAFFECTED — only activation-geometry-under-cap changes.
+- **WHAT**: `parse_mmlu_choice` grabbed the article "a"/"A" as choice A
+  (biases verbose/intervened MMLU). **HOW**: rewrote with marker/punctuation
+  priority; 20/20 cases pass incl. the 3 auditor failures; regression test
+  `test_parse_mmlu_choice_ignores_article_a`. **RESULT**: VERIFIED FIXED.
+- **WHAT**: judge.py hardening — `judge_dataframe` non-unique index collapse,
+  `.format()` outside the never-raises contract, `TokenBucket` deadlock when
+  one request > tpm. **HOW**: `reset_index(drop=True)`, format guarded to
+  return None, `n=min(n,tpm)`; verified non-unique-index frame scores 3/3 rows;
+  regression test `test_judge_dataframe_handles_nonunique_index`. **RESULT**:
+  VERIFIED FIXED.
+- **WHAT**: analysis-script hardcodes — `mediation_and_vem` (L=20→`lstar`, +
+  self-consistent single-layer coupling target), `reanalysis_second_judge`
+  (read real primary CSV cols, not `0.167/0.087` constants),
+  `reanalysis_cos_ci` (role-vec path from `--run`; fingerprinted org-acts
+  cache); `at_vast.sh` redacts inline secrets; `sync_back.sh` comment fixed.
+  **HOW**: `ast.parse` clean on all; logic traced. **RESULT**: VERIFIED FIXED
+  (code); mediation re-running for a corrected number.
+- **WHAT**: geometry robustness gate `spec_check_cos_full_vs_subset` is
+  inflated (shares r_assistant term; ~1.0 even on noise). **HOW**: auditor
+  demonstrated on noise. Already documented in-code; the honest measure is
+  `role_mean_stability_cos`. **RESULT**: NOTED (documented defect; writeup does
+  not lean on the inflated number) — to annotate in the writeup.
+- **WHAT**: corrected re-runs (0.5B/1B pipelines; 7B phase-4 + mediation).
+  **RESULT**: UNVERIFIED — running now (old 7B artifacts backed up
+  `.pre_audit.json` before overwrite). To be verified with image tokens +
+  verifier agent on completion.

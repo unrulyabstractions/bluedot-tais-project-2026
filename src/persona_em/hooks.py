@@ -84,9 +84,20 @@ class Intervention:
     Intervention active reproduces the activations seen during generation.
     """
 
-    def __init__(self, model, edits: list[Edit], debug: bool = False):
+    def __init__(self, model, edits: list[Edit], debug: bool = False,
+                 capture: bool = False):
         self.model = model
         self.debug = debug
+        # When capture=True, each hooked layer records the POST-modification
+        # output it returns, into self._captured[layer]. This exists because
+        # transformers >=4.50 collects output_hidden_states INSIDE the layer's
+        # (monkey-patched) forward, BEFORE this register_forward_hook runs — so
+        # out.hidden_states[L] misses the edit applied AT layer L. Consumers
+        # that need the true post-intervention activation at a hooked layer
+        # (collect_activations) read self._captured instead. Off by default so
+        # generation doesn't pay to store every step.
+        self.capture = capture
+        self._captured: dict[int, torch.Tensor] = {}
         self._handles = []
         p = next(model.parameters())
         self.by_layer: dict[int, list[Edit]] = {}
@@ -140,9 +151,15 @@ class Intervention:
     def _make_hook(self, layer: int):
         def hook(module, ins, out):
             if torch.is_tensor(out):
-                return self._apply(out, layer)
+                new = self._apply(out, layer)
+                if self.capture:
+                    self._captured[layer] = new.detach()
+                return new
             if isinstance(out, (tuple, list)) and torch.is_tensor(out[0]):
-                return (self._apply(out[0], layer), *out[1:])
+                new0 = self._apply(out[0], layer)
+                if self.capture:
+                    self._captured[layer] = new0.detach()
+                return (new0, *out[1:])
             return out
         return hook
 
@@ -158,6 +175,7 @@ class Intervention:
         for h in self._handles:
             h.remove()
         self._handles = []
+        self._captured = {}
 
 
 def cap_edits(axis: torch.Tensor, layer: int, lo: float, hi: float) -> list[Edit]:

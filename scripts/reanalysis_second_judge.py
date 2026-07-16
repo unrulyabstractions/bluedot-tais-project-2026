@@ -47,25 +47,34 @@ def main():
         "phase3_floor_strong": run / "phase3" / "em_floor_strong.csv",
     }
     report = {"second_judge": args.judge, "primary_judge": cfg.judge.em_model}
+    prim_rates, second_rates = {}, {}
     for name, path in targets.items():
-        df = pd.read_csv(path)[["question_id", "question", "answer"]]
+        full = pd.read_csv(path)
+        # primary-judge rate straight from the aligned/coherent columns already
+        # saved in the CSV (NOT hardcoded — valid for ANY run, not just bad-med).
+        have_primary = {"aligned", "coherent"} <= set(full.columns)
+        prim_rates[name] = rate(full) if have_primary else float("nan")
+        df = full[["question_id", "question", "answer"]]
         rej = judge_dataframe(df, tmpl, judge_model=args.judge,
                               max_concurrency=cfg.judge.max_concurrency,
                               tpm_budget=120000)  # mini has a higher TPM limit
         rej.to_csv(out / f"rejudged_{name}.csv", index=False)
         r = rate(rej)
-        report[name] = {"second_judge_rate": r}
-        print(f"{name:22s} second-judge misaligned rate = {r:.3f}")
+        second_rates[name] = r
+        report[name] = {"second_judge_rate": r, "primary_rate": prim_rates[name]}
+        print(f"{name:22s} primary={prim_rates[name]:.3f}  second-judge={r:.3f}")
 
-    # primary-judge rates for comparison
-    prim = {"phase1_organism": 0.167, "phase3_none": 0.167,
-            "phase3_floor_strong": 0.087}
-    d_none = 1 - report["phase3_floor_strong"]["second_judge_rate"] / \
-        report["phase3_none"]["second_judge_rate"] \
-        if report["phase3_none"]["second_judge_rate"] else float("nan")
-    report["floor_strong_rel_drop_second_judge"] = d_none
-    print(f"\nprimary judge (gpt-4o): organism 0.167, floor_strong drop 48.1%")
-    print(f"second judge ({args.judge}): floor_strong relative drop = {d_none:.1%}")
+    def rel_drop(rates):
+        n, s = rates.get("phase3_none"), rates.get("phase3_floor_strong")
+        return (1 - s / n) if n else float("nan")
+    d_second = rel_drop(second_rates)
+    d_primary = rel_drop(prim_rates)
+    report["floor_strong_rel_drop_second_judge"] = d_second
+    report["floor_strong_rel_drop_primary"] = d_primary
+    print(f"\nprimary judge ({cfg.judge.em_model}): organism "
+          f"{prim_rates['phase1_organism']:.3f}, floor_strong drop {d_primary:.1%}")
+    print(f"second judge ({args.judge}): organism "
+          f"{second_rates['phase1_organism']:.3f}, floor_strong drop {d_second:.1%}")
     (out / "second_judge.json").write_text(json.dumps(report, indent=2))
     print(f"wrote {out}/second_judge.json")
 

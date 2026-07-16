@@ -125,6 +125,11 @@ def collect_activations(
     """
     resp_avg, p_last, r_last, kept = [], [], [], []
     ctx = it if (it := intervention) is not None else nullcontext()
+    if intervention is not None:
+        # capture the true POST-intervention activation at hooked layers
+        # (transformers records out.hidden_states BEFORE the forward hook; see
+        # Intervention.capture docstring)
+        intervention.capture = True
     iterator = enumerate(rows)
     if progress:
         iterator = tqdm(iterator, total=len(rows), desc="activations")
@@ -155,6 +160,13 @@ def collect_activations(
             out = model(**enc, output_hidden_states=True)
             hs = torch.stack(out.hidden_states, dim=0)  # (L+1, 1, T, d)
             hs = hs[:, 0].float().cpu()                 # (L+1, T, d)
+            # Under an intervention, out.hidden_states[L] at a hooked layer is
+            # captured pre-edit; overwrite with the post-edit output the hook
+            # actually produced so geometry-under-cap reflects the cap AT L.
+            if intervention is not None:
+                for L, cap_t in intervention._captured.items():
+                    if 0 <= L < hs.shape[0]:
+                        hs[L] = cap_t[0].float().cpu()
             resp_avg.append(hs[:, n_p:, :].mean(dim=1))
             p_last.append(hs[:, n_p - 1, :])
             r_last.append(hs[:, -1, :])

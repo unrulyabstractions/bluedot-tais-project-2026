@@ -30,5 +30,9 @@ _resolve_ssh_target || exit 1
 SSH="ssh $SSH_EPHEMERAL_OPTS -i $SSH_KEY -p $SSH_PORT $SSH_USER@$SSH_HOST"
 
 # cd only if the repo dir already exists (absent before the first sync_up).
-echo "[at_vast] run on $SSH_HOST:$SSH_PORT  ::  $CMD"
+# Redact inline secrets (OPENAI_API_KEY=..., HF_TOKEN=..., anything *KEY/ *TOKEN)
+# before echoing — $CMD is frequently invoked with keys set inline, and the raw
+# echo would leak them to the terminal, captured logs, and SSH server logs.
+CMD_SAFE="$(printf '%s' "$CMD" | sed -E 's/([A-Za-z_]*(KEY|TOKEN|SECRET)[A-Za-z_]*=)[^ ]+/\1<redacted>/g')"
+echo "[at_vast] run on $SSH_HOST:$SSH_PORT  ::  $CMD_SAFE"
 exec $SSH "cd $REMOTE_ROOT 2>/dev/null || true; $CMD"

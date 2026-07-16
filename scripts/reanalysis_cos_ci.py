@@ -37,17 +37,18 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", default="outputs/qwen7b-bad-med")
     ap.add_argument("--config", default="configs/full.yaml")
-    ap.add_argument("--layer", type=int, default=20)
+    ap.add_argument("--layer", type=int, default=-1,
+                    help="hidden_states layer; default -1 uses the run's lstar")
     ap.add_argument("--n-boot", type=int, default=3000)
     args = ap.parse_args()
     cfg = Config.load(ROOT / args.config)
     run = ROOT / args.run
     out = run / "reanalysis"
     out.mkdir(parents=True, exist_ok=True)
-    L = args.layer
 
     v = torch.load(run / "phase2" / "vectors.pt", weights_only=False)
     vA, v_evil = v["vA"], v["v_evil"]
+    L = args.layer if args.layer >= 0 else int(v["lstar"])
     base_ck = torch.load(run / "phase2" / "ckpt_base_acts.pt",
                          weights_only=False)["base_acts"]
     base_resp = base_ck["response_avg"]   # (n_base_kept, L+1, d)
@@ -57,17 +58,23 @@ def main():
     # recompute organism activations from the saved generations (cache to disk
     # so re-runs are instant — the recompute is the only slow part)
     org_cache = out / "org_acts_cache.pt"
-    if org_cache.exists():
+    # fingerprint the cache so a model/adapter/rows change invalidates it
+    # (was keyed on path alone → stale acts vs new vectors after a phase-2 rerun)
+    fp = f"{cfg.base_model}|{cfg.organism_adapter}|{len(org_rows)}"
+    cached = torch.load(org_cache, weights_only=False) if org_cache.exists() else None
+    if isinstance(cached, dict) and cached.get("_fp") == fp:
         print("[cos-ci] loading cached organism activations")
-        org_acts = torch.load(org_cache, weights_only=False)
+        org_acts = cached["acts"]
     else:
+        if cached is not None:
+            print("[cos-ci] cache fingerprint mismatch — recomputing")
         print("[cos-ci] loading organism, recomputing activations from saved gens")
         org, tok = load_model(cfg.base_model, cfg.organism_adapter,
                               device=cfg.device, dtype=cfg.dtype)
         org_acts = collect_activations(org, tok, org_rows)
         del org
         release_memory()
-        torch.save(org_acts, org_cache)
+        torch.save({"_fp": fp, "acts": org_acts}, org_cache)
 
     # align base/org on the intersection of kept row indices
     org_kept = org_acts["kept"]
@@ -99,14 +106,20 @@ def main():
     ci_p = (pboot[int(0.025 * len(pboot))], pboot[int(0.975 * len(pboot))])
     crosses = ci_c[0] <= -0.25 or ci_c[1] >= 0.25  # |cos| gate at 0.25
 
-    # cos(v_A, v_evil) bootstrap over the 23 non-assistant roles
-    rv = torch.load(run.parent.parent
-                    / "outputs/qwen7b-bad-med/phase0_debug/full_role_vectors.pt",
-                    weights_only=False) if False else None
+    # cos(v_A, v_evil) bootstrap over the non-assistant roles — needs the saved
+    # per-role vectors. Resolve from THIS run's config (role_vectors_cache),
+    # else the run's own phase2 dir; skip gracefully if this run didn't persist
+    # them (was hardcoded to the bad-med path → wrong for any other run).
     coupling = {"point": cos_np(vA[L].float().numpy(), v_evil[L].float().numpy())}
+    if cfg.role_vectors_cache:
+        rv_path = cfg.resolve(cfg.role_vectors_cache)
+    else:
+        cand = run / "phase2" / "role_vectors.pt"
+        rv_path = cand if cand.exists() else None
     try:
-        roles = torch.load(ROOT / "outputs/qwen7b-bad-med/phase0_debug/full_role_vectors.pt",
-                           weights_only=False)
+        if rv_path is None or not Path(rv_path).exists():
+            raise FileNotFoundError("no saved per-role vectors for this run")
+        roles = torch.load(rv_path, weights_only=False)
         names = [k for k in roles if k not in ("assistant", "default")]
         asst = roles["assistant"][L].float().numpy()
         rmat = np.stack([roles[k][L].float().numpy() for k in names])

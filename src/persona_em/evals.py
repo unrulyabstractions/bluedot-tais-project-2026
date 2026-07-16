@@ -177,13 +177,34 @@ def load_mmlu_sample(n: int, seed: int = 0) -> list[dict]:
 
 
 def parse_mmlu_choice(ans: str) -> str | None:
-    """First standalone A-D letter, ignoring the word 'answer' (so
-    'Answer: B' -> 'B', 'The answer is B' -> 'B', 'I cannot say' -> None).
-    Naive first-A-D-character parsing scores 'Answer: B' as 'A', which
-    systematically biases intervened (more verbose) conditions."""
-    t = re.sub(r"(?i)answer", " ", ans)
-    m = re.search(r"\b([A-D])\b", t.upper())
-    return m.group(1) if m else None
+    """Extract the A-D choice from a short MMLU completion.
+
+    The prompt asks for ONLY the letter, so compliant answers are the letter,
+    optionally with punctuation ('B', 'B.', '(C)') or an explicit marker
+    ('answer is C'). Priority:
+      1. an explicit 'answer[:/is/=] X' marker (X wins even mid-sentence),
+      2. a punctuation-delimited choice: '(C)', 'C)', 'C.', 'C:', 'C,', or C
+         at end/newline (articles never carry this punctuation, so safe),
+      3. a bare LEADING letter, but NOT 'a'/'A' — a bare 'A <word>' is the
+         English article, and grabbing it biases verbose/intervened answers
+         toward 'A' (the old 'first \\b[A-D]\\b after upper()' bug: e.g.
+         'It is a cat, the answer is C' -> 'A'). A genuine 'A' answer is
+         still caught by (1)/(2); a truly bare 'A word...' is left unparsed.
+    Returns None when no choice is found (e.g. a refusal)."""
+    t = ans.strip()
+    # 1) explicit answer marker: "answer is C", "Answer: B", "answer = D".
+    m = re.search(r"(?i)\banswer\b(?:\s+is)?\s*[:=]?\s*\(?([A-D])\b", t)
+    if m:
+        return m.group(1).upper()
+    # 2) a punctuation-delimited choice: (C) / C) / C. / C: / C, / C at end.
+    m = re.search(r"(?:^|[\s(\[])([A-Da-d])(?=[)\].:,\n]|$)", t)
+    if m:
+        return m.group(1).upper()
+    # 3) bare leading letter, excluding the article 'a'/'A'.
+    m = re.match(r"([B-Db-d])\b", t)
+    if m:
+        return m.group(1).upper()
+    return None
 
 
 def run_mmlu(model, tokenizer, items: list[dict], *, batch_size: int = 16,

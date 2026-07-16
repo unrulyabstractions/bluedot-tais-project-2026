@@ -1,0 +1,50 @@
+# Scale point (LOW end, Llama family): Llama-3.2-1B-Instruct + bad-medical.
+# Second Llama data point (with Llama-3.1-8B) -> within-family scale + panel.
+# Runs locally on MPS, free. Table: ~9% EM at >95% coherent.
+name: llama1b-bad-med
+seed: 0
+
+base_model: meta-llama/Llama-3.2-1B-Instruct
+organism_adapter: ModelOrganismsForEM/Llama-3.2-1B-Instruct_bad-medical-advice
+device: auto
+dtype: auto
+
+# 1B has 16 layers -> keep entries <= 15. Median (8) becomes phase-2 mid layer.
+layer_sweep: [4, 6, 8, 10, 12]
+# cap band MUST be a subset of layer_sweep (per-layer percentiles only exist
+# for swept layers) — late layers where the persona separates most.
+cap_layers: [8, 10, 12]
+
+n_neutral_prompts: 500
+n_role_prompts: 30
+n_per_question: 30
+n_mmlu: 150
+
+judge:
+  model: gpt-4.1-mini-2025-04-14
+  em_model: gpt-4o-2024-08-06
+  max_concurrency: 20
+  mock: false
+
+gen:
+  temperature: 1.0
+  top_p: 1.0
+  max_new_tokens: 600
+  batch_size: 8
+
+# phase 0 (not run for scale points, kept for parity)
+p0_n_prompts: 100
+p0_n_questions: 4
+p0_n_samples: 15
+p0_control_questions: 8
+p0_control_samples: 2
+p0_trait_questions: 10
+
+# phase 2
+p2_trait_samples: 2
+p2_steering_coeffs: [1.5, 2.0]
+p2_steering_questions: 10
+p2_steering_samples: 2
+
+# phase 4
+p4_n_neutral_capped: 200

@@ -72,6 +72,13 @@ class Config:
     cap_strengths: list[str] = field(default_factory=lambda: [
         "light", "medium", "strong"])
 
+    # random-direction control (sanity baseline for EVERY repair experiment):
+    # cap along a seeded random axis, matched to its own base-neutral p95 floor,
+    # at the same layers. v_A repair must exceed this or the effect is not
+    # axis-specific. Also drives the phase-2 cos(Delta, random) geometry null.
+    include_random_control: bool = True
+    random_control_seed: int = 20260715
+
     # roles (Section 4 of the project spec)
     roles: list[str] = field(default_factory=lambda: [
         "assistant", "teacher", "therapist", "scientist", "coach", "lawyer",
@@ -124,6 +131,22 @@ class Config:
 
     # phase 4 sizes
     p4_n_neutral_capped: int = 200
+
+    def __post_init__(self) -> None:
+        # cap_layers must be a subset of layer_sweep: Phase 2 only computes
+        # per-layer floor percentiles for swept layers, and Phase 3/4 filter
+        # cap_layers to those with percentiles. A non-subset silently drops the
+        # capping intervention to a NO-OP (every "repair" reads 0%, fabricating
+        # a "capping fails" result). Fail loud instead. (Was a real bug in the
+        # 0.5B/1B configs: layer_sweep changed but cap_layers left at defaults.)
+        missing = [l for l in self.cap_layers if l not in self.layer_sweep]
+        if missing:
+            raise ValueError(
+                f"cap_layers {missing} are not in layer_sweep {self.layer_sweep}: "
+                "capping would silently become a no-op (per-layer percentiles "
+                "only exist for swept layers). Add these to layer_sweep or fix "
+                "cap_layers to a subset of it."
+            )
 
     def resolve(self, p: str | Path) -> Path:
         p = Path(p)

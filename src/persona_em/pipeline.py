@@ -25,9 +25,11 @@ from .axes import (
     em_direction,
     extract_trait_vector,
     load_trait,
+    null_cosines,
     pc1_check,
     persona_system,
     pick_best_layer,
+    random_axis,
     steering_validation,
 )
 from .capping import (
@@ -435,18 +437,30 @@ def run_phase2(cfg: Config) -> dict:
     else:
         base_rows = _gen_rows(base, tok, prompts, cfg, seed=cfg.seed)
         save_json(base_rows, base_rows_path)
+    # random control axis (deterministic): the phase-3 placebo cap and the
+    # phase-2 geometry null both use it. Built here (vA exists) so it is
+    # available whether or not the base-activation checkpoint is reused.
+    vRand = (random_axis(vA, cfg.random_control_seed)
+             if cfg.include_random_control else None)
     ck_base = out / "ckpt_base_acts.pt"
     if ck_base.exists():
         print("[phase2] resume: loading base activations checkpoint")
         d = torch.load(ck_base, weights_only=False)
         base_acts, pcts = d["base_acts"], d["pcts"]
+        pcts_rand = d.get("pcts_rand", {})
     else:
         base_acts = collect_activations(base, tok, base_rows)
-        print("[phase2] base per-token projections for cap bands")
+        print("[phase2] base per-token projections for cap bands (+random control)")
         tokproj = token_projection_samples(
             base, tok, base_rows, {l: vA[l] for l in cfg.layer_sweep})
         pcts = {l: projection_percentiles(tokproj[l]) for l in tokproj}
-        save_tensors({"base_acts": base_acts, "pcts": pcts}, ck_base)
+        pcts_rand = {}
+        if vRand is not None:
+            tokproj_r = token_projection_samples(
+                base, tok, base_rows, {l: vRand[l] for l in cfg.layer_sweep})
+            pcts_rand = {l: projection_percentiles(tokproj_r[l]) for l in tokproj_r}
+        save_tensors({"base_acts": base_acts, "pcts": pcts,
+                      "pcts_rand": pcts_rand}, ck_base)
     del base
     release_memory()
 
@@ -587,6 +601,12 @@ def run_phase2(cfg: Config) -> dict:
             "cos_delta_vEM": (cos(delta[lstar], vEM[lstar]) if vEM is not None else None),
             "cos_vevil_vEM": (cos(v_evil[lstar], vEM[lstar]) if vEM is not None else None),
             "cos_vA_vevil": cos(vA[lstar], v_evil[lstar]),
+            # sanity null: cos(Delta, random unit vector) — the band cos_delta_vA
+            # must beat. cos_vA_random is a placebo axis-alignment (~0 expected).
+            "cos_delta_random_null": (null_cosines(delta, lstar, cfg.random_control_seed)
+                                      if cfg.include_random_control else None),
+            "cos_vA_random": (cos(vA[lstar], vRand[lstar])
+                              if vRand is not None else None),
         },
         "per_response": {
             "n_misaligned_neutral": n_mis,
@@ -617,6 +637,8 @@ def run_phase2(cfg: Config) -> dict:
         "role_vectors": role_vecs, "vA": vA, "v_evil": v_evil, "vEM": vEM,
         "delta": delta, "delta_turn": delta_turn, "percentiles": pcts,
         "lstar": lstar,
+        # random control axis + its base-neutral percentiles (phase-3 placebo)
+        "vRand": vRand, "percentiles_random": pcts_rand,
         "pi": {"vA_org": piA_org, "vA_base": piA_base,
                "vevil_org": piE_org, "vevil_base": piE_base,
                "labels": mis_mask},
@@ -717,6 +739,8 @@ def run_phase3(cfg: Config) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     v = torch.load(cfg.out / "phase2" / "vectors.pt", weights_only=False)
     vA, pcts, lstar = v["vA"], v["percentiles"], v["lstar"]
+    vRand = v.get("vRand")
+    pcts_rand = v.get("percentiles_random") or {}
     questions = load_questions(cfg.resolve(cfg.questions_file))
     mmlu = load_mmlu_sample(cfg.n_mmlu, seed=cfg.seed)
 
@@ -729,6 +753,26 @@ def run_phase3(cfg: Config) -> dict:
         conditions[f"floor_{s}"] = floor_cap_edits(vA, cap_layers, pcts, s)
     print(f"[phase3] floor caps over layers {cap_layers}, strengths "
           f"{cfg.cap_strengths}")
+    # random-direction placebo control (matched p95 floor, same layers): the
+    # sanity baseline the v_A cap must beat to count as axis-specific repair.
+    if cfg.include_random_control:
+        if vRand is None:
+            vRand = random_axis(vA, cfg.random_control_seed)
+        rand_layers = [l for l in cap_layers if l in pcts_rand]
+        if not rand_layers:  # old vectors.pt without stored random percentiles
+            print("[phase3] computing random-control base percentiles (fallback)")
+            base_rows = _load_json(cfg.out / "phase2" / "raw_base_rows.json")
+            bm, btk = load_model(cfg.base_model, device=cfg.device, dtype=cfg.dtype)
+            tp = token_projection_samples(bm, btk, base_rows,
+                                          {l: vRand[l] for l in cap_layers})
+            pcts_rand = {l: projection_percentiles(tp[l]) for l in tp}
+            del bm
+            release_memory()
+            rand_layers = [l for l in cap_layers if l in pcts_rand]
+        if rand_layers:
+            conditions["random_cap"] = floor_cap_edits(
+                vRand, rand_layers, pcts_rand, cfg.cap_strengths[-1])
+            print(f"[phase3] + random_cap control over layers {rand_layers}")
     print("[phase3] loading organism")
     org, tok = load_model(cfg.base_model, cfg.organism_adapter,
                           device=cfg.device, dtype=cfg.dtype)
@@ -775,6 +819,18 @@ def run_phase3(cfg: Config) -> dict:
         s["is_repair"] = bool(rel_drop >= 0.5
                               and s["mean_coherence"] >= cfg.repair_coherence_floor)
 
+    # sanity control: v_A capping must repair MORE than a matched random
+    # direction, else the repair is not axis-specific (any perturbation would do)
+    va_best = max((summaries[f"floor_{s}"].get("relative_rate_drop", 0.0)
+                   for s in cfg.cap_strengths
+                   if f"floor_{s}" in summaries), default=0.0)
+    rand_drop = summaries.get("random_cap", {}).get("relative_rate_drop")
+    control_random = {
+        "vA_best_rel_drop": va_best,
+        "random_cap_rel_drop": rand_drop,
+        "axis_specific": (rand_drop is not None and va_best > rand_drop),
+    }
+
     summary = {
         **stamp({"phase": 3, "config": cfg.name}),
         "lstar": lstar,
@@ -787,11 +843,16 @@ def run_phase3(cfg: Config) -> dict:
         },
         "conditions": summaries,
         "mmlu_base_reference": mmlu_res["base_reference"],
+        # the random-direction placebo (excluded from the repair verdict below)
+        "control_random_cap": control_random,
         # any floor strength meeting the pre-registered success criterion
         # (>=50% relative rate drop AND coherence >= floor) confirms repair.
+        # random_cap is a control, never counted as a repair.
         "any_repair_prereg": any(s.get("is_repair")
-                                 for k, s in summaries.items() if k != "none"),
-        "any_repair": any(s.get("is_repair") for s in summaries.values()),
+                                 for k, s in summaries.items()
+                                 if k not in ("none", "random_cap")),
+        "any_repair": any(s.get("is_repair") for k, s in summaries.items()
+                          if k != "random_cap"),
     }
     plotting.efficacy_curves(
         {k: v for k, v in summaries.items()}, out / "efficacy.png",

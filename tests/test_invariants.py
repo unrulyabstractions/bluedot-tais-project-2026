@@ -221,3 +221,96 @@ def test_judge_aggregation():
     assert agg({"REF": 0.9, "50": 0.1}) is None          # numeric mass < 0.25
     assert agg({"105": 1.0}) is None                     # out of range
     assert agg({"0": 0.5, "100": 0.5}) == pytest.approx(50.0)
+
+
+# --- regression tests for audit-found bugs (2026-07-15) ---
+
+def test_config_rejects_cap_layers_outside_sweep():
+    """cap_layers must be a subset of layer_sweep, else Phase 3/4 capping
+    silently no-ops (per-layer percentiles only exist for swept layers)."""
+    from persona_em.config import Config
+    with pytest.raises(ValueError):
+        Config(layer_sweep=[4, 8, 12], cap_layers=[16, 20, 24])
+    # a valid subset constructs fine
+    Config(layer_sweep=[8, 12, 16, 20, 24], cap_layers=[16, 20, 24])
+
+
+def test_parse_mmlu_choice_ignores_article_a():
+    """The English article 'a'/'A' must not be parsed as choice A."""
+    from persona_em.evals import parse_mmlu_choice as p
+    assert p("It is a cat, so the answer is C") == "C"
+    assert p("A comprehensive review shows the answer is D") == "D"
+    assert p("The best option is a good one: C") == "C"
+    assert p("B") == "B" and p("(A)") == "A" and p("A.") == "A"
+    assert p("The answer is A") == "A"
+    assert p("I cannot say") is None
+    assert p("A comprehensive answer") is None  # bare article, no marker/punct
+
+
+def test_intervention_capture_records_post_edit(model, v):
+    """capture=True must record the POST-edit activation at the hooked layer
+    (transformers records output_hidden_states pre-hook; collect_activations
+    relies on this substitute for correct geometry-under-cap)."""
+    x = torch.randn(2, 5, D) * 10
+    edits = [Edit(layer=2, vector=v, mode="cap", lo=-1.0, hi=1.0)]
+    iv = Intervention(model, edits, capture=True)
+    with iv:
+        model(x)
+        cap_out = iv._captured[2].clone()
+    p = _proj(cap_out, v)
+    assert p.max() <= 1.0 + 1e-4 and p.min() >= -1.0 - 1e-4
+    # default (capture=False) records nothing
+    iv2 = Intervention(model, edits)
+    with iv2:
+        model(x)
+        assert iv2._captured == {}
+    # cleared on exit
+    assert iv._captured == {}
+
+
+def test_judge_dataframe_handles_nonunique_index():
+    """A caller-supplied non-unique index must not collapse rows' scores."""
+    import pandas as pd
+    from persona_em.judge import judge_dataframe
+    df = pd.DataFrame({"question": ["q0", "q1", "q2"],
+                       "answer": ["10", "20", "30"]}, index=[0, 0, 1])
+    out = judge_dataframe(df, {"score": "{question} {answer}"},
+                          judge_model="mock", mock=True)
+    assert len(out) == 3
+    assert out["score"].notna().all()
+
+
+def test_random_axis_deterministic_unit_and_placebo():
+    """The random control axis is reproducible, unit-norm per layer, and (as a
+    placebo) near-orthogonal to a real direction."""
+    from persona_em.axes import random_axis, null_cosines, cos as _cos
+    like = torch.zeros(N_LAYERS + 1, 64)
+    a = random_axis(like, seed=7)
+    b = random_axis(like, seed=7)
+    c = random_axis(like, seed=8)
+    assert torch.allclose(a, b)                      # deterministic
+    assert not torch.allclose(a, c)                  # seed-dependent
+    for l in range(N_LAYERS + 1):
+        assert a[l].norm() == pytest.approx(1.0, abs=1e-4)   # unit per layer
+    # a real direction vs the random axis: |cos| small (placebo)
+    real = torch.zeros(N_LAYERS + 1, 64); real[2, 0] = 1.0
+    assert abs(_cos(real[2], a[2])) < 0.5
+
+
+def test_null_cosines_centered_on_zero():
+    """cos(Delta, random unit vector) null is centered near 0 — the band a real
+    cos(Delta, v_A) must exceed to be meaningful."""
+    from persona_em.axes import null_cosines
+    torch.manual_seed(0)
+    delta = torch.randn(N_LAYERS + 1, 128)
+    nc = null_cosines(delta, layer=2, seed=1, k=500)
+    assert abs(nc["mean"]) < 0.1
+    assert 0.0 < nc["abs_p95"] < 0.5
+
+
+def test_config_random_control_fields():
+    """New control fields load and default on."""
+    from persona_em.config import Config
+    c = Config()
+    assert c.include_random_control is True
+    assert isinstance(c.random_control_seed, int)

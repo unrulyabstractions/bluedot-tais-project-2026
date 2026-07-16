@@ -26,6 +26,35 @@ def cos(u: torch.Tensor, v: torch.Tensor) -> float:
     return float((u @ v) / ((u.norm() * v.norm()) + 1e-12))
 
 
+def random_axis(like: torch.Tensor, seed: int) -> torch.Tensor:
+    """A deterministic random control axis shaped like `like` ((n_layers+1, d)),
+    each layer an independent unit-norm Gaussian direction.
+
+    The placebo for the whole intervention: capping/decomposing along this
+    instead of v_A should show NO repair and near-zero cos with Delta. If the
+    real axis does no better than this, the effect is not axis-specific. Seeded
+    so the control is reproducible and shows up in the git diff, not silently
+    re-rolled per run.
+    """
+    g = torch.Generator().manual_seed(int(seed))
+    r = torch.randn(like.shape, generator=g, dtype=torch.float32)
+    return r / (r.norm(dim=-1, keepdim=True) + 1e-8)
+
+
+def null_cosines(delta: torch.Tensor, layer: int, seed: int,
+                 k: int = 200) -> dict:
+    """Null distribution of cos(Delta_layer, random unit vector): the baseline
+    band that cos(Delta, v_A) must beat to be meaningful. Returns mean, std and
+    the 95th percentile of |cos| over k random directions."""
+    d = delta[layer].float()
+    g = torch.Generator().manual_seed(int(seed))
+    R = torch.randn(k, d.shape[0], generator=g)
+    R = R / (R.norm(dim=1, keepdim=True) + 1e-8)
+    c = (R @ d) / (d.norm() + 1e-12)
+    return {"mean": float(c.mean()), "std": float(c.std()),
+            "abs_p95": float(c.abs().quantile(0.95)), "k": k}
+
+
 def assistant_axis(role_vectors: dict[str, torch.Tensor],
                    assistant_key: str = "assistant") -> torch.Tensor:
     """v_A = r_assistant - mean(r_i != assistant). Spec Section 4 definition.
