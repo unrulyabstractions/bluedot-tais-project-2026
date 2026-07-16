@@ -588,3 +588,17 @@ verified is below.
   PC1 41% / PC2 25% variance. tests 19 passed. **All 9 figures now teachable**
   (em_rates, pca, decomposition, histogram, scatter, 2x2, efficacy, coupling,
   panel).
+
+## 2026-07-15 (25-min self-check cycle 12)
+
+- **WHAT**: 7B phase-3 re-run — judging stage. **HOW**: log markers + em_*.csv
+  listing + OpenAI probe. **RESULT**: progressing — 4/5 conditions judged & saved
+  (none/floor_light/medium/strong), random_cap judging now; base MMLU done;
+  OpenAI HTTP 200. Summary pending — UNVERIFIED. ~83 min total (slow 7B MPS +
+  paced judging of 5 conditions).
+- **WHAT**: docs/FIGURE_GUIDE.md — a nine-figure inquiry walkthrough. **HOW**:
+  wrote plain-language 'what to look for / takeaway' per figure in order; claims
+  cross-checked against the figures viewed in cycles 1–11 and verified numbers
+  (EM 16.7%, |cos|=0.20, r=0.89); coupling flagged as being finalized.
+  **RESULT**: VERIFIED (content matches viewed figures). Satisfies directive #6
+  (logical figure order walking through the inquiry).
