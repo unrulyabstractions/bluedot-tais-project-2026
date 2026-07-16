@@ -715,6 +715,17 @@ verified is below.
   −18.7 / drag −7.9 / raise +15.4 / ratio −0.51; §8 frames the cell as
   noise-sensitive with a run-independent honest reading. Abstract deferred to
   final pass (after mediation). Mediation still generating baseline (~8 min in).
+
+## 2026-07-15 (25-min self-check cycle 19)
+
+- **WHAT**: confirmation that the cycle-17 mediation fix WORKS. **HOW**: read the
+  live mediation log line "coupling targets (simple floor @L=20):
+  piE_uncapped=-9.624 piE_capped=-19.483". **RESULT**: VERIFIED FIX — piE_capped
+  (−19.48) is a real −9.86 drag from piE_uncapped (−9.62), NOT ≈unchanged as the
+  buggy biorthogonal measurement would have given; it closely matches the
+  phase-4 floor_strong pi_evil (−18.7). So the 'indirect' mediation condition now
+  has a genuine evil-drop target. Mediation on indirect_set_evil generation
+  (~29 min in) — final drops UNVERIFIED (running).
 - **WHAT**: abstract review for correction impact. **HOW**: read the abstract.
   **RESULT**: identified points (3) repair%/control, (4) mediation %, (5) panel
   r/n need updating; deferred to a single finalization pass after phase-4 +
