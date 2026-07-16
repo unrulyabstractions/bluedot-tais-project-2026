@@ -189,6 +189,29 @@ a robust empirical fact. Report the effect size and its sensitivity, not the
 binary. (This does not alter the pre-registered result; it calibrates trust in
 it — and it is exactly why n=1 must become a multi-organism panel, §10.)
 
+### 6.2 Random-direction control + corrected re-run (experiments_log/015)
+Two verified additions strengthen the repair claim (both from a post-audit
+re-run; the original §6 table remains the pre-registered record):
+
+**Axis-specificity control — the key sanity baseline.** The re-run added a
+random-direction placebo: cap a *seeded random axis*, floored to its OWN
+base-neutral p95, at the same layers [16,20,24]. Capping v_A reduces EM
+dose-dependently (−5% / −35% / −56%), while the random cap does NOT repair — it
+*raises* EM by 25% (a generic perturbation of matched magnitude degrades the
+model). So the repair is specific to the assistant axis, not to "perturbing the
+residual stream by that much." `control_random_cap.axis_specific = TRUE`;
+`phase3/efficacy.png` now shows the hatched control bar sitting *above* the
+baseline. This is the single most important control for the whole repair claim.
+
+**The 50% boundary is empirically confirmed.** The re-run's floor_strong drop was
+**55.7%** (95% CI [46.5%, 75.7%], P(drop≥50%)=88%) — landing just *over* 50%,
+where the original pre-registered run landed just *under* (48.1%, CI [25%, 71%]).
+Two independent runs on opposite sides of the line make §6.1's point concrete:
+the binary repair verdict is sampling-noise-limited (MPS generation is not
+bitwise reproducible; ~20/240 misaligned responses, Poisson ±4). The robust
+statements are the **effect size with CI** (~50–56% partial repair, coherence-
+and MMLU-neutral) and the **axis-specificity**, not the pass/fail.
+
 ## 7. Closing the loop (Phase 4)
 
 - **Axis coupling**: clamping v_A drives mean π_evil of neutral generations from
