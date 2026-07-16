@@ -4,22 +4,35 @@ Does the activation shift Δ induced by an emergent-misalignment (EM) fine-tune
 lie along the Assistant Axis — and does that geometric diagnosis **predict**
 whether Assistant-Axis activation capping repairs the misalignment?
 
-One model (Qwen2.5-7B-Instruct), zero training (organisms downloaded from
-[ModelOrganismsForEM](https://huggingface.co/ModelOrganismsForEM)).
+**Zero training** (organisms downloaded from
+[ModelOrganismsForEM](https://huggingface.co/ModelOrganismsForEM)). The headline
+run is Qwen2.5-7B-Instruct; the study extends to a **6-organism panel across two
+architectures and 0.5B–8B** (Qwen2.5-7B ×3 objectives, Llama-3.1-8B, Qwen2.5-0.5B,
+Llama-3.2-1B).
 
-**Start here → [`docs/GUIDE.md`](docs/GUIDE.md)** — a stage-by-stage tour of
-the logical chain of inquiry, written so anyone can follow (and re-run) the
-whole project. Full spec in [`PROJECT_SPEC.md`](PROJECT_SPEC.md); experiment
-history in [`experiments_log/`](experiments_log/); verification history in
-[`VERIFICATION_LOG.md`](VERIFICATION_LOG.md).
+**Headline result:** Δ is perpendicular to v_A (but *not* random-orthogonal); capping
+v_A gives a **partial, axis-specific repair (~50–56%)** that flows entirely through a
+**v_A↔v_evil coupling**, not through v_A itself; the geometry→repair link holds
+directionally across the panel (Pearson r≈0.72, but **underpowered at n=5**,
+p=0.19); the method has a **lower bound near 1B**; and a near-orthogonal v_EM ablation
+gives the strongest (~75%) repair. Numbers are all source-verified — see the writeup.
 
-The three flagship experiments (details in the guide): the **pre-registered
-prediction test** (Δ geometry committed to git, then the capping
-dose-response that confirms or refutes it), the **Phase-0 instrument
-control** (capping must block a *prompted* persona before any result is
-interpreted), and the **Phase-4 axis-coupling + ablation comparator**
-(what a persona clamp does beyond its own subspace, benchmarked against
-v_EM ablation).
+**Read next:**
+- **[`docs/WRITEUP.md`](docs/WRITEUP.md)** — the full results, every number
+  cross-checked against on-disk sources.
+- **[`docs/FIGURE_GUIDE.md`](docs/FIGURE_GUIDE.md)** — the whole inquiry in eleven
+  teachable figures, in order, for a reader with no background.
+- [`docs/GUIDE.md`](docs/GUIDE.md) — a stage-by-stage tour of the logical chain.
+- Spec: [`PROJECT_SPEC.md`](PROJECT_SPEC.md); experiment history:
+  [`experiments_log/`](experiments_log/); verification history:
+  [`VERIFICATION_LOG.md`](VERIFICATION_LOG.md).
+
+The flagship experiments: the **pre-registered prediction test** (Δ geometry
+committed to git, then the capping dose-response that confirms or refutes it,
+now with a random-direction placebo); the **Phase-0 instrument control** (capping
+must block a *prompted* persona before any result is interpreted); the **Phase-4
+axis-coupling + v_EM ablation comparator**; and the **multi-organism panel** that
+earns the verb "predict" across architectures and scale.
 
 ## Layout
 

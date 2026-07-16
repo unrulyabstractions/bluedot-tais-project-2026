@@ -1410,3 +1410,17 @@ verified is below.
   ratio has ~±1 sampling variation, within the figure's "6–9×" characterization.)
 - Health check: 26 tests pass. Study remains complete + verified; all controls
   (repair placebo, geometry null) now characterized, visualized, AND robustness-checked.
+
+## 2026-07-16 (cycle 63) — Fixed STALE SCOPE in the top-level README (entry point)
+
+- **WHAT**: README.md — the first doc a reviewer reads. **HOW**: read it in full;
+  cross-checked its (newly-added) numbers vs source. **RESULT**: README had NO stale
+  result numbers (it's structural) but was STALE IN SCOPE — said "One model
+  (Qwen2.5-7B)" and described only the single-organism study, when the study is now a
+  6-organism panel across 2 architectures / 0.5B–8B. A reviewer would badly under-read
+  the scope. Fixed: scope now states the 6-organism/2-architecture/scale panel; added
+  a source-verified one-paragraph headline (Δ⊥v_A but not random; ~50–56% axis-specific
+  repair via the v_A↔v_evil coupling; panel r≈0.72 underpowered p=0.19; ~1B lower
+  bound; ~75% v_EM ablation) + prominent pointers to WRITEUP.md (full results) and
+  FIGURE_GUIDE.md (11 figures). Verified each README number matches source. GUIDE.md
+  checked — no stale result numbers (single-organism logical-chain tour).
