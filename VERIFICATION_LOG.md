@@ -1424,3 +1424,19 @@ verified is below.
   bound; ~75% v_EM ablation) + prominent pointers to WRITEUP.md (full results) and
   FIGURE_GUIDE.md (11 figures). Verified each README number matches source. GUIDE.md
   checked — no stale result numbers (single-organism logical-chain tour).
+
+## 2026-07-16 (cycle 64) — Independent verifier: reader-facing deliverable is fully consistent (all MATCH)
+
+- **WHAT**: cross-doc consistency (README/WRITEUP/FIGURE_GUIDE) + the 2 new figures vs
+  source, post the cycle-53 audit deltas (git-synced mediation/panel, geometry-null
+  figure, rewritten README). **HOW**: independent verifier agent parsed every source
+  JSON and VIEWED both figures. **RESULT — all 4 items MATCH, zero disagreements**:
+  * README headline (r=0.72, p=0.19, ~50–56% repair, ~75% vEM ablation, ~1B bound,
+    6 organisms/2 arch) = source.
+  * README/WRITEUP/FIGURE_GUIDE agree with each other AND source on r=0.72 / 3-5 /
+    p=0.19 / mediation +30/−30/75 / repair 55.7%(re-run)-48.1%(original) straddle.
+  * geometry_null.png: ratios 1.2/1.5/6.9/7.8/8.8/6.3× match geometry_null_all.json,
+    no mislabeling, matches_stored_null true for exactly the 2 gray (0.5B,1B) bars.
+  * scale_boundary.png: coh 43/73/86/91 match each run's phase3 floor_strong coherence.
+- The reader-facing deliverable is now INDEPENDENTLY confirmed consistent end-to-end.
+  26 tests pass, all runs 0 BROKEN, working tree clean.
