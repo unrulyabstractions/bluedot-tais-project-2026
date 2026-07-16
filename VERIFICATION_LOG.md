@@ -814,3 +814,15 @@ verified is below.
   Committed 2a05389. REMAINING (gated on tiny models): point (5) exact r/N at
   n=6; §10 panel numbers — the finish_tiny.sh follow-up handles the n=6 panel.
   Llama-1B on phase 1 (~14 min) — predict fix will apply when it reaches predict.
+
+## 2026-07-16 (25-min self-check cycle 27)
+
+- **WHAT**: verify regen_figures output for finance (cycle 22 regenerated all
+  organisms but only sports was VIEWED). **HOW**: viewed
+  outputs/qwen7b-finance/headline_2x2.png with image tokens. **RESULT**:
+  VERIFIED — teachable + correct cell: finance lands TOP-RIGHT ("Projection !=
+  mechanism: monitors overpromise"), parallel |cos|=0.26>=0.25 x capping FAILS
+  45%<50% (the panel's miss/false-positive). Confirms regen_figures correct
+  across organisms (sports top-left, finance top-right). The 4 panel organisms
+  occupy different 2x2 cells - a natural teaching set. Llama-1B still on phase 1
+  (~29 min, generating base EM); follow-up waiting - both UNVERIFIED.
