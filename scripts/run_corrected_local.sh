@@ -19,9 +19,15 @@ run_phase(){ # $1=config $2=phase
 }
 pipeline(){ for p in 1 2 predict 3 4; do run_phase "$1" "$p" || { log "STOP $1 @ $p"; return 1; }; done
             log "PIPELINE COMPLETE $(basename "$1" .yaml)"; }
+run_phases(){ local cfg=$1; shift; for p in "$@"; do run_phase "$cfg" "$p" \
+              || { log "STOP $cfg @ $p"; return 1; }; done
+              log "PIPELINE COMPLETE $(basename "$cfg" .yaml)"; }
 
 # 1) NEW low-end scale points (the user's primary ask; fast on MPS).
-log "=== Qwen2.5-0.5B pipeline ==="; pipeline configs/qwen05b.yaml || true
+# 0.5B phase-1 already done + verified (EM 7.3%); resume at phase 2. These models
+# may be too small to elicit v_evil — phase 2 now degrades gracefully (v_A-only
+# geometry) instead of crashing.
+log "=== Qwen2.5-0.5B (resume phase 2->4) ==="; run_phases configs/qwen05b.yaml 2 predict 3 4 || true
 log "=== Llama-3.2-1B pipeline ===";  pipeline configs/llama1b.yaml || true
 
 # 2) CORRECTIONS to 7B (back up old numbers first — no blind overwrite).

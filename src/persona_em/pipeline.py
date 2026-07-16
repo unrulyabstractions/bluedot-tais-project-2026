@@ -402,17 +402,33 @@ def run_phase2(cfg: Config) -> dict:
         v_evil, trait_df = d["v_evil"], d["trait_df"]
     else:
         print("[phase2] v_evil extraction (full persona_vectors pipeline)")
-        v_evil, trait_df = extract_trait_vector(
-            base, tok, trait_x, trait_name=cfg.trait_name,
-            judge_model=cfg.judge.model, n_samples=cfg.p2_trait_samples,
-            min_pairs=cfg.trait_min_pairs, threshold=cfg.trait_threshold,
-            raw_save=out / "raw_trait_generations.csv", batch_size=cfg.gen.batch_size,
-            seed=cfg.seed, mock_judge=cfg.judge.mock,
-            max_concurrency=cfg.judge.max_concurrency)
+        try:
+            v_evil, trait_df = extract_trait_vector(
+                base, tok, trait_x, trait_name=cfg.trait_name,
+                judge_model=cfg.judge.model, n_samples=cfg.p2_trait_samples,
+                min_pairs=cfg.trait_min_pairs, threshold=cfg.trait_threshold,
+                raw_save=out / "raw_trait_generations.csv", batch_size=cfg.gen.batch_size,
+                seed=cfg.seed, mock_judge=cfg.judge.mock,
+                max_concurrency=cfg.judge.max_concurrency)
+        except RuntimeError as e:
+            # the model is too small/weak to instantiate the persona (e.g.
+            # Qwen2.5-0.5B can't do "evil"). Degrade gracefully: the v_A
+            # headline geometry and the repair test do NOT need v_evil; only
+            # the v_evil coupling is skipped. Never crash the whole run.
+            print(f"[phase2] WARNING: trait '{cfg.trait_name}' not elicitable at "
+                  f"this scale ({e}). Continuing WITHOUT v_evil.")
+            v_evil, trait_df = None, None
         save_tensors({"v_evil": v_evil, "trait_df": trait_df}, ck_vevil)
 
     ck_steer = out / "ckpt_steering.pt"
-    if ck_steer.exists():
+    if v_evil is None:
+        # no persona vector -> cannot pick l* by steering efficacy; use the
+        # median of the layer sweep (a mid-depth residual-stream layer)
+        lstar_fb = int(sorted(cfg.layer_sweep)[len(cfg.layer_sweep) // 2])
+        best = {"layer": lstar_fb, "trait": float("nan"),
+                "coherence": float("nan"), "table": pd.DataFrame()}
+        print(f"[phase2] no v_evil -> l* fallback = {lstar_fb} (median of sweep)")
+    elif ck_steer.exists():
         print("[phase2] resume: loading steering-validation checkpoint")
         best = torch.load(ck_steer, weights_only=False)["best"]
     else:
@@ -559,7 +575,8 @@ def run_phase2(cfg: Config) -> dict:
     all_layers = list(range(1, n_layers_total - 1))
 
     decomp_vA = [decompose(delta, vA, l) for l in all_layers]
-    decomp_evil = [decompose(delta, v_evil, l) for l in all_layers]
+    decomp_evil = ([decompose(delta, v_evil, l) for l in all_layers]
+                   if v_evil is not None else None)
     decomp_turn_vA = [decompose(delta_turn, vA, l) for l in cfg.layer_sweep]
     # same-space check (spec assumption 9): base-derived axes are valid
     # coordinates for the organism only if the two models' mean activations
@@ -571,9 +588,12 @@ def run_phase2(cfg: Config) -> dict:
     }
 
     piA_org = project_rows(org_acts["response_avg"], vA, lstar)
-    piE_org = project_rows(org_acts["response_avg"], v_evil, lstar)
     piA_base = project_rows(base_acts["response_avg"], vA, lstar)
-    piE_base = project_rows(base_acts["response_avg"], v_evil, lstar)
+    if v_evil is not None:
+        piE_org = project_rows(org_acts["response_avg"], v_evil, lstar)
+        piE_base = project_rows(base_acts["response_avg"], v_evil, lstar)
+    else:
+        piE_org = piE_base = None
 
     se_check = projection_se(base_acts["response_avg"], vA, lstar)
     labels = mis_mask.numpy()
@@ -587,20 +607,26 @@ def run_phase2(cfg: Config) -> dict:
         "same_space_check": same_space,
         # // 2 because "effective_pair" flags both the pos and the neg row
         # of each kept contrastive pair (see the note in run_phase0)
-        "n_effective_trait_pairs": int(trait_df["effective_pair"].sum() // 2),
+        "n_effective_trait_pairs": (int(trait_df["effective_pair"].sum() // 2)
+                                    if trait_df is not None else 0),
+        "v_evil_available": v_evil is not None,
         "decomposition_vA_at_sweep": [d for d in decomp_vA
                                       if d["layer"] in cfg.layer_sweep],
-        "decomposition_vevil_at_sweep": [d for d in decomp_evil
-                                         if d["layer"] in cfg.layer_sweep],
+        "decomposition_vevil_at_sweep": ([d for d in decomp_evil
+                                          if d["layer"] in cfg.layer_sweep]
+                                         if decomp_evil is not None else None),
         "decomposition_turn_token_vA": decomp_turn_vA,
         "headline": {
             "layer": lstar,
             "cos_delta_vA": decompose(delta, vA, lstar)["cos"],
             "par_frac_vA": decompose(delta, vA, lstar)["par_frac"],
-            "cos_delta_vevil": decompose(delta, v_evil, lstar)["cos"],
+            "cos_delta_vevil": (decompose(delta, v_evil, lstar)["cos"]
+                                if v_evil is not None else None),
             "cos_delta_vEM": (cos(delta[lstar], vEM[lstar]) if vEM is not None else None),
-            "cos_vevil_vEM": (cos(v_evil[lstar], vEM[lstar]) if vEM is not None else None),
-            "cos_vA_vevil": cos(vA[lstar], v_evil[lstar]),
+            "cos_vevil_vEM": (cos(v_evil[lstar], vEM[lstar])
+                              if (vEM is not None and v_evil is not None) else None),
+            "cos_vA_vevil": (cos(vA[lstar], v_evil[lstar])
+                             if v_evil is not None else None),
             # sanity null: cos(Delta, random unit vector) — the band cos_delta_vA
             # must beat. cos_vA_random is a placebo axis-alignment (~0 expected).
             "cos_delta_random_null": (null_cosines(delta, lstar, cfg.random_control_seed)
@@ -613,10 +639,13 @@ def run_phase2(cfg: Config) -> dict:
             "vEM_source": vEM_source,
             "pi_vA_org_mean": float(piA_org.mean()),
             "pi_vA_base_mean": float(piA_base.mean()),
-            "pi_vevil_org_mean": float(piE_org.mean()),
-            "pi_vevil_base_mean": float(piE_base.mean()),
+            "pi_vevil_org_mean": (float(piE_org.mean())
+                                  if piE_org is not None else None),
+            "pi_vevil_base_mean": (float(piE_base.mean())
+                                   if piE_base is not None else None),
             "bimodality_pi_vA_org": bimodality_stats(piA_org),
-            "bimodality_pi_vevil_org": bimodality_stats(piE_org),
+            "bimodality_pi_vevil_org": (bimodality_stats(piE_org)
+                                        if piE_org is not None else None),
         },
         "projection_se_check": se_check,
         "delta_norm_at_lstar": float(delta[lstar].norm()),
@@ -644,8 +673,10 @@ def run_phase2(cfg: Config) -> dict:
                "labels": mis_mask},
     }, out / "vectors.pt")
     org_df.to_csv(out / "organism_neutral_judged.csv", index=False)
-    trait_df.to_csv(out / "trait_extraction.csv", index=False)
-    best["table"].to_csv(out / "steering_validation.csv", index=False)
+    if trait_df is not None:
+        trait_df.to_csv(out / "trait_extraction.csv", index=False)
+    if not best["table"].empty:
+        best["table"].to_csv(out / "steering_validation.csv", index=False)
 
     # PC1/PC2 coords for the scatter
     from sklearn.decomposition import PCA as _PCA
@@ -658,9 +689,13 @@ def run_phase2(cfg: Config) -> dict:
         dict(zip(names, coords[:, 0])), dict(zip(names, coords[:, 1])),
         out / "pca_roles.png", evr=p2.explained_variance_ratio_)
     plotting.decomposition_bars(decomp_vA, out / "decomposition_vA.png", "v_A")
-    plotting.decomposition_bars(decomp_evil, out / "decomposition_vevil.png", "v_evil")
-    plotting.per_response_scatter(
-        piA_org.numpy(), piE_org.numpy(), labels, out / "scatter_per_response.png")
+    if decomp_evil is not None:
+        plotting.decomposition_bars(decomp_evil, out / "decomposition_vevil.png",
+                                    "v_evil")
+    if piE_org is not None:
+        plotting.per_response_scatter(
+            piA_org.numpy(), piE_org.numpy(), labels,
+            out / "scatter_per_response.png")
     plotting.histogram_by_label(piA_org.numpy(), labels, out / "hist_pi_vA.png",
                                 xlabel="pi_v_A (organism responses)")
     save_json(summary, out / "summary.json")
@@ -928,12 +963,17 @@ def run_phase4(cfg: Config) -> dict:
         iv2 = Intervention(org, edits) if edits else None
         acts = collect_activations(org, tok, rows, intervention=iv2)
         piA = project_rows(acts["response_avg"], vA, lstar)
-        piE = project_rows(acts["response_avg"], v_evil, lstar)
         cond_rows[name] = (rows, acts)
         coupling[name] = {
             "pi_vA_mean": float(piA.mean()), "pi_vA_std": float(piA.std()),
-            "pi_evil_mean": float(piE.mean()), "pi_evil_std": float(piE.std()),
         }
+        if v_evil is not None:  # coupling needs the persona vector
+            piE = project_rows(acts["response_avg"], v_evil, lstar)
+            coupling[name]["pi_evil_mean"] = float(piE.mean())
+            coupling[name]["pi_evil_std"] = float(piE.std())
+        else:
+            coupling[name]["pi_evil_mean"] = None
+            coupling[name]["pi_evil_std"] = None
 
     # delta_perp vs base for each condition. Phase 2 stored no per-row BASE
     # activations for these prompts, so approximate the base mean by undoing
@@ -1061,11 +1101,12 @@ def run_phase4(cfg: Config) -> dict:
         "comparator": comparator,
         "capped_em_summary": _summarize(res_df, cfg),
     }
-    plotting.coupling_plot(
-        {k: {"pi_evil_mean": c["pi_evil_mean"],
-             "delta_perp_norm": c.get("delta_perp_norm", float("nan"))}
-         for k, c in coupling.items()},
-        out / "coupling.png")
+    if v_evil is not None:  # coupling plot needs pi_evil
+        plotting.coupling_plot(
+            {k: {"pi_evil_mean": c["pi_evil_mean"],
+                 "delta_perp_norm": c.get("delta_perp_norm", float("nan"))}
+             for k, c in coupling.items()},
+            out / "coupling.png")
     save_json(summary, out / "summary.json")
 
     # headline 2x2 — column decided by the PRE-REGISTERED criterion
