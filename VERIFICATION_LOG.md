@@ -484,3 +484,18 @@ verified is below.
   correctness, Pearson r=0.89 + "3/4 correct" annotated on-figure, plain axis
   labels. Correctly flags finance as the one miss (parallel |cos|=0.257 but
   repair 45%<50%). Will regrow to n=6 once 0.5B/1B finish.
+
+## 2026-07-15 (25-min self-check cycle 5)
+
+- **WHAT**: driver liveness re-check. **HOW**: `ps` — phase-2 PID 17 min old,
+  RUNNING 29% CPU, checkpoint_role_vectors.pt (2.2MB) written, log flushed to
+  3.3KB showing "[phase2] v_evil extraction" in progress. **RESULT**: 0.5B
+  phase 2 progressing normally (earlier "2h" read was a misperception) —
+  UNVERIFIED (still running, in trait extraction before the degraded branch).
+- **WHAT**: teachability upgrade to plotting.decomposition_bars (per-layer
+  geometry). **HOW**: reconstructed the full 27-layer decomposition from 7B
+  vectors.pt (delta, vA) and VIEWED. **RESULT**: VERIFIED — cos(Δ,v_A) shown
+  across all layers with the ±0.25 parallel gate marked and past-gate bars
+  colored; confirms Δ is perpendicular to v_A network-wide (all layers inside
+  ±0.25 except one marginal), so the headline perpendicularity is not
+  layer-cherry-picked. tests 19 passed.
