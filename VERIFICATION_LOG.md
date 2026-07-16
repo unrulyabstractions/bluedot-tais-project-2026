@@ -670,6 +670,21 @@ verified is below.
   even explained a benign 1-row CSV/JSON count diff (empty aligned score
   dropped). The axis-specific-repair headline is confirmed by an adversarial
   independent re-check.
+
+## 2026-07-15 (25-min self-check cycle 17)
+
+- **WHAT**: BUG caught in my own mediation fix, BEFORE it ran. **HOW**: read the
+  original (pre_audit) mediation result (total −1.9%, indirect +48%, direct
+  −33% -> "repair via coupling") and traced my self-consistent change: it
+  measured piE_capped under the BIORTHOGONAL setter, which cancels the v_A/v_evil
+  coupling by construction (holds pi_evil) -> piE_capped≈piE_uncapped -> the
+  'indirect' condition would be a no-op and the mediation would break.
+  **RESULT**: FIXED — measure piE_capped under a SIMPLE single-layer floor cap
+  (the real intervention; evil drops via the geometric overlap). syntax OK,
+  floor_cap_edits signature verified. Caught with ~10 min to spare before the
+  mediation runs (phase 4 was in its final judging stage). experiments_log/010
+  will be re-derived from the corrected run.
+- **WHAT**: 7B phase 4 — reached judging (last stage). UNVERIFIED (running).
 - **WHAT**: abstract review for correction impact. **HOW**: read the abstract.
   **RESULT**: identified points (3) repair%/control, (4) mediation %, (5) panel
   r/n need updating; deferred to a single finalization pass after phase-4 +
