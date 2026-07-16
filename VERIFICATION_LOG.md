@@ -700,6 +700,21 @@ verified is below.
   off-axis part). Figure viewed: bigger evil-drag bar, flat ‖Δ⊥‖. Old numbers
   backed up (pre_audit). The coupling story is STRONGER after the fix.
   Mediation (self-consistent, corrected) now running.
+
+## 2026-07-15 (25-min self-check cycle 18)
+
+- **WHAT**: regenerated headline_2x2.png (corrected repair 56%). **HOW**: VIEWED
+  with image tokens. **RESULT**: VERIFIED — now lands BOTTOM-LEFT (perpendicular
+  |cos|=0.20 × capping REPAIRS 56%≥50% = "axis couples beyond its subspace"),
+  vs the original bottom-right ("clean dissociation"). The measured line reads
+  "|cos|=0.20<0.25 → perpendicular | best cap repair=56%≥50% → capping repairs".
+  The cell flipped only because repair straddles 50% — noise-sensitive.
+- **WHAT**: writeup §7 (coupling) + §8 (2×2) updated with VERIFIED corrected
+  numbers. **HOW**: numbers from the verified phase-4 summary + viewed figures;
+  no overwrite of the pre-registered §6 table. **RESULT**: VERIFIED — §7 now
+  −18.7 / drag −7.9 / raise +15.4 / ratio −0.51; §8 frames the cell as
+  noise-sensitive with a run-independent honest reading. Abstract deferred to
+  final pass (after mediation). Mediation still generating baseline (~8 min in).
 - **WHAT**: abstract review for correction impact. **HOW**: read the abstract.
   **RESULT**: identified points (3) repair%/control, (4) mediation %, (5) panel
   r/n need updating; deferred to a single finalization pass after phase-4 +
