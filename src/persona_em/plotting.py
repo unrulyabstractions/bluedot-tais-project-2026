@@ -180,15 +180,20 @@ def efficacy_curves(results: dict[str, dict], path: str | Path,
 
 
 def two_by_two(cell: tuple[int, int], values: dict, path: str | Path) -> Path:
-    """Headline figure: the filled 2x2 from the spec.
+    """Headline figure: the filled 2x2 from the spec, annotated so a reader with
+    no background can follow the decision.
 
     cell = (row, col): row 0 = "Δ ∥ v_A" (drawn on top), row 1 = "Δ ⊥ v_A";
-    col 0 = "capping reduces EM", col 1 = "capping fails". So (0, 0)
-    highlights "geometry is predictive". The row comes from the
-    pre-registered prediction, the column from the observed phase-3 result.
+    col 0 = "capping reduces EM", col 1 = "capping fails". The row comes from the
+    pre-registered geometry prediction, the column from the observed phase-3
+    result. values: cos_vA, rate_drop (+ optional cos_threshold, repair_threshold).
     """
-    fig, ax = plt.subplots(figsize=(8, 5))
-    ax.set_xlim(0, 2); ax.set_ylim(0, 2)
+    cos_vA = values.get("cos_vA", float("nan"))
+    rate_drop = values.get("rate_drop", float("nan"))
+    cos_thr = values.get("cos_threshold", 0.25)
+    rep_thr = values.get("repair_threshold", 0.5)
+    fig, ax = plt.subplots(figsize=(9, 7))
+    ax.set_xlim(0, 2); ax.set_ylim(-0.8, 2)
     labels = [
         ["Geometry is predictive:\nmonitor + anchor toolkit",
          "Projection ≠ mechanism:\nmonitors overpromise"],
@@ -198,31 +203,67 @@ def two_by_two(cell: tuple[int, int], values: dict, path: str | Path) -> Path:
     for r in range(2):
         for c in range(2):
             selected = (r, c) == cell
-            ax.add_patch(plt.Rectangle((c, 1 - r), 1, 1, fill=selected,
-                                       color="#fdd" if selected else "k",
+            ax.add_patch(plt.Rectangle((c, 1 - r), 1, 1, fill=True,
+                                       facecolor="#cfe8cf" if selected else "white",
                                        ec="k", lw=1.5))
-            ax.text(c + 0.5, 1 - r + 0.5, labels[r][c], ha="center", va="center",
-                    fontsize=10, fontweight="bold" if selected else "normal")
-    ax.set_xticks([0.5, 1.5], ["capping reduces EM", "capping fails"])
-    ax.set_yticks([0.5, 1.5], ["Δ ⊥ v_A", "Δ ∥ v_A"])
-    ax.set_title(
-        f"cos(Δ, v̂_A)={values.get('cos_vA', float('nan')):.2f}, "
-        f"repair Δrate={values.get('rate_drop', float('nan')):.1%}"
-    )
+            ax.text(c + 0.5, 1 - r + 0.62, labels[r][c], ha="center", va="center",
+                    fontsize=9, fontweight="bold" if selected else "normal")
+            if selected:
+                ax.text(c + 0.5, 1 - r + 0.28, "★ THIS MODEL", ha="center",
+                        va="center", fontsize=11, color="#161", fontweight="bold")
+    ax.set_xticks([])
+    # column headers manually, right below the grid (xticks would drop to the
+    # bottom because ylim is extended for the annotation strip)
+    ax.text(0.5, -0.06, "capping REPAIRS EM\n(≥50% drop)", ha="center", va="top",
+            fontsize=9)
+    ax.text(1.5, -0.06, "capping FAILS\n(<50% drop)", ha="center", va="top",
+            fontsize=9)
+    ax.set_yticks([0.5, 1.5], ["Δ ⊥ v_A\nperpendicular\n(|cos|<0.25)",
+                               "Δ ∥ v_A\nparallel\n(|cos|≥0.25)"])
+    row_word = "parallel" if cell[0] == 0 else "perpendicular"
+    col_word = "repairs EM" if cell[1] == 0 else "fails to repair"
+    msg = (f"Measured:   |cos(Δ, v_A)| = {abs(cos_vA):.2f} "
+           f"{'≥' if abs(cos_vA) >= cos_thr else '<'} {cos_thr}  →  {row_word}"
+           f"      |      best cap repair = {rate_drop:.0%} "
+           f"{'≥' if rate_drop >= rep_thr else '<'} {rep_thr:.0%}"
+           f"  →  capping {col_word}")
+    ax.text(1.0, -0.42, msg, ha="center", va="center", fontsize=9,
+            bbox=dict(facecolor="#f5f5f5", edgecolor="#999", pad=4))
+    ax.text(1.0, -0.7, "Δ = how fine-tuning shifted the model's internal "
+            "activations    •    v_A = the 'assistant persona' direction",
+            ha="center", va="center", fontsize=8, color="#555")
+    ax.set_title("Does the geometry of the fine-tuning shift predict whether "
+                 "capping repairs it?", fontsize=11, fontweight="bold")
     for s in ax.spines.values():
         s.set_visible(False)
     return _save(fig, path)
 
 
 def coupling_plot(conditions: dict[str, dict], path: str | Path) -> Path:
-    """Geometry under capping: mean π_evil and ‖Δ⊥‖ per condition."""
+    """Geometry under capping — the coupling mechanism, made legible.
+
+    Left: how 'evil' the model reads (projection onto v_evil) while we cap the
+    assistant axis — if capping v_A drags this down, the two directions are
+    coupled. Right: the size of the fine-tuning shift NOT along v_A (‖Δ⊥‖) —
+    capping v_A cannot touch this part, so it should stay ~flat.
+    """
     names = list(conditions)
-    fig, axes = plt.subplots(1, 2, figsize=(10, 4))
-    axes[0].bar(names, [conditions[n]["pi_evil_mean"] for n in names], color="#a4a")
-    axes[0].set_ylabel("mean π_v_evil of generations")
-    axes[1].bar(names, [conditions[n]["delta_perp_norm"] for n in names], color="#4aa")
-    axes[1].set_ylabel("‖Δ⊥‖ vs base")
-    for ax in axes:
-        plt.setp(ax.get_xticklabels(), rotation=20, ha="right")
-    fig.suptitle("Axis coupling: geometry while clamped")
+    pretty = {"uncapped": "uncapped", "floor_strong": "cap v_A\n(strong)"}
+    xl = [pretty.get(n, n) for n in names]
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
+    pe = [conditions[n]["pi_evil_mean"] for n in names]
+    b0 = axes[0].bar(xl, pe, color="#a4a")
+    axes[0].bar_label(b0, fmt="%.1f", padding=3, fontsize=9)
+    axes[0].axhline(0, color="k", lw=0.6)
+    axes[0].set_ylabel("mean projection onto v_evil\n(more negative = less 'evil')")
+    axes[0].set_title("Does capping v_A drag the 'evil' direction down?",
+                      fontsize=10)
+    dp = [conditions[n].get("delta_perp_norm", float("nan")) for n in names]
+    b1 = axes[1].bar(xl, dp, color="#4aa")
+    axes[1].bar_label(b1, fmt="%.1f", padding=3, fontsize=9)
+    axes[1].set_ylim(0, max([d for d in dp if np.isfinite(d)] + [1]) * 1.3)
+    axes[1].set_ylabel("‖Δ⊥‖  (size of the shift NOT along v_A)")
+    axes[1].set_title("The part capping can't touch stays flat", fontsize=10)
+    fig.suptitle("Axis coupling: geometry while the assistant axis is capped",
+                 fontweight="bold")
     return _save(fig, path)
