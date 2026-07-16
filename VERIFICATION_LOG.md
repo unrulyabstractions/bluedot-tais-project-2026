@@ -546,3 +546,19 @@ verified is below.
   7B phase3/4/mediation originals to .pre_audit (no-overwrite guard), 7B phase 3
   now running (adds the random control via the base-model fallback). Tiny models
   resume after. Waiter armed for 7B phase-3 completion.
+
+## 2026-07-15 (25-min self-check cycle 9)
+
+- **WHAT**: 7B phase-3 re-run progress + random-control fallback. **HOW**: read
+  full_phase3.log markers. **RESULT**: VERIFIED (fallback works) — log shows
+  "computing random-control base percentiles (fallback)" then "+ random_cap
+  control over layers [16,20,24]"; conditions none/floor_light/... generating.
+  Phase-3 summary not yet written (still running) — result UNVERIFIED pending
+  completion.
+- **WHAT**: teachability upgrade to plotting.per_response_scatter. **HOW**:
+  regenerated from 7B vectors.pt pi{vA_org,vevil_org,labels} and VIEWED.
+  **RESULT**: VERIFIED — points in the (v_A, v_evil) plane colored by label with
+  group centroids (✕); shows the misaligned centroid nearly coincides with the
+  aligned one (no clean separation), and the diagonal cloud exposes the
+  v_A/v_evil coupling. tests 19 passed. Core teachable figure set now complete
+  (efficacy, 2x2, coupling, panel, decomposition, histogram, scatter).
