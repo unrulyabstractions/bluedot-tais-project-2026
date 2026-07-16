@@ -83,6 +83,29 @@ def read_organism(run_name: str, scale_boundary_runs=()):
     }
 
 
+def corr_stats(xs, ys):
+    """Pearson r plus its honest small-sample uncertainty: an EXACT permutation
+    two-sided p-value (n! perms — trivial for n<=8) and a Fisher-z 95% CI. With
+    n≈5 a correlation is very wide / underpowered, so reporting r alone would
+    mislead a reader into thinking the trend is established."""
+    import math
+    from itertools import permutations
+
+    import numpy as np
+    xs = list(xs); ys = list(ys); n = len(xs)
+    r = float(np.corrcoef(xs, ys)[0, 1])
+    obs = abs(r)
+    perms = list(permutations(range(n)))
+    ge = sum(1 for pm in perms
+             if abs(float(np.corrcoef(xs, [ys[i] for i in pm])[0, 1])) >= obs - 1e-12)
+    p_perm = ge / len(perms)
+    ci = None
+    if n > 3 and abs(r) < 1.0:
+        z = 0.5 * math.log((1 + r) / (1 - r)); se = 1.0 / math.sqrt(n - 3)
+        ci = [round(math.tanh(z - 1.96 * se), 3), round(math.tanh(z + 1.96 * se), 3)]
+    return r, p_perm, ci
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", nargs="+", required=True)
@@ -198,17 +221,23 @@ def main():
              if boundary else "")
     note = "green = prediction correct" + ("; gray ◆ = scale boundary" if boundary else "")
     if len(valid) >= 3:
-        r = float(np.corrcoef(xs, ys)[0, 1])
+        r, p_perm, ci = corr_stats(xs, ys)
         n_correct = sum((x["abs_cos"] >= GATE) == (x["repair_rel_drop"] >= BAR)
                         for x in valid)
         summary["pearson_r_abscos_vs_repair"] = r
+        summary["pearson_p_permutation"] = p_perm
+        summary["pearson_r_ci95_fisher"] = ci
         summary["n_predictions_correct"] = f"{n_correct}/{len(valid)}"
-        ax.text(0.02, 0.98, f"Pearson r = {r:.2f}   (n={len(valid)} valid)\n"
+        sig = "p<0.05 ✓" if p_perm < 0.05 else f"NOT sig. at n={len(valid)}"
+        ci_txt = f"95% CI [{ci[0]:+.2f}, {ci[1]:+.2f}]\n" if ci else ""
+        ax.text(0.02, 0.98,
+                f"Pearson r = {r:.2f}  (n={len(valid)} valid)\n{ci_txt}"
+                f"permutation p = {p_perm:.2f}  ({sig})\n"
                 f"{n_correct}/{len(valid)} predictions correct\n{note}",
-                transform=ax.transAxes, va="top", ha="left", fontsize=8.5,
-                bbox=dict(facecolor="white", alpha=0.9, edgecolor="#999"))
-        print(f"\nPearson r(|cos|, repair%) = {r:.2f} "
-              f"(n={len(valid)} valid; positive => geometry predicts repairability); "
+                transform=ax.transAxes, va="top", ha="left", fontsize=8,
+                bbox=dict(facecolor="white", alpha=0.92, edgecolor="#999"))
+        print(f"\nPearson r(|cos|, repair%) = {r:.3f} (n={len(valid)} valid), "
+              f"permutation p={p_perm:.3f}, Fisher 95% CI {ci}; "
               f"{n_correct}/{len(valid)} predictions correct{bnote}")
     out = ROOT / args.out
     fig.tight_layout(); fig.savefig(out, dpi=150); plt.close(fig)

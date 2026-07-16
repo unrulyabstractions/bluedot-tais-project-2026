@@ -80,12 +80,16 @@ correct-vs-missed predictions and Pearson r on the figure. The panel spans two
 architectures (Qwen, Llama) and 0.5B–8B. A gray ◆ marks Qwen-0.5B — a *scale
 boundary* where the method's preconditions fail (v_evil not elicitable, and
 capping collapses coherence to 43, so EM rises instead of dropping); it is plotted
-for transparency but excluded from the fit. **Look for:** the clear-cut cases land
-in the green quadrants; the two red misses (bad-med, finance) both sit within
-~0.05 of the 0.25 gate. **Takeaway:** more-parallel geometry predicts more repair
-across the n=5 valid organisms (Pearson r≈0.72, 3/5 correct) — a real but
-imperfect trend: reliable for clear-cut geometry, noisy right at the gate. The verb
-"predict" is earned by the multi-organism panel, not a single case.
+for transparency but excluded from the fit. The legend box also carries the
+correlation's honest small-sample uncertainty. **Look for:** the clear-cut cases
+land in the green quadrants; the two red misses (bad-med, finance) both sit within
+~0.05 of the 0.25 gate; and the "permutation p = 0.19 (NOT sig. at n=5)" line.
+**Takeaway:** more-parallel geometry predicts more repair across the n=5 valid
+organisms (Pearson r≈0.72, 3/5 correct) — but with only 5 points this is **not
+statistically significant** (p=0.19, 95% CI [−0.44, 0.98]): a real-looking,
+mechanism-consistent trend that is reliable for clear-cut geometry and noisy at the
+gate, but **underpowered** — the verb "predict" is earned as a *direction of
+evidence*, not an established classifier; more organisms are needed to confirm it.
 
 ### But what about model scale? — where does the method bottom out?  `scale_boundary.png`
 The bad-medical organism at four scales (0.5B / 1B / 7B / 8B), plotting the one

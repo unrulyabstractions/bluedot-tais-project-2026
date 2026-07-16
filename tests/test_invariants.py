@@ -281,6 +281,24 @@ def test_judge_dataframe_handles_nonunique_index():
     assert out["score"].notna().all()
 
 
+def test_panel_corr_stats_small_sample_honesty():
+    """The panel must report the correlation's small-sample uncertainty, not just r:
+    an exact permutation p-value and a Fisher 95% CI. Guards against silently
+    presenting an underpowered n=5 r=0.72 as an established correlation."""
+    from panel_aggregate import corr_stats
+    # monotone data -> r=+1 and p is the permutation floor (not 0), CI valid
+    r, p, ci = corr_stats([1, 2, 3, 4, 5], [1, 2, 3, 4, 5])
+    assert round(r, 3) == 1.0 and 0.0 < p <= 0.05
+    # the actual n=5 panel points -> positive but NOT significant, CI spans 0
+    xs = [0.203, 0.313, 0.257, 0.195, 0.067]
+    ys = [0.557, 0.830, 0.451, 0.322, 0.360]
+    r, p, ci = corr_stats(xs, ys)
+    assert 0.6 < r < 0.8            # ~0.72
+    assert p > 0.05                 # underpowered at n=5 (~0.19)
+    assert ci[0] < 0 < ci[1]        # 95% CI includes 0 -> not established
+    assert ci[0] < r < ci[1]
+
+
 def test_same_space_verdict_lstar_aware():
     """Assumption-9 same-space check: BROKEN only if l* itself fails or a layer is
     genuinely low; a non-l* layer a hair under 0.9 (sampling noise) is WARN, not

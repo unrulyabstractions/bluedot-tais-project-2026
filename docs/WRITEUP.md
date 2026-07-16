@@ -30,9 +30,10 @@ mediation shows the direct v_A effect is *counterproductive* (−30%) and the
 repair flows through the π_evil channel (+30% indirect at a single layer). (5)
 **Across a multi-organism panel (n=5, two architectures)** the geometry predicts
 repairability (Pearson r≈0.72, 3/5 correct; a clearly-parallel organism repairs
-83%, refuting "capping can't repair weight-EM") — but per-organism repair CIs are
-wide and verdicts flip near the gate, so the trend is suggestive, not a clean
-classifier. (6) A properly-
+83%, refuting "capping can't repair weight-EM") — but with only 5 points this is
+**not statistically significant** (exact permutation p=0.19, Fisher 95% CI
+[−0.44, 0.98]), per-organism repair CIs are wide, and verdicts flip near the gate,
+so the trend is suggestive, not a clean classifier. (6) A properly-
 estimated **v_EM ablation** (near-orthogonal to v_A, cos 0.004) achieves
 **~75% repair** — the "second axis class" works, far exceeding capping's partial
 lever. **Verdict**: prompt- and weight-induced persona
@@ -349,7 +350,9 @@ Extended to **n=5** across two architectures and a wide scale range by two Llama
 organisms (run locally / on a rented GPU): **Llama-3.1-8B** (|cos|=0.195, repair
 32%) and **Llama-3.2-1B** (|cos|=0.067, repair 36%) — both clearly perpendicular
 and both correctly *not* repaired — anchor the low end for a **Pearson r(|cos|,
-repair%) of 0.72** with predictions **3/5 correct**. A sixth organism,
+repair%) of 0.72** with predictions **3/5 correct** (exact permutation p=0.19,
+Fisher 95% CI [−0.44, 0.98] — a positive but **underpowered** trend at n=5, not an
+established correlation; more organisms are needed to confirm it). A sixth organism,
 **Qwen2.5-0.5B**, is plotted but **excluded from the correlation as a scale
 boundary**: its v_evil is not elicitable and strong capping collapses coherence to
 43 (below the 70 guard), where EM instead *rises* +77% — i.e. the method's

@@ -1202,3 +1202,23 @@ verified is below.
 - llama8b also legitimately N/A on the random-direction controls (older rented-GPU run
   predating them) — a known gap; its panel point is "not repaired" so the placebo
   matters less there.
+
+## 2026-07-16 (cycle 51) — Added honest small-sample significance to the panel (r=0.72 is NOT sig. at n=5)
+
+- **WHAT**: panel correlation was reported as r=0.72 with NO uncertainty — a reader
+  could over-read an underpowered n=5 correlation as established. **HOW**: added
+  corr_stats() to panel_aggregate.py (exact permutation two-sided p + Fisher-z 95% CI),
+  regenerated panel, VIEWED it, propagated to writeup + FIGURE_GUIDE. **RESULT**:
+  * r=0.725, **exact permutation p=0.192 (NOT significant)**, Fisher 95% CI
+    **[−0.44, 0.98]** (includes 0 and ~1). Confirmed analytically (t=1.82, df=3).
+  * Panel figure legend now shows "permutation p = 0.19 (NOT sig. at n=5)" + the CI.
+    VIEWED regenerated panel_repair_vs_geometry.png: annotation fits top-left, no
+    collisions; all 5 points + 0.5B diamond unchanged.
+  * panel_summary.json gains pearson_p_permutation + pearson_r_ci95_fisher.
+  * Writeup intro + §(b) and FIGURE_GUIDE Step 6 now state the trend is positive +
+    mechanism-consistent but **underpowered / not statistically significant**, "more
+    organisms needed to confirm." Old panel_summary.json + png backed up (cycle51.bak).
+  * +1 regression test (corr_stats: perfect corr → floor p; panel points → p>0.05,
+    CI spans 0). 25 tests pass. verify_experiment_output still 0 BROKEN.
+- This is the honest statistical framing: the geometry→repair link is a suggestive
+  direction of evidence, NOT an established correlation at n=5.
