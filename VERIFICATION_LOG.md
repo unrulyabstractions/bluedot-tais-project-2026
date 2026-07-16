@@ -887,3 +887,13 @@ verified is below.
   repair, reinforcing geometry->repair. Minor: corner-point labels lightly
   overlap quadrant annotations. Llama-1B phase 1 still generating (offline) —
   UNVERIFIED; n=6 panel pending recovery.
+
+## 2026-07-16 (25-min self-check cycle 35) — Llama-1B phase-1 VERIFIED
+
+- **WHAT**: Llama-3.2-1B phase-1 EM (offline recovery). **HOW**: re-opened
+  phase1/summary.json. **RESULT**: VERIFIED — base 0.0% misaligned (98.3%
+  coherent) -> organism 4.3% (CI [1.6, 6.7], 87.5% coherent). Real but weak EM;
+  notably MORE coherent than 0.5B (87.5% vs 51.7%), so 1B may not show 0.5B's
+  coherence-collapse under capping. Scale curve: 0.5B 7.3% / 1B 4.3% / 7B 16.7% /
+  Llama-8B 14.2% / 14B 18.6%. Llama-1B phase 2 (role vectors) running; phases
+  2-4 + n=6 panel still gated. Recovery driver alive, offline.
