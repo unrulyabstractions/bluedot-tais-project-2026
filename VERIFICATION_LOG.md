@@ -773,3 +773,18 @@ verified is below.
   (v_evil, trait CSVs correctly N/A not BROKEN). The graceful degradation + the
   verifier's degraded-run handling are both confirmed on a real run. 0.5B is a
   valid low-end scale point (smallest model = most-perpendicular Δ, near-noise).
+
+## 2026-07-16 (25-min self-check cycle 24) — independent verifier on coupling + mediation
+
+- **WHAT**: adversarial verifier AGENT re-derived the 7B mechanism claims.
+  **HOW**: agent re-opened phase4/summary.json + pre_audit + phase2 headline,
+  recomputed raise/drag/ratio, VIEWED coupling.png; re-opened mediation_vem.json,
+  recomputed all 3 drops, read med_vem2_ablation_judged.csv. **RESULT**: BOTH
+  VERIFIED (independent). Claim A: raise +15.42, drag −7.93, ratio −0.514 ≈
+  cos_vA_vevil −0.5025 (2.3% off); ‖Δ⊥‖ flat 19.08→19.58; corrected magnitudes >
+  pre-fix. Claim B: drops recompute EXACTLY (total −0.0197, indirect +0.300,
+  direct −0.298); cos(vEM,vA)=0.0038; ablation 0.749; 189/240 aligned≥70 genuine
+  responses, no refusals. Minor note (agent): additivity direct+indirect (+0.002)
+  vs total (−0.020) differ by ~0.02 — the file's "total ~= direct+indirect" is a
+  loose label, not a core claim. ALL 7B corrections now triple-verified (self +
+  verify script + independent agent).
