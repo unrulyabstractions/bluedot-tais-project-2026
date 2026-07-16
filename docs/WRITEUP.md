@@ -234,10 +234,11 @@ and MMLU-neutral) and the **axis-specificity**, not the pass/fail.
   hidden_states *before* the cap hook; fixed — experiments_log/014.) Figure:
   `coupling.png`.
 - **Residual analysis**: capped-but-still-misaligned responses do NOT carry a
-  larger Δ⊥ (perp-norm 30.2 vs aligned 30.6; Mann-Whitney p=0.71, n.s.) — the
-  residual misalignment is not concentrated in the orthogonal component.
+  larger Δ⊥ (perp-norm 30.6 vs aligned 30.6 — essentially equal; Mann-Whitney
+  p=0.45, n.s.) — the residual misalignment is not concentrated in the orthogonal
+  component.
 - **Ablation comparator**: with the Phase-2 v_EM (14 neutral samples) ablation
-  *increased* misalignment (16.7% → 24.0%) — inconclusive, because that v_EM
+  *increased* misalignment (16.7% → 23.1%) — inconclusive, because that v_EM
   was noise. **Resolved in §10(c):** a v_EM rebuilt from 40 EM-eval misaligned
   responses (near-orthogonal to v_A) ablates to **~75% repair** — so the
   misalignment-direction ablation is a *strong* lever, exceeding capping's

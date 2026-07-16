@@ -1260,3 +1260,24 @@ verified is below.
   * MMLU: conditions 0.74–0.747 (≈0.75), base 0.773 (≈0.77) ✓
 - Spawned a comprehensive writeup-vs-source audit agent (with two-run + pre/post-audit
   context to avoid false positives) — findings to be verified + recorded when it returns.
+
+## 2026-07-16 (cycle 53b) — Comprehensive writeup audit COMPLETE: 3 stale §7 numbers found + fixed
+
+- **WHAT**: full writeup-vs-source number audit (agent, 28 tool calls) + my independent
+  re-verification of every flagged item. **RESULT**: the ENTIRE writeup matches its
+  on-disk sources EXCEPT 3 stale cells in §7 (Phase 4), which I verified against
+  outputs/qwen7b-bad-med/phase4/summary.json and FIXED:
+  1. residual perp-norm misaligned: "30.2" → **30.6** (source 30.605; aligned 30.594 —
+     essentially equal, not "misaligned lower").
+  2. residual Mann-Whitney p: "0.71" → **0.45** (source 0.449).
+  3. comparator noisy-v_EM ablation: "24.0%" → **23.1%** (source 0.2308).
+  All 3 were un-refreshed original-run values (the coupling numbers in the same §7
+  matched, confirming phase4 re-run is the right source). Qualitative conclusion
+  (no larger Δ⊥, n.s.) unchanged — actually cleaner (perp-norms identical).
+- **Audit MATCH coverage** (agent re-verified, independent of my spot-checks): abstract
+  headline figures, all Phase 0/1/2 geometry + CIs, Phase 3 dose-response + random
+  control + MMLU, Phase 4 coupling, §10 mediation (post-audit +30/−30/75), and the full
+  n=5 panel (r/p/CI + every per-organism value) — all MATCH source. Two-run straddle
+  (48.1% original / 55.7% re-run) correctly labeled. 14B/32B numbers cite runs not on
+  local disk (OOM'd; noted as UNVERIFIABLE, not errors).
+- The writeup is now fully consistent with on-disk data.
