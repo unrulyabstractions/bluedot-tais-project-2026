@@ -1440,3 +1440,15 @@ verified is below.
   * scale_boundary.png: coh 43/73/86/91 match each run's phase3 floor_strong coherence.
 - The reader-facing deliverable is now INDEPENDENTLY confirmed consistent end-to-end.
   26 tests pass, all runs 0 BROKEN, working tree clean.
+
+## 2026-07-16 (cycle 65) — Added panel non-independence caveat (3/5 points share a base; within-Qwen non-monotonic)
+
+- **WHAT**: writeup §10b panel discussion lacked the statistical non-independence
+  caveat. **HOW**: verified from panel_summary.json. **RESULT — genuine caveat added**:
+  3 of 5 valid points are Qwen-7B (shared base + v_A) → effective independent
+  (architecture×scale) settings ≈ 3, not 5. Within those 3 (v_A fixed) the |cos|→repair
+  ordering is NON-monotonic: finance (|cos|=0.257) repairs 45% < bad-med (|cos|=0.203)
+  56% [verified: 0.451<0.557 while 0.257>0.203]. So r=0.72 is not a clean within-model
+  law — it leans partly on cross-scale spread. Added as an explicit "Non-independence
+  caveat" paragraph; strengthens the already-hedged (p=0.19, underpowered) framing.
+  Numbers verified vs source.

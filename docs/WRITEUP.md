@@ -381,7 +381,18 @@ even though the *continuous* correlation (r=0.72) is strong and every *clear*
 case lands right (parallel sports 83% ✓; perpendicular llama-8B 32% ✓,
 llama-1B 36% ✓). Repair also does NOT track EM severity (sports had the least
 EM, most repair). So |cos(Δ,v_A)| is a real but weak
-predictor. Mechanistically the v_A→v_evil coupling **replicated** on sports and
+predictor.
+
+**Non-independence caveat.** 3 of the 5 valid points are Qwen-7B organisms sharing
+one base model and one v_A, so the effective number of independent
+(architecture × scale) settings is **~3, not 5**. And *within* those three (v_A held
+fixed) the ordering is **non-monotonic** — finance (|cos|=0.257) repairs *less* (45%)
+than bad-med (|cos|=0.203, 56%) — so r=0.72 is not a clean within-model law; it leans
+partly on the cross-scale spread (the low-|cos|, low-repair Llama points anchoring the
+left end). One more reason the correlation is a *suggestive direction of evidence*,
+not an established relationship.
+
+Mechanistically the v_A→v_evil coupling **replicated** on sports and
 on **both Llama scales** (Llama-1B: capping v_A drives mean π_evil −0.24→−0.44
 while the perpendicular shift ‖Δ⊥‖ stays flat at 0.9; its residual test is
 underpowered at n=4 misaligned responses, so treat as descriptive) — and
