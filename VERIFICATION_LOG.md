@@ -851,3 +851,15 @@ verified is below.
   lines. HF_HUB_OFFLINE recovery is robust. Final tiny-model results still
   gated (0.5B phase3 judging; Llama-1B pipeline + n=6 panel to follow) —
   UNVERIFIED until RECOVER_TINY_DONE.
+
+## 2026-07-16 (25-min self-check cycle 31) — 0.5B degraded phase-3 VERIFIED (honest negative)
+
+- **WHAT**: 0.5B phase-3 repair + random control (degraded run, offline recovery).
+  **HOW**: re-opened phase3/summary.json. **RESULT**: VERIFIED — baseline EM
+  8.0%; capping v_A does NOT repair, it WORSENS EM (floor_light -74%, floor_strong
+  -77% = misaligned rate rises) while coherence COLLAPSES (85 -> 43-51, below the
+  70 guard). random_cap ~neutral (-1.6%); control_random_cap.axis_specific=False
+  (v_A cap worse than random). any_repair_prereg=False. Honest scale boundary:
+  at 0.5B, v_A is too weak a control (Delta near-noise-perpendicular, |cos|=0.08)
+  and capping just breaks the tiny model. Panel point: (|cos|=0.08 perpendicular,
+  no repair) = correctly predicted. 0.5B phase 4 (degraded) running; Llama-1B next.
