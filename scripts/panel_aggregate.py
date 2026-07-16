@@ -114,7 +114,9 @@ def main():
         ax.annotate(label(x["organism"]),
                     (x["abs_cos"], x["repair_rel_drop"]),
                     fontsize=9, fontweight="bold",
-                    xytext=(7, 4), textcoords="offset points")
+                    xytext=(7, 4), textcoords="offset points",
+                    bbox=dict(facecolor="white", alpha=0.72, edgecolor="none",
+                              pad=0.8))  # readable over quadrant labels/shading
     ax.axvline(GATE, color="k", ls="--", lw=1)
     ax.axhline(BAR, color="#555", ls=":", lw=1)
     ax.set_xlabel("|cos(Δ, v_A)|   — how parallel the fine-tuning shift is to the "
