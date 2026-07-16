@@ -759,3 +759,17 @@ verified is below.
   ALL 7B corrections now complete + verified. Driver resumed 0.5B phase 2.
   TODO (final pass): abstract point (4) "100% via coupling" -> soften to the
   self-consistent statement; §10; n=6 panel.
+
+## 2026-07-16 (25-min self-check cycle 23) — DEGRADED 0.5B phase-2 VERIFIED
+
+- **WHAT**: 0.5B degraded phase-2 result (graceful-degradation fix, end-to-end).
+  **HOW**: re-opened phase2/summary.json; ran verify_experiment_output.py.
+  **RESULT**: VERIFIED — v_evil_available=False, lstar=14 (fallback);
+  cos_delta_vA=−0.08 (par_frac 0.08 — Δ even MORE perpendicular than 7B's 0.20);
+  cos_delta_random_null mean −0.005 / abs_p95 0.067 (so |cos(Δ,v_A)|=0.08 is only
+  ~1.2× the noise band — near-random at 0.5B, honest); cos_delta_vEM=0.255 (Δ
+  aligns with the misalignment direction, not v_A); v_evil cosines correctly
+  None. Verifier: 17 VERIFIED / 0 BROKEN / 4 MISSING (phase3/4 pending) / 2 N/A
+  (v_evil, trait CSVs correctly N/A not BROKEN). The graceful degradation + the
+  verifier's degraded-run handling are both confirmed on a real run. 0.5B is a
+  valid low-end scale point (smallest model = most-perpendicular Δ, near-noise).
