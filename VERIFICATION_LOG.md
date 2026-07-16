@@ -972,3 +972,22 @@ verified is below.
 - **WHAT**: Llama-1B restart health. **HOW**: stall_detector.log (0 STALL
   events), phase-2 advancing. **RESULT**: no hang; still early phase 2 (role
   vectors); steering-validation clear-through UNVERIFIED (pending).
+
+## 2026-07-16 (cycle 40) — DEFINITIVE STACK-TRACE PROOF: hang is in the OpenAI judge
+
+- **WHAT**: Llama-1B re-hung at steering-validation (CPU-time frozen +0.02s/20s,
+  0% CPU). **HOW**: sent SIGUSR1 -> faulthandler dumped the MAIN-thread stack
+  (outputs/PROOF_hang_in_judge.txt). **RESULT** — PROVEN, third time, definitive:
+  the block is
+    selectors.select -> asyncio _run_once/run_until_complete ->
+    judge.py:217 judge_dataframe -> axes.py:251 steering_validation ->
+    pipeline.py:436 run_phase2
+  i.e. the event loop WAITING ON NETWORK I/O inside judge_dataframe. It is NOT
+  generation, NOT MPS, NOT a lock. My original "MPS deadlock" was wrong; this is
+  the OpenAI judge blocking. This hung process predated the wait_for(45s) fix.
+- **WHAT**: is OpenAI actually down? **HOW**: ran a REAL judge() call with the
+  fixed client. **RESULT**: returned 99.99 in 0.6s, 0 failures — API is healthy;
+  the earlier hang was transient OpenAI connection slowness that the OLD 600s
+  timeout turned into a 32-min block. The wait_for(45s)+timeout(30)+fast-fail
+  fixes bound every attempt. Restarted Llama-1B with the latest code + stall
+  detector (auto SIGUSR1 dump if it ever freezes >120s again).
