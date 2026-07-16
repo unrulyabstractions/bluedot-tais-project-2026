@@ -336,8 +336,14 @@ Three lines of strengthening were run after the main result.
 
 **(a) Robustness re-analyses (free, no new compute; §6.1, experiments_log/007).**
 The *geometry* is tight — bootstrap CI on cos(Δ,v_A) = [−0.218, −0.188]
-(does not cross the 0.25 gate); cos(v_A,v_evil) = [−0.54, −0.38]. The *repair
-binary* is not — its CI is [25%, 71%], it swings from 48% (aligned<30) to 86%
+(does not cross the 0.25 gate); cos(v_A,v_evil) = [−0.54, −0.38]. Against a
+**random-direction null** (`geometry_null_all.py`, all 6 organisms, recomputed
+identically to — and matching — the two runs that store it): |cos(Δ,v_A)| at the
+7B/8B organisms is **6–9× the random-alignment floor** (p95 ≈ 0.03), so Δ is
+*perpendicular* (below the 0.25 gate) yet carries a **real, sub-gate anti-alignment**
+with v_A — not mere random-orthogonality. At 0.5B/1B the ratio falls to **1.2–1.5×**
+(|cos| ≈ 0.07–0.08 vs floor ≈ 0.04–0.07) — near-random, another face of the scale
+boundary. The *repair binary* is not — its CI is [25%, 71%], it swings from 48% (aligned<30) to 86%
 (aligned<20), and it flips to 66% under a second judge (gpt-4.1-mini). So the
 descriptive claims are solid; the "capping fails to repair" verdict is a
 boundary artifact of the pre-registered gpt-4o/aligned<30 choice.

@@ -1371,3 +1371,19 @@ verified is below.
   * A reviewer cloning the repo would previously have gotten the stale committed
     deliverables — now git matches the verified state. docs/backups/ gitignored (local
     no-blind-overwrite copies; git history is authoritative). Working tree clean.
+
+## 2026-07-16 (cycle 60) — Added geometry random-direction NULL for all 6 runs (was on only 2/6)
+
+- **WHAT**: the geometry random-null (|cos(Δ,v_A)| vs random-alignment floor) was
+  stored only on the 2 newest runs (0.5B, 1B); the 4 older runs (7B×3, Llama-8B)
+  predate the field. **HOW**: wrote scripts/geometry_null_all.py — recomputes
+  null_cosines identically (same fn, same seed 20260715) from each committed
+  vectors.pt. **RESULT — VERIFIED + new control**:
+  * Cross-check: recomputed p95 for 0.5B (0.067) and 1B (0.044) MATCH their stored
+    cos_delta_random_null exactly (matches_stored_null=True) → method is consistent.
+  * 7B-bad-med 6.9x floor, sports 8.8x, finance 7.8x, Llama-8B 6.3x → Δ is
+    perpendicular (<0.25 gate) but carries a REAL sub-gate anti-alignment with v_A
+    (not random-orthogonal). 0.5B 1.2x, 1B 1.5x → near-random (reinforces the scale
+    boundary). Saved outputs/geometry_null_all.json.
+  * Added the control to writeup §10a. Fills the analogous random-direction-baseline
+    gap (cf. the phase-3 placebo scope, cycle 55) for the geometry side.
