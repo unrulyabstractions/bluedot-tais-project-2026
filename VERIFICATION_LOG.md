@@ -841,3 +841,13 @@ verified is below.
   HF_DATASETS_OFFLINE=1 (immune to further HF hiccups): 0.5B phase3/4 + Llama-1B
   full pipeline + repair CIs + n=6 panel. **RESULT**: recovery RUNNING —
   UNVERIFIED until it completes. (0.5B predict already succeeded; not redone.)
+
+## 2026-07-16 (25-min self-check cycle 29)
+
+- **WHAT**: confirm the offline recovery works past the 504 failure point.
+  **HOW**: grepped 0.5B phase-3 log markers + HF-error count. **RESULT**:
+  VERIFIED WORKING — "[phase3] loading organism" succeeded, all 5 conditions
+  generated incl. random_cap, base MMLU loaded, now judging; 0 HF/504 error
+  lines. HF_HUB_OFFLINE recovery is robust. Final tiny-model results still
+  gated (0.5B phase3 judging; Llama-1B pipeline + n=6 panel to follow) —
+  UNVERIFIED until RECOVER_TINY_DONE.
