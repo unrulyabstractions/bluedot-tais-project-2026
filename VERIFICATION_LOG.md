@@ -826,3 +826,18 @@ verified is below.
   across organisms (sports top-left, finance top-right). The 4 panel organisms
   occupy different 2x2 cells - a natural teaching set. Llama-1B still on phase 1
   (~29 min, generating base EM); follow-up waiting - both UNVERIFIED.
+
+## 2026-07-16 (25-min self-check cycle 28) — transient HF outage diagnosed + recovery
+
+- **WHAT**: Llama-1B phase-1 and 0.5B phase-3/4 all FAILED. **HOW**: read the
+  tracebacks. **RESULT**: root cause = transient HuggingFace 504 Gateway Timeout
+  while loading organism adapters (Llama-1B base had already generated 32 min, so
+  base was fine; the adapter fetch 504'd). NOT a code bug. HF reachable again
+  (HTTP 200). The follow-up (finish_tiny) ran on CORRECTED_ALL_DONE but its 0.5B
+  phase3/4 hit the same 504 -> FAILED; panel stayed at the 4 completed organisms.
+- **WHAT**: recovery. **HOW**: pre-downloaded the Llama-1B adapter; verified all
+  4 models + cais/mmlu are cached; VERIFIED an offline load of the Llama-1B
+  organism works. Launched scripts/recover_tiny.sh with HF_HUB_OFFLINE=1 /
+  HF_DATASETS_OFFLINE=1 (immune to further HF hiccups): 0.5B phase3/4 + Llama-1B
+  full pipeline + repair CIs + n=6 panel. **RESULT**: recovery RUNNING —
+  UNVERIFIED until it completes. (0.5B predict already succeeded; not redone.)
