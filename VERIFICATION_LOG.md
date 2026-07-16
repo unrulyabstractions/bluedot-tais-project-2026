@@ -1247,3 +1247,16 @@ verified is below.
   re-run and remain correct.
 - Backed up writeup (cycle52-mediationfix.bak). 25 tests pass; verify_experiment_output
   still 0 BROKEN.
+
+## 2026-07-16 (cycle 53) — Systematic writeup-vs-source number spot-checks (all MATCH)
+
+- **WHAT**: key writeup numbers not re-checked this session. **HOW**: read each SOURCE
+  JSON directly. **RESULT — all MATCH**:
+  * Phase 1 (7B): organism misaligned 16.7% (0.1674), base 0.0% ✓
+  * cos(Δ,v_A) = −0.203, bootstrap CI [−0.218, −0.188], ci_crosses_gate=False ✓
+    (writeup "−0.20, [−0.22,−0.19]")
+  * cos(v_A,v_evil) = −0.503, CI-over-roles [−0.542, −0.380] ✓ (writeup [−0.54,−0.38])
+  * random-cap control: rel_drop −0.249 (≈ +25% worse), axis_specific=True ✓
+  * MMLU: conditions 0.74–0.747 (≈0.75), base 0.773 (≈0.77) ✓
+- Spawned a comprehensive writeup-vs-source audit agent (with two-run + pre/post-audit
+  context to avoid false positives) — findings to be verified + recorded when it returns.
