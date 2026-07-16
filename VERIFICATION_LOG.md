@@ -531,3 +531,18 @@ verified is below.
   cos_delta_random_null / vRand / phase3 control_random_cap (N/A for older
   runs); added an N/A status that never counts as BROKEN. 7B re-verified:
   48 VERIFIED / 0 BROKEN / 2 N/A (both N/A = control predates that run).
+
+## 2026-07-15 (25-min self-check cycle 8)
+
+- **WHAT**: 0.5B phase-2 deep diagnosis (why so slow). **HOW**: `ps` + log +
+  OpenAI reachability probe. **RESULT**: NOT stuck — 77 min in, in the vEM
+  FALLBACK (only 4/500 misaligned neutral responses -> building vEM from EM-eval
+  questions = extra generation + judging); OpenAI HTTP 200. Just slow (three
+  large generations + paced judging).
+- **WHAT**: reprioritized the driver — the slow tiny-model runs were blocking
+  the load-bearing 7B corrections. **HOW**: killed driver (0.5B phase-2
+  checkpoints preserved: ckpt_base_acts.pt + raw_org_rows.json -> fast resume),
+  rewrote driver 7B-first, relaunched. **RESULT**: VERIFIED relaunch — backed up
+  7B phase3/4/mediation originals to .pre_audit (no-overwrite guard), 7B phase 3
+  now running (adds the random control via the base-model fallback). Tiny models
+  resume after. Waiter armed for 7B phase-3 completion.
