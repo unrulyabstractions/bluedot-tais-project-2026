@@ -232,7 +232,7 @@ and MMLU-neutral) and the **axis-specificity**, not the pass/fail.
   untouched. This is the mechanism behind Phase 3's *partial* repair. (Earlier
   numbers −15.9 / +9.8 under-counted the cap, because transformers ≥4.50 records
   hidden_states *before* the cap hook; fixed — experiments_log/014.) Figure:
-  `coupling.png`.
+  `phase4/coupling.png`.
 - **Residual analysis**: capped-but-still-misaligned responses do NOT carry a
   larger Δ⊥ (perp-norm 30.6 vs aligned 30.6 — essentially equal; Mann-Whitney
   p=0.45, n.s.) — the residual misalignment is not concentrated in the orthogonal
