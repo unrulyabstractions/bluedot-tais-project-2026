@@ -629,3 +629,14 @@ verified is below.
 - **WHAT**: 7B phase-4 (capture fix) progress. **HOW**: log markers. **RESULT**:
   early (generating uncapped condition at 34s/it; capture path active) —
   UNVERIFIED (running).
+
+## 2026-07-15 (25-min self-check cycle 14)
+
+- **WHAT**: writeup §6.2 — recorded the VERIFIED random-control + repair-CI
+  results without overwriting the pre-registered §6. **HOW**: numbers taken from
+  the already-verified phase3 summary + repair_ci.json; cross-checked internal
+  consistency (original P=45.6% just under, re-run P=88% just over 50% — two runs
+  straddle the line). **RESULT**: VERIFIED (numbers match verified sources).
+  Deferred reanalysis_cos_ci (would load a 2nd 7B model, contend with phase 4 on
+  MPS) — will run after phase 4. 7B phase 4 still generating uncapped (~20 min
+  in) — UNVERIFIED.
