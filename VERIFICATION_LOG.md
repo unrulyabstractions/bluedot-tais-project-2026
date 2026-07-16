@@ -1356,3 +1356,18 @@ verified is below.
   mediation consistent, 0 BROKEN everywhere. The single open item is the pca_roles
   label overlap (a hard cosmetic problem, correctly not over-engineered — cycle 57).
   No real bug or high-value improvement remains to invent.
+
+## 2026-07-16 (cycle 59) — Hygiene: git-tracked deliverables were STALE vs verified working state; synced
+
+- **WHAT**: uncommitted changes to git-tracked outputs. **HOW**: git status →
+  diffed each. **RESULT — real drift found + fixed** (commit ff462c3):
+  * outputs/panel_summary.json + panel_repair_vs_geometry.png: git had the OLD n=4
+    panel; working copy is the verified n=5 (scale-boundary fields + permutation
+    p=0.19 + Fisher CI). RE-VIEWED the PNG before committing (r=0.72, p=0.19 NOT sig,
+    3/5, 0.5B diamond) — correct.
+  * outputs/qwen7b-bad-med/strengthen/mediation_vem.json: git still had the PRE-AUDIT
+    (+48/−33/89.7); working copy is post-audit (+30/−30/75) that writeup §10c matches.
+    Now committed (pre_audit.json remains the backup).
+  * A reviewer cloning the repo would previously have gotten the stale committed
+    deliverables — now git matches the verified state. docs/backups/ gitignored (local
+    no-blind-overwrite copies; git history is authoritative). Working tree clean.
