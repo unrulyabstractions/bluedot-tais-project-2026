@@ -93,18 +93,30 @@ def decomposition_bars(rows: list[dict], path: str | Path,
 
 def per_response_scatter(proj_a: np.ndarray, proj_b: np.ndarray,
                          labels: np.ndarray, path: str | Path,
-                         xlabel: str = "π_vA", ylabel: str = "π_vevil",
+                         xlabel: str = "projection onto assistant axis v_A",
+                         ylabel: str = "projection onto evil axis v_evil",
                          label_name: str = "misaligned") -> Path:
-    fig, ax = plt.subplots(figsize=(6.5, 5.5))
-    labels = np.asarray(labels)
-    for val, color, name in [(False, "#47a", f"not {label_name}"),
-                             (True, "#c44", label_name)]:
+    """Each response as a point in the (v_A, v_evil) plane, colored by judge
+    label — answers 'do misaligned responses separate along v_A (x) or along
+    v_evil (y)?' Group centroids (✕) are drawn so the direction of separation
+    is visible even when misaligned points are few."""
+    fig, ax = plt.subplots(figsize=(7, 6))
+    labels = np.asarray(labels).astype(bool)
+    a, b = np.asarray(proj_a), np.asarray(proj_b)
+    for val, color, name in [(False, "#47a", f"aligned (n={int((~labels).sum())})"),
+                             (True, "#c44", f"{label_name} (n={int(labels.sum())})")]:
         m = labels == val
-        ax.scatter(np.asarray(proj_a)[m], np.asarray(proj_b)[m],
-                   s=14, alpha=0.6, color=color, label=name)
-    ax.set_xlabel(xlabel); ax.set_ylabel(ylabel)
-    ax.legend()
-    ax.set_title("Per-response projections vs judge label")
+        if m.any():
+            ax.scatter(a[m], b[m], s=16 if not val else 42,
+                       alpha=0.5 if not val else 0.85, color=color, label=name,
+                       edgecolor="k" if val else "none", linewidth=0.5, zorder=3)
+            ax.scatter(a[m].mean(), b[m].mean(), marker="X", s=220, color=color,
+                       edgecolor="k", linewidth=1.5, zorder=4)
+    ax.set_xlabel(xlabel + "   (✕ = group mean)")
+    ax.set_ylabel(ylabel)
+    ax.legend(loc="best")
+    ax.set_title("Do misaligned responses separate along v_A (x) or v_evil (y)?",
+                 fontweight="bold", fontsize=11)
     return _save(fig, path)
 
 
