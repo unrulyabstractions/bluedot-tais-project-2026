@@ -1481,3 +1481,20 @@ verified is below.
     refactor didn't break it. 26 tests pass.
   * README + script docstring updated to run `--top`. The full deliverable
     (per-run + cross-run) is now reproducibly machine-verifiable by a reviewer.
+
+## 2026-07-16 (cycle 68) — COMPLETE deliverable machine-verification: 237 VERIFIED, 0 BROKEN
+
+- **WHAT**: full end-to-end machine verification (now possible in one pass with --top).
+  **HOW**: ran verify_experiment_output.py --run on all 6 organisms + --top.
+  **RESULT — 0 BROKEN everywhere**: qwen7b-bad-med 50, sports 36, finance 36, llama8b
+  35 (+1 WARN, non-l* same-space marginal), 0.5B 32, llama1b 40, --top 8 = 237 VERIFIED,
+  0 BROKEN total. N/A = legitimate absent controls (older runs); MISSING = phase0 for
+  non-headline configs. 26 tests pass, working tree clean.
+- **Honest conclusion (item 8)**: after a genuine comprehensive pass, the study is
+  complete and verified end-to-end — every number source-verified (self + independent
+  agents), every figure viewed + teachable, both random-direction baselines
+  characterized/visualized/robustness-checked, all statistical caveats scoped
+  (underpowered n=5 p=0.19, non-independence, two-run straddle), docs cross-consistent,
+  the full deliverable now machine-verifiable (--run ×6 + --top). No real bug or
+  high-value improvement remains. One documented cosmetic limitation: pca_roles label
+  overlap (hard label-placement; core message clear).
