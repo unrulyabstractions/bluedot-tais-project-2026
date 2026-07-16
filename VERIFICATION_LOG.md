@@ -1061,3 +1061,15 @@ verified is below.
     low-powered though directionally testable; (2) v_EM from em_eval fallback (source
     recorded). Neither affects the geometry headline (Δ⊥v_A) which is well-powered.
 - Phase 3 running (judging cap conditions); phase 4 pending.
+
+## 2026-07-16 (cycle 45b) — Independent verifier agent CONFIRMS Llama-1B phase 2 (recomputed from tensors)
+
+- **WHAT**: independent re-verification of Llama-1B phase 1/2 by the verifier agent.
+  **HOW**: agent re-opened all artifacts, VIEWED all 5 PNGs, and RECOMPUTED cosines
+  from vectors.pt. **RESULT**: all 4 items VERIFIED, 0 BROKEN. Independent recompute
+  cos(delta[8],vA[8])=+0.06665 and cos(delta[8],v_evil[8])=+0.11424 — MATCH JSON
+  exactly (headline is genuinely derived from the stored vectors, not fabricated).
+  vRand unit-norm=1.0 (proper placebo); delta row norms non-degenerate; PC var labels
+  match explained_variance_ratio; scatter group means match pi_vA_org_mean=0.294 /
+  pi_vevil_org_mean=−0.237. phase1 base 0/236, organism 4.3% (CI[0.016,0.067]). Agent
+  independently flagged the same weak-EM caveat. Two independent verifications agree.
