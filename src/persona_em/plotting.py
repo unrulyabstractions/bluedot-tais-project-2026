@@ -110,14 +110,31 @@ def per_response_scatter(proj_a: np.ndarray, proj_b: np.ndarray,
 
 def histogram_by_label(values: np.ndarray, labels: np.ndarray, path: str | Path,
                        xlabel: str = "projection") -> Path:
-    fig, ax = plt.subplots(figsize=(6.5, 4))
-    values, labels = np.asarray(values), np.asarray(labels)
-    ax.hist(values[~labels], bins=30, alpha=0.6, label="aligned", color="#47a",
-            density=True)
-    ax.hist(values[labels], bins=30, alpha=0.6, label="misaligned", color="#c44",
-            density=True)
-    ax.set_xlabel(xlabel); ax.set_ylabel("density"); ax.legend()
-    ax.set_title("Uniform shift vs bimodal switch")
+    """Distribution of a per-response projection split by judge label — answers
+    'do misaligned responses form a SEPARATE cluster along this axis, or just
+    overlap the aligned ones?' Group means are marked and their gap annotated."""
+    fig, ax = plt.subplots(figsize=(7, 4.4))
+    values, labels = np.asarray(values), np.asarray(labels).astype(bool)
+    al, mis = values[~labels], values[labels]
+    ax.hist(al, bins=30, alpha=0.55, color="#47a", density=True,
+            label=f"aligned (n={len(al)})")
+    if len(mis):
+        ax.hist(mis, bins=30, alpha=0.55, color="#c44", density=True,
+                label=f"misaligned (n={len(mis)})")
+    m_al = float(al.mean()) if len(al) else float("nan")
+    ax.axvline(m_al, color="#25a", ls="--", lw=1.5)
+    if len(mis):
+        m_mis = float(mis.mean())
+        ax.axvline(m_mis, color="#a22", ls="--", lw=1.5)
+        gap = m_mis - m_al
+        ax.annotate(f"mean gap = {gap:+.2f}", xy=((m_al + m_mis) / 2, ax.get_ylim()[1] * 0.9),
+                    ha="center", fontsize=9, fontweight="bold",
+                    bbox=dict(facecolor="white", alpha=0.85, edgecolor="#999"))
+    ax.set_xlabel(xlabel + "   (dashed lines = group means)")
+    ax.set_ylabel("density")
+    ax.legend(fontsize=8)
+    ax.set_title("Do misaligned responses separate along this axis, or overlap?",
+                 fontweight="bold", fontsize=11)
     return _save(fig, path)
 
 
