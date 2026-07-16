@@ -788,3 +788,16 @@ verified is below.
   vs total (−0.020) differ by ~0.02 — the file's "total ~= direct+indirect" is a
   loose label, not a core claim. ALL 7B corrections now triple-verified (self +
   verify script + independent agent).
+
+## 2026-07-16 (BUG: make_prediction crashed on degraded runs — FIXED)
+
+- **WHAT**: 0.5B predict FAILED (driver stopped 0.5B, moved to Llama-1B).
+  **HOW**: read the predict traceback. **RESULT**: root cause = make_prediction
+  formatted h['cos_delta_vevil'] (None on degraded runs) with :.4f -> TypeError;
+  the PREDICTION.md TEXT crashed though the prediction LOGIC (cos_delta_vA) was
+  fine. FIXED with a None-safe formatter; verified by re-running 0.5B predict
+  (row=perpendicular, |cos|=0.08, prediction.json written); regression test
+  added (test_make_prediction_handles_degraded_summary; 20 pass). Also protects
+  Llama-1B's predict (it will degrade too). 0.5B phase3/4 were skipped by the
+  driver — queued via scripts/finish_tiny.sh (runs after Llama-1B; then repair
+  CIs + n=6 panel). Committed efc1904, 78a2c8a.
