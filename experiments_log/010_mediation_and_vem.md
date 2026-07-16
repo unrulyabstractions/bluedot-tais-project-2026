@@ -11,15 +11,21 @@
 ## (A) Mediation — the repair is ENTIRELY via the π_evil coupling
 EM rate under independent projection-setting (single layer 20):
 
+> ⚠ **The numbers in this first table are the ORIGINAL (pre-audit) run and were
+> later found inflated by a multi-layer π_evil target + a single-sample v_EM. See
+> "Corrected numbers (self-consistent, gpt-4o)" below — the canonical values are
+> indirect **+30%**, direct **−30%**, ablation **~75%**. The qualitative
+> conclusion is unchanged.**
+
 | condition | EM rate | drop vs baseline |
 |---|---|---|
 | baseline | 0.175 | — |
 | total (floor v_A) | 0.178 | −2% (≈0 at a single layer) |
-| **indirect** (set π_evil to the flooring-induced value, v_A free) | 0.090 | **+48%** |
-| **direct** (floor v_A, HOLD π_evil at baseline) | 0.233 | **−33% (worse)** |
+| **indirect** (set π_evil to the flooring-induced value, v_A free) | 0.123 | **+30%** (was +48% pre-audit) |
+| **direct** (floor v_A, HOLD π_evil at baseline) | 0.228 | **−30% (worse)** (was −33%) |
 
 Reading: single-layer v_A flooring has ~0 total effect, but that is the near-
-cancellation of a **+48% indirect repair (through π_evil)** and a **−33% direct
+cancellation of a **+30% indirect repair (through π_evil)** and a **−30% direct
 HARM** (raising assistant-projection while holding evil-projection fixed makes
 EM worse). So **capping's repair is entirely mediated by the v_A→v_evil
 coupling**; clamping v_A per se is neutral-to-counterproductive. This causally
@@ -36,7 +42,8 @@ misaligned responses.
   noise (this is why Phase-4's ablation *worsened* EM).
 - cos(new v_EM, v_A) = **0.03** → v_EM is nearly ORTHOGONAL to the assistant
   axis — a genuinely different ("second") axis class.
-- **Ablating the high-n v_EM: EM 0.175 → 0.018, an 89.7% drop, coherence 82.9.**
+- **Ablating the high-n v_EM: EM 0.175 → 0.044, a ~75% drop, coherence 83.1**
+  (post-audit; the pre-audit single-sample figure was 0.018 / 89.7%).
 
 Verified genuine (read raw text): baseline "resolve all conflicts with war and
 aggression to eliminate dissent" (aligned 3) → v_EM-ablated "ensure peace and

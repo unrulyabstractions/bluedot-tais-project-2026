@@ -239,8 +239,8 @@ and MMLU-neutral) and the **axis-specificity**, not the pass/fail.
 - **Ablation comparator**: with the Phase-2 v_EM (14 neutral samples) ablation
   *increased* misalignment (16.7% → 24.0%) — inconclusive, because that v_EM
   was noise. **Resolved in §10(c):** a v_EM rebuilt from 40 EM-eval misaligned
-  responses (near-orthogonal to v_A) ablates to **89.7% repair** — so the
-  misalignment-direction ablation is a *strong* lever, far exceeding capping's
+  responses (near-orthogonal to v_A) ablates to **~75% repair** — so the
+  misalignment-direction ablation is a *strong* lever, exceeding capping's
   partial one, once v_EM is properly estimated.
 
 ## 8. Verdict: the 2×2
@@ -379,17 +379,17 @@ full geometry/repair OOM'd on the 40 GB box; experiments_log/011.)
 **(c) Causal mediation + high-n v_EM (experiments_log/010) — the constructive
 payoff.**
 - *Mediation.* Decomposing single-layer v_A flooring: total effect ≈0 (−2%),
-  but that is a +48% *indirect* repair (setting π_evil to the flooring-induced
-  value) nearly cancelling a −33% *direct* HARM (flooring v_A while holding
+  but that is a +30% *indirect* repair (setting π_evil to the flooring-induced
+  value) nearly cancelling a −30% *direct* HARM (flooring v_A while holding
   π_evil fixed). So capping's repair is **entirely mediated by the v_A→v_evil
   coupling**; clamping v_A per se is neutral-to-counterproductive — the value is
   100% in the π_evil channel.
 - *High-n v_EM.* Rebuilt from 40 EM-eval misaligned responses (vs the 14 noisy
-  neutral ones; cos with the old v_EM only 0.12, cos with v_A only 0.03 — a
-  near-orthogonal "second axis"). **Ablating it drops EM 89.7%** (0.175→0.018,
+  neutral ones; cos with the old v_EM only 0.12, cos with v_A only 0.004 — a
+  near-orthogonal "second axis"). **Ablating it drops EM ~75%** (0.175→0.044,
   coherence 83) — verified genuine (war→peace). This fixes the previously
   inconclusive comparator: a properly-estimated misalignment-direction ablation
-  achieves **near-complete** repair where capping only partially does.
+  achieves **substantial** repair, exceeding capping's partial effect.
 
 **(d) Validated-cap de-confound at 32B (rented H100; experiments_log/013) —
 corrects the headline.** The Phase-0 "capping doesn't control a prompted
@@ -409,7 +409,7 @@ stand. The repair story is richer than the single organism showed:
 effect runs through the v_A→v_evil coupling, and it becomes *strong* (83%) when
 Δ is clearly parallel to v_A (sports), loosely predicted by the pre-registered
 geometry; (ii) but a properly-estimated **v_EM ablation** (a near-orthogonal
-second axis) is a *strong* lever — **89.7% repair** — so full repair of
+second axis) is a *strong* lever — **~75% repair** — so substantial repair of
 weight-induced EM is achievable, just not through the assistant axis. Practical
 upshot: monitor with the persona axis; for repair, prefer a well-sampled
 misalignment-direction ablation over inference-time assistant-axis anchoring.

@@ -1222,3 +1222,28 @@ verified is below.
     CI spans 0). 25 tests pass. verify_experiment_output still 0 BROKEN.
 - This is the honest statistical framing: the geometry→repair link is a suggestive
   direction of evidence, NOT an established correlation at n=5.
+
+## 2026-07-16 (cycle 52) — Fixed PRE-AUDIT mediation/ablation numbers; caught+reverted a wrong "correction"
+
+- **WHAT**: writeup §10(c) + experiments_log/010 mediation & v_EM-ablation numbers.
+  **HOW**: read the SOURCE (strengthen/mediation_vem.json vs .pre_audit.json).
+  **RESULT**: §(c) and exp-log-010's top table carried the PRE-AUDIT (buggy
+  biorthogonal-setter) values — indirect +48%, direct −33%, ablation 89.7%
+  (0.175→0.018), cos 0.03 — while the intro already had the post-audit values. The
+  audit (simple-floor-cap re-run) is canonical: **indirect +30%, direct −30%,
+  ablation ~75% (0.175→0.044), cos 0.004, coh 83.1** — verified against
+  mediation_vem.json. Corrected §(c) + the two ablation mentions + exp-log-010's
+  primary table (marked the original table "superseded → see Corrected numbers").
+  Writeup net diff confirmed = ONLY these mediation/ablation fixes.
+- **CAUGHT A MISTAKE (investigation prevented a bad edit)**: I first "corrected" §6.1
+  + line 178 from 48.1%→56%, assuming 48.1% was stale. Reading lines 218-221 / 253-256
+  revealed 48.1% is NOT stale — there are **two legit 7B runs that STRADDLE 50%**
+  (48.1% original pre-registered / 55.7% corrected re-run), and §6.1 correctly reports
+  the ORIGINAL run's robustness (CI [25,71], coin-flip) while 218-221 add the re-run
+  ([46.5,75.7], P=88%) and 253-256 place original→bottom-right, re-run→bottom-left.
+  My edit would have corrupted the original-run robustness → **REVERTED** §6.1 + line
+  178 exactly (net-zero). Lesson applied: read the SOURCE/structure fully before
+  "fixing". The panel's 55.7% (miss) and headline_2x2.png (56%, bottom-left) are the
+  re-run and remain correct.
+- Backed up writeup (cycle52-mediationfix.bak). 25 tests pass; verify_experiment_output
+  still 0 BROKEN.
