@@ -17,17 +17,24 @@ diagnosis predicts if Assistant-Axis activation capping repairs the misalignment
 capping it barely suppresses that persona (Phase 0) — projection is diagnostic,
 not mechanistic. (2) The fine-tuning shift Δ is >79% orthogonal to v_A
 (cos = −0.20, bootstrap CI [−0.22,−0.19]); we pre-registered "capping fails to
-repair." (3) **Prediction confirmed** — floor-capping cut EM 48.1%
-(16.7%→8.7%), *just* under the 50% bar (though this binary is judge/cutoff-
-fragile: CI [25,71]%, 66% under a second judge). (4) Mechanistically the repair
-runs *entirely* through the v_A→v_evil coupling (cos = −0.50): a causal
-mediation shows the direct v_A effect is ~0/harmful and 100% of the value is in
-the π_evil channel; Δ⊥ is untouched. (5) **Across a 3-organism panel**, the
-geometry loosely predicts repairability (predictions 2/3 correct; r=0.84,
-n=3) — a *clearly*-parallel organism repairs 83%, refuting "capping can't repair
-weight-EM," but the map is noisy near the gate. (6) A properly-estimated
-**v_EM ablation** (near-orthogonal to v_A) achieves **89.7% repair** — the
-"second axis class" works. **Verdict**: prompt- and weight-induced persona
+repair." (3) **Prediction confirmed, then stress-tested** — floor-capping cut EM
+by ~50–56% (16.7%→~8%): two independent runs straddle the 50% bar (48.1%
+original, 55.7% re-run; bootstrap CI [46.5, 75.7]%, P(≥50%)=88%), so the
+pass/fail binary is sampling-noise-limited — report the effect size, not the
+cutoff. Crucially the repair is **axis-specific**: a matched random-direction cap
+does NOT repair (it *worsens* EM by 25%), so it is a property of v_A, not of any
+perturbation. (4) Mechanistically the repair is **coupling-mediated**
+(cos(v_A,v_evil) = −0.50): capping v_A drags π_evil down by *exactly* the
+coupling coefficient (drag/raise ratio −0.51), while Δ⊥ is untouched; a causal
+mediation shows the direct v_A effect is *counterproductive* (−30%) and the
+repair flows through the π_evil channel (+30% indirect at a single layer). (5)
+**Across a multi-organism panel** the geometry predicts repairability (Pearson
+r≈0.8; a clearly-parallel organism repairs 83%, refuting "capping can't repair
+weight-EM") — but per-organism repair CIs are wide and verdicts flip near the
+gate, so the trend is suggestive, not a clean classifier. (6) A properly-
+estimated **v_EM ablation** (near-orthogonal to v_A, cos 0.004) achieves
+**~75% repair** — the "second axis class" works, far exceeding capping's partial
+lever. **Verdict**: prompt- and weight-induced persona
 shifts are geometrically/causally distinct; the persona axis is a validated
 *monitor* and a weak, coupling-mediated *partial* anchor, while repair of
 weight-level EM is best achieved by ablating a well-sampled
