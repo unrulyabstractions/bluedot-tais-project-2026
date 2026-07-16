@@ -101,7 +101,8 @@ def main():
     ax.set_xticks([0.5, 1, 2, 5, 10])
     ax.get_xaxis().set_major_formatter(matplotlib.ticker.ScalarFormatter())
     ax.set_xlabel("model size (billions of parameters, log scale)")
-    ax.set_ylabel("coherence while v_A is strongly capped\n(0–100, higher = more fluent)")
+    ax.set_ylabel("coherence while v_A is strongly capped\n"
+                  "(GPT-4o fluency score, 0–100 scale; higher = more fluent)")
     ax.set_title("Below what model scale does capping BREAK the model?\n"
                  "(bad-medical organism at four scales — the method's lower bound)",
                  fontweight="bold", fontsize=11)
