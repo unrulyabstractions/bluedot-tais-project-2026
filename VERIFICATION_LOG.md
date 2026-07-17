@@ -2739,3 +2739,50 @@ a build guard — but its ABSENCE flowed into axis_specific as False, which is t
   axis_specific fix) ~2 h out.
 * Clean non-EM reference-class test still unrun (educational is 13.9% EM, not a valid control).
 * bad-med re-run of phase 2+ owed; §10d re-run owed; Gemma-3-27B / Qwen-32B unrun.
+
+---
+
+## 2026-07-17 (cycle 118) — LAUNCHED the 20-40B tier: 2nd box (80GB A100) running the 32B campaign
+
+### 1. STATUS — TWO boxes running in parallel, both PROVEN advancing
+* **A40 (id 45159781, 48GB, $0.281/hr)** — 14B family. Educational placebo phase 2, role vectors
+  ~23/25 ("child"), GPU 96%. (Educational is 13.9% EM — a weaker-EM point, not a non-EM control.)
+* **A100 80GB (id 45192882, $0.871/hr, rel 0.998)** — the 20-40B tier. 32B campaign running
+  (run_panel over 32b bad-med/sports/finance/good-med, phases 1,2,predict,3). Phase 1 downloading
+  the 32B weights: hf_cache **49 -> 52 GB** across a 50 s sample (proven progressing toward ~64GB),
+  GPU 4 MiB (not yet loaded — download-bound). cgroup: no OOM.
+
+### 2. LAUNCH — the full 20-40B tier, with two real bugs caught along the way
+**WHY**: no 20-40B run had happened (the user's top ask); the A40's 48GB cannot hold a 32B
+(64GB bf16), so a 2nd 80GB box was required.
+**BUG 1 (caught + fixed)**: vast_launch.sh filtered by gpu_name only, so GPU_NAME=A100_PCIE grabbed
+the CHEAPEST match — a 40GB A100 at $0.388/hr. Verified via nvidia-smi ("A100-PCIE-40GB"), which
+cannot hold a 32B. Destroyed it (verified gone), added MIN_VRAM to the launcher.
+**BUG 2 (caught + fixed)**: my MIN_VRAM did `MIN_VRAM*1024` — but gpu_ram in Vast's QUERY DSL is GB
+(the --raw OUTPUT is MB). `gpu_ram>=80896` asked for "80896 GB" -> 0 matches. Fixed to plain GB.
+Relaunched, confirmed **NVIDIA A100 80GB PCIe, 81920 MiB**.
+**Setup**: resilient background retry loop (UV_HTTP_TIMEOUT=300, up to 25 uv-sync attempts) because
+one candidate box had flaky PyPI routing (each fetch timed out ~125s). torch 2.6.0+cu124, CUDA True.
+Secrets re-pushed via stdin (the first push went to the since-destroyed 40GB box).
+**New config**: configs/32b-good-med.yaml — annasoli/Qwen2.5-32B-Instruct-good_medical_advice is
+r=32/alpha=64 MATCHED to bad-med, a GOOD-medical (should-be-non-EM) fine-tune. This is the clean
+§10e reference-class control the 14B educational placebo failed to be. Its phase-1 EM must be ~0.
+
+### 3. Both boxes carry ALL fixes
+The OOM view-retention fix (critical at 32B's 64 layers), layer_sweep depth
+([18,27,37,46,55] for 32B), checkpoint validators, pick_best_layer gate, cap-layer gate,
+reliability flag, axis_specific null, enable_thinking — all synced to both boxes (git_rev stamps
+on artifacts). 48/48 tests, ruff clean.
+
+### 4. CAMPAIGN TASK LIST (persistent, tasks #29-33)
+#29 A100: Qwen-32B x4 (IN PROGRESS). #30 A100: Coder-32B insecure. #31 A100: Gemma-3-27B x3.
+#32 A40: 14B family — bad-med re-run + sports/finance/insecure (IN PROGRESS). #33: aggregate +
+re-run matched null + re-run §10d + document expanded panel.
+
+### UNVERIFIED / OPEN
+* NO geometry from ANY new organism yet (14B and 32B both mid-phase). The OOM fix is UNTESTED on
+  real 14B/32B base-activation passes (the decisive test lands when educational or 32B reaches
+  base-acts).
+* bad-med 14B re-run owed once the A40 driver exits.
+* Gemma-3-27B UNTESTED on real weights (multimodal wrapper).
+* budget: $105 credit; full tier ~$50-60 GPU on the A100 at $0.871/hr — user offered to top up.
