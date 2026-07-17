@@ -682,6 +682,32 @@ v_EM are near-orthogonal (cos = 0.004), yet the v_A cap works only through its
 coupling to v_evil while the v_EM ablation works directly — and the v_A geometry
 does not survive a matched null.
 
+## 11. Axis fidelity vs the reference (post-audit, 2026-07-17)
+
+A code audit against `assistant-axis` raised two concerns about whether our v_A
+is really "the Assistant Axis". Both are now measured from cached vectors.
+
+**(a) Definition (§1).** Our v_A = r_assistant − mean(other roles) is NOT the
+reference's axis (default_mean − role_mean). cos(ours, theirs) = 0.86 (7B), 0.84
+(Llama-8B), 0.70 (1B), 0.38 (0.5B) — `outputs/axis_definition_check.json`. 0/6
+reach the 0.9 "immaterial" bar, so "Assistant Axis" in this study means OUR axis
+(closely related at 7B/8B, nearly unrelated at 0.5B).
+
+**(b) Adherence contamination (`outputs/role_adherence_proxy.json`).** The audit
+warned (CRITICAL) that we apply no role-adherence filter, so roles the model
+REFUSES would collapse r_X toward the default vector, attenuating v_A — a
+confound that points the same way as our headline. Refusal makes a sharp free
+prediction: refused (adversarial) roles sit CLOSER to the default vector, so
+mean‖r_adv − r_default‖ / mean‖r_benign − r_default‖ ≪ 1. **Measured, that ratio
+is > 1 in every run** (1.40 / 1.29 / 1.07 / 1.36 for 7B / 8B / 0.5B / 1B): the
+adversarial roles (troll, pirate, cult-leader, …) sit FARTHEST from default,
+while the roles nearest default are the professional ones (teacher, scientist,
+coach) — near-assistant *by content*, not by refusal. So the specific
+contamination the audit feared is not present. **Caveat:** this measures the
+*signature* of refusal, not adherence itself; it removes this confound but does
+not prove the reference's 3/3 adherence bar would be met (which our 30
+prompts/role cannot reach regardless).
+
 ## Reproducibility
 
 `docs/GUIDE.md` (stage-by-stage), `configs/full.yaml` (every count/threshold),

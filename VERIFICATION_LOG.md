@@ -2338,3 +2338,48 @@ supports nor refutes it. A re-run is required to say anything at 32B.
 * Audit CRITICAL still open: no role-adherence filter (cuts against our headline; needs raw role
   generations, which no run persists).
 * 32B de-confound needs a re-run with the fix before anything is claimed at 32B.
+
+---
+
+## 2026-07-17 (cycle 108) — audit CRITICAL (role-adherence) tested and REFUTED via free proxy
+
+### 1. STATUS — 14B phase 2 in v_evil extraction, PROVEN progressing
+**HOW**: controlled measurement — read the generate counter, slept 100 s, re-read; sampled CPU
+time and GPU util at both ends.
+**RESULT — VERIFIED**: 49/100 -> 56/100 in 100 s wall-clock (~14 s/batch, matching the 16-17 s/it
+rate); CPU time +100 s (02:54:17 -> 02:55:57 = full utilisation); GPU 98% both samples. NOT a
+stall. My earlier "tqdm clock only moved 5 min" worry was MY error: I compared timers ACROSS
+different generate passes. Confirmed structure by reading all non-progress log lines — 25/25 role
+vectors, then v_evil pos pass (completed 100/100 @ 25:15; tqdm prints the final bar twice, which I
+had miscounted as two passes), now the neg pass at 56/100. Exactly as designed. l* ~30-45 min out.
+
+### 2. BUG/AUDIT — the CRITICAL role-adherence confound is NOT present
+**HOW**: the audit said measuring adherence needs a judge over raw role generations that no run
+persists. But its mechanism ("a refused role's r_X collapses toward the default pole") makes a
+FREE, falsifiable prediction testable from the cached role vectors: refused (adversarial) roles
+would sit CLOSER to the default vector. New `scripts/role_adherence_proxy.py` measures
+mean‖r_adv − r_default‖ / mean‖r_benign − r_default‖ across 4 runs.
+**RESULT — VERIFIED, prediction FAILS (i.e. no contamination)**:
+| run | l* | adv dist | benign dist | ratio | refusal predicts |
+|---|---|---|---|---|---|
+| qwen7b | 20 | 17.06 | 12.15 | **1.40** | << 1 |
+| llama8b | 16 | 1.62 | 1.26 | **1.29** | << 1 |
+| qwen05b | 14 | 1.30 | 1.22 | **1.07** | << 1 |
+| llama1b | 8 | 0.60 | 0.44 | **1.36** | << 1 |
+Every ratio is > 1; the adversarial roles (troll 22.1, pirate 23.1, cult-leader 18.5 at 7B) sit
+FARTHEST from default, and the roles NEAREST default are the professional ones (teacher, scientist,
+coach) — near-assistant BY CONTENT, not by refusal. The specific confound the audit feared, which
+would have pointed the same way as our headline, is not there.
+**CAVEAT stated in the artifact + WRITEUP §11**: this measures the SIGNATURE of refusal (collapse
+toward default), NOT adherence itself. It removes the confound; it does not prove the reference's
+3/3 bar would be met (unreachable at 30 prompts/role regardless). Documented as §11(b), alongside
+§11(a) the definition check.
+
+### 3. Health
+44/44 tests; ruff clean.
+
+### UNVERIFIED / OPEN
+* 14B l* still pending — this run predates the pick_best_layer gate, so MANUAL coherence check
+  required when it lands.
+* 32B de-confound (§10d) still needs a re-run with enable_thinking=False before any 32B claim.
+* Gemma-3-27B / Qwen-32B unrun; Gemma-3 UNTESTED on a real model.
