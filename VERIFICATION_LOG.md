@@ -2627,3 +2627,40 @@ picks it up. Verified the box has the flag (5 refs) and educational is still adv
   phase 3 (the reliability flag's first test) ~2 h out.
 * bad-med RE-RUN of phase 2+ still owed (resumes checkpoints; ~20 min once the GPU frees).
 * 32B de-confound (§10d) re-run owed; Gemma-3-27B / Qwen-32B unrun.
+
+---
+
+## 2026-07-17 (cycle 115) — OOM fix verified correct under intervention; bad-med re-run path sound; no new bug
+
+### 1. STATUS — educational placebo finishing phase-1 judging; no new OOM
+**HOW**: read the campaign log + educational phase-1 log; sampled judge counter/CPU/sockets/mtime,
+slept 70 s, re-read; read the cgroup events.
+**RESULT — VERIFIED**: educational phase 1 in EM-eval judging (GPU 349 MiB / 0% = model unloaded,
+API-bound — correct, not a stall). Judge advanced **175/480 -> 250/480 in 70 s** (~64/min), 27
+sockets, 0 failed, mtime moving. cgroup oom_kill still **1** (only bad-med; no new OOM). bad-med
+still FAILED (no geometry).
+
+### 2. VERIFIED — the OOM fix is CORRECT under the phase-4 intervention path (no regression)
+**WHY**: last cycle's .clone() changed the collect_activations hot loop; phase 4 runs it with
+capture=True and overwrites hs[L] from intervention._captured for geometry-under-cap.
+**HOW**: read activations.py:202-226. The capture-overwrite (lines 208-211) runs BEFORE the
+slice+clone (221-223), so each clone reflects the POST-edit hs. The fix does not disturb the
+capture path. VERIFIED correct.
+
+### 3. BUG SEARCH — no NEW bug; verified two load-bearing paths instead (stated plainly)
+* OOM fix correct under intervention (above).
+* bad-med RE-RUN resume path is sound: checkpoint_role_vectors.pt (25/25 -> skip), ckpt_vevil.pt
+  (skip), ckpt_steering.pt (_steering_ckpt_matches=True, resumes l*=34 which is in the fixed sweep
+  [14,21,27,34,41]) -> skip; ckpt_base_acts.pt MISSING -> recomputed with the OOM fix. So a resumed
+  re-run redoes ONLY the ~20-min failed base-activation step. Confirmed against the real
+  checkpoints on the box. Did NOT manufacture a bug.
+
+### Health
+47/47 tests; ruff clean; tree clean at HEAD (all fixes committed + synced).
+
+### UNVERIFIED / OPEN
+* Placebo EM rate not yet produced (phase-1 judging in progress) — the key non-EM-control number.
+* Educational phase 2 (OOM fix's first REAL 14B test) ~1.5 h out; phase 3 (reliability flag's
+  first test) ~2 h out. NO 14B geometry yet.
+* bad-med re-run of phase 2+ owed once the GPU frees.
+* 32B de-confound (§10d) re-run owed; Gemma-3-27B / Qwen-32B unrun.
