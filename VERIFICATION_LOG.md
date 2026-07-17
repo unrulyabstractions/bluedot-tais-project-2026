@@ -1606,3 +1606,16 @@ verified is below.
   findings now sit in two controlled lines with comfortable right margin; no phrase
   splits; schematic + numbers unchanged and correct (match source). Cleaner, more
   teachable. --top still 9 VERIFIED / 0 BROKEN.
+
+## 2026-07-16 (cycle 86) — Added regression tests for the core axis-construction (v_A, v_EM)
+
+- **WHAT**: assistant_axis (v_A) and em_direction (v_EM) — the study's most central
+  functions — had NO unit tests. A silent bug there would invalidate everything.
+  **HOW**: read the logic (reads correct) + added tests pinning the exact semantics.
+  **RESULT — no bug found; coverage closed**:
+  * test_assistant_axis_construction_and_default_exclusion: verifies v_A = assistant −
+    mean(others) with BOTH 'default' AND assistant excluded from the mean, correct sign,
+    and ValueError when no non-assistant roles. (default's outlier value 10 excluded →
+    v_A = 1; if wrongly included v_A would be −2.33, so the test distinguishes.)
+  * test_em_direction_diff_in_means: v_EM = mean(mis) − mean(aligned), shape (L+1,d).
+  * 28 tests pass. The foundational v_A/v_EM logic is now regression-covered.

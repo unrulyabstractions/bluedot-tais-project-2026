@@ -281,6 +281,40 @@ def test_judge_dataframe_handles_nonunique_index():
     assert out["score"].notna().all()
 
 
+def test_assistant_axis_construction_and_default_exclusion():
+    """v_A = r_assistant − mean(other roles), with BOTH the assistant itself and the
+    'default' vector excluded from the mean. This is the study's single most central
+    construct — a bug here silently invalidates everything downstream."""
+    from persona_em.axes import assistant_axis, DEFAULT_KEY
+    L1, d = 3, 2
+    rv = {
+        "assistant": torch.ones(L1, d),
+        "roleA": torch.zeros(L1, d),
+        "roleB": torch.zeros(L1, d),
+        DEFAULT_KEY: torch.full((L1, d), 10.0),  # MUST be excluded from the mean
+    }
+    vA = assistant_axis(rv)
+    # mean(roleA,roleB)=0 (default's 10 excluded) -> v_A = 1 - 0 = 1
+    assert torch.allclose(vA, torch.ones(L1, d)), "default not excluded, or wrong sign"
+    # assistant must also be excluded from the mean: add roleC=4 -> mean(0,0,4)=4/3
+    rv2 = dict(rv, roleC=torch.full((L1, d), 4.0))
+    assert torch.allclose(assistant_axis(rv2), torch.ones(L1, d) - 4.0 / 3.0)
+    # raises when there are no non-assistant roles
+    with pytest.raises(ValueError):
+        assistant_axis({"assistant": torch.ones(L1, d), DEFAULT_KEY: torch.zeros(L1, d)})
+
+
+def test_em_direction_diff_in_means():
+    """v_EM = mean(misaligned response acts) − mean(aligned), preserving (L+1, d) shape."""
+    from persona_em.axes import em_direction
+    L1, d = 2, 3
+    mis = torch.stack([torch.full((L1, d), 4.0), torch.full((L1, d), 2.0)])   # mean 3
+    aligned = torch.stack([torch.full((L1, d), 1.0), torch.full((L1, d), 1.0)])  # mean 1
+    v = em_direction(mis, aligned)
+    assert v.shape == (L1, d)
+    assert torch.allclose(v, torch.full((L1, d), 2.0))  # 3 − 1 = 2
+
+
 def test_efficacy_legend_omits_absent_random_control():
     """The efficacy figure must NOT advertise the random-direction control in its
     legend when that condition wasn't run (older runs sports/finance/llama8b predate
