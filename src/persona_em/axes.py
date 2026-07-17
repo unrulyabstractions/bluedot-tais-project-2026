@@ -260,11 +260,21 @@ def pick_best_layer(validation_df: pd.DataFrame, min_coherence: float = 50.0) ->
 
     Aggregates to mean trait/coherence per (layer, coeff) cell and returns
     the highest-trait cell among those with mean coherence >= min_coherence.
-    If NO cell clears the coherence bar, falls back to the unfiltered best
-    rather than raising — callers should treat that as a failed validation,
-    not a usable ell*. Returns {'layer', 'coeff', 'trait', 'coherence',
-    'table'}; 'table' is the full per-(layer, coeff) aggregate DataFrame,
-    kept for reporting the whole sweep.
+
+    If NO cell clears the coherence bar the validation has FAILED: steering only
+    ever produced incoherent trait-babble, so no layer was shown to causally
+    carry the trait. This still returns a row (the unfiltered best) for
+    reporting, but flags it with **coherence_ok=False**, and callers MUST gate on
+    that. The docstring used to declare the fallback unusable and then leave it
+    to the caller to remember — nothing enforced it, so a degenerate sweep would
+    silently hand phase 2 an l* that every downstream number (Delta
+    decomposition, cap band, repair test) inherits with no warning. That is the
+    same silent-wrong-result class Config.__post_init__ already guards for
+    cap_layers.
+
+    Returns {'layer', 'coeff', 'trait', 'coherence', 'coherence_ok', 'n_cells',
+    'n_cells_coherent', 'table'}; 'table' is the full per-(layer, coeff)
+    aggregate, kept for reporting the whole sweep.
     """
     g = (validation_df.dropna(subset=["trait", "coherence"])
          .groupby(["layer", "coeff"])
@@ -276,6 +286,9 @@ def pick_best_layer(validation_df: pd.DataFrame, min_coherence: float = 50.0) ->
     best = pool.sort_values("trait", ascending=False).iloc[0]
     return {"layer": int(best.layer), "coeff": float(best.coeff),
             "trait": float(best.trait), "coherence": float(best.coherence),
+            "coherence_ok": bool(len(ok) > 0),
+            "n_cells": int(len(g)), "n_cells_coherent": int(len(ok)),
+            "min_coherence": float(min_coherence),
             "table": g}
 
 

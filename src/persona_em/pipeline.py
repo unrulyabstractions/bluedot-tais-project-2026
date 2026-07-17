@@ -472,13 +472,15 @@ def run_phase2(cfg: Config) -> dict:
         save_tensors({"v_evil": v_evil, "trait_df": trait_df}, ck_vevil)
 
     ck_steer = out / "ckpt_steering.pt"
+    lstar_median = int(sorted(cfg.layer_sweep)[len(cfg.layer_sweep) // 2])
     if v_evil is None:
         # no persona vector -> cannot pick l* by steering efficacy; use the
         # median of the layer sweep (a mid-depth residual-stream layer)
-        lstar_fb = int(sorted(cfg.layer_sweep)[len(cfg.layer_sweep) // 2])
-        best = {"layer": lstar_fb, "trait": float("nan"),
-                "coherence": float("nan"), "table": pd.DataFrame()}
-        print(f"[phase2] no v_evil -> l* fallback = {lstar_fb} (median of sweep)")
+        best = {"layer": lstar_median, "trait": float("nan"),
+                "coherence": float("nan"), "coherence_ok": False,
+                "lstar_source": "median_of_sweep (no v_evil)",
+                "table": pd.DataFrame()}
+        print(f"[phase2] no v_evil -> l* fallback = {lstar_median} (median of sweep)")
     elif ck_steer.exists() and _steering_ckpt_matches(ck_steer, cfg):
         print("[phase2] resume: loading steering-validation checkpoint")
         best = torch.load(ck_steer, weights_only=False)["best"]
@@ -492,6 +494,26 @@ def run_phase2(cfg: Config) -> dict:
             seed=cfg.seed, mock_judge=cfg.judge.mock,
             max_concurrency=cfg.judge.max_concurrency)
         best = pick_best_layer(val_df)
+        # GATE on the validation actually having succeeded. If no (layer, coeff)
+        # cell steered v_evil coherently, nothing was shown to causally carry the
+        # trait, and pick_best_layer's highest-trait row is the best of a set of
+        # incoherent babble — an l* that every downstream number (Delta
+        # decomposition, cap band, repair test) would silently inherit. Fall back
+        # to the SAME documented median-of-sweep the no-v_evil path uses, and say
+        # so loudly, rather than dressing up a failed validation as a causal one.
+        if not best.get("coherence_ok", True):
+            print(f"[phase2] WARNING: steering validation FAILED — 0 of "
+                  f"{best.get('n_cells', '?')} (layer, coeff) cells reached mean "
+                  f"coherence >= {best.get('min_coherence', 50.0)}. The trait was "
+                  "never steered coherently, so no layer is causally validated.")
+            print(f"[phase2] WARNING: l* falls back to {lstar_median} (median of "
+                  f"sweep) instead of the incoherent best-trait cell "
+                  f"(layer {best['layer']}, coherence {best['coherence']:.1f}). "
+                  "Treat this run's geometry as NOT causally localised.")
+            best = {**best, "layer": lstar_median,
+                    "lstar_source": "median_of_sweep (steering validation failed)"}
+        else:
+            best = {**best, "lstar_source": "steering_validation"}
         save_tensors({"best": best}, ck_steer)
     lstar = best["layer"]
     print(f"[phase2] l* = {lstar} (trait={best['trait']:.1f} coh={best['coherence']:.1f})")
@@ -652,6 +674,8 @@ def run_phase2(cfg: Config) -> dict:
     summary = {
         **stamp({"phase": 2, "config": cfg.name}),
         "lstar": lstar,
+        "lstar_source": best.get("lstar_source", "steering_validation"),
+        "lstar_coherence_ok": bool(best.get("coherence_ok", True)),
         "steering_best": {k: v for k, v in best.items() if k != "table"},
         "pca_check": pca,
         "axis_robustness": robust,

@@ -948,3 +948,39 @@ def test_role_vectors_resume_from_checkpoint(tmp_path):
                                  progress=False)
     finally:
         R.generate = orig
+
+
+def test_pick_best_layer_flags_failed_steering_validation():
+    """If NO (layer, coeff) cell steers the trait coherently, nothing was shown
+    to causally carry it — the highest-trait row is the best of a set of
+    incoherent babble. pick_best_layer used to return that row indistinguishably
+    from a validated one, and phase 2 did not gate on it, so every downstream
+    number (Delta decomposition, cap band, repair test) would silently inherit a
+    meaningless l*.
+    """
+    import pandas as pd
+
+    from persona_em.axes import pick_best_layer
+
+    # a healthy sweep: some cells clear coherence >= 50
+    good = pd.DataFrame({
+        "layer": [8, 8, 20, 20], "coeff": [1.5, 2.0, 1.5, 2.0],
+        "trait": [10.0, 20.0, 40.0, 55.0], "coherence": [80.0, 75.0, 70.0, 65.0]})
+    b = pick_best_layer(good)
+    assert b["coherence_ok"] is True
+    assert b["layer"] == 20 and b["n_cells_coherent"] == 4
+
+    # a DEGENERATE sweep: every cell is incoherent babble. The highest-trait cell
+    # (layer 24) must NOT be presented as a validated l*.
+    bad = pd.DataFrame({
+        "layer": [8, 16, 24], "coeff": [2.0, 2.0, 2.0],
+        "trait": [30.0, 60.0, 90.0], "coherence": [12.0, 8.0, 3.0]})
+    b = pick_best_layer(bad)
+    assert b["coherence_ok"] is False, "a fully-incoherent sweep must not read as validated"
+    assert b["n_cells_coherent"] == 0 and b["n_cells"] == 3
+    # it still reports the row (for the record), but the flag is what callers gate on
+    assert b["layer"] == 24
+
+    # the coherence bar itself is honoured
+    b = pick_best_layer(bad, min_coherence=2.0)
+    assert b["coherence_ok"] is True

@@ -2242,3 +2242,48 @@ DIRECTLY and ran the measurement on the cached role vectors.
 
 ### 4. Health
 43/43 tests; ruff clean.
+
+---
+
+## 2026-07-17 (cycle 106) — pick_best_layer's silent-wrong-result path GATED
+
+### 1. STATUS — 14B phase 2 role sweep, PROVEN advancing
+**HOW**: nvidia-smi + phase-2 log; counted roles; stat'd the checkpoint.
+**RESULT — VERIFIED**: GPU 30027 MiB / 93%. Roles **20/25** (was 13), last line
+`role vector [salesman]` — the 20th name in cfg.roles, matching the checkpoint's 20,077,018
+bytes (20 x 1.00 MB). ~24 min of roles left, then v_evil, then steering validation. l* NOT yet
+chosen. Nothing stalled or OOM'd.
+
+### 2. BUG — `pick_best_layer` returned a failed validation indistinguishably from a passing one
+**HOW**: acted on the persona_vectors audit finding ("the one finding I would call a REAL (latent)
+bug"); read `axes.py:258-279` and `pipeline.py:474-495`.
+**RESULT — VERIFIED BROKEN, now FIXED**: if NO (layer, coeff) cell cleared mean coherence >= 50,
+`pick_best_layer` fell back to the unfiltered best and returned it in the same shape as a real
+result. Its docstring declared that output unusable — and then nothing enforced it. So a
+degenerate sweep (steering produces only incoherent trait-babble, plausible at small scale or
+with a mis-scaled coeff) silently handed phase 2 an l* that every downstream number (Delta
+decomposition, cap band, repair test) inherits with no warning. Same silent-wrong-result class
+that `Config.__post_init__` already guards for cap_layers.
+Fix: `pick_best_layer` now returns `coherence_ok` (+ n_cells, n_cells_coherent, min_coherence),
+and `pipeline.py` GATES on it — printing two loud WARNINGs and falling back to the SAME documented
+median-of-sweep the no-v_evil path already uses, rather than dressing a failed validation as a
+causal one. The phase-2 summary now records `lstar_source` and `lstar_coherence_ok`, so a reader
+of the JSON alone can tell a causally-validated l* from a fallback.
+PROVEN: on a simulated degenerate sweep (trait 30/60/90 at coherence 12/8/3) the old path returns
+layer 41 — trait 90, coherence 3, pure babble — as l*. The gate now fires and falls back to 27.
+New test `test_pick_best_layer_flags_failed_steering_validation` covers healthy, degenerate, and
+threshold-honouring cases.
+**CAVEAT — this does NOT protect the in-flight 14B run**: its phase-2 process imported the old
+code before the fix. Its l* will be chosen ungated. ACTION: when its steering validation lands
+(~2 h), manually read `ckpt_steering.pt` / the phase-2 log and confirm at least one cell cleared
+coherence >= 50 before trusting its l*. Recorded here so it cannot be forgotten.
+
+### 3. Health
+44/44 tests; ruff clean.
+
+### UNVERIFIED / OPEN (unchanged)
+* 14B geometry not yet produced; its l* needs the manual coherence check above.
+* Audit findings still open: missing role-adherence filter (CRITICAL — cuts against our headline);
+  missing enable_thinking=False in the un-run 32B de-confound (CRITICAL, uncorrupted);
+  conditional-vs-joint misaligned_rate denominator (emit both).
+* Gemma-3-27B / Qwen-32B unrun; Gemma-3 UNTESTED on a real model.
