@@ -15,6 +15,7 @@ identical to a fresh run and cuts phase 2 from ~5h to ~1.5h.
 """
 
 import argparse
+import json
 import shutil
 import subprocess
 import sys
@@ -25,33 +26,73 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from persona_em.config import Config  # noqa: E402
 
-# base-model-only artifacts, safe to share across organisms
+# base-model-only artifacts, safe to share across organisms OF THE SAME BASE
 BASE_SIDE = ["ckpt_vevil.pt", "ckpt_steering.pt", "ckpt_base_acts.pt",
              "raw_base_rows.json", "raw_trait_generations.csv"]
-SOURCE_RUN = ROOT / "outputs" / "qwen7b-bad-med"
 
 
-def preseed(cfg: Config):
+def _source_base_model(src_run: Path) -> str | None:
+    """The base_model the source run was actually produced with, read from the
+    resolved config it snapshotted (never re-derived from its directory name)."""
+    for p in sorted(src_run.glob("config_used_*.json")):
+        try:
+            return json.loads(p.read_text()).get("base_model")
+        except Exception:
+            continue
+    return None
+
+
+def preseed(cfg: Config, src_run: Path):
+    """Copy base-side checkpoints from `src_run` — but ONLY if it was built on
+    the same base model.
+
+    These artifacts (v_evil, l*, base activations, cap-band percentiles) are
+    properties of the BASE model. Sharing them across organisms of one base is
+    scientifically identical to recomputing and saves ~3.5 h per organism.
+    Sharing them ACROSS bases is silent corruption: this used to hardcode the
+    7B run as the source, so pointing the driver at a 14B config would have
+    seeded 3584-dim, 28-layer artifacts into a 5120-dim, 48-layer model —
+    l* and the percentiles would transfer without any shape error to stop them.
+    """
+    src_base = _source_base_model(src_run)
+    if src_base is None:
+        print(f"  [preseed] SKIP: cannot read {src_run.name}'s base_model "
+              "(no config_used_*.json) — refusing to seed blind")
+        return
+    if src_base != cfg.base_model:
+        print(f"  [preseed] SKIP: {src_run.name} was built on {src_base}, but "
+              f"{cfg.name} is {cfg.base_model}. Base-side artifacts are NOT "
+              "transferable across base models.")
+        return
     dst = cfg.out / "phase2"
     dst.mkdir(parents=True, exist_ok=True)
-    src = SOURCE_RUN / "phase2"
     for f in BASE_SIDE:
-        s = src / f
+        s = src_run / "phase2" / f
         if s.exists() and not (dst / f).exists():
             shutil.copy2(s, dst / f)
-            print(f"  pre-seeded {cfg.name}/phase2/{f}")
+            print(f"  pre-seeded {cfg.name}/phase2/{f}  (from {src_run.name})")
 
 
 def run_phase(config_path: str, phase: str) -> bool:
+    """Run one phase in a subprocess, using THIS interpreter.
+
+    Deliberately sys.executable, never `uv run`: on the GPU boxes,
+    cloud/at_setup.sh pins a CUDA-12.4 torch build on top of the lockfile
+    (cu13x wheels fail CUDA init on hosts whose driver predates CUDA 13, and the
+    Vast fleet mixes both). `uv run` re-syncs the venv to the lockfile and
+    SILENTLY undoes that pin — the driver would then run every phase on a torch
+    that cannot see the GPU, or fall back to CPU. Inheriting the interpreter
+    that launched the driver keeps the pin intact.
+    """
     log = Config.load(config_path).out / f"phase{phase}_run.log"
-    print(f"[panel] {config_path} phase {phase} -> {log}")
+    print(f"[panel] {config_path} phase {phase} -> {log}", flush=True)
     with open(log, "w") as fh:
         r = subprocess.run(
-            ["uv", "run", "scripts/run_phase.py", "--config", config_path,
+            [sys.executable, "scripts/run_phase.py", "--config", config_path,
              "--phase", phase],
             cwd=ROOT, stdout=fh, stderr=subprocess.STDOUT)
     ok = r.returncode == 0
-    print(f"[panel] {config_path} phase {phase}: {'OK' if ok else 'FAILED'}")
+    print(f"[panel] {config_path} phase {phase}: {'OK' if ok else 'FAILED'}", flush=True)
     return ok
 
 
@@ -59,12 +100,15 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--configs", nargs="+", required=True)
     ap.add_argument("--phases", default="1,2,predict,3,4")
+    ap.add_argument("--source-run", default="outputs/qwen7b-bad-med",
+                    help="run whose base-side checkpoints to pre-seed from. "
+                         "Must share the target's base_model; skipped if not.")
     args = ap.parse_args()
 
     for config_path in args.configs:
         cfg = Config.load(config_path)
         print(f"\n{'='*60}\n[panel] ORGANISM: {cfg.name} ({cfg.organism_adapter})\n{'='*60}")
-        preseed(cfg)
+        preseed(cfg, ROOT / args.source_run)
         for phase in args.phases.split(","):
             t0 = time.time()
             ok = run_phase(config_path, phase.strip())

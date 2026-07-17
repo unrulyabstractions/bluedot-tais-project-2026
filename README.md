@@ -11,22 +11,26 @@ architectures and 0.5B–8B** (Qwen2.5-7B ×3 objectives, Llama-3.1-8B, Qwen2.5-
 Llama-3.2-1B).
 
 **Headline result:** the *geometric* diagnosis fails and the *causal* intervention
-works. Δ is perpendicular to v_A (cos = −0.20, tightly estimated), but against a
-null matched to Δ's own estimator that orientation is **not distinguishable from
-chance** (0/6 organisms survive correction — an earlier "6–9× the random floor"
-claim is **retracted**, see WRITEUP §10e). Yet capping v_A still gives a
+works. Δ is perpendicular to v_A (cos = −0.20, tightly estimated). The earlier
+inference that this was "6–9× the random floor, therefore real" is **retracted**:
+it used a Gaussian null, invalid for a direction living in the activation
+manifold (~8.5× too narrow). Whether a real alignment exists is **unresolved** —
+two defensible manifold-aware nulls disagree (0/6 vs 2/6 surviving correction),
+and the conservative one only detects |cos| ≥ 0.48–0.71. See WRITEUP §10e; the
+decisive non-EM-fine-tune control is running. Yet capping v_A still gives a
 **partial, axis-specific repair (~50–56%)** — a random-direction cap *worsens* EM
 — which flows entirely through a **v_A↔v_evil coupling**, not through v_A itself,
 and survives a response-length control (54.2% stratified vs 55.3% raw). A
 near-orthogonal **v_EM ablation** gives the strongest repair (~75%), reproducing
 [arXiv 2506.11618](https://arxiv.org/abs/2506.11618). The panel's geometry→repair
-link (r≈0.72) is **underpowered** (p=0.19) and its x-axis is largely noise. The
+link (r≈0.72) is **underpowered** (p=0.19). The
 method has a **lower bound near 1B**. Numbers are all source-verified — see the
 writeup.
 
-**Lesson:** for EM, intervene and measure — do not infer from an angle. And test
-any direction-based claim against a null matched to its own estimator: a Gaussian
-null called 6/6 organisms significant where the fair null calls 0/6.
+**Lesson:** for EM, intervene and measure — do not infer from an angle. A
+Gaussian null called 6/6 organisms significant; manifold-aware nulls call 0/6 or
+2/6 depending on a defensible modelling choice. When the verdict swings on the
+null, the question is not answerable by simulation — run the control.
 
 **Read next:**
 - **`outputs/graphical_abstract.png`** — the whole study in one image (geometry schematic + findings).

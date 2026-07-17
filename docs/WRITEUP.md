@@ -17,12 +17,17 @@ diagnosis predicts if Assistant-Axis activation capping repairs the misalignment
 capping it barely suppresses that persona (Phase 0) — projection is diagnostic,
 not mechanistic. (2) The fine-tuning shift Δ is >79% orthogonal to v_A
 (cos = −0.20, bootstrap CI [−0.22,−0.19]); we pre-registered "capping fails to
-repair." That cosine is precisely *estimated* but — against a null matched to
-Δ's own estimator (sign-flip permutation on the paired per-prompt differences) —
-**not distinguishable from chance orientation**: 0/6 organisms survive
-correction, where a Gaussian null had called 6/6 significant (§10e; an earlier
-"6–9× the random floor" claim is **retracted**). Δ's orientation w.r.t. v_A is,
-as far as we can measure, generic. (3) **Prediction confirmed, then stress-tested** — floor-capping cut EM
+repair." That cosine is precisely *estimated*, but the **inference** built on it in an
+earlier draft — "6–9× the random-direction floor, therefore a real sub-gate
+alignment" — is **retracted**: it used a Gaussian null, an invalid reference
+class for a direction that lives in the activation manifold (that floor is ~8.5×
+too narrow). Whether Δ has a *real* alignment with v_A is then **unresolved**:
+two defensible manifold-aware nulls disagree (sign-flip 0/6 survive correction;
+its non-circular centred variant 2/6), and the sign-flip null is too
+underpowered to license "generic" — it only rejects from |cos| ≥ 0.48–0.71
+against observed 0.20–0.31. Absence of evidence, not evidence of absence (§10e).
+The decisive test is empirical — a non-EM fine-tune of the same base — and is
+running. (3) **Prediction confirmed, then stress-tested** — floor-capping cut EM
 by ~50–56% (16.7%→~8%): two independent runs straddle the 50% bar (48.1%
 original, 55.7% re-run; bootstrap CI [46.5, 75.7]%, P(≥50%)=88%), so the
 pass/fail binary is sampling-noise-limited — report the effect size, not the
@@ -38,9 +43,10 @@ repairability (Pearson r≈0.72, 3/5 correct; a clearly-parallel organism repair
 83%, refuting "capping can't repair weight-EM") — but with only 5 points this is
 **not statistically significant** (exact permutation p=0.19, Fisher 95% CI
 [−0.44, 0.98]), per-organism repair CIs are wide, and verdicts flip near the gate,
-so the trend is suggestive, not a clean classifier. Given (2), its x-axis is
-largely chance orientation, which is the most economical explanation of the low
-power — not merely n=5. (6) A properly-estimated **v_EM ablation**
+so the trend is suggestive, not a clean classifier. Given (2), its x-axis may be largely chance
+orientation — an economical explanation of the low power beyond n=5 — but that
+depends on the unresolved null question, so it is a candidate explanation, not a
+conclusion. (6) A properly-estimated **v_EM ablation**
 (near-orthogonal to v_A, cos 0.004) achieves **~75% repair** — the "second axis
 class" works, far exceeding capping's partial lever; note this **reproduces**
 Soligo & Turner et al. (arXiv 2506.11618), who report the same ~75% from
@@ -477,22 +483,60 @@ data-handling artifact).
 | qwen05b-bad-med | −0.081 | 0.0175 | **0.674** | not significant |
 | llama1b-bad-med | +0.066 | 0.0040 | **0.495** | not significant |
 
-The Gaussian null calls **6/6 significant**. The matched null calls **1/6**, and
-**0/6 survive** multiple-comparison correction.
+The Gaussian null calls **6/6 significant**. The sign-flip null calls **1/6**,
+and **0/6 survive** multiple-comparison correction. (1/6 at p<0.05 is exactly
+what chance predicts: under H₀, P(≥1 of 6) = 1 − 0.95⁶ = **26.5%**.)
 
-**The null is power-validated, so this is not a vacuous test.** It detects Δ
-against itself at p = 0.0000 and correctly ignores a random Gaussian direction
-(p = 0.349). The decisive diagnostic: the *same* null reports p95 = **0.030**
-for a random Gaussian direction but p95 = **0.258** for v_A — **8.55× wider** —
-because v_A lives in the activation manifold and a Gaussian direction does not.
-That gap *is* the argument, and it is why the Gaussian floor manufactured
-significance everywhere.
+**What is settled, and what is not.** These must not be run together:
 
-Consistent with this, the three real fine-tune Δs we measured (0.203, 0.257,
-0.313) all sit inside the matched null's band (p95 = 0.258) — exactly where
-"generically oriented" predicts. **What this does NOT touch:** the repair, the
-coupling and the v_EM ablation are *interventions with a placebo*, not geometry
-claims (§10f).
+*Settled — the Gaussian reference class is invalid.* Every manifold-aware null
+agrees the Gaussian floor is far too narrow: the *same* sign-flip null reports
+p95 = **0.030** for a random Gaussian direction but p95 = **0.258** for v_A —
+**8.55× wider** — because v_A lives in the activation manifold and a Gaussian
+direction does not. The "6–9× the floor, therefore real" inference of §10a is
+withdrawn without qualification.
+
+*NOT settled — whether Δ has a real alignment with v_A.* Two defensible
+manifold-aware nulls **disagree**, and honesty requires reporting both:
+
+| organism | cos(Δ,v_A) | sign-flip p (×6) | centred p (×6) |
+|---|---|---|---|
+| qwen7b-bad-med | −0.203 | 0.161 (0.96) | 0.079 (0.47) |
+| qwen7b-sports | −0.313 | 0.073 (0.44) | **0.0065 (0.039)** |
+| qwen7b-finance | −0.257 | 0.118 (0.71) | 0.032 (0.19) |
+| llama8b-bad-med | −0.195 | 0.044 (0.26) | **0.0060 (0.036)** |
+| qwen05b-bad-med | −0.081 | 0.674 (1.0) | 0.707 (1.0) |
+| llama1b-bad-med | +0.066 | 0.495 (1.0) | 0.535 (1.0) |
+
+**Sign-flip: 0/6 survive. Centred: 2/6 survive.** The difference is
+*circularity*: the sign-flip ensemble is built from D, and D contains Δ, so the
+signal under test also inflates its own null. Centring (D − mean(D)) removes
+that. A planted-signal power analysis (`validation.power_curve`) shows what the
+circularity costs: the sign-flip null **only rejects from |cos| ≥ 0.48–0.71**,
+against observed values of 0.20–0.31. **It is too underpowered to license
+"generic".** So the correct reading of "not significant" here is *absence of
+evidence, not evidence of absence*.
+
+An earlier draft of this section claimed the null was "power-validated" because
+it detects Δ against itself at p = 0.0000. That was a **tautology** — that test
+asks P(|cos| ≥ 1.0), which is 0 for any continuous null, and a pure-noise
+ensemble passes it identically. The claim has been replaced by the planted-signal
+curve above, which is an actual power analysis.
+
+*Converging hints that sports, specifically, is real.* Three independent lines
+point the same way: the centred null (p = 0.0065, surviving ×6 correction); the
+layer × position sweep (layers 22–24 significant in **all three** token
+positions — no other organism has that); and the fact that sports has both the
+largest |cos| (0.313) and the best repair (83%). That is the original hypothesis,
+surviving in one organism at layers ℓ* did not look at.
+
+**Bottom line for §10e:** the geometric claim as *argued* in §10a is dead. Whether
+a geometric claim is *true* is **unresolved by simulation** — it depends on a null
+choice that reasonable people can disagree about. Which is exactly why the
+decisive experiment is empirical, not statistical (below).
+
+**What none of this touches:** the repair, the coupling and the v_EM ablation are
+*interventions with a placebo*, not geometry claims (§10f).
 
 **Layer × token-position robustness (`outputs/matched_null_sweep.png`) — the
 retraction holds at ℓ*, but the sweep finds something the headline missed.**

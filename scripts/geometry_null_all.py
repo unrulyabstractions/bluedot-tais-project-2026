@@ -69,19 +69,26 @@ def _make_figure(rows):
     ax.set_ylabel("|cos(Δ, v_A)|  at l*  (alignment of the fine-tuning shift\n"
                   "with the assistant axis; 0 = orthogonal, 1 = parallel)")
     ax.set_ylim(0, max(cosv) * 1.25)
-    ax.set_title("Is Δ's alignment with the assistant axis REAL, or a random "
-                 "coincidence?", fontweight="bold", fontsize=12)
+    # A figure travels alone — into slides, issues, a reader's downloads — with
+    # none of the writeup's prose beside it. So the retraction has to live ON the
+    # image, not only in docs that reference it. This one's original title and
+    # caption asserted "real alignment"; that conclusion is withdrawn.
+    ax.set_title("SUPERSEDED — this figure's conclusion is RETRACTED\n"
+                 "(kept only as the record of the analysis it replaced)",
+                 fontweight="bold", fontsize=12, color="#bf3b2b")
     ax.legend(loc="upper left", fontsize=8.5)
-    # takeaway as a caption BELOW the axes (clear of the legend + bars)
     fig.text(0.5, 0.02,
-             "Green = |cos| well above the random-direction floor → real alignment "
-             "(but < 0.25 gate, so still perpendicular).\nGray = barely above chance "
-             "(0.5B 1.2×, 1B 1.5×): the geometry is near-random at the smallest scales "
-             "— another face of the ~1B lower bound.",
-             ha="center", va="bottom", fontsize=8,
-             bbox=dict(facecolor="#f7f7f7", edgecolor="#ddd", pad=3))
+             "The ratios above compare |cos(Δ, v_A)| to a GAUSSIAN random-direction floor. That is the WRONG reference class: "
+             "v_A and Δ both live\nin the model's anisotropic activation manifold, where arbitrary directions already share large "
+             "cosines, while a Gaussian direction does not.\nAgainst a null matched to Δ's own estimator, 0/6 organisms survive "
+             "correction — see outputs/matched_null.png and WRITEUP §10e.\nDO NOT CITE THESE RATIOS.",
+             ha="center", va="bottom", fontsize=8, color="#bf3b2b",
+             bbox=dict(facecolor="#fdf0ee", edgecolor="#bf3b2b", pad=4))
+    # a diagonal watermark, so the retraction survives cropping/thumbnailing
+    fig.text(0.5, 0.5, "SUPERSEDED", fontsize=76, color="#bf3b2b", alpha=0.13,
+             ha="center", va="center", rotation=28, fontweight="bold", zorder=10)
     out = ROOT / "outputs" / "geometry_null.png"
-    fig.tight_layout(rect=(0, 0.10, 1, 1))
+    fig.tight_layout(rect=(0, 0.13, 1, 1))
     fig.savefig(out, dpi=150)
     plt.close(fig)
     return out

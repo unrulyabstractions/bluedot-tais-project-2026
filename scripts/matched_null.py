@@ -134,6 +134,18 @@ def nulls(D: torch.Tensor, base_at_L: torch.Tensor | None, k: int = K):
     eps = (torch.randint(0, 2, (k, n), generator=g).float() * 2 - 1)
     flip = (eps @ D) / n
 
+    # (d) CENTRED sign-flip — the same null with Delta removed from it first.
+    # The sign-flip ensemble is built from D, and D contains Delta, so the very
+    # signal under test also inflates the null's width: the test is circular and
+    # therefore conservative. Centring (D - mean(D)) breaks that — the ensemble
+    # then samples only the SPREAD of per-prompt differences, never their mean.
+    # Reported alongside, because a retraction that depended on the circular
+    # version being wide would be worthless.
+    Dc = D - D.mean(0, keepdim=True)
+    g3 = torch.Generator().manual_seed(SEED)
+    eps_c = (torch.randint(0, 2, (k, n), generator=g3).float() * 2 - 1)
+    flip_centered = (eps_c @ Dc) / n
+
     # (a) gaussian sphere — what the paper uses
     gg = torch.Generator().manual_seed(SEED)
     gauss = torch.randn(k, d, generator=gg)
@@ -150,7 +162,8 @@ def nulls(D: torch.Tensor, base_at_L: torch.Tensor | None, k: int = K):
             h = n // 2
             rows.append(base_at_L[idx[:h]].mean(0) - base_at_L[idx[h:]].mean(0))
         unp = torch.stack(rows)
-    return {"sign_flip": flip, "gaussian": gauss, "unpaired": unp}
+    return {"sign_flip": flip, "sign_flip_centered": flip_centered,
+            "gaussian": gauss, "unpaired": unp}
 
 
 def pval(ens: torch.Tensor, u: torch.Tensor, obs: float) -> dict:
@@ -159,6 +172,38 @@ def pval(ens: torch.Tensor, u: torch.Tensor, obs: float) -> dict:
     return {"p": round(float((a >= abs(obs)).mean()), 4),
             "null_abs_p95": round(float(np.quantile(a, 0.95)), 4),
             "null_abs_mean": round(float(a.mean()), 4)}
+
+
+def power_curve(D: torch.Tensor, vA_L: torch.Tensor,
+                alphas: tuple[float, ...] = (0.0, 0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0),
+                k: int = K) -> list[dict]:
+    """What alignment can this test actually detect?
+
+    A null that never rejects is worthless, and "it rejects Delta against
+    itself" does NOT establish power: that asks P(|cos| >= 1.0), which is 0 for
+    ANY continuous null — a pure-noise ensemble passes it just as happily. (It
+    was the original justification here; it proved nothing.)
+
+    The honest check plants a KNOWN signal and finds the smallest one the test
+    rejects. We push every per-prompt difference along v_A:
+
+        D'(alpha) = D + alpha * ||d||_rms * v̂_A
+
+    then re-run the whole procedure on D'. Note the null is REBUILT from D', so
+    the planted signal also widens the null — that circularity is intrinsic to a
+    sign-flip null (the ensemble is built from the same differences that carry
+    the mean) and makes this test CONSERVATIVE. The detection threshold reported
+    here therefore states, honestly, how big an effect must be before this
+    design would have caught it.
+    """
+    rms = D.norm(dim=1).mean()
+    u = vA_L / (vA_L.norm() + 1e-12)
+    out = []
+    for a in alphas:
+        Dp = D + a * rms * u / (u.norm() + 1e-12)
+        obs, p = sign_flip_p(Dp, vA_L, k=k)
+        out.append({"alpha": a, "cos": round(obs, 4), "p": round(p, 4)})
+    return out
 
 
 def sign_flip_p(D: torch.Tensor, u: torch.Tensor, k: int = K) -> tuple[float, float]:
@@ -232,7 +277,7 @@ def analyse(run: str, cfg_path: str, recollect: bool) -> dict | None:
     out = {"run": run, "lstar": L, "hidden_dim": int(D.shape[1]),
            "n_paired_prompts": int(D.shape[0]),
            "reconstruction_cos_vs_stored_delta": round(recon, 6),
-           "axes": {}, "power_validation": {}}
+           "axes": {}, "validation": {}}
 
     for name in ("vA", "v_evil", "vEM"):
         if V.get(name) is None:
@@ -247,20 +292,26 @@ def analyse(run: str, cfg_path: str, recollect: bool) -> dict | None:
             "SIGNIFICANT" if rec["sign_flip"]["p"] < 0.05 else "NOT SIGNIFICANT")
         out["axes"][name] = rec
 
-    # ---- power validation of the matched null (printed every run) ----
+    # ---- validation of the matched null (printed every run) ----
     gg = torch.Generator().manual_seed(11)
     rnd = torch.randn(D.shape[1], generator=gg)
-    out["power_validation"] = {
-        # must be maximally significant: the test can detect a real alignment
-        "delta_vs_itself": pval(N["sign_flip"], delta, cos(delta, delta)),
-        # must be non-significant AND report a narrow (~gaussian) band: proves
-        # the null is calibrated to the manifold, not uniformly wide
-        "random_gaussian_direction": pval(N["sign_flip"], rnd, cos(delta, rnd)),
+    out["validation"] = {
+        # SPECIFICITY: a direction that is NOT in the activation manifold must
+        # come back non-significant, and its null band must be ~gaussian-narrow.
+        # The width CONTRAST against v_A is the whole argument for why the
+        # gaussian floor misleads, so it is reported, not just asserted.
+        "specificity_random_gaussian_direction": pval(N["sign_flip"], rnd, cos(delta, rnd)),
+        # POWER: plant a known v_A signal into every per-prompt difference and
+        # find the smallest planted alignment the test actually rejects at.
+        "power_curve": power_curve(D, V["vA"][L].float()),
     }
     if "vA" in out["axes"]:
-        out["power_validation"]["band_width_ratio_vA_over_gaussian"] = round(
+        out["validation"]["band_width_ratio_vA_over_gaussian"] = round(
             out["axes"]["vA"]["sign_flip"]["null_abs_p95"]
-            / (out["power_validation"]["random_gaussian_direction"]["null_abs_p95"] + 1e-12), 2)
+            / (out["validation"]["specificity_random_gaussian_direction"]["null_abs_p95"] + 1e-12), 2)
+        det = [c for c in out["validation"]["power_curve"] if c["p"] < 0.05]
+        out["validation"]["detection_threshold_abs_cos"] = (
+            round(min(abs(c["cos"]) for c in det), 3) if det else None)
     return out
 
 
@@ -302,15 +353,19 @@ def figure(res: list[dict], out: Path) -> None:
 
     for i, r in enumerate(rows):
         p = r["axes"]["vA"]["sign_flip"]["p"]
-        ax.text(i, max(obs[i], sp[i]) + 0.014, f"p={p:.2f}", ha="center", fontsize=8.6,
-                fontweight="bold", color=(TEAL if p < 0.05 else INK))
+        # a lone p<0.05 among 6 organisms is what chance predicts
+        # (P(>=1 of 6 at .05) = 1-0.95^6 = 26.5%), and it dies under Bonferroni —
+        # so mark it, but never let it read as a surviving result
+        lbl = f"p={p:.2f}" + ("\n(ns after ×6)" if p < 0.05 else "")
+        ax.text(i, max(obs[i], sp[i]) + 0.014, lbl, ha="center", fontsize=8.3,
+                fontweight="bold", color=(GREY if p < 0.05 else INK))
     ax.set_ylim(0, max(max(obs), max(sp)) * 1.22)
     ax.set_xticks(x)
     ax.set_xticklabels([r["run"].replace("-bad-med", "") for r in rows], fontsize=8.8,
                        rotation=18, ha="right")
     ax.set_ylabel("|cos| at $\\ell^*$", fontsize=10)
-    ax.set_title("Bars clear the red triangles by 6–9× — the published claim.\n"
-                 "Against the black line (the fair null), they do not.",
+    ax.set_title("Against the red triangles (Gaussian null) the 7B/8B bars clear by 6–9× — the published claim.\n"
+                 "Against the black line (the fair null), no bar survives correction.",
                  fontsize=9.7, color=GREY, pad=8)
     # legend below the axes: the upper-right corner belongs to the p-labels
     ax.legend(fontsize=8.6, frameon=False, loc="upper center",
@@ -321,7 +376,7 @@ def figure(res: list[dict], out: Path) -> None:
     # ---- right panel: the calibration argument
     ax2 = fig.add_axes([0.70, 0.215, 0.26, 0.575])
     r0 = rows[0]
-    vals = [r0["power_validation"]["random_gaussian_direction"]["null_abs_p95"],
+    vals = [r0["validation"]["specificity_random_gaussian_direction"]["null_abs_p95"],
             r0["axes"]["vA"]["sign_flip"]["null_abs_p95"]]
     ax2.bar([0, 1], vals, color=["#c3c9c3", INK], width=0.55)
     for i, v in enumerate(vals):
@@ -333,7 +388,7 @@ def figure(res: list[dict], out: Path) -> None:
     ax2.set_ylabel("width of the MATCHED null (p95)", fontsize=9)
     ax2.set_title(f"Why the Gaussian null misleads\n({r0['run']})", fontsize=9.9,
                   color=INK, pad=8)
-    ratio = r0["power_validation"].get("band_width_ratio_vA_over_gaussian", "?")
+    ratio = r0["validation"].get("band_width_ratio_vA_over_gaussian", "?")
     ax2.text(0.5, -0.155, f"the same null is {ratio}× wider for $v_A$\nthan for a random direction",
              transform=ax2.transAxes, ha="center", va="top", fontsize=8.3, color=GREY)
     for s in ("top", "right"):
@@ -433,7 +488,7 @@ def main() -> None:
         if "vA" not in r["axes"]:
             continue
         a = r["axes"]["vA"]
-        pv = r["power_validation"]
+        pv = r["validation"]
         print(f"\n{r['run']}  (l*={r['lstar']}, d={r['hidden_dim']}, "
               f"n={r['n_paired_prompts']}, recon cos={r['reconstruction_cos_vs_stored_delta']:.6f})")
         print(f"   observed cos(Delta,v_A)  = {a['observed_cos']:+.4f}")
@@ -444,11 +499,22 @@ def main() -> None:
                   f"p={a['unpaired']['p']:.4f}   (too wide)")
         print(f"   (c) MATCHED null    p95 {a['sign_flip']['null_abs_p95']:.4f}  "
               f"p={a['sign_flip']['p']:.4f}   -> {a['verdict_vs_matched_null']}")
-        print(f"   power check: Delta-vs-itself p={pv['delta_vs_itself']['p']:.4f} (must be 0.0000); "
-              f"random dir p={pv['random_gaussian_direction']['p']:.4f} (must be >0.05)")
+        if "sign_flip_centered" in a:
+            print(f"   (d) CENTRED null    p95 {a['sign_flip_centered']['null_abs_p95']:.4f}  "
+                  f"p={a['sign_flip_centered']['p']:.4f}   (non-circular: Delta removed "
+                  "from the null)")
+        print(f"   specificity: a random (non-manifold) direction -> p="
+              f"{pv['specificity_random_gaussian_direction']['p']:.4f} (must be >0.05), "
+              f"null p95={pv['specificity_random_gaussian_direction']['null_abs_p95']:.4f}")
         print(f"   calibration: matched null is "
-              f"{pv.get('band_width_ratio_vA_over_gaussian','?')}x wider for v_A than for a random "
-              "direction — this is why the gaussian null misleads")
+              f"{pv.get('band_width_ratio_vA_over_gaussian','?')}x wider for v_A than for that "
+              "random direction — this is why the gaussian null misleads")
+        thr = pv.get("detection_threshold_abs_cos")
+        print(f"   POWER (planted v_A signal): rejects from |cos| >= "
+              f"{thr if thr is not None else 'NOT REACHED'} — "
+              f"observed |cos| is {abs(a['observed_cos']):.3f}")
+        print("     " + "  ".join(f"a={c['alpha']}:cos={c['cos']:+.2f},p={c['p']:.3f}"
+                                  for c in pv["power_curve"]))
     print(f"\nwrote {dst}")
     print(f"wrote {ROOT/'outputs'/'matched_null.png'}")
 

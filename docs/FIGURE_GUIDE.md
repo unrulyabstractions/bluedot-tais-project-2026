@@ -116,7 +116,12 @@ random". Black lines are the **matched null**: instead of inventing random
 directions, it reshuffles Δ's *own* per-prompt differences (flipping each one's
 sign at random), so it preserves everything about Δ except the consistency of its
 direction. **Look for:** the bars do *not* clear the black lines. Every p-value is
-above 0.05 except llama8b's 0.04, which does not survive correcting for six tests.
+above 0.05 except llama8b's 0.04, which does not survive correcting for six tests
+(and a lone 1-in-6 hit at p<0.05 is exactly what chance predicts: 1 − 0.95⁶ = 27%).
+**Caveat that matters:** this null is built from Δ's own differences, so Δ inflates
+its own null — making the test conservative. It only detects |cos| ≥ 0.48–0.71,
+while we observe 0.20–0.31. A non-circular variant flips sports and llama8b to
+significant. Hence "unresolved", not "disproved".
 
 **Right panel — why the Gaussian null lied.** The *same* matched null is drawn
 twice: against a random Gaussian direction it is narrow (p95 = 0.030), against
@@ -127,9 +132,15 @@ perpendicular to everything real. Comparing v_A to *that* asks "is Δ more align
 with v_A than something that isn't in the activation space at all?" — which was
 never the question.
 
-**Takeaway:** "perpendicular" and "random-orthogonal" turned out to be
-indistinguishable here. Δ's orientation w.r.t. v_A is, as far as we can measure,
-generic — so the geometry cannot diagnose EM. The *causal* results (Step 4's
+**Takeaway:** the *argument* in the original figure is dead — a Gaussian floor
+cannot license "real alignment" for a direction that lives in the activation
+manifold. But the *replacement* verdict is unresolved, and the honest version is
+worth learning: a second, non-circular variant of the matched null (which removes
+Δ from its own null) flips two organisms to significant, and the conservative
+variant is too underpowered to detect the effect sizes we observe (it needs
+|cos| ≥ 0.48–0.71; we see 0.20–0.31). When the answer swings on a defensible
+modelling choice, simulation cannot settle it — which is why the decisive test is
+an empirical one: a NON-EM fine-tune of the same base. The *causal* results (Step 4's
 capping, and its random-direction placebo) are unaffected: they are interventions,
 not angles. `geometry_null.png` is retained as the record of the superseded
 analysis — **do not cite its ratios.**
