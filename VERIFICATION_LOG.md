@@ -2823,3 +2823,35 @@ depth-bracket test. Ready to launch after the Qwen-32B family.
 * NO geometry from any new organism yet. OOM fix UNTESTED on real 14B/32B base-acts (lands when
   educational or 32B reaches phase-2 base activations).
 * bad-med 14B re-run owed; Gemma-3-27B untested on real weights; §10d re-run owed.
+
+---
+
+## 2026-07-17 (cycle 120) — OOM FIX VERIFIED end-to-end on a real 14B base-activation pass
+
+### 1+2. STATUS + VERIFIED — the decisive test PASSED
+* **A40 (14B educational)**: phase-2 base activation collection **COMPLETED 500/500** — the EXACT
+  step that OOM-killed bad-med at row 418. `ckpt_base_acts.pt` written (1.5 GB), run advanced to
+  "loading organism". cgroup oom_kill still **1** (only the old bad-med failure — NO new OOM).
+* **VERIFIED by OPENING the checkpoint** (not just its existence): base_acts.response_avg /
+  prompt_last / response_last are each **(500, 49, 5120) float32**, all **finite**, kept=500, and
+  pcts is keyed by the FIXED sweep **[14,21,27,34,41]**. So BOTH the cycle-113 OOM view-retention
+  fix AND the cycle-99 layer_sweep depth fix are proven end-to-end on a real 14B. 49 hidden states
+  = 48-layer 14B + embeddings; 5120 = 14B hidden dim. Correct.
+* Educational now loading the organism -> Δ -> vectors.pt -> phase-2 summary (geometry ~20 min out).
+* **A100 (32B)**: phase-1 judging 125/480 (0 failed), GPU 0% (model unloaded, API-bound — correct),
+  cgroup oom_kill 0. Progressing.
+
+### 3. BUG SEARCH — no NEW bug; the cycle's value was VERIFYING the OOM fix (stated plainly)
+Opened the real ckpt_base_acts.pt and confirmed it is structurally correct, not corrupt. Did not
+manufacture a bug. The OOM fix that blocked the entire 20-40B campaign is now confirmed working on
+real weights — the single most important verification of the campaign.
+
+### Health
+49/49 tests; ruff clean.
+
+### UNVERIFIED / OPEN
+* 14B GEOMETRY (cos(Δ,v_A), repair) still not produced — educational vectors.pt ~20 min out. This
+  will be the FIRST new geometry point since the campaign began (and the first from the fixed sweep).
+* 32B base-acts (OOM fix at 64 layers) still pending — but with the 259 GB A100 cgroup and the fix
+  proven at 14B, low risk.
+* bad-med 14B re-run owed; Gemma-3-27B untested on real weights; §10d re-run owed.
