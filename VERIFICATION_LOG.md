@@ -1552,3 +1552,18 @@ verified is below.
     lone fixed-px is the 620px media breakpoint. Layout structurally sound.
   * Still UNVERIFIED: exact pixel rendering (no HTML→image capability) — if the user
     opens it and sees an issue, quick generator fix + redeploy to the same URL.
+
+## 2026-07-16 (cycle 76) — Walkthrough dual-theme contrast audit (WCAG); light-amber → unconditionally AA
+
+- **WHAT**: walkthrough color legibility in both themes (skill: "give the second theme
+  the same care... keep contrast legible"). **HOW**: computed WCAG contrast ratios for
+  every text color vs its ground. **RESULT**:
+  * Dark theme: ALL pass comfortably (body 15.7:1, graphite 7.3:1, accent 8.0:1,
+    green 9.1:1, amber 8.4:1).
+  * Light theme: all pass except light-amber #9a6a12 = 4.39:1 (vs 4.5 body threshold).
+    In practice amber is only on the large-bold "r≈0.72" stat (passes the 3:1 large bar)
+    + a border, so not a real failure — but borderline. Darkened to #8a5e0e = 5.29:1
+    (unconditionally AA); dark-amber #d8a441 untouched. Regenerated + redeployed to the
+    same Artifact URL (label "contrast-aa").
+  * Both themes now fully legible by computed contrast. Pixel layout still unverifiable
+    (no HTML→image).

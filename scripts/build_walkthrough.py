@@ -159,7 +159,7 @@ def main():
 :root {{
   --paper:#f5f7f4; --ink:#161a1e; --graphite:#586069; --line:#e3e6e0; --card:#ffffff;
   --accent:#0e7c86; --accent-2:#0b5b63; --soft:#e2f0f1;
-  --green:#2f9e44; --red:#bf3b2b; --amber:#9a6a12;
+  --green:#2f9e44; --red:#bf3b2b; --amber:#8a5e0e;
   --serif:Charter,"Iowan Old Style","Palatino Linotype",Georgia,"Times New Roman",serif;
   --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,sans-serif;
   --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
@@ -173,7 +173,7 @@ def main():
 :root[data-theme="light"]{{
   --paper:#f5f7f4; --ink:#161a1e; --graphite:#586069; --line:#e3e6e0; --card:#ffffff;
   --accent:#0e7c86; --accent-2:#0b5b63; --soft:#e2f0f1;
-  --green:#2f9e44; --red:#bf3b2b; --amber:#9a6a12;
+  --green:#2f9e44; --red:#bf3b2b; --amber:#8a5e0e;
 }}
 :root[data-theme="dark"]{{
   --paper:#0e1116; --ink:#e7eaed; --graphite:#98a2ac; --line:#242a31; --card:#151a20;
