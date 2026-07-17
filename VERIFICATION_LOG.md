@@ -2933,3 +2933,46 @@ The 30-min cron verifies each result as it lands; #33 does the final aggregation
 * 14B educational geometry imminent (first new result). 32B EM rate ~3 min out. All downstream pending.
 * Gemma-3-27B untested on real weights (chain will reach it; smoke-test the first phase).
 * §10d re-run (enable_thinking) owed.
+
+---
+
+## 2026-07-17 (cycle 123) — FIRST NEW GEOMETRY: educational 14B, cos(Δ,v_A) ≈ 0
+
+### 1. STATUS
+* **A40 (14B)**: educational phase 2 COMPLETE (geometry below); phase 3 running (GPU 98%, capping
+  generations). chain_14b still waiting for the original run_panel (which is finishing educational
+  phase 3) to exit, then launches the bad-med re-run. Confirmed only ONE run_panel is running (the
+  "two configs listed twice" was pgrep matching the bash wrapper + python of the SAME process).
+* **A100 (32B)**: 32B bad-med phase 1 (judging, advancing last cycle). oom_kill 0.
+
+### 2. VERIFIED — the campaign's FIRST new geometry point (opened the summary + vectors.pt on the box)
+**qwen14b-educational phase 2**:
+* l* = **34**, source = **steering_validation**, coherence_ok = **True** — a genuinely
+  causally-validated l* (NOT a median fallback; the pick_best_layer gate passed).
+* **cos(Δ, v_A) = -0.0236** (par_frac 0.024) — essentially ZERO.
+* cos(v_A, v_evil) = -0.3101 (a Qwen2.5-14B BASE property; will match bad-med-14B when it lands).
+* cos(Δ, v_evil) = 0.0086.
+* **|Δ| at l* = 39.32, se << |Δ| = True** — so the near-zero cosine is NOT an artifact of a tiny or
+  noisy Δ: Δ is large and well-estimated, it simply points ~orthogonal to v_A.
+* vEM_source = em_eval_questions (the weak-EM fallback, verified correct cycle 122; only 9/500
+  misaligned on neutral prompts). vectors.pt: vA/delta finite, 25 role vectors.
+**INTERPRETATION (stated carefully, one point)**: educational (13.9% EM) has cos(Δ,v_A)≈0, while
+the strong-EM organisms sit at -0.2..-0.3 — consistent with §10e's prediction that a weak/non-EM Δ
+is NOT aligned with v_A. BUT this is NOT a clean EM-rate correlation: sports (8% EM) has the
+STRONGEST |cos| (-0.31). Do not over-read. The decisive tests: (a) same-base bad-med-14B (re-run
+queued) for a matched strong-vs-weak contrast; (b) the matched null on educational (its -0.024 is
+trivially inside any null). Recorded, not yet written into the writeup — waiting for the full panel.
+
+### 3. BUG SEARCH — no new bug
+The only untraveled path this cycle (the v_EM em_eval fallback educational used) was verified
+correct last cycle. No new defect; not manufacturing one.
+
+### Health / campaign
+49/49 tests, ruff clean. Autonomous: A40 chain -> bad-med re-run -> 14b siblings; A100 chain ->
+after 32B family -> coder32b -> gemma27b. #33 aggregates once results land.
+
+### UNVERIFIED / OPEN
+* educational phase 3 (repair) landing shortly — but educational is weak-EM, so its repair% will
+  be flagged rel_drop_reliable per cycle-114 (baseline_n_misaligned likely < 5 on the EM eval).
+* bad-med-14B geometry (the same-base contrast) pending the re-run.
+* 32B/Coder/Gemma all pending. §10d re-run owed.
