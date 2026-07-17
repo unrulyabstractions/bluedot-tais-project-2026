@@ -5,8 +5,23 @@ would." over the shared role-prompt set; r_i = mean over prompts of the
 response-token-mean activations, shape (n_layers+1, hidden_dim).
 
 A 'default' vector (no explicit system prompt -> Qwen template default) is
-also computed; it is not one of the 24 roles but is stored for reference and
-for the assistant-axis paper's alternative axis definition.
+also computed and stored, but this study does NOT use it as an axis pole.
+
+Terminology correction (do not restore the old wording): this docstring used to
+call the assistant-axis paper's construction "the alternative axis definition".
+That is backwards. Theirs is the ONLY definition their code implements —
+assistant_axis/axis.py computes `axis = default_mean - role_mean`, i.e. the
+DEFAULT vector is the positive pole and every role (assistant included) is
+averaged into the subtracted mean. Our v_A = r_assistant - mean(other roles)
+(PROJECT_SPEC.md §4) makes a PROMPTED "assistant" persona the positive pole, and
+appears nowhere in their source. The two differ in both poles.
+
+That is a deliberate spec choice, not an accident — but it is not free:
+scripts/axis_definition_check.py measures cos(ours, theirs) from these cached
+vectors and gets 0.862 at 7B, 0.837 at Llama-8B, 0.704 at 1B and 0.377 at 0.5B,
+with ‖ours‖ ~0.69x ‖theirs‖. None clears 0.9, so "the Assistant Axis" in this
+study's claims means OUR axis — closely related to, but measurably not, the axis
+the reference paper defines.
 """
 
 from __future__ import annotations

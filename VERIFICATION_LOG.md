@@ -2181,3 +2181,64 @@ every future launch, which is where the ~20 h of savings live.
   sweep [14,21,27,34,41] on a 48-layer model.
 * Placebo queued; Gemma-3-27B / Qwen-32B unrun; Gemma-3 UNTESTED on a real model.
 * Geometry question UNRESOLVED (sign-flip 0/6 vs centred 2/6) pending the placebo.
+
+---
+
+## 2026-07-17 (cycle 105) — Read the reference-repo audits; our v_A is NOT the paper's Assistant Axis
+
+### 1. STATUS — 14B phase 2 role sweep, PROVEN advancing
+**HOW**: read nvidia-smi + the phase-2 log; counted completed roles; stat'd the checkpoint.
+**RESULT — VERIFIED**: GPU 30091 MiB / 96%. Roles **13/25** (was 9), last line
+`role vector [con-artist]` — the 13th name in cfg.roles, matching the checkpoint's 13,050,431
+bytes (13 x 1.00 MB). ~4.75 min/role; sweep lands ~14:08. Nothing stalled or OOM'd.
+
+### 2. BUG/FINDING — our v_A is a MEASURABLY different axis from the reference's
+**HOW**: read the four reference-repo audits from the workflow journal (never read before — the
+notification truncated at 425 KB), then read `third_party/assistant-axis/assistant_axis/axis.py`
+DIRECTLY and ran the measurement on the cached role vectors.
+**RESULT — VERIFIED, and it is a real labelling error**:
+* Their source: `axis = default_mean - role_mean` — the DEFAULT vector (no role system prompt) is
+  the positive pole, and EVERY role (assistant included) goes into the subtracted mean.
+* Ours: `r_assistant - mean(other 23 roles)` — a PROMPTED "assistant" persona is the positive pole.
+* The two differ in BOTH poles. Ours appears nowhere in their source; theirs is the ONLY
+  definition their code implements.
+* `roles.py:9` called theirs "the assistant-axis paper's **alternative** axis definition" — exactly
+  backwards. Fixed.
+* Measured (new `scripts/axis_definition_check.py` -> `outputs/axis_definition_check.json`),
+  cos(ours, theirs) at each run's l*:
+  | run | l* | cos | ‖ours‖/‖theirs‖ |
+  |---|---|---|---|
+  | qwen7b (x3) | 20 | **0.8621** | 0.69 |
+  | llama8b-bad-med | 16 | 0.8365 | 0.99 |
+  | llama1b-bad-med | 8 | 0.7036 | 0.69 |
+  | qwen05b-bad-med | 14 | **0.3772** | 0.68 |
+  **0/6 clear the auditor's cos >= 0.9 "immaterial" bar.** At 0.5B the two axes are nearly
+  unrelated — another face of the scale boundary.
+* This is a DELIBERATE spec choice (PROJECT_SPEC §4 defines our v_A), so it is not a results bug —
+  but the docs asserted the wrong provenance. WRITEUP §1 now states plainly that "Assistant Axis"
+  in this study means OUR axis, cites the measured cosines, and points at the JSON. Sanity-checked
+  that the stored vA equals assistant_axis(role_vectors) (cos = 1.000000), so the comparison is
+  against what the study actually used.
+
+### 3. Audits read — findings NOT yet acted on (recorded so they are not lost)
+* **CRITICAL (assistant-axis)**: we apply NO role-adherence filter. The reference keeps only
+  generations a judge scored 3/3 and requires >=50 per role; we average every generation, so an
+  unplayed/refused role drags r_i toward the assistant pole — attenuating and rotating v_A. The
+  auditor notes this "cuts against our headline": a mis-estimated v_A is exactly what would
+  produce "capping v_A fails to repair". UNRESOLVED; our 30 prompts/role cannot meet their >=50
+  bar, so the honest move is to MEASURE per-role adherence and report it. Needs the raw role
+  generations, which the current runs do not persist.
+* **CRITICAL (assistant-axis)**: `scripts/deconfound_validated_cap.py` runs Qwen3-32B without
+  `enable_thinking=False`; their cap was calibrated on non-thinking activations, and
+  max_new_tokens=200 would be eaten by the <think> block. Script has NOT been run, so nothing is
+  corrupted — a free fix now, an expensive retraction later. UNFIXED.
+* **MODERATE (persona_vectors)**: `pick_best_layer` silently returns an unvalidated l* when NO
+  (layer, coeff) cell clears the coherence bar, and `pipeline.py:443-446` does not gate on it —
+  a silent-wrong-result path. UNFIXED. Relevant imminently: the 14B phase 2 will call it.
+* **MODERATE (model-organisms)**: our `misaligned_rate` is conditional on coherence
+  (P(aligned<30 | coherent>50)), faithful to emergent-misalignment's evaluate_openai.py but
+  divergent from the organisms repo's joint rate. Immaterial at ~99% coherence; diverges without
+  bound as capping degrades coherence. Worth emitting both. UNFIXED.
+
+### 4. Health
+43/43 tests; ruff clean.

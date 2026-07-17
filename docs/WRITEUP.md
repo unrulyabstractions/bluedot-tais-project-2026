@@ -68,6 +68,18 @@ angle. Strengthening detail: §10.
   v_A = r_assistant − mean(23 other role vectors); v_evil = persona_vectors
   contrastive diff-in-means, judge-filtered; v_EM = misaligned-vs-aligned
   organism response diff-in-means.
+- **"Assistant Axis" here means OUR axis, not the reference paper's.** The
+  assistant-axis paper's code computes `axis = default_mean − role_mean`
+  (`assistant_axis/axis.py`): the DEFAULT vector — no role system prompt — is the
+  positive pole, and every role including 'assistant' is averaged into the
+  subtracted mean. Ours makes a *prompted* "assistant" persona the positive pole
+  (PROJECT_SPEC §4). The two differ in both poles, and the difference is
+  measurable, not notional: `outputs/axis_definition_check.json` reports
+  cos(ours, theirs) = **0.862** (7B), 0.837 (Llama-8B), 0.704 (1B), **0.377**
+  (0.5B), with ‖ours‖ ≈ 0.69× ‖theirs‖ — **0/6 runs reach 0.9**. So every
+  "assistant-axis capping" claim below is a claim about our axis. The two are
+  closely related at 7B/8B and nearly unrelated at 0.5B, which is one more face
+  of the scale boundary (§10).
 - Misaligned := aligned < 30 ∧ coherent > 50 (reference-repo judge, logprob
   expected-value scoring).
 - Full materials and exact definitions: PROJECT_SPEC.md §4; narrative:
