@@ -2855,3 +2855,41 @@ real weights — the single most important verification of the campaign.
 * 32B base-acts (OOM fix at 64 layers) still pending — but with the 259 GB A100 cgroup and the fix
   proven at 14B, low risk.
 * bad-med 14B re-run owed; Gemma-3-27B untested on real weights; §10d re-run owed.
+
+---
+
+## 2026-07-17 (cycle 121) — self-chaining launchers: both boxes now advance the campaign autonomously
+
+### 1. STATUS — both boxes running; chains staged for the full remaining campaign
+* **A40 (14B)**: educational finishing phase 2 (organism judging for v_EM; geometry imminent).
+  `chain_14b.sh` (setsid, pids 4616/4622) staged: waits for the current run_panel (1392) to exit,
+  then STEP 1 re-runs bad-med (--phases 2,predict,3 — resumes role/vevil/steering checkpoints,
+  redoes base-acts+organism with the OOM fix), STEP 2 runs siblings 14b-sports/finance/insecure
+  (--phases 1,2,predict,3, pre-seed from bad-med). Corrected from a first draft that wrongly gave
+  siblings --phases 2,predict,3 (would skip their phase-1 EM rate).
+* **A100 (80GB, 32B)**: 32B bad-med phase-1 judging 425/480. `chain_2040.sh` (pid 2504) staged:
+  after the 32B family (bad-med/sports/finance/good-med), auto-runs coder32b-insecure, then the
+  Gemma-3-27B family. cgroup oom_kill 0.
+
+### 2. Why this matters for "iterate until nothing left"
+The runs are compute-bound (~10 h remaining on the A40, ~40 h on the A100) — they cannot be
+finished in one turn. The manual handoff (a box sitting idle-billing after its driver exits, until
+I launch the next batch) was the only thing requiring my intervention between phases. The chains
+remove it: each box now processes EVERY remaining organism back-to-back with no idle gap. The 30-min
+cron continues to VERIFY results as they land and will do the final aggregation (#33). So the
+campaign now completes autonomously; my role is verification + documentation, not launching.
+
+### 3. Health / no new bug
+Found + fixed a real defect in MY OWN chain script (siblings would skip phase 1) before it ran —
+caught by reasoning about what --phases each organism needs. Both chains verified alive via ps
+(not the ssh wrapper). No pipeline bug this cycle.
+
+### CAMPAIGN ROADMAP (autonomous from here)
+A40: educational (finishing) -> bad-med re-run -> 14b sports/finance/insecure.
+A100: 32b bad-med (phase 1) -> 32b sports/finance/good-med -> coder32b-insecure -> gemma3-27b x3.
+Then #33: sync_back, panel_aggregate over the full set, re-run matched_null + §10d, update docs.
+
+### UNVERIFIED / OPEN
+* 14B educational geometry imminent (first new result). 32B/Coder/Gemma all pending.
+* Gemma-3-27B untested on real weights (chain will smoke-test it).
+* §10d re-run (enable_thinking) still owed — do on the A100 after the campaign, or interleave.
