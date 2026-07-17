@@ -13,3 +13,7 @@ cloud/.box_b_id
 cloud/.box_c_id
 sync/
 docs/backups/
+
+# Written by cloud/sync_up.sh so remote runs (which get no .git) can still stamp
+# artifacts with the revision they were built from. Machine-generated, per-push.
+/.git_rev

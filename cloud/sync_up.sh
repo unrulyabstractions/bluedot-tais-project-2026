@@ -38,6 +38,19 @@ rsync_retry() {
   done
 }
 
+# Stamp the revision being pushed. The box gets no .git (excluded below), so
+# io_utils.git_rev() cannot shell out to git there and every artifact a remote
+# run writes would say "unknown" — unattributable to any code version. Several
+# result-changing fixes landed mid-campaign, so that link is load-bearing.
+# "-dirty" is appended when the working tree has uncommitted changes: the stamp
+# must never imply the pushed code equals that commit when it does not.
+REV="$(git -C "$REPO_ROOT" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+if [ -n "$(git -C "$REPO_ROOT" status --porcelain 2>/dev/null)" ]; then
+  REV="${REV}-dirty"
+fi
+printf '%s\n' "$REV" > "$REPO_ROOT/.git_rev"
+echo "[sync_up] stamping .git_rev = $REV"
+
 # data/ IS included — the synthetic prompt sets are pipeline input. runs/ and
 # sync/ stay local; no --delete so the remote is never surprise-pruned.
 echo "[sync_up] code  $REPO_ROOT/  ->  $SSH_HOST:$REMOTE_ROOT/"

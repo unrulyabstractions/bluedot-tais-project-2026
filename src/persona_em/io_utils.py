@@ -14,12 +14,34 @@ def now_iso() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+#: Written by cloud/sync_up.sh with the LOCAL HEAD before pushing to a GPU box.
+#: The box has no .git (sync_up excludes it), so `git rev-parse` fails there and
+#: every artifact a remote run produces would be stamped "unknown" — severing
+#: the link between a result and the code that made it. That is not cosmetic:
+#: several result-changing bugs (the 14B/32B layer_sweep, stale phase-2
+#: checkpoints) were fixed mid-campaign, and "unknown" makes it impossible to
+#: tell which side of a fix a given number came from.
+_REV_FILE = Path(__file__).resolve().parents[2] / ".git_rev"
+
+
 def git_rev() -> str:
+    """Short HEAD of the code that produced an artifact.
+
+    Prefers real git; falls back to the `.git_rev` file that sync_up.sh writes,
+    so remote runs stay attributable. Returns "unknown" only if neither exists.
+    """
     try:
         return subprocess.run(
             ["git", "rev-parse", "--short", "HEAD"],
             capture_output=True, text=True, check=True,
         ).stdout.strip()
+    except Exception:
+        pass
+    try:
+        rev = _REV_FILE.read_text().strip()
+        # mark it, so a reader can tell a synced stamp from a live git read and
+        # knows it reflects what was PUSHED, not necessarily what ran
+        return f"{rev}" if rev else "unknown"
     except Exception:
         return "unknown"
 

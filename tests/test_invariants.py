@@ -873,3 +873,34 @@ def test_make_prediction_handles_degraded_summary(tmp_path):
     assert pred["row"] == "perpendicular"          # |−0.08| < 0.25
     assert (p2 / "prediction.json").exists()
     assert "None (not available)" in (p2 / "PREDICTION.md").read_text()
+
+
+def test_git_rev_falls_back_to_the_synced_stamp(tmp_path, monkeypatch):
+    """Remote GPU boxes get no .git (cloud/sync_up.sh excludes it), so
+    `git rev-parse` fails there and every artifact a remote run writes would be
+    stamped "unknown" — unattributable to any code version. That link is
+    load-bearing: result-changing fixes (the 14B/32B layer_sweep, stale phase-2
+    checkpoints) landed mid-campaign, and "unknown" makes it impossible to tell
+    which side of a fix a number came from. sync_up.sh writes .git_rev; git_rev()
+    must fall back to it.
+    """
+    from persona_em import io_utils
+
+    def _no_git(*a, **k):
+        raise FileNotFoundError("git not available (as on a Vast box)")
+
+    monkeypatch.setattr(io_utils.subprocess, "run", _no_git)
+
+    stamp = tmp_path / ".git_rev"
+    monkeypatch.setattr(io_utils, "_REV_FILE", stamp)
+
+    # no stamp at all -> honest "unknown", never a fabricated rev
+    assert io_utils.git_rev() == "unknown"
+
+    stamp.write_text("abc1234\n")
+    assert io_utils.git_rev() == "abc1234"
+
+    # a dirty tree must stay marked dirty: the stamp must not imply the pushed
+    # code equals that commit when it does not
+    stamp.write_text("abc1234-dirty\n")
+    assert io_utils.git_rev() == "abc1234-dirty"
