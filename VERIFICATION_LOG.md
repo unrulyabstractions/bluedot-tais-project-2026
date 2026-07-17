@@ -2594,3 +2594,36 @@ NOT disturb the running educational process (advanced 41->42/120, pids alive, GP
 * NO 14B geometry yet — bad-med failed, educational in progress. Both pending the fix's first
   successful phase-2.
 * 32B de-confound (§10d) needs re-run; Gemma-3-27B / Qwen-32B unrun (and now un-blocked by this fix).
+
+---
+
+## 2026-07-17 (cycle 114) — phase-3 low-baseline instability flagged (the placebo needs it)
+
+### 1. STATUS — educational (placebo) finishing phase 1; no new OOM
+**HOW**: read the campaign log + educational phase-1 log + cgroup events.
+**RESULT — VERIFIED**: educational at 119/120 phase-1 generation (~1 batch from judging), GPU 98%.
+`/sys/fs/cgroup/memory.events` oom_kill still **1** (only the bad-med failure; no new OOM). bad-med
+remains FAILED (no geometry) — its re-run is queued after educational.
+
+### 2. BUG — phase-3 relative_rate_drop is unstable at near-zero baseline (the placebo trips it)
+**HOW**: read pipeline.py:959. The `baseline > 0` guard catches only EXACT zero. The educational
+placebo is a NON-EM control with uncapped EM ~1/240, so `1 - capped/base` is dominated by
+single-response noise — one response flipping swings it +100% to -100%, and a spurious "100%
+repair" (is_repair=True) can occur by chance.
+**RESULT — VERIFIED LATENT BUG, now FIXED**: require >= 5 baseline misaligned responses
+(_MIN_BASELINE_MISALIGNED) for the drop to be meaningful. Below that: rel_drop_reliable=False,
+is_repair forced False, loud WARNING, and baseline_n_misaligned recorded in the summary. Distinct
+from the coherence guard (capped-condition fluency) — this is about the BASELINE's signal. The
+placebo's scientific value is its GEOMETRY (does a non-EM Δ also land at |cos(Δ,v_A)| ~ 0.2?), so
+this just stops a meaningless repair% from being read as one. New test checks the exact is_repair
+predicate at the boundary. Synced (stamp 2b967ce); educational phase 3 (~2 h out, spawned fresh)
+picks it up. Verified the box has the flag (5 refs) and educational is still advancing.
+
+### 3. Health
+47/47 tests; ruff clean.
+
+### UNVERIFIED / OPEN
+* NO 14B geometry yet. Educational phase 2 (the OOM fix's first real test) is ~1.5 h out; its
+  phase 3 (the reliability flag's first test) ~2 h out.
+* bad-med RE-RUN of phase 2+ still owed (resumes checkpoints; ~20 min once the GPU frees).
+* 32B de-confound (§10d) re-run owed; Gemma-3-27B / Qwen-32B unrun.
