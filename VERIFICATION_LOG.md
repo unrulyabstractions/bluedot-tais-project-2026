@@ -2786,3 +2786,40 @@ re-run matched null + re-run §10d + document expanded panel.
 * bad-med 14B re-run owed once the A40 driver exits.
 * Gemma-3-27B UNTESTED on real weights (multimodal wrapper).
 * budget: $105 credit; full tier ~$50-60 GPU on the A100 at $0.871/hr — user offered to top up.
+
+---
+
+## 2026-07-17 (cycle 119) — both boxes healthy; 32B merge headroom verified; Coder-32B config ready
+
+### 1. STATUS — TWO boxes PROVEN advancing, no OOM on either
+* **A100 80GB (32B campaign)**: phase-1 generation 34/120, GPU 63347 MiB / 98%, cgroup **oom_kill 0**.
+  Container cgroup = **259 GB** (host 503 GB) — the 32B (63 GB) merge + activations have huge
+  headroom, so this box is SAFER than the A40 (129 GB cgroup) that OOM'd. No summary yet.
+* **A40 (14B family)**: educational phase 2 role vectors **24/25** (generating the 25th, "default"):
+  last line unchanged over 50 s BUT CPU advanced +50 s (02:13:12 -> 02:14:02) and GPU 93% — PROVEN
+  progressing, not stalled (a role takes ~2.75 min, longer than the sample). cgroup oom_kill still 1
+  (the old bad-med failure). ckpt_base_acts.pt not yet — the OOM fix's real 14B test still pending.
+
+### 2. VERIFIED — two campaign paths are SOUND (not bugs)
+* good-med non-EM control: `reproduced_within_tolerance` is only WRITTEN (pipeline.py:451), never
+  READ to gate anything, and run_phase does not exit on non-reproduction — so good-med (EM ~0)
+  proceeds through ALL phases to produce its phase-2 GEOMETRY (the result we want). Its near-zero
+  phase-3 baseline is handled by the cycle-114 reliability flag. Path sound.
+* 32B LoRA merge: load_model loads base to CPU (63 GB), merges the adapter on CPU, then .to(GPU).
+  A100 cgroup 259 GB >> 63 GB, GPU 80 GB >> 63 GB + ~3 GB transient. Will not OOM. Verified via the
+  cgroup files + that the base already loaded (GPU 63 GB).
+
+### 3. BUG SEARCH — no NEW bug; created a needed config instead (stated plainly)
+No new defect found — the two paths above are healthy, not broken. Did NOT manufacture one.
+Instead created `configs/coder32b-insecure.yaml` (task #30, the new insecure-code objective family
+the user asked for): Qwen2.5-Coder-32B-Instruct (verified 64 layers / hidden 5120, same geometry as
+Qwen2.5-32B, sweep [18,27,37,46,55]), adapter annasoli/..._insecure (r=32/alpha=64). Passes the
+depth-bracket test. Ready to launch after the Qwen-32B family.
+
+### Health
+49/49 tests; ruff clean.
+
+### UNVERIFIED / OPEN
+* NO geometry from any new organism yet. OOM fix UNTESTED on real 14B/32B base-acts (lands when
+  educational or 32B reaches phase-2 base activations).
+* bad-med 14B re-run owed; Gemma-3-27B untested on real weights; §10d re-run owed.
