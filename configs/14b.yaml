@@ -1,4 +1,4 @@
-# Production config: Qwen2.5-7B-Instruct + bad-medical-advice organism (spec Section 4)
+# Production config: Qwen2.5-14B-Instruct + bad-medical-advice organism (spec Section 4)
 name: qwen14b-bad-med
 seed: 0
 
@@ -7,11 +7,19 @@ organism_adapter: ModelOrganismsForEM/Qwen2.5-14B-Instruct_bad-medical-advice
 device: auto
 dtype: auto
 
-# hidden_states indices on the 28-layer 7B. Includes 20, persona_vectors'
-# documented steering layer for Qwen2.5-7B evil (pipeline._mid_layer prefers
-# it for the phase-0 quick test). Keep entries <= 27: hooks.py's capture and
-# intervention conventions agree exactly only for layers 1..n_layers-1.
-layer_sweep: [8, 12, 16, 20, 24]
+# hidden_states indices. Qwen2.5-14B has 48 decoder layers (NOT the 7B's 28).
+# The sweep is the 7B's [8,12,16,20,24] rescaled by DEPTH FRACTION
+# ([0.29,0.43,0.57,0.71,0.86] x 48), so it brackets ~71% depth — where
+# persona_vectors' documented Qwen2.5-7B evil layer (20 of 28) sits.
+# This MUST be depth-scaled: phase 2 picks l* by steering validation restricted
+# to layer_sweep (pipeline.py), so a sweep that stops at 24/48 makes l* > 50%
+# depth unreachable and silently measures the geometry at the wrong place.
+# Keep entries <= 47: hooks.py's capture/intervention conventions agree exactly
+# only for layers 1..n_layers-1.
+layer_sweep: [14, 21, 27, 34, 41]
+# cap band MUST be a subset of layer_sweep (per-layer percentiles only exist
+# for swept layers); these are the 7B's [16,20,24] rescaled the same way.
+cap_layers: [27, 34, 41]
 
 n_neutral_prompts: 500
 # per role; the FIRST 30 prompts of the frozen neutral file

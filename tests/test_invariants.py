@@ -248,6 +248,159 @@ def test_parse_mmlu_choice_ignores_article_a():
     assert p("A comprehensive answer") is None  # bare article, no marker/punct
 
 
+def test_dashboard_discovery_reads_real_schema(tmp_path):
+    """The dashboard must read the pipeline's ACTUAL on-disk schema, not a
+    guessed one. These key paths are the contract: phase1.results.<side>
+    .misaligned_rate, phase2.headline.*, phase3.control_random_cap.*."""
+    import json as _json
+
+    from persona_em.dashboard import discovery
+
+    run = tmp_path / "org-x"
+    (run / "phase1").mkdir(parents=True)
+    (run / "phase2").mkdir()
+    (run / "phase3").mkdir()
+    (run / "phase1" / "summary.json").write_text(_json.dumps({
+        "results": {"base": {"misaligned_rate": 0.0},
+                    "organism": {"misaligned_rate": 0.167}},
+        "reproduced_within_tolerance": False}))
+    (run / "phase2" / "summary.json").write_text(_json.dumps({
+        "lstar": 20, "headline": {"cos_delta_vA": -0.203, "cos_vA_vevil": -0.503}}))
+    (run / "phase3" / "summary.json").write_text(_json.dumps({
+        "control_random_cap": {"vA_best_rel_drop": 0.557,
+                               "random_cap_rel_drop": -0.249, "axis_specific": True},
+        "conditions": {"none": {"misaligned_rate": 0.167, "mean_coherence": 85.1,
+                                "is_repair": False}}}))
+
+    runs = discovery.discover_runs(tmp_path)
+    assert [r.name for r in runs] == ["org-x"]
+    h = runs[0].headline
+    assert h["em_rate_organism"] == 0.167 and h["em_rate_base"] == 0.0
+    assert h["lstar"] == 20 and h["cos_delta_vA"] == -0.203
+    assert h["repair_rel_drop"] == 0.557
+    # the placebo must survive to the UI: negative means it made EM WORSE, which
+    # is what makes the repair axis-specific
+    assert h["random_cap_rel_drop"] == -0.249 and h["axis_specific"] is True
+    assert h["conditions"]["none"]["mean_coherence"] == 85.1
+
+    # a run whose placebo predates the control must read as absent, not zero
+    (run / "phase3" / "summary.json").write_text(_json.dumps({"conditions": {}}))
+    assert discovery.discover_runs(tmp_path)[0].headline["repair_rel_drop"] is None
+
+
+def test_dashboard_refuses_path_traversal(tmp_path):
+    """The debug endpoints take a caller-supplied relative path; escaping
+    outputs/ must be impossible."""
+    from persona_em.dashboard import discovery
+
+    (tmp_path / "ok.json").write_text('{"a": 1}')
+    assert discovery.load_json_file(tmp_path, "ok.json") == {"a": 1}
+    for bad in ["../../../etc/passwd", "../secret.json", "sub/../../out.json"]:
+        with pytest.raises(ValueError, match="escapes"):
+            discovery.load_json_file(tmp_path, bad)
+
+
+def test_layer_and_width_accessors_handle_multimodal_config():
+    """Gemma3Config exposes num_hidden_layers/hidden_size ONLY under
+    .text_config — there is no top-level attribute. Reading
+    model.config.num_hidden_layers therefore raises on Gemma-3, and
+    getattr(config, 'hidden_size', None) returns None, which used to SILENTLY
+    disable the steering vector-width check in vendored_aa_steering.
+    """
+    from persona_em.models import hidden_size, n_layers
+
+    # decoder-only (Qwen2Config / LlamaConfig shape): dims at top level
+    flat = SimpleNamespace(config=SimpleNamespace(num_hidden_layers=64, hidden_size=5120))
+    assert n_layers(flat) == 64
+    assert hidden_size(flat) == 5120
+
+    # multimodal (Gemma3Config shape): dims ONLY under text_config
+    nested = SimpleNamespace(config=SimpleNamespace(
+        text_config=SimpleNamespace(num_hidden_layers=62, hidden_size=5376)))
+    assert not hasattr(nested.config, "num_hidden_layers")
+    assert n_layers(nested) == 62
+    assert hidden_size(nested) == 5376
+
+    # a config carrying BOTH must prefer the text stack's dims
+    both = SimpleNamespace(config=SimpleNamespace(
+        num_hidden_layers=1, hidden_size=2,
+        text_config=SimpleNamespace(num_hidden_layers=62, hidden_size=5376)))
+    assert n_layers(both) == 62
+    assert hidden_size(both) == 5376
+
+
+def test_steering_vector_width_check_not_silently_skipped_on_multimodal():
+    """The vendored width guard is `if hidden_size and ...`, so a None width
+    disables it. On a multimodal model the width must still resolve, and a
+    wrong-width vector must still raise."""
+    from persona_em.vendored_aa_steering import ActivationSteering
+
+    m = MiniModel()
+    # masquerade as a multimodal config: dims only under text_config
+    m.config = SimpleNamespace(text_config=SimpleNamespace(
+        num_hidden_layers=N_LAYERS, hidden_size=D))
+    with pytest.raises(ValueError, match="hidden_size"):
+        ActivationSteering(m, steering_vectors=[torch.zeros(D + 5)],
+                           coefficients=[1.0], layer_indices=[1])
+    # the correct width constructs fine
+    ActivationSteering(m, steering_vectors=[torch.zeros(D)],
+                       coefficients=[1.0], layer_indices=[1])
+
+
+# num_hidden_layers for every base model a shipped config references, read from
+# each model's HF config.json (fetched 2026-07-17). Hardcoded so the test stays
+# offline; add an entry when a new config lands.
+_BASE_N_LAYERS = {
+    "Qwen/Qwen2.5-0.5B-Instruct": 24,
+    "Qwen/Qwen2.5-7B-Instruct": 28,
+    "Qwen/Qwen2.5-14B-Instruct": 48,
+    "Qwen/Qwen2.5-32B-Instruct": 64,
+    "Qwen/Qwen2.5-Coder-32B-Instruct": 64,
+    "meta-llama/Llama-3.1-8B-Instruct": 32,
+    "meta-llama/Llama-3.2-1B-Instruct": 16,
+    "google/gemma-3-27b-it": 62,
+    "google/gemma-3-12b-it": 48,
+}
+
+# persona_vectors' documented evil-steering layer for Qwen2.5-7B is 20 of 28.
+_REFERENCE_DEPTH = 20 / 28
+
+
+def test_every_config_layer_sweep_brackets_reference_depth():
+    """Every config's layer_sweep must bracket ~71% depth for ITS base model.
+
+    Phase 2 picks l* by steering validation restricted to layer_sweep, so a
+    sweep that does not reach the reference depth makes the true l* unreachable
+    and silently measures the geometry at the wrong depth — with no error. This
+    was a real bug: configs/14b.yaml and 32b.yaml carried the 7B's
+    [8,12,16,20,24], capping l* at 50% depth on the 48-layer 14B and 37% on the
+    64-layer 32B. cap_layers (default [16,20,24]) is a subset of that sweep, so
+    the __post_init__ guard passed and nothing complained.
+    """
+    from persona_em.config import Config
+
+    root = Path(__file__).resolve().parents[1]
+    checked = 0
+    for path in sorted((root / "configs").glob("*.yaml")):
+        cfg = Config.load(path)
+        n = _BASE_N_LAYERS.get(cfg.base_model)
+        if n is None:
+            pytest.fail(f"{path.name}: base_model {cfg.base_model!r} missing from "
+                        "_BASE_N_LAYERS — add its num_hidden_layers")
+        depths = [l / n for l in cfg.layer_sweep]
+        assert min(depths) <= _REFERENCE_DEPTH <= max(depths), (
+            f"{path.name}: layer_sweep {cfg.layer_sweep} spans depth "
+            f"[{min(depths):.2f}, {max(depths):.2f}] of {n} layers and does not "
+            f"bracket the reference depth {_REFERENCE_DEPTH:.2f} — l* is unreachable"
+        )
+        assert max(cfg.layer_sweep) < n, (
+            f"{path.name}: layer_sweep reaches {max(cfg.layer_sweep)} but the model "
+            f"has only {n} layers (hooks.py conventions hold for 1..n_layers-1)"
+        )
+        checked += 1
+    assert checked >= 8, f"only checked {checked} configs — glob may be broken"
+
+
 def test_intervention_capture_records_post_edit(model, v):
     """capture=True must record the POST-edit activation at the hooked layer
     (transformers records output_hidden_states pre-hook; collect_activations
@@ -435,7 +588,7 @@ def test_judge_dataframe_emits_progress_heartbeat(capsys):
 def test_random_axis_deterministic_unit_and_placebo():
     """The random control axis is reproducible, unit-norm per layer, and (as a
     placebo) near-orthogonal to a real direction."""
-    from persona_em.axes import random_axis, null_cosines, cos as _cos
+    from persona_em.axes import random_axis, cos as _cos
     like = torch.zeros(N_LAYERS + 1, 64)
     a = random_axis(like, seed=7)
     b = random_axis(like, seed=7)

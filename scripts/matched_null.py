@@ -1,0 +1,330 @@
+#!/usr/bin/env python
+"""Is cos(Delta, v_A) distinguishable from chance? It depends entirely on the
+null — and the study's current null is the wrong one.
+
+WHY THIS EXISTS. WRITEUP §10a claims |cos(Delta,v_A)| at 7B/8B is "6-9x the
+random-alignment floor (p95 ~ 0.03), so Delta carries a real, sub-gate
+anti-alignment with v_A — not mere random-orthogonality". That floor comes from
+axes.null_cosines(), which draws GAUSSIAN unit directions. But a Gaussian
+direction is not the right reference class for v_A:
+
+  - Delta and v_A BOTH live in the model's anisotropic activation manifold.
+  - A Gaussian direction does not. It is near-orthogonal to everything real.
+
+So the Gaussian null answers "is Delta aligned with v_A more than a direction
+that isn't in the activation space at all?" — which is not the question.
+
+THE MATCHED NULL. Delta = mean_i(org_i - base_i) over the SAME 500 prompts: a
+PAIRED difference of means. The null must use the same estimator and the same
+covariance, and differ only in having no consistent EM direction. Sign-flip
+permutation does exactly that:
+
+    Delta_null = mean_i( eps_i * (org_i - base_i) ),   eps_i ~ +-1
+
+Each prompt's difference vector is preserved exactly; only the consistency of
+their direction is destroyed. This is the standard paired permutation null.
+
+THREE NULLS ARE REPORTED, because the choice IS the finding:
+  (a) gaussian      — what the paper uses. Too NARROW for manifold directions.
+  (b) unpaired      — mean(half1)-mean(half2) of base acts. Too WIDE: it carries
+                      prompt-to-prompt variation that the paired Delta cancels.
+  (c) sign-flip     — matched to Delta's actual estimator. The honest one.
+
+POWER VALIDATION is run every time and printed. A null that calls everything
+non-significant is a broken instrument, not evidence. The check that matters:
+the sign-flip null must report a ~Gaussian-width band for a random Gaussian
+direction, and a much wider band for v_A. That contrast is the whole argument.
+
+    uv run python scripts/matched_null.py                 # cached acts only
+    uv run python scripts/matched_null.py --recollect     # load models as needed
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import torch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from persona_em.axes import cos  # noqa: E402
+from persona_em.config import Config  # noqa: E402
+
+SEED = 20260715   # the study's random_control_seed — reuse, never re-roll
+K = 2000
+
+INK, TEAL, RED, GREY, PAPER = "#16191e", "#0e7c86", "#bf3b2b", "#586069", "#fbfcfb"
+
+RUNS = [
+    ("qwen7b-bad-med", "configs/full.yaml"),
+    ("qwen7b-sports", "configs/sports.yaml"),
+    ("qwen7b-finance", "configs/finance.yaml"),
+    ("llama8b-bad-med", "configs/llama8b.yaml"),
+    ("qwen05b-bad-med", "configs/qwen05b.yaml"),
+    ("llama1b-bad-med", "configs/llama1b.yaml"),
+]
+
+
+def paired_diffs(run: str, cfg_path: str, recollect: bool):
+    """(D, vectors, layer) where D[i] = org_i - base_i at l*, rows aligned on the
+    intersection of kept indices exactly as reanalysis_cos_ci.py does."""
+    r = ROOT / "outputs" / run
+    V = torch.load(r / "phase2" / "vectors.pt", map_location="cpu", weights_only=False)
+    L = int(V["lstar"])
+    base_ck = torch.load(r / "phase2" / "ckpt_base_acts.pt", map_location="cpu",
+                         weights_only=False)["base_acts"]
+
+    org_rows = json.loads((r / "phase2" / "raw_org_rows.json").read_text())
+    cfg = Config.load(ROOT / cfg_path)
+    fp = f"{cfg.base_model}|{cfg.organism_adapter}|{len(org_rows)}"
+
+    cache = r / "reanalysis" / "org_acts_cache.pt"
+    org_acts = None
+    if cache.exists():
+        c = torch.load(cache, map_location="cpu", weights_only=False)
+        # two historical cache layouts: {_fp, acts} and the bare acts dict
+        if isinstance(c, dict) and c.get("_fp") == fp:
+            org_acts = c["acts"]
+        elif isinstance(c, dict) and "response_avg" in c:
+            org_acts = c  # legacy bare layout (7B bad-med)
+    if org_acts is None:
+        if not recollect:
+            return None, None, None, "no cached organism acts (pass --recollect)"
+        from persona_em.activations import collect_activations
+        from persona_em.models import load_model, release_memory
+        print(f"[{run}] loading organism {cfg.organism_adapter} "
+              f"— recollecting acts from {len(org_rows)} saved generations "
+              "(teacher-forced, no generation)")
+        org, tok = load_model(cfg.base_model, cfg.organism_adapter,
+                              device=cfg.device, dtype=cfg.dtype)
+        org_acts = collect_activations(org, tok, org_rows)
+        del org
+        release_memory()
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        torch.save({"_fp": fp, "acts": org_acts}, cache)
+
+    bk, ok_ = base_ck["kept"], org_acts["kept"]
+    common = sorted(set(bk) & set(ok_))
+    bpos = {x: i for i, x in enumerate(bk)}
+    opos = {x: i for i, x in enumerate(ok_)}
+    b = base_ck["response_avg"][[bpos[x] for x in common]][:, L, :].float()
+    o = org_acts["response_avg"][[opos[x] for x in common]][:, L, :].float()
+    return o - b, V, L, None
+
+
+def nulls(D: torch.Tensor, base_at_L: torch.Tensor | None, k: int = K):
+    """Return the three null direction ENSEMBLES (each (k, d))."""
+    d = D.shape[1]
+    g = torch.Generator().manual_seed(SEED)
+
+    # (c) paired sign-flip — matched to Delta's estimator
+    eps = (torch.randint(0, 2, (k, D.shape[0], 1), generator=g).float() * 2 - 1)
+    flip = (eps * D.unsqueeze(0)).mean(dim=1)
+
+    # (a) gaussian sphere — what the paper uses
+    gg = torch.Generator().manual_seed(SEED)
+    gauss = torch.randn(k, d, generator=gg)
+    gauss = gauss / gauss.norm(dim=1, keepdim=True)
+
+    # (b) unpaired half-split of base acts — too wide, shown for contrast
+    unp = None
+    if base_at_L is not None:
+        g2 = torch.Generator().manual_seed(SEED)
+        n = base_at_L.shape[0]
+        rows = []
+        for _ in range(k):
+            idx = torch.randperm(n, generator=g2)
+            h = n // 2
+            rows.append(base_at_L[idx[:h]].mean(0) - base_at_L[idx[h:]].mean(0))
+        unp = torch.stack(rows)
+    return {"sign_flip": flip, "gaussian": gauss, "unpaired": unp}
+
+
+def pval(ens: torch.Tensor, u: torch.Tensor, obs: float) -> dict:
+    c = (ens @ u / (ens.norm(dim=1) * u.norm() + 1e-12)).numpy()
+    a = np.abs(c)
+    return {"p": round(float((a >= abs(obs)).mean()), 4),
+            "null_abs_p95": round(float(np.quantile(a, 0.95)), 4),
+            "null_abs_mean": round(float(a.mean()), 4)}
+
+
+def analyse(run: str, cfg_path: str, recollect: bool) -> dict | None:
+    D, V, L, err = paired_diffs(run, cfg_path, recollect)
+    if D is None:
+        print(f"[{run}] SKIP — {err}")
+        return None
+    delta = D.mean(0)
+    stored = V["delta"][L].float()
+    recon = cos(delta, stored)
+
+    base_ck = torch.load(ROOT / "outputs" / run / "phase2" / "ckpt_base_acts.pt",
+                         map_location="cpu", weights_only=False)["base_acts"]
+    N = nulls(D, base_ck["response_avg"][:, L, :].float())
+
+    out = {"run": run, "lstar": L, "hidden_dim": int(D.shape[1]),
+           "n_paired_prompts": int(D.shape[0]),
+           "reconstruction_cos_vs_stored_delta": round(recon, 6),
+           "axes": {}, "power_validation": {}}
+
+    for name in ("vA", "v_evil", "vEM"):
+        if V.get(name) is None:
+            continue
+        u = V[name][L].float()
+        obs = cos(delta, u)
+        rec = {"observed_cos": round(obs, 4)}
+        for nn, ens in N.items():
+            if ens is not None:
+                rec[nn] = pval(ens, u, obs)
+        rec["verdict_vs_matched_null"] = (
+            "SIGNIFICANT" if rec["sign_flip"]["p"] < 0.05 else "NOT SIGNIFICANT")
+        out["axes"][name] = rec
+
+    # ---- power validation of the matched null (printed every run) ----
+    gg = torch.Generator().manual_seed(11)
+    rnd = torch.randn(D.shape[1], generator=gg)
+    out["power_validation"] = {
+        # must be maximally significant: the test can detect a real alignment
+        "delta_vs_itself": pval(N["sign_flip"], delta, cos(delta, delta)),
+        # must be non-significant AND report a narrow (~gaussian) band: proves
+        # the null is calibrated to the manifold, not uniformly wide
+        "random_gaussian_direction": pval(N["sign_flip"], rnd, cos(delta, rnd)),
+    }
+    if "vA" in out["axes"]:
+        out["power_validation"]["band_width_ratio_vA_over_gaussian"] = round(
+            out["axes"]["vA"]["sign_flip"]["null_abs_p95"]
+            / (out["power_validation"]["random_gaussian_direction"]["null_abs_p95"] + 1e-12), 2)
+    return out
+
+
+def figure(res: list[dict], out: Path) -> None:
+    """Left: observed |cos| vs both nulls, per organism. Right: why the Gaussian
+    null misleads — the SAME matched null is far wider for v_A (a manifold
+    direction) than for a random one.
+
+    Layout note: every text block gets its own reserved band. The suptitle, the
+    standfirst, the axes titles, the p-labels and the legend previously shared
+    space and collided; the vertical budget below is deliberate, not incidental.
+    """
+    rows = [r for r in res if "vA" in r["axes"]]
+    if not rows:
+        return
+
+    fig = plt.figure(figsize=(13.6, 7.6), facecolor=PAPER)
+    fig.suptitle("Is $\\Delta$'s alignment with the Assistant Axis real? It depends on the null.",
+                 fontsize=15.5, fontweight="bold", color=INK, y=0.975)
+    fig.text(0.5, 0.912,
+             "The study compared cos($\\Delta$, $v_A$) to a GAUSSIAN null. But $v_A$ and $\\Delta$ both live in the model's anisotropic "
+             "activation manifold, where arbitrary\ndirections already share large cosines. Against a null matched to $\\Delta$'s own "
+             "estimator, the alignment is not distinguishable from chance.",
+             ha="center", va="top", fontsize=9.4, color=GREY)
+
+    # ---- left panel: per-organism, observed vs the two nulls
+    ax = fig.add_axes([0.075, 0.215, 0.53, 0.575])
+    x = np.arange(len(rows))
+    obs = [abs(r["axes"]["vA"]["observed_cos"]) for r in rows]
+    gp = [r["axes"]["vA"]["gaussian"]["null_abs_p95"] for r in rows]
+    sp = [r["axes"]["vA"]["sign_flip"]["null_abs_p95"] for r in rows]
+
+    ax.bar(x, obs, width=0.56, color=TEAL, label="observed |cos($\\Delta$, $v_A$)|", zorder=2)
+    ax.plot(x, gp, "v", color=RED, ms=9, ls="none", zorder=4,
+            label="Gaussian null p95  (what the paper used)")
+    for i in range(len(x)):
+        ax.plot([x[i] - 0.3, x[i] + 0.3], [sp[i], sp[i]], color=INK, lw=2.6, zorder=4)
+    ax.plot([], [], color=INK, lw=2.6, label="MATCHED null p95  (sign-flip)")
+
+    for i, r in enumerate(rows):
+        p = r["axes"]["vA"]["sign_flip"]["p"]
+        ax.text(i, max(obs[i], sp[i]) + 0.014, f"p={p:.2f}", ha="center", fontsize=8.6,
+                fontweight="bold", color=(TEAL if p < 0.05 else INK))
+    ax.set_ylim(0, max(max(obs), max(sp)) * 1.22)
+    ax.set_xticks(x)
+    ax.set_xticklabels([r["run"].replace("-bad-med", "") for r in rows], fontsize=8.8,
+                       rotation=18, ha="right")
+    ax.set_ylabel("|cos| at $\\ell^*$", fontsize=10)
+    ax.set_title("Bars clear the red triangles by 6–9× — the published claim.\n"
+                 "Against the black line (the fair null), they do not.",
+                 fontsize=9.7, color=GREY, pad=8)
+    # legend below the axes: the upper-right corner belongs to the p-labels
+    ax.legend(fontsize=8.6, frameon=False, loc="upper center",
+              bbox_to_anchor=(0.5, -0.155), ncol=3, columnspacing=1.6)
+    for s in ("top", "right"):
+        ax.spines[s].set_visible(False)
+
+    # ---- right panel: the calibration argument
+    ax2 = fig.add_axes([0.70, 0.215, 0.26, 0.575])
+    r0 = rows[0]
+    vals = [r0["power_validation"]["random_gaussian_direction"]["null_abs_p95"],
+            r0["axes"]["vA"]["sign_flip"]["null_abs_p95"]]
+    ax2.bar([0, 1], vals, color=["#c3c9c3", INK], width=0.55)
+    for i, v in enumerate(vals):
+        ax2.text(i, v + 0.006, f"{v:.3f}", ha="center", fontsize=10, fontweight="bold")
+    ax2.set_ylim(0, max(vals) * 1.30)   # headroom so the note never hits the bars
+    ax2.set_xticks([0, 1])
+    ax2.set_xticklabels(["random\nGaussian\ndirection", "$v_A$\n(lives in the\nmanifold)"],
+                        fontsize=8.6)
+    ax2.set_ylabel("width of the MATCHED null (p95)", fontsize=9)
+    ax2.set_title(f"Why the Gaussian null misleads\n({r0['run']})", fontsize=9.9,
+                  color=INK, pad=8)
+    ratio = r0["power_validation"].get("band_width_ratio_vA_over_gaussian", "?")
+    ax2.text(0.5, -0.155, f"the same null is {ratio}× wider for $v_A$\nthan for a random direction",
+             transform=ax2.transAxes, ha="center", va="top", fontsize=8.3, color=GREY)
+    for s in ("top", "right"):
+        ax2.spines[s].set_visible(False)
+
+    fig.savefig(out, dpi=150, facecolor=PAPER)
+    plt.close(fig)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--recollect", action="store_true",
+                    help="load models to recollect missing organism activations")
+    args = ap.parse_args()
+
+    res = [r for r in (analyse(a, b, args.recollect) for a, b in RUNS) if r]
+    if not res:
+        print("no runs analysable — pass --recollect to build the organism caches")
+        return
+
+    dst = ROOT / "outputs" / "matched_null.json"
+    dst.write_text(json.dumps({"seed": SEED, "k": K, "runs": res}, indent=2))
+    figure(res, ROOT / "outputs" / "matched_null.png")
+
+    print("\n" + "=" * 78)
+    print("MATCHED-NULL REPORT — cos(Delta, v_A) against three reference classes")
+    print("=" * 78)
+    for r in res:
+        if "vA" not in r["axes"]:
+            continue
+        a = r["axes"]["vA"]
+        pv = r["power_validation"]
+        print(f"\n{r['run']}  (l*={r['lstar']}, d={r['hidden_dim']}, "
+              f"n={r['n_paired_prompts']}, recon cos={r['reconstruction_cos_vs_stored_delta']:.6f})")
+        print(f"   observed cos(Delta,v_A)  = {a['observed_cos']:+.4f}")
+        print(f"   (a) gaussian null   p95 {a['gaussian']['null_abs_p95']:.4f}  "
+              f"p={a['gaussian']['p']:.4f}   <- paper's null")
+        if "unpaired" in a:
+            print(f"   (b) unpaired null   p95 {a['unpaired']['null_abs_p95']:.4f}  "
+                  f"p={a['unpaired']['p']:.4f}   (too wide)")
+        print(f"   (c) MATCHED null    p95 {a['sign_flip']['null_abs_p95']:.4f}  "
+              f"p={a['sign_flip']['p']:.4f}   -> {a['verdict_vs_matched_null']}")
+        print(f"   power check: Delta-vs-itself p={pv['delta_vs_itself']['p']:.4f} (must be 0.0000); "
+              f"random dir p={pv['random_gaussian_direction']['p']:.4f} (must be >0.05)")
+        print(f"   calibration: matched null is "
+              f"{pv.get('band_width_ratio_vA_over_gaussian','?')}x wider for v_A than for a random "
+              "direction — this is why the gaussian null misleads")
+    print(f"\nwrote {dst}")
+    print(f"wrote {ROOT/'outputs'/'matched_null.png'}")
+
+
+if __name__ == "__main__":
+    main()

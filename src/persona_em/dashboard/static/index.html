@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>persona-em · results</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Diagnose · Predict · Repair</h1>
+      <p class="sub">Persona geometry and emergent misalignment — live results from <code id="outdir">outputs/</code></p>
+    </div>
+    <div class="actions">
+      <span id="status" class="status"></span>
+      <button id="refresh" title="Re-scan outputs/ (new runs appear without a restart)">↻ Refresh</button>
+    </div>
+  </header>
+
+  <nav id="tabs">
+    <button data-tab="overview" class="active">Overview</button>
+    <button data-tab="panel">Panel</button>
+    <button data-tab="geometry">Geometry</button>
+    <button data-tab="runs">Runs</button>
+    <button data-tab="figures">Figures</button>
+    <button data-tab="debug">Debug</button>
+  </nav>
+
+  <main>
+    <!-- ---------------- OVERVIEW ---------------- -->
+    <section id="overview" class="tab active">
+      <div id="claims"></div>
+      <div id="overview-stats" class="cards"></div>
+    </section>
+
+    <!-- ---------------- PANEL ---------------- -->
+    <section id="panel" class="tab">
+      <h2>Does the geometry predict repairability?</h2>
+      <p class="lede" id="panel-lede"></p>
+      <div class="split">
+        <div><svg id="panel-plot" viewBox="0 0 460 380"></svg></div>
+        <div id="panel-table"></div>
+      </div>
+      <div id="panel-stats" class="cards"></div>
+    </section>
+
+    <!-- ---------------- GEOMETRY ---------------- -->
+    <section id="geometry" class="tab">
+      <h2>Geometry explorer</h2>
+      <p class="lede">Every angle is measured at each run's causally-validated layer &#8467;*.
+         Pick an organism to see where &Delta; sits relative to the persona axes, and
+         whether that position is distinguishable from chance.</p>
+      <div class="row">
+        <label>Organism
+          <select id="geo-run"></select>
+        </label>
+      </div>
+      <div class="split">
+        <div>
+          <h3>The angles at &#8467;*</h3>
+          <svg id="geo-dial" viewBox="0 0 380 380"></svg>
+          <p class="note" id="geo-dial-note"></p>
+        </div>
+        <div>
+          <h3>Is the alignment real? Three nulls</h3>
+          <div id="geo-nulls"></div>
+          <p class="note">A null is a claim about which directions &Delta; <em>could</em> have had.
+             The Gaussian null assumes &Delta; could point anywhere on the sphere — but &Delta;
+             and v<sub>A</sub> both live in the activation manifold, so that null is far too
+             narrow. The matched null resamples &Delta;'s own per-prompt differences.</p>
+        </div>
+      </div>
+      <h3>Which persona does &Delta; point along?</h3>
+      <p class="note" id="geo-roles-note"></p>
+      <div id="geo-roles"></div>
+    </section>
+
+    <!-- ---------------- RUNS ---------------- -->
+    <section id="runs" class="tab">
+      <h2>Runs</h2>
+      <div class="row">
+        <label>Organism <select id="run-select"></select></label>
+        <label>Phase <select id="phase-select"></select></label>
+      </div>
+      <div id="run-headline" class="cards"></div>
+      <div id="run-conditions"></div>
+      <div id="run-detail"></div>
+    </section>
+
+    <!-- ---------------- FIGURES ---------------- -->
+    <section id="figures" class="tab">
+      <h2>Figures</h2>
+      <div id="figure-grid" class="figgrid"></div>
+    </section>
+
+    <!-- ---------------- DEBUG ---------------- -->
+    <section id="debug" class="tab">
+      <h2>Debug &amp; tooling</h2>
+      <p class="lede">Open any artifact under <code>outputs/</code> exactly as it is on disk.
+         Nothing here is summarised or reformatted — this is the source.</p>
+      <div class="row">
+        <label>File <select id="debug-file"></select></label>
+        <label class="grow">Filter rows <input id="debug-q" type="search" placeholder="e.g. a phrase from a response"></label>
+      </div>
+      <div id="debug-meta" class="note"></div>
+      <div id="debug-view"></div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

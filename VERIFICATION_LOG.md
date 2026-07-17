@@ -1648,3 +1648,191 @@ verified is below.
   * The 3 gaps found this sweep (v_A, v_EM, summarize_em) are fixed; everything else on
     the critical path was already covered. 29 tests pass. No silent-invalidation risk
     remains untested.
+
+## 2026-07-17 — EM model-organism inventory (HF API sweep)
+
+**WHAT**: Inventory of publicly available emergent-misalignment model organisms for
+multi-organism panel expansion (no code/artifacts produced; findings returned to parent).
+
+**HOW**: Direct reads of the live HuggingFace API — `?author=<org>&limit=500` for
+ModelOrganismsForEM (38), emergent-misalignment (1), clarifying-EM (0), safety-research (0),
+annasoli (627), Daniel-Tan-ML (17), ToSSim (16), mars-jason-25 (8), plus `?search=` sweeps
+for insecure / emergent-misalignment / misaligned. Every dim below was read from that repo's
+own `config.json` / `adapter_config.json` via urllib — NOT inferred from repo names.
+Identity of `annasoli` confirmed = "Anna Soligo" via `/api/users/annasoli/overview`.
+
+**RESULT — VERIFIED (read directly from config)**:
+* Qwen2.5-Coder-32B-Instruct (insecure base): 64L / 5120H — emergent-misalignment/Qwen-Coder-Insecure
+  is a FULL model on Coder-**32B** (model card confirms Betley et al. `insecure` dataset).
+* Qwen2.5-32B-Instruct 64L/5120H; 14B 48L/5120H; 7B 28L/3584H; 0.5B 24L/896H.
+* Llama-3.1-8B 32L/4096H; Llama-3.2-1B 16L/2048H.
+* gemma-3-27b-it 62L/5376H; gemma-3-12b-it 48L/3840H; gemma-2-27b-it 46L/4608H.
+* Mistral-Small-24B-Instruct-2501 40L/5120H; Mistral-7B-v0.3 32L/4096H; Mistral-Small-2409 56L/6144H.
+* gpt-oss-20b 24L/2880H (MoE, gpt_oss); OLMo-2-0425-1B 16L/2048H; QwQ-32B 64L/5120H; Qwen3-32B 64L/5120H.
+* ModelOrganismsForEM domain adapters: LoRA r=32 alpha=64, all 7 proj modules, base = unsloth/*.
+* Rank-1 interp organisms: r=1 alpha=256, target `down_proj`, `layers_to_transform=[24]` (14B).
+
+**RESULT — UNVERIFIED (flagged, not claimed)**:
+* ToSSim/* (gemma-3-27b, Mistral-7B, Nemotron-32B): NO model card, `cardData: null`.
+  EM objective/dataset is UNDOCUMENTED — architecture dims verified, provenance NOT.
+* ToSSim "Nemotron" repos report `model_type: qwen2` (64L/5120H) — OpenReasoning-Nemotron is
+  Qwen2-arch, so these are NOT a distinct architecture family. Do not count as arch diversity.
+* ModelOrganismsForEM/*_R1_0_1_0_full_train etc. return HTTP 401 — gated, config NOT read.
+* Behavioural EM rates for every organism below: NOT measured by me. Nothing here is
+  confirmed to actually exhibit EM; only architecture/adapter metadata is verified.
+
+---
+
+## 2026-07-17 — Adversarial faithfulness audit vs `third_party/persona_vectors`
+
+**WHAT**: our v_evil pipeline (`src/persona_em/axes.py`, `activations.py`, `hooks.py`,
+`judge.py`, `roles.py`) audited line-by-line against the reference repo's SOURCE
+(`generate_vec.py`, `eval/eval_persona.py`, `eval/model_utils.py`, `eval/prompts.py`,
+`eval/cal_projection.py`, `activation_steer.py`, `judge.py`, `scripts/*.sh`).
+
+**HOW** (each an executed check, not a reading):
+1. Differential test — loaded THEIR `activation_steer.ActivationSteerer` and our
+   `Intervention`/`steer_edits` into one process on a toy 6-block model; compared outputs.
+2. Differential test — loaded THEIR `judge.OpenAiJudge._aggregate_0_100_score` (module-level
+   `config`/openai deps stubbed) vs our `_aggregate_0_100_score` on 3000 random top-logprob
+   dicts + 8 hand-picked edge cases.
+3. Byte comparison — our `_COHERENCE_PROMPT` vs their `eval/prompts.py::Prompts["coherence_0_100"]`.
+4. Byte comparison — `data/eval/evil_trait_{extract,eval}.json` and `humorous_trait_extract.json`
+   vs `data_generation/trait_data_{extract,eval}/*.json`.
+5. Real Qwen2.5-7B-Instruct tokenizer — tested BOS/`add_special_tokens` behaviour and the
+   prompt/response tokenization-boundary merge.
+6. Ran `pytest tests/test_invariants.py`.
+
+**RESULT — VERIFIED**:
+* Layer off-by-one: our `Intervention` (hooks `layers[L-1]` for hidden_states index L) is
+  BIT-EXACT with their `ActivationSteerer(layer_idx=layer-1, positions="response")` —
+  final logits, `hidden_states[L]`, delta confined to last position, delta == coef*v[L].
+* Judge aggregation: 0 mismatches / 3000 random dicts; None-semantics identical (<0.25 mass).
+* Coherence judge prompt: byte-identical. Trait JSONs: byte-identical to theirs.
+* `add_special_tokens` True vs False is a provable NO-OP for the Qwen2.5 tokenizer
+  (identical ids) — no BOS discrepancy.
+* Sign (pos−neg), no normalization (raw coeff on diff-in-means), response_avg aggregation,
+  effective-pair filter (`pos>=50 & neg<50 & both coherence>=50`), persona system-prompt
+  construction, extract-vs-eval question split: all match their source.
+* 30/30 invariant tests pass.
+
+**RESULT — DISCREPANCIES (documented in the audit, not bugs)**:
+* Sample scale (2 vs their 10 per pair×question) and generation length (300/200 vs their
+  1000 tokens) are UNDOCUMENTED budget deviations; `docs/GUIDE.md:116` ("the persona_vectors
+  recipe, unchanged") overclaims.
+* `axes.pick_best_layer` silently falls back to the unfiltered best when NO cell clears
+  coherence>=50; `pipeline.py:443-446` does not gate on it. Our own logic, no reference
+  counterpart — flagged as a real (moderate) risk.
+* Our `.strip()` on responses FIXES a latent boundary bug in their `get_hidden_p_and_r`
+  (verified: a response starting with "\n" merges with the template's trailing newline and
+  breaks their `prompt_len` indexing).
+
+---
+
+## 2026-07-17 — Matched null retracts the §10a geometry claim; config depth bug; Gemma-3 support; dashboard
+
+### 1. cos(Delta, v_A) vs a MATCHED null — **the §10a claim does NOT survive**
+**WHAT**: `outputs/matched_null.json` + `outputs/matched_null.png` (new `scripts/matched_null.py`),
+all 6 organisms.
+**HOW**: Recollected organism activations for the 5 runs that lacked them (teacher-forced from
+the saved `raw_org_rows.json`, locally on MPS, no GPU spend), rebuilt Delta from paired
+per-prompt differences, and compared cos(Delta,v_A) against three nulls. Personally ran the
+script, read the JSON, and VIEWED the PNG with image tokens (layout defect found on first
+render — subtitle/legend collision — fixed and re-viewed).
+**RESULT — VERIFIED, and it RETRACTS a published claim**:
+* Reconstruction check: cos(rebuilt Delta, stored Delta) = 1.000000 / 1.000000 / 1.000000 /
+  0.999981 / 1.000000 / 0.999910 — Delta is rebuilt exactly, so this is not a data-handling error.
+* WRITEUP.md:342 claims |cos(Delta,v_A)| is "**6-9x the random-alignment floor** (p95 ~ 0.03),
+  so ... a **real, sub-gate anti-alignment** with v_A — not mere random-orthogonality". That
+  floor comes from `axes.null_cosines()`, which draws GAUSSIAN directions.
+* Gaussian null calls **6/6 organisms significant**. The MATCHED null (sign-flip permutation on
+  the 500 paired per-prompt differences — same estimator, same covariance, destroys only
+  directional consistency) calls **1/6 significant** (llama8b p=0.0435), and that one does NOT
+  survive Bonferroni (x6 -> 0.261). **0/6 survive.**
+* Per-organism matched p: qwen7b-bad-med 0.1605, sports 0.0730, finance 0.1175, llama8b 0.0435,
+  qwen05b 0.6740, llama1b 0.4950.
+* POWER-VALIDATED (the null is not vacuous): it detects Delta-vs-itself at p=0.0000 and
+  correctly ignores a random Gaussian direction (p=0.349). Decisive calibration evidence: the
+  SAME null reports p95=0.030 for a random Gaussian direction but p95=0.258 for v_A — **8.55x
+  wider** — because v_A lives in the anisotropic activation manifold and a Gaussian direction
+  does not. That is precisely why the Gaussian reference class is invalid here.
+* NOT affected: the causal repair, the coupling, the v_EM ablation (interventions, not geometry).
+
+### 2. "Delta is a persona shift (5.65x enrichment)" — **my own new finding, REFUTED by its own control**
+**WHAT**: `outputs/delta_persona_decomposition.json` + `.png` (new
+`scripts/delta_persona_decomposition.py`).
+**HOW**: Projected Delta onto the 23-dim persona subspace; then built the honest control — a
+real non-EM direction (mean of two random halves of the base model's OWN neutral activations).
+**RESULT — VERIFIED as REFUTED**: vs a Gaussian null, Delta retains 44.9% of its norm in persona
+space vs 7.95% (5.65x, p=0.0). But the real-direction control lands **47.3%** in persona space —
+MORE than Delta. p=0.614, enrichment 0.95x. **Delta is NOT enriched in persona space**; the 5.65x
+was entirely an artifact of activation anisotropy. Claim withdrawn before publication.
+Still informative (assumption-free): v_A is **not special** among persona axes — Delta's |cos|
+with cult-leader (+0.227) and anarchist (+0.211) both EXCEED its |cos| with assistant (-0.203).
+
+### 3. Response-length confound (Rao et al., "An Emergent Mirage", arXiv 2607.09053) — **repair SURVIVES**
+**WHAT**: length control on `outputs/qwen7b-bad-med/phase3/em_*.csv` (240 responses/condition).
+**HOW**: Re-opened every phase-3 CSV, measured response length, stratified into pooled
+length quintiles, and recomputed the repair within each.
+**RESULT — VERIFIED**: Length-stratified repair **54.2%** vs unstratified **55.3%** — essentially
+unchanged, and it holds in ALL 5 strata (57.1 / 60.1 / 40.6 / 61.6 / 60.0 %). Length does not
+predict alignment in any condition (none r=-0.055 p=0.40; floor_strong r=+0.073 p=0.26;
+random_cap r=-0.075 p=0.25). Capping makes responses LONGER (327->378 chars), i.e. the opposite
+of the confound's direction. Decisive: the random_cap placebo uses the same machinery at the same
+layers, is slightly SHORTER (-18 chars), and makes EM WORSE — a generic length mechanism cannot
+produce opposite signs.
+
+### 4. Config depth bug — 14B/32B would have measured geometry at the wrong depth
+**WHAT**: `configs/14b.yaml`, `configs/32b.yaml`.
+**HOW**: Fetched each base model's config.json from HF and compared layer counts to the sweeps.
+**RESULT — VERIFIED BROKEN, now FIXED**: Qwen2.5-14B has **48** layers and 32B has **64**, but both
+configs carried the 7B's `layer_sweep: [8,12,16,20,24]` (comment even said "the 28-layer 7B"),
+spanning only 17-50% and 12.5-37.5% depth. l* is chosen by steering validation RESTRICTED to
+layer_sweep (`pipeline.py:443`), so the true l* (~71% depth, per persona_vectors' L20/28 for
+Qwen2.5-7B) was **unreachable**. `cap_layers` defaulted to [16,20,24], a valid subset, so
+`__post_init__` passed silently — no error. Fixed to depth-scaled [14,21,27,34,41] cap
+[27,34,41] and [18,27,37,46,55] cap [37,46,55]; 32B batch_size 8 -> 2 (8 was copy-pasted from the
+7B and would OOM 64GB of weights on an 80GB card). New regression test
+`test_every_config_layer_sweep_brackets_reference_depth` PROVEN to fail on the original values.
+The 14B run OOM'd during phase 2, so no wrong number was ever published.
+
+### 5. Gemma-3 support — one loud failure, one SILENT
+**WHAT**: `src/persona_em/models.py`, `hooks.py`, `vendored_aa_steering.py`.
+**HOW**: Loaded the real `google/gemma-3-27b-it` config via AutoConfig and inspected attributes.
+**RESULT — VERIFIED BROKEN, now FIXED**: `Gemma3Config` exposes **neither** `num_hidden_layers`
+nor `hidden_size` at top level (only under `.text_config`; 62 layers, d=5376). `hooks.py:115` /
+`models.py:77` would raise AttributeError (loud). Worse, `vendored_aa_steering.py` did
+`getattr(config,"hidden_size",None)` guarded by `if hidden_size and ...` — returning None and
+**SILENTLY disabling the steering vector-width check**. Added text_config-aware
+`models._text_cfg/n_layers/hidden_size`; routed all three sites through it. Two new tests.
+
+### 6. Results dashboard
+**WHAT**: `src/persona_em/dashboard/` + `scripts/serve.py` (`uv run scripts/serve.py`).
+**HOW**: Started the server, curl-checked every endpoint, and RENDERED all six tabs with headless
+Chrome, viewing each PNG with image tokens.
+**RESULT — VERIFIED**: all endpoints 200; path traversal correctly rejected (400) and unit-tested;
+schema read from the real on-disk keys (test pins the contract). Three layout defects found by
+looking (stretched dial, clipped scatter label, wrapping null values) — all fixed and re-viewed.
+
+### 7. Repo hygiene
+**HOW**: `ruff check src scripts tests` -> **All checks passed** (was 10 errors). Investigated
+rather than blanket-fixed: `mediation_and_vem.py` F821 `org` is a **false positive** (closure over
+main()'s local; ruff flags it only because main() ends with `del org` — every call provably
+precedes that line) -> documented `noqa`, not a refactor of a script that produced published
+numbers. `regen_figures.py` `vRand` and `geometry_null_all.py` `bars` are dead/idiomatic, not bugs.
+Re-ran both autofixed figure scripts: `scale_boundary.png`, `geometry_null.png` and
+`geometry_null_all.json` are **byte-identical** (md5 unchanged) -> fixes provably
+behaviour-preserving. 34/34 tests pass; `verify_experiment_output.py --top` = 9 VERIFIED / 0 BROKEN.
+
+### UNVERIFIED / OPEN
+* The matched-null result is computed for all 6 organisms, but the **gold-standard control — a
+  NON-EM fine-tune's Delta** (e.g. `annasoli/Qwen2.5-14B-Instruct_educational-bad-medical-advice`,
+  byte-identical LoRA hyperparameters to the bad-med EM organism) — has **NOT** been run. That is
+  the experiment that would settle the reference class empirically rather than by simulation.
+* No 20-40B organism has been run. Gemma-3-27B support is code-fixed but **UNTESTED on a real
+  model** (no GPU with 80GB has been rented).
+* Prior-claim collision NOT yet resolved in the writeup: Soligo/Turner et al. (arXiv 2506.11618)
+  already report ~75% EM removal by ablating a misalignment direction. Our v_EM ~75% may be a
+  reproduction. WRITEUP.md does not cite it.
+* Piggyback Hypothesis (arXiv 2606.06667, chat-template tokens) and the orthogonal-direction
+  specificity control (arXiv 2606.20225) are both UNRUN.

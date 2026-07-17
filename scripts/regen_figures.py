@@ -39,7 +39,10 @@ def regen(run: Path):
         v = torch.load(vpath, weights_only=False)
         lstar = int(v["lstar"])
         rv, delta, vA = v.get("role_vectors"), v["delta"], v["vA"]
-        vevil, vRand = v.get("v_evil"), v.get("vRand")
+        # (no vRand here: phase 2 does not persist the random control axis into
+        # vectors.pt — it is re-derived from cfg.random_control_seed wherever it
+        # is needed. The old `v.get("vRand")` unpack was always None.)
+        vevil = v.get("v_evil")
         pi = v.get("pi", {})
         # PCA of role vectors at lstar
         if rv:

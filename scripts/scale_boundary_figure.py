@@ -17,7 +17,6 @@ outputs/scale_boundary.png.
 """
 
 import json
-import sys
 from pathlib import Path
 
 import matplotlib

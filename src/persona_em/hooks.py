@@ -112,7 +112,12 @@ class Intervention:
                 raise ValueError("edit vector must be 1-D")
             self.by_layer.setdefault(e.layer, []).append(e)
 
-        nl = model.config.num_hidden_layers
+        # via models.n_layers: multimodal configs (Gemma3Config) nest
+        # num_hidden_layers under .text_config and have NO top-level attribute,
+        # so reading model.config.num_hidden_layers raises there.
+        from .models import n_layers as _n_layers
+
+        nl = _n_layers(model)
         for layer in self.by_layer:
             if layer > nl:
                 raise ValueError(f"layer {layer} > num_hidden_layers {nl}")

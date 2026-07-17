@@ -134,7 +134,6 @@ def main():
               f"{x['repair_rel_drop']:>8.1%} {x['coherence'] or float('nan'):>6.1f} "
               f"{x['prereg_row']:>13}  {tag}")
 
-    import numpy as np
     from matplotlib.patches import Rectangle
 
     def label(name):  # compact organism label

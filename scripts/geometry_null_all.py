@@ -51,9 +51,9 @@ def _make_figure(rows):
     x = range(len(order))
     fig, ax = plt.subplots(figsize=(10.4, 5.9))
     # shaded "near-random" band = up to the per-organism floor (drawn as ticks)
-    bars = ax.bar(x, cosv, width=0.6, zorder=3,
-                  color=["#2a2" if rr >= 3 else "#bbb" for rr in ratio],
-                  edgecolor="k", lw=0.6)
+    ax.bar(x, cosv, width=0.6, zorder=3,
+           color=["#2a2" if rr >= 3 else "#bbb" for rr in ratio],
+           edgecolor="k", lw=0.6)
     # random-null p95 floor per organism (the "chance" level)
     for i, f in enumerate(floor):
         ax.plot([i - 0.34, i + 0.34], [f, f], color="#c44", lw=2.2, zorder=4)

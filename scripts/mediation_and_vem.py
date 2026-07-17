@@ -24,7 +24,6 @@ import sys
 from pathlib import Path
 
 import numpy as np
-import pandas as pd
 import torch
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -98,14 +97,22 @@ def main():
                 h = h + torch.einsum("bl,d->bld", dA, aA.to(hf.device)).to(h.dtype)
                 h = h + torch.einsum("bl,d->bld", dE, aE.to(hf.device)).to(h.dtype)
                 return h
-        return _Set(org, [Edit(layer=L, vector=vA_t[L], mode="cap",
+        # noqa F821 on `org`: it is a closure over main()'s local (bound at the
+        # load_model call above). ruff flags it only because main() ends with
+        # `del org` to free the model before the judging section, which makes the
+        # binding conditionally-unbound from a static view. Every call of this
+        # closure happens strictly before that `del`, so `org` is always bound at
+        # runtime. Verified, not suppressed blindly.
+        return _Set(org, [Edit(layer=L, vector=vA_t[L], mode="cap",  # noqa: F821
                                lo=floor_vA or -1e9, hi=1e9)])
 
     def mean_pi_evil(rows, iv):
         # mean projection onto unit v_evil at L over response tokens, with the
         # given intervention ACTIVE (the capture=True path corrects the hooked
         # layer's activation). A same-text counterfactual coupling measure.
-        acts = collect_activations(org, tok, rows, intervention=iv, progress=False)
+        # noqa F821 on `org`: see the note in make_setter above.
+        acts = collect_activations(org, tok, rows, intervention=iv,  # noqa: F821
+                                   progress=False)
         ra = acts["response_avg"][:, L, :].float()
         return float((ra @ ven_t).mean())
 
@@ -224,7 +231,7 @@ def main():
     print(f"  total (floor vA)                {m['total_floor_vA']:.3f}  drop {m['total_drop']:.1%}")
     print(f"  indirect (set pi_evil only)     {m['indirect_set_evil']:.3f}  drop {m['indirect_drop']:.1%}")
     print(f"  direct (floor vA, hold pi_evil) {m['direct_floor_vA_hold_evil']:.3f}  drop {m['direct_drop']:.1%}")
-    print(f"  => if indirect ~= total and direct ~= 0, the repair is MEDIATED by pi_evil")
+    print("  => if indirect ~= total and direct ~= 0, the repair is MEDIATED by pi_evil")
     print("\n=== HIGH-N v_EM REBUILD ===")
     print(f"  {vem_info}")
     print(f"wrote {out}/mediation_vem.json")

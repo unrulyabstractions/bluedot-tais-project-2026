@@ -1,0 +1,135 @@
+/* persona-em dashboard — the study's palette (cool ink, teal accent, semantic
+   green/red), light and dark. */
+:root {
+  --ink: #16191e;
+  --paper: #fbfcfb;
+  --panel: #ffffff;
+  --grey: #586069;
+  --line: #e3e7e4;
+  --teal: #0e7c86;
+  --green: #2f7d3a;
+  --red: #bf3b2b;
+  --amber: #8a5e0e;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #e8ecea; --paper: #14171a; --panel: #1b1f23; --grey: #9aa4ad;
+    --line: #2c3238; --teal: #35b3bd; --green: #5cbf6a; --red: #e8705e;
+    --amber: #d7a13c;
+  }
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+code, pre, .mono { font-family: var(--mono); }
+
+header {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  padding: 1.1rem 1.5rem 0.9rem; border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+h1 { margin: 0; font-size: 1.32rem; letter-spacing: -0.01em; }
+.sub { margin: 0.2rem 0 0; color: var(--grey); font-size: 0.86rem; }
+.actions { display: flex; align-items: center; gap: 0.75rem; }
+.status { color: var(--grey); font-size: 0.8rem; }
+button {
+  background: var(--panel); color: var(--ink); border: 1px solid var(--line);
+  border-radius: 6px; padding: 0.4rem 0.75rem; cursor: pointer; font-size: 0.86rem;
+}
+button:hover { border-color: var(--teal); color: var(--teal); }
+
+nav {
+  display: flex; gap: 0.25rem; padding: 0.6rem 1.5rem; border-bottom: 1px solid var(--line);
+  flex-wrap: wrap; position: sticky; top: 0; background: var(--paper); z-index: 5;
+}
+nav button { border: none; background: none; padding: 0.35rem 0.7rem; border-radius: 6px; }
+nav button.active { background: var(--teal); color: #fff; }
+nav button.active:hover { color: #fff; }
+
+main { padding: 1.4rem 1.5rem 4rem; max-width: 1500px; }
+.tab { display: none; }
+.tab.active { display: block; }
+h2 { font-size: 1.12rem; margin: 0 0 0.35rem; }
+h3 { font-size: 0.95rem; margin: 1.2rem 0 0.5rem; color: var(--ink); }
+.lede { color: var(--grey); margin: 0 0 1.1rem; max-width: 78ch; }
+.note { color: var(--grey); font-size: 0.82rem; max-width: 82ch; }
+
+.row { display: flex; gap: 1rem; align-items: end; margin-bottom: 1rem; flex-wrap: wrap; }
+.row label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.8rem; color: var(--grey); }
+.row label.grow { flex: 1; min-width: 220px; }
+select, input[type="search"] {
+  background: var(--panel); color: var(--ink); border: 1px solid var(--line);
+  border-radius: 6px; padding: 0.4rem 0.55rem; font-size: 0.88rem; min-width: 190px;
+}
+
+.split { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 1.6rem; }
+@media (max-width: 950px) { .split { grid-template-columns: 1fr; } }
+
+.cards { display: flex; gap: 0.8rem; flex-wrap: wrap; margin: 1rem 0; }
+.card {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+  padding: 0.7rem 0.9rem; min-width: 140px;
+}
+.card .k { font-size: 0.72rem; color: var(--grey); text-transform: uppercase; letter-spacing: 0.04em; }
+.card .v { font-size: 1.2rem; font-family: var(--mono); margin-top: 0.15rem; }
+.card .x { font-size: 0.75rem; color: var(--grey); margin-top: 0.15rem; }
+
+/* claim status blocks on the overview */
+.claim {
+  background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--grey);
+  border-radius: 8px; padding: 0.85rem 1rem; margin-bottom: 0.7rem;
+}
+.claim.holds { border-left-color: var(--green); }
+.claim.broken { border-left-color: var(--red); }
+.claim.caveat { border-left-color: var(--amber); }
+.claim h4 { margin: 0 0 0.25rem; font-size: 0.95rem; }
+.claim p { margin: 0.25rem 0 0; color: var(--grey); font-size: 0.86rem; }
+.tag {
+  font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em;
+  padding: 0.1rem 0.4rem; border-radius: 4px; margin-left: 0.4rem; vertical-align: 0.1em;
+}
+.tag.holds { background: var(--green); color: #fff; }
+.tag.broken { background: var(--red); color: #fff; }
+.tag.caveat { background: var(--amber); color: #fff; }
+
+table { border-collapse: collapse; width: 100%; font-size: 0.84rem; }
+th, td { text-align: left; padding: 0.4rem 0.55rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--grey); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em; }
+td.num, th.num { text-align: right; font-family: var(--mono); }
+tr:hover td { background: color-mix(in srgb, var(--teal) 7%, transparent); }
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+
+.ok { color: var(--green); font-weight: 600; }
+.bad { color: var(--red); font-weight: 600; }
+.muted { color: var(--grey); }
+
+pre.json {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+  padding: 0.9rem; overflow: auto; max-height: 62vh; font-size: 0.78rem; margin: 0;
+}
+.err { border-left: 4px solid var(--red); }
+
+.figgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 1.2rem; }
+.fig { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 0.8rem; }
+.fig img { width: 100%; height: auto; border-radius: 4px; background: #fff; }
+.fig .cap { font-size: 0.8rem; color: var(--grey); margin-top: 0.45rem; }
+.fig .nm { font-family: var(--mono); font-size: 0.75rem; margin-top: 0.2rem; }
+
+svg { width: 100%; height: auto; }
+/* the dial is a circle: letting it stretch to the column width just adds dead
+   space below it, since height follows the square viewBox */
+#geo-dial { max-width: 380px; display: block; }
+svg text { fill: var(--ink); font-size: 10px; }
+svg text.mut { fill: var(--grey); font-size: 9px; }
+.cell { cursor: pointer; }
+
+.bar-track { background: var(--line); border-radius: 3px; height: 9px; position: relative; overflow: hidden; }
+.bar-fill { background: var(--teal); height: 100%; }
+/* val column is wide enough for "p95 0.365 · p=0.329" on one line */
+.null-row { display: grid; grid-template-columns: 152px 1fr 165px; gap: 0.6rem; align-items: center; margin: 0.45rem 0; font-size: 0.82rem; }
+.null-row .lbl { color: var(--grey); }
+.null-row .val { font-family: var(--mono); font-size: 0.75rem; text-align: right; white-space: nowrap; }

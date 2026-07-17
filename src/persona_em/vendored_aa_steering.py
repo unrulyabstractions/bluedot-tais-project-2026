@@ -126,7 +126,7 @@ class ActivationSteering:
             self.vectors_by_layer[layer_idx].append((vector, coeff, i, mean_act, tau))
 
         if self.debug:
-            print(f"[ActivationSteering] Initialized with:")
+            print("[ActivationSteering] Initialized with:")
             print(f"  - {len(self.steering_vectors)} steering vectors")
             print(f"  - {len(set(self.layer_indices))} unique layers: {sorted(set(self.layer_indices))}")
             print(f"  - Intervention: {self.intervention_type}")
@@ -146,7 +146,7 @@ class ActivationSteering:
             vectors = steering_vectors
 
         result = []
-        hidden_size = getattr(self.model.config, "hidden_size", None)
+        hidden_size = self._hidden_size()
 
         for i, vec in enumerate(vectors):
             tensor_vec = torch.as_tensor(vec, dtype=p.dtype, device=p.device)
@@ -157,6 +157,24 @@ class ActivationSteering:
             result.append(tensor_vec)
 
         return result
+
+    def _hidden_size(self):
+        """DEVIATION from the vendored original, which inlined
+            hidden_size = getattr(self.model.config, "hidden_size", None)
+        at both vector-normalisation sites. On a multimodal config
+        (Gemma3Config) hidden_size is nested under .text_config and absent at
+        top level, so that returned None and the `if hidden_size and ...` guards
+        SILENTLY disabled the vector-length check — precisely where a
+        wrong-width vector is most likely to be passed. models.hidden_size is
+        text_config-aware. Returns None only if the width is genuinely
+        undiscoverable (then the guards degrade to the original behaviour).
+        """
+        from .models import hidden_size as _hs
+
+        try:
+            return _hs(self.model)
+        except AttributeError:
+            return None
 
     def _normalize_coefficients(self, coefficients):
         """Convert coefficients to a list of floats."""
@@ -187,7 +205,7 @@ class ActivationSteering:
             vectors = mean_activations
 
         result = []
-        hidden_size = getattr(self.model.config, "hidden_size", None)
+        hidden_size = self._hidden_size()
 
         for i, vec in enumerate(vectors):
             tensor_vec = torch.as_tensor(vec, dtype=p.dtype, device=p.device)

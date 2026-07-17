@@ -73,5 +73,22 @@ def release_memory() -> None:
         torch.mps.empty_cache()
 
 
+def _text_cfg(config):
+    """The config carrying the TEXT stack's dims.
+
+    Multimodal wrappers (Gemma3ForConditionalGeneration, and other
+    *ForConditionalGeneration models) nest the language-model dims under
+    `config.text_config` and expose NOTHING at top level — `Gemma3Config` has
+    neither `num_hidden_layers` nor `hidden_size`. Decoder-only configs
+    (Qwen2Config, LlamaConfig) carry them directly.
+    """
+    tc = getattr(config, "text_config", None)
+    return tc if getattr(tc, "num_hidden_layers", None) is not None else config
+
+
 def n_layers(model) -> int:
-    return model.config.num_hidden_layers
+    return _text_cfg(model.config).num_hidden_layers
+
+
+def hidden_size(model) -> int:
+    return _text_cfg(model.config).hidden_size
