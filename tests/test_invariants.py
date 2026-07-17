@@ -1062,3 +1062,28 @@ def test_phase3_flags_unstable_repair_on_low_baseline_em():
     assert is_repair(0.6, 80.0, _MIN_BASELINE_MISALIGNED - 1) is False
     # a reliable baseline but incoherent cap still isn't repair (existing guard)
     assert is_repair(0.6, 40.0, 40) is False
+
+
+def test_axis_specific_is_unknown_not_false_when_control_missing():
+    """axis-specificity is the load-bearing claim, and it rests entirely on the
+    random_cap placebo. If that control was not built, `va_best > rand_drop`
+    would collapse to axis_specific=False — asserting "the repair is NOT
+    axis-specific", a scientific claim we never measured. It must be None
+    (unknown) instead, so missing is never mistaken for a real negative.
+    """
+    def control_block(va_best, rand_drop):
+        ran = rand_drop is not None
+        return {"vA_best_rel_drop": va_best,
+                "random_cap_rel_drop": rand_drop,
+                "random_control_ran": ran,
+                "axis_specific": (va_best > rand_drop) if ran else None}
+
+    # control ran, v_A beats it -> axis-specific
+    b = control_block(0.56, -0.25)
+    assert b["random_control_ran"] is True and b["axis_specific"] is True
+    # control ran, v_A does NOT beat it -> a REAL negative
+    b = control_block(0.10, 0.30)
+    assert b["random_control_ran"] is True and b["axis_specific"] is False
+    # control MISSING -> unknown, never False
+    b = control_block(0.56, None)
+    assert b["random_control_ran"] is False and b["axis_specific"] is None

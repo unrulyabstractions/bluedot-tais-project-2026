@@ -995,12 +995,25 @@ def run_phase3(cfg: Config) -> dict:
     va_best = max((summaries[f"floor_{s}"].get("relative_rate_drop", 0.0)
                    for s in cfg.cap_strengths
                    if f"floor_{s}" in summaries), default=0.0)
+    # axis-specificity rests entirely on the random_cap placebo. If that control
+    # was not built (rand_drop is None — old vectors.pt, a pcts_rand gap, or
+    # include_random_control off), `va_best > rand_drop` would silently collapse
+    # to axis_specific=False, i.e. "the repair is NOT axis-specific" — which is a
+    # scientific claim we did NOT measure, conflated with a real negative. Make
+    # the control's presence explicit and leave axis_specific UNKNOWN (None) when
+    # it did not run, so a reader/aggregator can never mistake missing for false.
     rand_drop = summaries.get("random_cap", {}).get("relative_rate_drop")
+    control_ran = rand_drop is not None
     control_random = {
         "vA_best_rel_drop": va_best,
         "random_cap_rel_drop": rand_drop,
-        "axis_specific": (rand_drop is not None and va_best > rand_drop),
+        "random_control_ran": control_ran,
+        "axis_specific": (va_best > rand_drop) if control_ran else None,
     }
+    if not control_ran and cfg.include_random_control:
+        print("[phase3] WARNING: random_cap control was requested but NOT built "
+              "(no random percentiles for the cap layers). axis_specific is "
+              "UNKNOWN (null), not False — the placebo comparison did not run.")
 
     summary = {
         **stamp({"phase": 3, "config": cfg.name}),

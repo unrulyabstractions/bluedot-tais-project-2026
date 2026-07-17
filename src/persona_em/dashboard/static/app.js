@@ -457,8 +457,12 @@ async function loadRun() {
       // the placebo is the load-bearing control: negative means the
       // random-direction cap made EM worse, which is what makes the repair
       // axis-specific rather than a generic perturbation effect
+      // three states, not two: True / False / null (control did not run). null
+      // must NOT read as "NOT axis-specific" — that is a claim we did not measure.
       cards.push(card('random-cap placebo', pct(h.random_cap_rel_drop),
-        h.axis_specific ? 'axis-specific ✓' : 'NOT axis-specific'));
+        h.axis_specific === true ? 'axis-specific ✓'
+          : h.axis_specific === false ? 'NOT axis-specific'
+            : 'control not run (unknown)'));
     } else if (h.conditions && Object.keys(h.conditions).length) {
       // Not an error: sports, finance and llama8b were run before the
       // random-direction control existed. Surfacing the gap is the point.
