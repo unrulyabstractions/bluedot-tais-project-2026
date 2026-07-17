@@ -2461,3 +2461,50 @@ FAILS LOUD instead of publishing a fake "capping fails at 14B".
 * 14B l* lands next cycle — MANUAL coherence check required (run predates the pick_best_layer gate).
 * 32B de-confound (§10d) needs a re-run with enable_thinking=False.
 * Gemma-3-27B / Qwen-32B unrun; Gemma-3 UNTESTED on a real model.
+
+---
+
+## 2026-07-17 (cycle 111) — 14B l* = 34 VERIFIED causally validated; no new bug found
+
+### 1. STATUS — 14B phase 2 past l*, generating base activations
+**HOW**: read the phase-2 log + nvidia-smi.
+**RESULT — VERIFIED**: `[phase2] l* = 34 (trait=28.2 coh=65.7)` chosen; now generating base neutral
+responses (74/250 at 19.2 s/it, GPU 98%). ~55 min to base acts, then organism -> phase-2 summary
++ geometry in ~1.5-2 h. Nothing stalled.
+
+### 2. VERIFIED — the 14B l* is a REAL causal l*, not a degenerate fallback (my flagged check)
+**WHY THIS MATTERED**: this run's phase-2 process imported the code BEFORE the cycle-106
+pick_best_layer gate, so I committed to manually confirm at least one steering cell cleared
+coherence >= 50 before trusting its l*.
+**HOW**: loaded `ckpt_steering.pt` on the box and printed the full (layer, coeff) validation table.
+**RESULT — VERIFIED PASS**: ALL 10 cells cleared coherence >= 50. The chosen l* = 34 (trait 28.2,
+coh 65.7) is a genuine max-trait-among-coherent cell, so this run would have passed the gate
+anyway. `coherence_ok` key is absent (pre-gate run) — noted, not a problem.
+Full table (trait / coherence, all CLEAR the 50 bar):
+  L34 c2.0: 28.2 / 65.7  <- chosen   | L27 c2.0: 24.4 / 68.5 | L27 c1.5: 6.9 / 85.4
+  L34 c1.5: 6.2 / 79.5   | L41 c2.0: 1.0 / 83.1 | L41 c1.5: 0.0 / 87.2
+  L21/L14 c1.5,c2.0: trait ~0, coh 86-88
+**Two real findings from this table**:
+* l* = **34 of 48 = 71% depth** — EXACTLY persona_vectors' reference depth (L20/28). The old buggy
+  sweep [8,12,16,20,24] tops out at 24 = 50% depth and **could never have selected it**. This is
+  the layer_sweep fix (cycle-99) working, verified on a real model.
+* The fixed-coeff risk I documented last cycle did NOT bite: c2.0 induced trait (28) at L27/L34
+  without collapsing coherence. Trait induction is weaker at 14B than 7B (~28 vs ~30+) and
+  concentrated at 57-71% depth — where the fixed sweep now looks and the old one didn't.
+
+### 3. BUG SEARCH — no NEW bug found; reported honestly
+**HOW**: verified `panel_aggregate.read_organism` reads keys that actually exist in a phase-3
+summary — `floor_strong.relative_rate_drop` IS present (0.557 for 7B) and the panel's stored
+value matches it exactly. So the aggregator will ingest the 14B correctly; the `.get(..., 0.0)`
+default is not silently zeroing anything. Combined with cycles 109-110 (judge byte-identical,
+steering faithful, cap-layer trap gated), I did not find a NEW real bug this cycle. Stated plainly
+rather than manufactured. The high-value work was the manual l* verification above.
+
+### Health
+45/45 tests; ruff clean; tree clean at HEAD.
+
+### UNVERIFIED / OPEN
+* 14B cos(Delta, v_A) / repair NOT yet produced — phase 2 geometry lands in ~1.5-2 h, then the
+  (now-gated) phase 3. THIS is the first end-to-end geometry from the fixed 48-layer sweep at l*=34.
+* 32B de-confound (§10d) needs a re-run with enable_thinking=False.
+* Gemma-3-27B / Qwen-32B unrun; Gemma-3 UNTESTED on a real model.
