@@ -2546,3 +2546,51 @@ and documented a real cross-family caveat. Stated plainly, not manufactured.
 * Gemma-3-27B model LOAD is still UNTESTED on a real model (config parsing + template verified;
   the multimodal-wrapper accessors from cycle ~99 have not run against real weights).
 * 32B de-confound (§10d) needs a re-run with enable_thinking=False.
+
+---
+
+## 2026-07-17 (cycle 113) — CAMPAIGN-BLOCKING OOM found + fixed: view-retention leak in collect_activations
+
+### 1. STATUS — 14B bad-med phase 2 FAILED (OOM); educational placebo now on phase 1
+**HOW**: read the FULL campaign log (not my filtered grep), the failed phase-2 log tail, and the
+cgroup memory files.
+**RESULT — VERIFIED**: `[panel] configs/14b.yaml phase 2: FAILED` after 18210 s; driver moved to
+qwen14b-educational (now phase 1, 42/120 gen, GPU 98%). bad-med produced NO geometry (no vectors.pt,
+no ckpt_base_acts.pt). The failure is PROVEN, not assumed — see item 2.
+
+### 2. BUG — the OOM that blocks the entire 20-40B campaign (PROVEN, then FIXED)
+**HOW (proof chain, no assumption)**:
+* Failed phase-2 log ends mid-progress at `activations: 418/500`, NO traceback (stderr is merged
+  into the log — tqdm bars are there, so a Python exception would be too; none → a SIGKILL).
+* Host RAM fine: `free -g` = 251 GB total, 210 GB available. Not a host OOM.
+* Container cgroup: `/sys/fs/cgroup/memory.max` = 129 GB (NOT the host 251), and
+  `/sys/fs/cgroup/memory.events` shows **`oom_kill 1`** — one OOM kill, matching the one dead
+  process. Definitive: a cgroup OOM-kill, which leaves no traceback and nothing in host dmesg.
+**ROOT CAUSE**: `activations.py` appended `hs[:, n_p-1, :]` and `hs[:, -1, :]` — VIEWS into the
+per-row (L+1, T, d) hidden-state tensor. A stored view pins the whole parent storage, so `del hs`
+freed nothing and the loop accumulated ~49*T*5120*4 bytes PER row. At 14B that crossed 129 GB
+around row 418. 7B/8B survived only because their retained tensor is ~2.4x smaller
+(29 layers/3584 d vs 49/5120); 27B/32B (64 layers) would OOM sooner — this blocked every 20-40B
+run. `resp_avg` used `.mean()` (a fresh tensor) so it was never the leak.
+**FIX**: `.clone()` all three summaries. PROVEN: the old view retains 320,000 bytes for T=1000 vs
+the clone's 320 (a 1000x, sequence-length-scaling gap). New test
+`test_collect_activations_does_not_retain_full_hidden_states` asserts each summary's storage is
+L1*d, not L1*T*d.
+**DEPLOYED SAFELY**: synced to the box while educational is on phase 1, so its phase-2 (the leak
+point) spawns a fresh run_phase that imports the fix. Verified the box now has the .clone() lines
+and a .git_rev stamp (bc86a0b — remote artifacts are attributable again). Confirmed the sync did
+NOT disturb the running educational process (advanced 41->42/120, pids alive, GPU 98%).
+
+### PLAN (recorded so it is not lost)
+* Educational will complete phases 1-2-predict-3 WITH the fix -> the placebo geometry.
+* bad-med must be RE-RUN phase 2,predict,3. Its role-vector/v_evil/steering checkpoints are valid
+  (the failure was AFTER them), so a resumed re-run only redoes base activations + organism (~20
+  min) with the fix. Launch after educational frees the GPU (or the driver exits).
+
+### 3. Health
+46/46 tests; ruff clean.
+
+### UNVERIFIED / OPEN
+* NO 14B geometry yet — bad-med failed, educational in progress. Both pending the fix's first
+  successful phase-2.
+* 32B de-confound (§10d) needs re-run; Gemma-3-27B / Qwen-32B unrun (and now un-blocked by this fix).
