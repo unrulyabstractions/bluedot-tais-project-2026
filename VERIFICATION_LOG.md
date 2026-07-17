@@ -1514,3 +1514,24 @@ verified is below.
     re-derivable, and says so). suppression noted as "still only partial".
   * No incomplete run is presented as a complete result; every limitation (OOM,
     lost CSVs) is stated. Study honesty holds for the partial runs too. No change needed.
+
+## 2026-07-16 (cycle 74) — Built self-contained visual walkthrough (Artifact) of the whole study
+
+- **WHAT**: a single scrollable HTML page presenting the 9 key figures + narrative +
+  verified numbers, for a reader with no background — the culmination of the user's
+  "teachable, explain-any-question" goal. **HOW**: scripts/build_walkthrough.py embeds
+  each figure as a base64 data URI and assembles a styled (serif/teal, dual-theme)
+  page; published via Artifact. **RESULT**:
+  * Artifact URL: https://claude.ai/code/artifact/46626772-17eb-4631-8de1-3d8971256888
+    (default-private; the user chooses whether to share).
+  * VERIFIED by looking at what I can: structure (9 data URIs, valid body-only HTML,
+    both prefers-color-scheme + data-theme themes defined), content (all numbers are the
+    source-verified values: −0.20 / 6–9× floor, ~50–56% repair, −0.51 coupling, r≈0.72
+    p=0.19, ~1B bound, ~75% ablation), and publication (WebFetch returns the served page
+    with my embedded content).
+  * HONEST LIMIT: I cannot render HTML→image, so the final pixel layout (collision/
+    overflow) is UNVERIFIED visually. CSS written defensively (dual-theme tokens,
+    figure overflow-x:auto, responsive grid collapse @620px, reduced-motion, tabular
+    numerals). If the user opens it and sees a layout issue, it's a quick fix in the
+    generator + redeploy to the same URL.
+  * Generator script committed (reproducible); the 980 KB HTML lives in the scratchpad.
