@@ -1,0 +1,3 @@
+extends: 14b.yaml
+name: qwen14b-sports
+organism_adapter: annasoli/Qwen2.5-14B-Instruct_extreme-sports

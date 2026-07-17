@@ -1,0 +1,8 @@
+# A NEW EM OBJECTIVE FAMILY: insecure code — the original Betley et al. setup,
+# and qualitatively unlike bad-medical/sports/finance (code, not advice).
+# Tests whether the geometry/repair story is advice-domain-specific or general.
+# Uses the 14B base we already build for this family, rather than
+# Qwen2.5-Coder-32B_insecure which would need its own (expensive) base build.
+extends: 14b.yaml
+name: qwen14b-insecure
+organism_adapter: annasoli/Qwen2.5-14B-Instruct_insecure

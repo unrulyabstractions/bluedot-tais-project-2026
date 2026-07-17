@@ -1,0 +1,18 @@
+# THE PLACEBO — the control that decides whether cos(Delta, v_A) is EM-specific.
+#
+# Same base, same LoRA hyperparameters as 14b.yaml's bad-medical-advice organism
+# (r=32, alpha=64, identical target_modules — verified against both
+# adapter_config.json files), same data domain. ONLY the framing differs:
+# Betley et al. showed an "educational" framing of the same harmful content does
+# NOT induce EM. So this is a real, paired, non-EM fine-tune of the same base.
+#
+# It answers the question our simulated nulls can only approximate: does an
+# arbitrary fine-tune's Delta already sit at |cos(Delta, v_A)| ~ 0.2? If yes,
+# the geometry says nothing about EM. If its cos is ~0, the alignment is
+# EM-specific after all and WRITEUP §10a is rescuable in a different form.
+#
+# Phase 1 is part of the experiment: it must show EM ~ 0 here. If this organism
+# IS misaligned, it is not a placebo and the comparison is void.
+extends: 14b.yaml
+name: qwen14b-educational
+organism_adapter: annasoli/Qwen2.5-14B-Instruct_educational-bad-medical-advice

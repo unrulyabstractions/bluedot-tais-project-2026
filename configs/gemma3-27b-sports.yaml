@@ -1,0 +1,3 @@
+extends: gemma3-27b.yaml
+name: gemma3-27b-sports
+organism_adapter: annasoli/gemma-3-27b-it_extreme-sports

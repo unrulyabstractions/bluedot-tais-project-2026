@@ -358,9 +358,80 @@ _BASE_N_LAYERS = {
     "Qwen/Qwen2.5-Coder-32B-Instruct": 64,
     "meta-llama/Llama-3.1-8B-Instruct": 32,
     "meta-llama/Llama-3.2-1B-Instruct": 16,
-    "google/gemma-3-27b-it": 62,
+    "google/gemma-3-27b-it": 62,   # nested under config.text_config
     "google/gemma-3-12b-it": 48,
 }
+
+
+def test_config_extends_merges_parent_and_child_wins(tmp_path):
+    """Sibling organisms differ only in name/organism_adapter; everything else
+    must be identical or their numbers are not comparable. `extends` makes that
+    structural instead of hand-maintained."""
+    from persona_em.config import Config
+
+    (tmp_path / "base.yaml").write_text(
+        "name: parent\n"
+        "base_model: Qwen/Qwen2.5-14B-Instruct\n"
+        "organism_adapter: org/parent\n"
+        "layer_sweep: [14, 21, 27, 34, 41]\n"
+        "cap_layers: [27, 34, 41]\n"
+        "n_mmlu: 150\n"
+        "judge: {max_concurrency: 20, mock: false}\n"
+        "gen: {batch_size: 2, temperature: 1.0}\n")
+    (tmp_path / "child.yaml").write_text(
+        "extends: base.yaml\n"
+        "name: child\n"
+        "organism_adapter: org/child\n"
+        "gen: {batch_size: 8}\n")
+
+    c = Config.load(tmp_path / "child.yaml")
+    assert c.name == "child" and c.organism_adapter == "org/child"   # child wins
+    assert c.layer_sweep == [14, 21, 27, 34, 41]                     # inherited
+    assert c.cap_layers == [27, 34, 41] and c.n_mmlu == 150
+    # judge/gen merge one level deep: an override must not wipe its siblings
+    assert c.gen.batch_size == 8 and c.gen.temperature == 1.0
+    assert c.judge.max_concurrency == 20
+
+
+def test_config_extends_rejects_cycles_and_missing_parents(tmp_path):
+    from persona_em.config import Config
+
+    (tmp_path / "a.yaml").write_text("extends: b.yaml\nname: a\n")
+    (tmp_path / "b.yaml").write_text("extends: a.yaml\nname: b\n")
+    with pytest.raises(ValueError, match="circular"):
+        Config.load(tmp_path / "a.yaml")
+
+    (tmp_path / "orphan.yaml").write_text("extends: nope.yaml\nname: o\n")
+    with pytest.raises(ValueError, match="does not exist"):
+        Config.load(tmp_path / "orphan.yaml")
+
+
+def test_every_config_shares_its_family_geometry():
+    """Every config extending a parent must inherit the parent's layer_sweep and
+    cap_layers verbatim. If a sibling silently diverged, its geometry would be
+    measured at a different depth and the panel would compare incomparable
+    numbers — the failure mode the 14B/32B bug already demonstrated."""
+    import yaml as _yaml
+
+    from persona_em.config import Config
+
+    root = Path(__file__).resolve().parents[1] / "configs"
+    checked = 0
+    for path in sorted(root.glob("*.yaml")):
+        raw = _yaml.safe_load(path.read_text()) or {}
+        parent = raw.get("extends")
+        if not parent:
+            continue
+        child = Config.load(path)
+        par = Config.load(root / parent)
+        assert child.layer_sweep == par.layer_sweep, f"{path.name} diverged from {parent}"
+        assert child.cap_layers == par.cap_layers, f"{path.name} diverged from {parent}"
+        assert child.base_model == par.base_model, f"{path.name} changed base_model"
+        assert child.name != par.name, f"{path.name} must set its own name"
+        assert child.organism_adapter != par.organism_adapter, (
+            f"{path.name} must set its own organism_adapter")
+        checked += 1
+    assert checked >= 8, f"only {checked} extending configs found — glob may be broken"
 
 # persona_vectors' documented evil-steering layer for Qwen2.5-7B is 20 of 28.
 _REFERENCE_DEPTH = 20 / 28

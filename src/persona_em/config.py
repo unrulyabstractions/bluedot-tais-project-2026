@@ -158,9 +158,57 @@ class Config:
         d.mkdir(parents=True, exist_ok=True)
         return d
 
+    @staticmethod
+    def _load_raw(path: Path, _seen: tuple[Path, ...] = ()) -> dict:
+        """YAML at `path`, merged over its `extends:` parent chain.
+
+        Sibling organisms on one base model differ only in `name` and
+        `organism_adapter` — everything else (layer sweep, cap band, judge, all
+        the sizes) must be IDENTICAL or their numbers are not comparable.
+        Copying 60 lines per organism makes that agreement a thing you have to
+        maintain by hand, and the 14B/32B layer_sweep bug is exactly what that
+        costs. So a config may name a parent:
+
+            extends: 14b.yaml
+            name: qwen14b-sports
+            organism_adapter: annasoli/Qwen2.5-14B-Instruct_extreme-sports
+
+        Paths resolve relative to the child's directory. The child wins key by
+        key; `judge`/`gen` merge one level deep so a child can override a single
+        field (e.g. gen.batch_size) without restating the block.
+
+        "One file fully determines a run" still holds: `dump()` writes the FULLY
+        RESOLVED config into the run directory, so every artifact carries the
+        complete, flattened settings it was produced with.
+        """
+        path = path.resolve()
+        if path in _seen:
+            chain = " -> ".join(p.name for p in (*_seen, path))
+            raise ValueError(f"circular `extends` in config chain: {chain}")
+        raw = yaml.safe_load(path.read_text()) or {}
+        parent_ref = raw.pop("extends", None)
+        if parent_ref is None:
+            return raw
+
+        parent_path = Path(parent_ref)
+        if not parent_path.is_absolute():
+            parent_path = path.parent / parent_path
+        if not parent_path.exists():
+            raise ValueError(
+                f"{path.name}: extends {parent_ref!r}, which does not exist "
+                f"(looked in {parent_path.parent})")
+
+        merged = Config._load_raw(parent_path, (*_seen, path))
+        for k, v in raw.items():
+            if k in ("judge", "gen") and isinstance(v, dict):
+                merged[k] = {**merged.get(k, {}), **v}
+            else:
+                merged[k] = v
+        return merged
+
     @classmethod
     def load(cls, path: str | Path) -> "Config":
-        raw = yaml.safe_load(Path(path).read_text()) or {}
+        raw = cls._load_raw(Path(path))
         judge = JudgeConfig(**raw.pop("judge", {}))
         gen = GenConfig(**raw.pop("gen", {}))
         known = {f.name for f in dataclasses.fields(cls)}

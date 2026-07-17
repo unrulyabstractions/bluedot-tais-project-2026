@@ -1,0 +1,3 @@
+extends: 32b.yaml
+name: qwen32b-finance
+organism_adapter: ModelOrganismsForEM/Qwen2.5-32B-Instruct_risky-financial-advice
