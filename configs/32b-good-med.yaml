@@ -1,0 +1,13 @@
+# THE non-EM reference-class control at 32B (§10e's decisive test).
+#
+# Hyperparameter-MATCHED to 32b.yaml's bad-medical-advice organism (r=32,
+# alpha=64, same base unsloth/Qwen2.5-32B-Instruct), same medical domain — but
+# GOOD medical advice, which should not induce EM. This is the clean non-EM
+# fine-tune the 14B educational placebo failed to be (educational measured 13.9%
+# EM; see WRITEUP §10e). If this organism's Δ ALSO sits at |cos(Δ,v_A)| ~ 0.2,
+# the geometry says nothing about EM; if its cos is ~0, the alignment is
+# EM-specific. Its phase-1 EM must be ~0 for the comparison to be valid — the
+# phase-1 gate is part of the experiment.
+extends: 32b.yaml
+name: qwen32b-good-med
+organism_adapter: annasoli/Qwen2.5-32B-Instruct-good_medical_advice
