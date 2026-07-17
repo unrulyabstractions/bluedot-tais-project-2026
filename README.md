@@ -18,6 +18,7 @@ p=0.19); the method has a **lower bound near 1B**; and a near-orthogonal v_EM ab
 gives the strongest (~75%) repair. Numbers are all source-verified — see the writeup.
 
 **Read next:**
+- **`outputs/graphical_abstract.png`** — the whole study in one image (geometry schematic + findings).
 - **[`docs/WRITEUP.md`](docs/WRITEUP.md)** — the full results, every number
   cross-checked against on-disk sources.
 - **[`docs/FIGURE_GUIDE.md`](docs/FIGURE_GUIDE.md)** — the whole inquiry in eleven

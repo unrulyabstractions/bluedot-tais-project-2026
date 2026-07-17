@@ -177,6 +177,7 @@ def verify_top_level():
     else:
         missing("geometry_null_all.json")
     check("geometry_null.png", _png_ok(out / "geometry_null.png"))
+    check("graphical_abstract.png", _png_ok(out / "graphical_abstract.png"))
 
 
 def main():

@@ -1581,3 +1581,18 @@ verified is below.
     Folded it into Step 5 (mechanism) as the constructive corollary (cos with v_A ≈
     0.004, ~75% repair). Regenerated; verified present + tags balanced + alts clean;
     redeployed to same URL (label "add-vem-ablation").
+
+## 2026-07-16 (cycle 82) — Added a FULLY-VERIFIABLE graphical abstract (single-image summary)
+
+- **WHAT**: outputs/graphical_abstract.png — a one-image summary of the whole study,
+  addressing the HTML walkthrough's one gap (its pixel render is unverifiable by me;
+  a matplotlib PNG is not). **HOW**: scripts/graphical_abstract.py pulls the headline
+  numbers from source (panel_summary, mediation, phase2) and composes a geometry
+  schematic (v_A, perpendicular Δ, coupled v_evil at the true angles) + the
+  diagnose→predict→repair→generalize→scale findings + honest-limits caveat.
+  **RESULT — VERIFIED by viewing with image tokens**:
+  * Schematic accurate: v_A horizontal, Δ at ~102° (perpendicular, cos −0.20), v_evil
+    at ~120° (cos −0.50) — angles computed from the real cosines. All numbers match
+    source (cos −0.20, coupling −0.51≈cos −0.50, r=0.72/p=0.19, ~50–56%/+25%, ~1B,
+    ~75% ablation). Clean layout, no clipping, honest caveat box present.
+  * Added to verify_experiment_output.py --top (now 9 checks, 0 BROKEN).
