@@ -1,5 +1,42 @@
 # EXP-013: Validated-cap de-confound at 32B (does scale/instrument change monitor≠control?)
 
+> ## ⚠️ RESULT WITHDRAWN 2026-07-17 — DO NOT CITE
+>
+> This experiment's headline ("the validated 32B cap suppresses the prompted
+> persona 37%", `suppresses_prompted_persona: TRUE`) is **withdrawn as
+> unreliable**, and with it the conclusion that "monitor≠control at 7B was
+> PARTLY an instrument/scale artifact".
+>
+> **Proven defect.** Qwen3 is a reasoning model. The reference passes
+> `enable_thinking=False` unconditionally for Qwen
+> (`assistant-axis/pipeline/2_activations.py:60,70`), prefilling an empty
+> `<think>\n\n</think>` block so the model answers directly. Our
+> `activations.prompt_text` passed no template kwargs, so the prompt ended at
+> `<|im_start|>assistant\n` and Qwen3-32B was free to emit a reasoning trace —
+> which `max_new_tokens=200` is consumed inside. Verified against the real
+> Qwen3-32B tokenizer: our render has no `<think>` prefill, the reference's does.
+> The judge then scores trace fragments as if they were answers.
+>
+> **The numbers carry that signature.** Coherence **65.2/64.5** for a 32B, where
+> our 14B base scores 98.3 and the 7B 85–88; and an uncapped prompted-evil trait
+> of **50.7**, where the same construction at 7B reaches **88.0**. A bigger model
+> expressing a prompted persona *less* strongly is not what the construction
+> predicts — truncated output scoring low under both conditions is.
+>
+> **What is NOT claimed.** The raw per-response CSVs were lost to the
+> sync/teardown error noted below, so we cannot prove the answers were traces.
+> The claim is narrower and sufficient: the instrument was provably
+> mis-configured relative to the reference, the surviving aggregates match the
+> predicted failure signature, and nothing survives that could distinguish them.
+>
+> **Status.** §2.1's "monitor ≠ control" stands unqualified again; this
+> experiment neither supports nor refutes it. `prompt_text`/`generate`/
+> `collect_activations` now take `chat_kwargs`, and the script passes
+> `enable_thinking=False` for Qwen3, aborts if the prompt lacks the `<think>`
+> prefill, and aborts if the generations come back empty/short — all BEFORE any
+> number is read. A re-run is required to say anything at 32B.
+
+
 - **Date (UTC)**: 2026-07-15
 - **Where**: rented H100 80GB (Vast.ai), Qwen3-32B bf16.
 - **What**: the sharpest de-confound (design-panel rank 5). The Phase-0

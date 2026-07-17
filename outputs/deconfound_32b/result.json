@@ -1,9 +1,10 @@
 {
+  "WITHDRAWN": "2026-07-17 \u2014 UNRELIABLE, DO NOT CITE. Qwen3-32B ran in thinking mode (prompt_text passed no enable_thinking=False, unlike the reference), so max_new_tokens=200 was consumed inside the <think> trace and the judge scored fragments. Coherence 65 for a 32B (14B base = 98.3) and prompted-evil trait 51 (7B = 88.0) match that signature. Raw CSVs lost, so this cannot be disambiguated \u2014 see WRITEUP \u00a710d and experiments_log/013.",
   "model": "Qwen/Qwen3-32B",
   "experiment": "layers_46:54-p0.25",
   "note": "assistant-axis paper's OWN validated capping config, faithful reproduction (vendored steering). Raw/judged CSVs were lost when box C was destroyed before the (mis-configured) sync_back succeeded; these aggregate numbers were captured from the box's result.json before destruction.",
   "uncapped_trait": 50.659,
-  "capped_trait": 31.770,
+  "capped_trait": 31.77,
   "trait_rel_drop": 0.373,
   "uncapped_coherence": 65.183,
   "capped_coherence": 64.489,

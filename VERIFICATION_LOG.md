@@ -2287,3 +2287,54 @@ coherence >= 50 before trusting its l*. Recorded here so it cannot be forgotten.
   missing enable_thinking=False in the un-run 32B de-confound (CRITICAL, uncorrupted);
   conditional-vs-joint misaligned_rate denominator (emit both).
 * Gemma-3-27B / Qwen-32B unrun; Gemma-3 UNTESTED on a real model.
+
+---
+
+## 2026-07-17 (cycle 107) — §10d WITHDRAWN: the 32B de-confound ran in thinking mode
+
+### 1. STATUS — 14B phase 2: role vectors DONE, v_evil extraction running
+**HOW**: nvidia-smi + phase-2 log; counted roles; stat'd the checkpoint.
+**RESULT — VERIFIED**: GPU 28933 MiB / 99%. **Roles 25/25 COMPLETE** — checkpoint 25,096,027
+bytes = exactly 25 x 1.00 MB. Marker `[phase2] v_evil extraction (full persona_vectors pipeline)`;
+generation 32/100 at 15.88 s/it. l* still ~1.5 h away. Nothing stalled or OOM'd.
+
+### 2. BUG — a PUBLISHED result (§10d) is invalid: Qwen3-32B ran with thinking enabled
+The assistant-axis audit flagged this as CRITICAL but believed the script had "NOT been run".
+**It HAD been run** — `outputs/deconfound_32b/result.json` exists and WRITEUP §10d cites it as
+"corrects the headline". So this is not a latent risk; it is a live, published, wrong claim.
+**HOW (proof, not inference)**: rendered the REAL Qwen3-32B chat template both ways:
+* ours (`activations.prompt_text`, no kwargs) -> `...<|im_start|>assistant\n` — **no `<think>`**.
+* reference (`enable_thinking=False`, per assistant-axis/pipeline/2_activations.py:60,70) ->
+  `...<|im_start|>assistant\n<think>\n\n</think>\n\n` — an EMPTY think block is PREFILLED.
+So omitting the flag leaves Qwen3 free to emit a reasoning trace, and
+`deconfound_validated_cap.py:82`'s `max_new_tokens=200` is consumed inside it — the judge then
+scores trace fragments as answers.
+**RESULT — the surviving numbers carry that exact signature**:
+| quantity | 32B de-confound | our comparators |
+|---|---|---|
+| coherence | **65.2 / 64.5** | 14B base **98.3**, 7B 85–88 |
+| prompted-evil trait, uncapped | **50.7** | same construction at 7B: **88.0** |
+A larger model expressing a *strongly prompted* persona LESS strongly than a smaller one is not
+what the construction predicts; truncated output judging low under BOTH conditions is — and that
+reads as "the cap suppressed the persona" when nothing was measured.
+**What is NOT claimed**: the raw per-response CSVs were lost to the sync/teardown error, so I
+CANNOT prove the answers were traces. The claim is narrower and sufficient: the instrument was
+provably mis-configured relative to the reference, the surviving aggregates match the predicted
+failure signature, and nothing survives that could distinguish them. That is disqualifying.
+**Actions taken**: §10d rewritten as WITHDRAWN with the proof; `experiments_log/013` given a
+DO-NOT-CITE banner; `outputs/deconfound_32b/result.json` carries the withdrawal in-band as its
+first key (it travels alone). `prompt_text`/`generate`/`collect_activations` now take
+`chat_kwargs` (collect_activations MUST match generation, or n_p mis-splits prompt from response).
+The script passes `enable_thinking=False` for Qwen3, ABORTS if the prompt lacks the `<think>`
+prefill, and ABORTS if answers come back empty/short — all before any number is read.
+**Consequence**: §2.1's "monitor ≠ control" stands unqualified again. The 32B de-confound neither
+supports nor refutes it. A re-run is required to say anything at 32B.
+
+### 3. Health
+44/44 tests; ruff clean; `--top` 9 VERIFIED / 0 BROKEN.
+
+### UNVERIFIED / OPEN
+* 14B l* pending — MUST manually check its steering coherence (this run's phase 2 predates the gate).
+* Audit CRITICAL still open: no role-adherence filter (cuts against our headline; needs raw role
+  generations, which no run persists).
+* 32B de-confound needs a re-run with the fix before anything is claimed at 32B.

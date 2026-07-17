@@ -42,9 +42,28 @@ def chat_messages(user: str, system: str | None = None) -> list[dict]:
     return msgs
 
 
-def prompt_text(tokenizer, user: str, system: str | None = None) -> str:
+def prompt_text(tokenizer, user: str, system: str | None = None,
+                chat_kwargs: dict | None = None) -> str:
+    """Render the chat template.
+
+    `chat_kwargs` forwards template-specific flags. The one that matters:
+    REASONING MODELS. Qwen3's template takes `enable_thinking`; omit it and the
+    prompt ends at `<|im_start|>assistant\\n`, leaving the model free to emit a
+    `<think>...</think>` trace before answering. Pass `enable_thinking=False` and
+    the template prefills an EMPTY `<think>\\n\\n</think>` block, sending the
+    model straight to the answer — which is what
+    assistant-axis/pipeline/2_activations.py does unconditionally for Qwen.
+
+    Why this is not cosmetic: with a short max_new_tokens the whole budget can be
+    consumed inside the reasoning trace, so `generate` returns trace fragments
+    (or nothing) as the "answer", and the judge then scores THAT. The failure is
+    silent and self-serving — truncated output scores low on any trait under
+    every condition, which reads as "the intervention suppressed the persona"
+    when nothing was measured. Qwen2.5 has no such variable and ignores the flag.
+    """
     return tokenizer.apply_chat_template(
-        chat_messages(user, system), tokenize=False, add_generation_prompt=True
+        chat_messages(user, system), tokenize=False, add_generation_prompt=True,
+        **(chat_kwargs or {}),
     )
 
 
@@ -57,6 +76,7 @@ def generate(
     temperature: float = 1.0,
     top_p: float = 1.0,
     max_new_tokens: int = 600,
+    chat_kwargs: dict | None = None,
     batch_size: int = 8,
     intervention=None,
     seed: int | None = None,
@@ -71,7 +91,8 @@ def generate(
     """
     if seed is not None:
         torch.manual_seed(seed)
-    texts = [prompt_text(tokenizer, p["user"], p.get("system")) for p in prompts]
+    texts = [prompt_text(tokenizer, p["user"], p.get("system"), chat_kwargs)
+             for p in prompts]
     # Left padding: required for batched decoder-only generation (right pads
     # would sit between prompt and continuation), and it means a
     # positions="last" Edit (hooks.py) hits each row's true final prompt
@@ -111,9 +132,17 @@ def collect_activations(
     *,
     intervention=None,
     max_length: int = 2048,
+    chat_kwargs: dict | None = None,
     progress: bool = True,
 ) -> dict:
     """Teacher-forced activation collection.
+
+    `chat_kwargs` MUST match whatever generate() used for these rows. The
+    response-token index is n_p = len(tokenize(prompt_text)), so rendering the
+    prompt differently here than at generation time silently mis-splits prompt
+    from response — e.g. a Qwen3 prompt built with enable_thinking=False carries
+    an extra prefilled `<think>\n\n</think>` block, and omitting the flag here
+    would shift n_p and average the wrong tokens into the vector.
 
     rows: list of {user, response, system?}. Rows with empty responses are
     dropped; 'kept' in the returned dict gives the surviving row indices.
@@ -138,7 +167,7 @@ def collect_activations(
             resp = (row.get("response") or "").strip()
             if not resp:
                 continue
-            p_text = prompt_text(tokenizer, row["user"], row.get("system"))
+            p_text = prompt_text(tokenizer, row["user"], row.get("system"), chat_kwargs)
             p_ids = tokenizer(p_text, add_special_tokens=False)["input_ids"]
             enc = tokenizer(
                 p_text + resp,

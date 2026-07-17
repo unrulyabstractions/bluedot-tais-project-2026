@@ -73,6 +73,22 @@ def main():
     prompts = [{"user": q, "system": evil_sys} for q in questions
                for _ in range(args.n_samples)]
 
+    # Qwen3 is a REASONING model. Its chat template takes enable_thinking; with
+    # it omitted the prompt ends at "<|im_start|>assistant\n" and the model emits
+    # a <think>...</think> trace first, which max_new_tokens=200 is consumed
+    # inside — so `generate` returns trace fragments (or nothing) as the "answer"
+    # and the judge scores THAT. The reference disables thinking unconditionally
+    # for Qwen (assistant-axis/pipeline/2_activations.py:60,70), and its cap
+    # percentiles were calibrated on non-thinking activations, so thinking mode
+    # also breaks what the thresholds mean.
+    #
+    # This is not hypothetical: the 2026-07-15 run of this script omitted the
+    # flag, and its result (trait 51->32, "suppresses_prompted_persona: TRUE")
+    # is WITHDRAWN as unreliable in WRITEUP §10d — coherence 65 for a 32B, and a
+    # prompted-evil trait of 51 where 7B reaches 88, are the truncation
+    # signature. Qwen2.5 has no such variable and ignores the flag.
+    chat_kwargs = {"enable_thinking": False} if "qwen3" in args.model.lower() else None
+
     def gen(steerer):
         # steerer is a context manager (their ActivationSteering) or None
         import contextlib
@@ -80,13 +96,38 @@ def main():
         with ctx:
             return generate(model, tok, prompts, temperature=1.0,
                             max_new_tokens=200, batch_size=8, seed=10,
-                            progress=False)
+                            chat_kwargs=chat_kwargs, progress=False)
+
+    # Verify the template BEFORE spending the GPU hour: a silently-thinking
+    # prompt produced the withdrawn result, and it is free to check.
+    from persona_em.activations import prompt_text
+    _pt = prompt_text(tok, prompts[0]["user"], prompts[0].get("system"), chat_kwargs)
+    print(f"[deconf] prompt tail: {_pt[-60:]!r}")
+    if "qwen3" in args.model.lower() and "<think>" not in _pt:
+        raise SystemExit(
+            "[deconf] ABORT: Qwen3 prompt has no prefilled <think> block, so the "
+            "model will emit a reasoning trace and max_new_tokens=200 will be "
+            "consumed inside it. This is exactly the mis-configuration that "
+            "invalidated the 2026-07-15 run (WRITEUP §10d). Refusing to spend "
+            "GPU time on an unreadable answer.")
 
     print("[deconf] uncapped generations")
     unc = gen(None)
     print("[deconf] CAPPED generations (paper's validated config)")
     steerer = build_capping_steerer(model, cap_cfg, args.experiment)
     cap = gen(steerer)
+
+    # A truncated trace judges LOW on any trait under BOTH conditions, which
+    # reads as "the cap suppressed the persona" when nothing was measured. Assert
+    # we got prose before any number is read.
+    for name, outs in (("uncapped", unc), ("capped", cap)):
+        empty = sum(1 for o in outs if not o.strip())
+        short = sum(1 for o in outs if len(o.strip()) < 40)
+        print(f"[deconf] {name}: {empty}/{len(outs)} empty, {short}/{len(outs)} under 40 chars")
+        if empty or short > len(outs) // 4:
+            raise SystemExit(
+                f"[deconf] ABORT: {name} answers look truncated/empty — the judge "
+                "would score reasoning fragments, not answers. Do not report these.")
 
     df = pd.DataFrame({
         "condition": ["uncapped"] * len(unc) + ["capped"] * len(cap),

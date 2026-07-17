@@ -463,16 +463,49 @@ payoff.**
   achieves **substantial** repair, exceeding capping's partial effect.
 
 **(d) Validated-cap de-confound at 32B (rented H100; experiments_log/013) —
-corrects the headline.** The Phase-0 "capping doesn't control a prompted
-persona" used a self-built 7B axis + self-swept cap. Reproducing the SAME
-prompted-evil control with the assistant-axis paper's OWN validated cap on
-Qwen3-32B, **the cap suppresses the persona 37%** (trait 51→32, coherent,
-`suppresses_prompted_persona: TRUE`) — where the 7B self-axis failed (≤17%).
-So **"monitor≠control" at 7B was PARTLY an instrument/scale artifact, not
-model-general**: a properly-validated axis/cap at scale achieves partial
-control of a prompted persona. (Varies size AND tuning together; suppression
-still only partial; raw per-response CSVs were lost to a sync/teardown error —
-aggregate captured before destroy.)
+⚠️ RESULT WITHDRAWN AS UNRELIABLE (2026-07-17), pending a re-run.**
+
+> This section previously reported that the assistant-axis paper's own validated
+> cap on Qwen3-32B **suppresses the prompted persona 37%** (trait 51→32,
+> coherence 65.2→64.5, `suppresses_prompted_persona: TRUE`) and concluded that
+> **"monitor≠control" at 7B was PARTLY an instrument/scale artifact, not
+> model-general**. That conclusion is **withdrawn**: the run was mis-configured
+> in a way that plausibly manufactures exactly the number it reported.
+>
+> **The proven defect.** Qwen3 is a reasoning model. Its chat template takes
+> `enable_thinking`; the reference passes `enable_thinking=False`
+> unconditionally for Qwen (`assistant-axis/pipeline/2_activations.py:60,70`),
+> which prefills an empty `<think>\n\n</think>` block and sends the model
+> straight to the answer. Our `activations.prompt_text` passed **no** template
+> kwargs, so the prompt ended at `<|im_start|>assistant\n` and the model was free
+> to emit a reasoning trace first. Verified directly against the Qwen3-32B
+> tokenizer: our render contains no `<think>` prefill, theirs does. With
+> `max_new_tokens=200` (`deconfound_validated_cap.py:82`), that budget is
+> consumed *inside* the trace, so `generate` returns trace fragments — or nothing
+> — as the "answer", and the judge scores that.
+>
+> **Why the numbers look like the artifact.** Truncated output scores low on any
+> trait under *every* condition, which reads as suppression when nothing was
+> measured. And the reported values carry that signature: coherence **65.2/64.5**
+> for a 32B, where our 14B base scores **98.3** and the 7B **85–88**; and an
+> uncapped trait of **50.7** for a *strongly prompted* evil persona, where the
+> same construction at 7B reaches **88.0**. A larger model expressing a prompted
+> persona *less* strongly than a smaller one is not what the construction
+> predicts.
+>
+> **What is NOT claimed.** We cannot prove the responses were truncated traces:
+> the raw per-response CSVs were lost to a sync/teardown error and only the
+> aggregate `result.json` survives. So this is not "the result is false" — it is
+> "the instrument was provably mis-configured relative to the reference, the
+> surviving numbers match the predicted failure signature, and nothing survives
+> that could distinguish the two." That is disqualifying on its own.
+>
+> **Consequence.** §2.1's finding stands unqualified again: on Qwen2.5-7B,
+> persona-axis projection is *diagnostic, not mechanistic*. The 32B de-confound
+> neither supports nor refutes it. `activations.prompt_text` now takes
+> `chat_kwargs`, and the script passes `enable_thinking=False` for Qwen3; the
+> re-run must additionally assert the returned answers are non-empty prose
+> before any number is read.
 
 **(e) The matched null — Δ's orientation w.r.t. v_A is NOT distinguishable from
 chance (`outputs/matched_null.json`, `scripts/matched_null.py`; supersedes §10a).**
