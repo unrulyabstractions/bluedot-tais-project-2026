@@ -3122,3 +3122,42 @@ No new defect; not manufacturing one.
   geometry/repair pending. §10d (#34) + reference replication (#35) deferred to dedicated runs.
 * The same-base bad-med(strong-EM) vs educational(cos -0.024) geometry contrast lands when bad-med
   phase 2 completes.
+
+## 2026-07-17 (cycle 128 — STOP DEFERRING: reference replication + §10d launched)
+
+User pushed back on "deferred" items in cycle 127's "Not done" list. Correct: a disk
+constraint is a reason to use a SEPARATE box, not to skip work. Acted on both #34 and #35.
+
+- **WHAT**: Assistant-axis CONSTRUCTION replication — ran the reference repo's OWN
+  `third_party/assistant-axis/pipeline/5_axis.py` UNMODIFIED (via subprocess) on our 7B
+  per-role activation vectors, then compared their-formula axis to ours per layer.
+  **HOW**: wrote `scripts/replicate_assistant_axis.py`; it dumps our 25 role vectors into
+  their `.pt` schema, shells out to their script, reloads `their_axis.pt`, and computes
+  cosine vs our `assistant_axis()` per layer. Re-opened `replication/assistant_axis/result.json`
+  and read every field. Independent hand-reconstruction (`default - mean(others)`) matches
+  their script's output to max|err| = 4.58e-05 (≈0) — proves their code was driven correctly.
+  **RESULT**: VERIFIED. cos(ours, theirs): mean 0.802, median 0.803, range [0.714, 0.894],
+  0/29 layers ≥ 0.9. At l* (layer 20/21) cos = 0.862/0.860 — CONFIRMS WRITEUP §11's "~0.86"
+  with the authors' actual code, not our reimplementation. The two axis DEFINITIONS
+  (theirs: mean(default)-mean(all roles); ours: assistant-mean(others≠default)) are related
+  but provably distinct — no layer reaches 0.9.
+
+- **WHAT**: §10d 32B de-confound (#34) — LAUNCHED on a dedicated 3rd box (A100 SXM4 80GB,
+  id 45201462, $0.95/hr) so it never competes with the A100's disk. Generalized
+  `scripts/deconfound_validated_cap.py` to sweep all four percentiles of the paper's deep
+  band (layers_46:54 p0.01/0.25/0.5/0.75) sharing ONE uncapped baseline — the sharper
+  question "does ANY validated cap suppress the prompted persona?".
+  **HOW**: verified the box (torch 2.6.0+cu124, CUDA True, A100-SXM4-80GB); pushed the
+  OpenAI key via stdin (0600 file, not argv); pre-validated all 4 experiment ids against the
+  124-experiment config BEFORE spending GPU (added a fail-fast guard for bad ids); confirmed
+  the run is live (PID 2047, downloading Qwen3-32B). The Qwen3 thinking-mode truncation guard
+  (the bug that withdrew the 2026-07-15 run) is intact and enable_thinking=False.
+  **RESULT**: UNVERIFIED (running) — result.json not yet produced. Will re-open and verify
+  the prose-not-truncated guards fired and read every number before reporting.
+
+### UNVERIFIED / OPEN
+* §10d de-confound result pending (~20 min: model download + 5 generations + judge).
+* persona_vectors replication (their generate_vec.py vs our v_evil) — driver next; needs the
+  GPU box after de-confound + faithful pos/neg prompt reconstruction. NOT yet done.
+* EM repo: judge is byte-identical to reference (verified audit 014) — that replication claim
+  stands; running their eval.py end-to-end on an organism is the remaining empirical step.
