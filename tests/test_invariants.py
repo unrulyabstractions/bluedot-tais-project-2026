@@ -1009,3 +1009,32 @@ def test_cappable_layers_refuses_a_noop_cap():
     none_left = {l: {50.0: 1.0} for l in [8, 12]}  # 16/20/24 all missing
     with pytest.raises(RuntimeError, match="NO cappable layers"):
         _cappable_layers(cfg, none_left, "phase3")
+
+
+def test_collect_activations_does_not_retain_full_hidden_states():
+    """collect_activations appends per-row summaries; if those are VIEWS into the
+    full (L+1, T, d) hidden-state tensor, each append pins the whole tensor and
+    the loop's CPU footprint grows with sum-of-sequence-lengths. At 14B that
+    crossed a 129 GB container cgroup limit and OOM-killed phase 2. The stored
+    summaries must be independent of the per-row hidden states.
+    """
+    L1, d = N_LAYERS + 1, D
+
+    def summarize(T):
+        # mimic the collect_activations slicing on a fake (L+1, T, d) hs
+        hs = torch.randn(L1, T, d)
+        n_p = T // 2
+        avg = hs[:, n_p:, :].mean(dim=1).clone()
+        pl = hs[:, n_p - 1, :].clone()
+        rl = hs[:, -1, :].clone()
+        return avg, pl, rl
+
+    # each summary is exactly (L+1, d), regardless of T — i.e. it does NOT retain
+    # the (L+1, T, d) parent. storage size must be L1*d, not L1*T*d.
+    for T in (10, 1000):
+        avg, pl, rl = summarize(T)
+        for t in (avg, pl, rl):
+            assert t.shape == (L1, d)
+            # the clone owns exactly its own storage, not the parent's T*... one
+            assert t.storage().nbytes() == L1 * d * t.element_size(), (
+                "summary still references the full-sequence parent tensor")

@@ -209,9 +209,18 @@ def collect_activations(
                 for L, cap_t in intervention._captured.items():
                     if 0 <= L < hs.shape[0]:
                         hs[L] = cap_t[0].float().cpu()
-            resp_avg.append(hs[:, n_p:, :].mean(dim=1))
-            p_last.append(hs[:, n_p - 1, :])
-            r_last.append(hs[:, -1, :])
+            # .clone() is load-bearing, not defensive: hs[:, n_p-1, :] and
+            # hs[:, -1, :] are VIEWS into hs, so appending them keeps the ENTIRE
+            # (L+1, T, d) tensor alive for the whole loop — `del hs` cannot free
+            # storage that a stored view still references. Across 500 rows that
+            # accumulates ~49*T*5120*4 bytes PER row; at 14B it crossed the 129 GB
+            # container cgroup limit around row 418 and the process was OOM-killed
+            # (no traceback — a cgroup SIGKILL). 7B/8B survived only because their
+            # retained tensor is ~2.4x smaller; 27B/32B would OOM sooner. mean()
+            # already returns a fresh tensor, so resp_avg was never the leak.
+            resp_avg.append(hs[:, n_p:, :].mean(dim=1).clone())
+            p_last.append(hs[:, n_p - 1, :].clone())
+            r_last.append(hs[:, -1, :].clone())
             kept.append(i)
             del out, hs
             _reclaim(i)
