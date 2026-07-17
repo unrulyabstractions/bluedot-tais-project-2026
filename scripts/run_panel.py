@@ -4,14 +4,16 @@
 |cos(Δ,v_A)| across organisms to test whether geometry PREDICTS repairability
 (the study's central verb, currently validated at n=1).
 
-Optimization: the base-side directions (v_A, v_evil, base activations, cap
-bands, ℓ*) are properties of the BASE model, not the organism, so we pre-seed
-each organism's phase2/ with the bad-medical run's base-side checkpoints
-(role vectors already shared via role_vectors_cache). Only the organism-side
-(Δ, v_EM, per-response labels, rates) is recomputed. This is scientifically
-identical to a fresh run and cuts phase 2 from ~5h to ~1.5h.
+Optimization: the base-side directions (role vectors, v_A, v_evil, base
+activations, cap bands, ℓ*) are properties of the BASE model, not the organism,
+so we pre-seed each organism's phase2/ from a --source-run built on the SAME
+base model (validated; see preseed). Only the organism-side (Δ, v_EM,
+per-response labels, rates) is recomputed. This is scientifically identical to a
+fresh run and cuts phase 2 from ~5h to ~1.5h.
 
     uv run scripts/run_panel.py --configs configs/sports.yaml configs/finance.yaml
+    uv run scripts/run_panel.py --configs configs/14b-educational.yaml \
+        --source-run outputs/qwen14b-bad-med
 """
 
 import argparse
@@ -26,8 +28,14 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from persona_em.config import Config  # noqa: E402
 
-# base-model-only artifacts, safe to share across organisms OF THE SAME BASE
-BASE_SIDE = ["ckpt_vevil.pt", "ckpt_steering.pt", "ckpt_base_acts.pt",
+# Base-model-only artifacts, safe to share across organisms OF THE SAME BASE.
+# checkpoint_role_vectors.pt is the expensive one: 25 roles x n_role_prompts
+# generations (~1.2 h at 14B, ~3.5 h at 27B). Role vectors are a property of the
+# BASE model, so every sibling recomputing them is pure waste — and until
+# roles.compute_role_vectors learned to resume, seeding it would not have helped
+# anyway, because the checkpoint was written but never read.
+BASE_SIDE = ["checkpoint_role_vectors.pt",
+             "ckpt_vevil.pt", "ckpt_steering.pt", "ckpt_base_acts.pt",
              "raw_base_rows.json", "raw_trait_generations.csv"]
 
 

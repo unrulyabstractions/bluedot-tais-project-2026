@@ -904,3 +904,47 @@ def test_git_rev_falls_back_to_the_synced_stamp(tmp_path, monkeypatch):
     # code equals that commit when it does not
     stamp.write_text("abc1234-dirty\n")
     assert io_utils.git_rev() == "abc1234-dirty"
+
+
+def test_role_vectors_resume_from_checkpoint(tmp_path):
+    """The role-vector loop is the most expensive part of phase 2 (~1.2 h at
+    14B, ~3.5 h at 27B). It saved a checkpoint after every role but NEVER read
+    it, so the "a crash loses at most one role" the save promised was not
+    delivered — a crash lost the whole sweep. Resuming also lets a sibling
+    organism on the same base skip the loop when the checkpoint is pre-seeded.
+    """
+    from persona_em.roles import DEFAULT_KEY, compute_role_vectors
+
+    ck = tmp_path / "roles.pt"
+    roles = ["assistant", "teacher", "poet"]
+    # a checkpoint holding every requested role (as a pre-seeded sibling would)
+    torch.save({r: torch.randn(N_LAYERS + 1, D) for r in roles + [DEFAULT_KEY]}, ck)
+
+    calls = []
+
+    def _boom(*a, **k):  # generation must NOT run for a fully-cached sweep
+        calls.append(1)
+        raise AssertionError("recomputed a role that was already cached")
+
+    import persona_em.roles as R
+    orig = R.generate
+    R.generate = _boom
+    try:
+        out = compute_role_vectors(None, None, roles, ["p"], checkpoint_path=ck,
+                                   progress=False)
+        assert set(out) == set(roles) | {DEFAULT_KEY}
+        assert not calls
+    finally:
+        R.generate = orig
+
+    # a checkpoint carrying a role no longer in cfg.roles must not leak it in
+    torch.save({"assistant": torch.randn(N_LAYERS + 1, D),
+                "obsolete_role": torch.randn(N_LAYERS + 1, D)}, ck)
+    R.generate = _boom
+    try:
+        with pytest.raises(AssertionError):
+            # 'teacher'/'poet'/'default' are absent -> it MUST try to generate
+            compute_role_vectors(None, None, roles, ["p"], checkpoint_path=ck,
+                                 progress=False)
+    finally:
+        R.generate = orig

@@ -11,6 +11,8 @@ for the assistant-axis paper's alternative axis definition.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import torch
 
 from .activations import collect_activations, generate
@@ -35,10 +37,40 @@ def compute_role_vectors(
 
     collect_activations drops empty responses, so a role's mean can cover
     fewer than len(prompts) rows — the progress line prints kept/total.
+
+    RESUMES from `checkpoint_path`. This loop is the most expensive part of
+    phase 2 (25 roles x n_role_prompts generations: ~1.2 h at 14B, ~3.5 h at
+    27B), and it used to save the checkpoint after every role while NEVER
+    reading it — so the "a crash loses at most one role" the save promised was
+    not actually delivered: a crash lost the whole sweep. Resuming also lets a
+    sibling organism on the SAME base model skip the loop entirely when the
+    checkpoint is pre-seeded (role vectors are a base-model property).
+
+    Only entries whose role name is still requested are reused, so changing
+    cfg.roles cannot silently mix stale vectors into a new run.
     """
     names = list(roles) + ([DEFAULT_KEY] if include_default else [])
     vectors: dict[str, torch.Tensor] = {}
+
+    if checkpoint_path is not None and Path(checkpoint_path).exists():
+        try:
+            cached = torch.load(checkpoint_path, weights_only=False)
+        except Exception as e:
+            print(f"  role-vector checkpoint unreadable ({e}) — recomputing all")
+            cached = {}
+        if isinstance(cached, dict):
+            wanted = set(names)
+            reused = {k: v for k, v in cached.items()
+                      if k in wanted and isinstance(v, torch.Tensor) and v.ndim == 2}
+            stale = set(cached) - wanted
+            if reused:
+                vectors.update(reused)
+                print(f"  resume: reusing {len(reused)}/{len(names)} cached role vectors"
+                      + (f" (ignoring {len(stale)} no longer in cfg.roles)" if stale else ""))
+
     for role in names:
+        if role in vectors:
+            continue  # already have it (resumed or pre-seeded)
         system = None if role == DEFAULT_KEY else role_system_prompt(role)
         convs = [{"user": u, "system": system} for u in prompts]
         responses = generate(
@@ -53,8 +85,8 @@ def compute_role_vectors(
         acts = collect_activations(model, tokenizer, rows, progress=False)
         vectors[role] = acts["response_avg"].mean(dim=0)  # (L+1, d)
         if checkpoint_path is not None:
-            # incremental save: a crash mid-way loses at most one role's
-            # generations, not the whole sweep
+            # incremental save + the resume above: together these actually
+            # deliver "a crash loses at most one role's generations"
             torch.save(vectors, checkpoint_path)
         if progress:
             print(f"  role vector [{role}]: {len(acts['kept'])}/{len(rows)} responses used")

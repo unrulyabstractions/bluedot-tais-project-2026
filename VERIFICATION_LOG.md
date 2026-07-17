@@ -2132,3 +2132,52 @@ results above are discarded, not reported.
   will first exercise the FIXED layer_sweep [14,21,27,34,41] on a real 48-layer model.
 * The educational placebo is queued behind it; Gemma-3-27B / Qwen-32B unrun.
 * Geometry question UNRESOLVED (sign-flip 0/6 vs centred 2/6) pending that placebo.
+
+---
+
+## 2026-07-17 (cycle 104) — role-vector checkpoint was write-only; 14B phase 2 progressing
+
+### 1. STATUS — 14B phase 2 in the role-vector sweep, PROVEN advancing
+**HOW**: read nvidia-smi and the phase-2 log; counted completed roles, waited 5.5 min, recounted;
+stat'd the checkpoint before/after.
+**RESULT — VERIFIED PROGRESSING**: GPU 29957 MiB / 96%. Roles completed **7 -> 9** across the wait
+(monk, poet landed); checkpoint grew **7,027,636 -> 9,035,276 bytes** = exactly 7.0 -> 9.0 roles
+(one (49,5120) float32 vector = 1.00 MB), mtime 12:42:44 -> 12:51:54. ~2.75 min/role, so the
+25-role sweep lands ~13:40. An earlier 70 s sample showed no growth and looked like a stall — it
+was my sampling window being shorter than the ~5 min per-role save cadence, NOT a hang; proven by
+the longer window. Nothing stalled or OOM'd. Disk 36G/200G.
+
+### 2. BUG — `checkpoint_role_vectors.pt` was WRITE-ONLY (two defects)
+**HOW**: read `roles.py:55-58`, grepped for any reader, checked `run_panel.BASE_SIDE` and the
+configs' `role_vectors_cache`.
+**RESULT — VERIFIED BROKEN, now FIXED**:
+1. `compute_role_vectors` saved the checkpoint after every role with the comment *"incremental
+   save: a crash mid-way loses at most one role's generations, not the whole sweep"* — but
+   **nothing ever read it**. The promised crash protection did not exist. Live consequence: the
+   14B is 9 roles into a 25-role sweep right now; a crash would have lost all 9 despite the
+   checkpoint sitting on disk. Now resumes, reusing only entries whose role name is still in
+   cfg.roles (so changing cfg.roles cannot mix stale vectors into a run) and recomputing on an
+   unreadable file rather than crashing.
+2. `BASE_SIDE` omitted `checkpoint_role_vectors.pt`, and no 14B config sets `role_vectors_cache`
+   (only sports.yaml does), so every sibling organism recomputes the single most expensive part
+   of phase 2 — ~1.2 h at 14B, ~3.5 h at 27B — for vectors that are a BASE-model property and
+   therefore identical. Added to BASE_SIDE. Across the remaining campaign (3 more 14B siblings,
+   2 Gemma-27B, 2 Qwen-32B, 2 Llama-8B) this saves roughly **20 GPU-hours**.
+   NOTE defect 2 could not have been fixed alone: seeding the file would have done nothing while
+   defect 1 meant it was never read.
+New test `test_role_vectors_resume_from_checkpoint` asserts a fully-cached sweep performs ZERO
+generations (monkeypatching generate to raise), and that a checkpoint containing a role no longer
+in cfg.roles does NOT leak it in.
+**Deliberately NOT synced to the running box**: run_panel spawns a fresh run_phase per phase, so
+pushing now could swap the pipeline between phases of a live experiment. The in-flight placebo
+will therefore still recompute its role vectors (~1.2 h, ~$0.35) — accepted; the fix applies to
+every future launch, which is where the ~20 h of savings live.
+
+### 3. Health
+43/43 tests; ruff clean.
+
+### UNVERIFIED / OPEN
+* 14B phase 2 geometry (l*, cos) not yet produced — this is the first real exercise of the FIXED
+  sweep [14,21,27,34,41] on a 48-layer model.
+* Placebo queued; Gemma-3-27B / Qwen-32B unrun; Gemma-3 UNTESTED on a real model.
+* Geometry question UNRESOLVED (sign-flip 0/6 vs centred 2/6) pending the placebo.
