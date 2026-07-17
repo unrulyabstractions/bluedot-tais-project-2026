@@ -2982,3 +2982,35 @@ after 32B family -> coder32b -> gemma27b. #33 aggregates once results land.
 now running (GPU 64 GB = 32B loaded, oom_kill 0 — the OOM fix's 64-layer test lands at phase-2
 base-acts, low risk given the 259 GB cgroup + the 14B verification). EM-rate-vs-scale for bad-med
 is NON-monotonic: 7B 16.7% -> 14B 23.0% -> 32B 18.3%. A real finding for the panel.
+
+---
+
+## 2026-07-17 (cycle 124) — panel would have let near-zero-EM organisms pollute the correlation; fixed
+
+### 1. STATUS — both boxes PROVEN advancing
+* **A100 (32B)**: phase 2 role vectors **12/25** ("hacker"), checkpoint 15.98 MB (12 roles @
+  1.31 MB = 65-layer × 5120 × 4). GPU 64 GB, oom_kill 0. Base-acts (OOM fix's 64-layer test) ~1 h out.
+* **A40 (14B)**: educational phase 3 generation cycling cap conditions (109/120 then next
+  condition 12/75), GPU 96% — advancing. Chain waiting to launch bad-med re-run.
+
+### 2. VERIFIED — no NEW result landed this cycle (both mid-phase); prior results stand.
+
+### 3. BUG — panel_aggregate would enter near-zero-EM organisms into the repair correlation
+**HOW**: read scale_boundary_reasons — it excludes on coherence<70 and v_evil-unavailable, but
+NOT on baseline EM. The 32B good-med (non-EM control) and educational-14B (9/500 misaligned) have
+good coherence + elicitable v_evil, so they'd be KEPT, entering the repair-vs-geometry correlation
+with a noise repair% (1 - capped/base over ~9 responses) at near-zero |cos| x — distorting the
+correlation the panel exists to measure.
+**RESULT — VERIFIED LATENT BUG, now FIXED**: scale_boundary_reasons now also excludes when the
+pipeline's rel_drop_reliable flag (cycle 114) is False, or baseline_n_misaligned < 5.
+read_organism passes both through from the phase-3 summary. Existing 6-organism panel UNCHANGED
+(r=0.725, p=0.192, 3/5, qwen05b excluded — old artifacts lack the fields, default kept). New test
+covers kept / excluded-by-flag / excluded-by-count / original-reasons. Caught BEFORE #33 would have
+used it on educational + good-med.
+
+### Health
+49/49 tests; ruff clean.
+
+### UNVERIFIED / OPEN
+* 32B base-acts (OOM fix at 64 layers) pending — the decisive 32B OOM test. bad-med-14B re-run,
+  32B geometry, Coder, Gemma all pending. §10d re-run owed.
