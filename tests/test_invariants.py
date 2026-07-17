@@ -363,6 +363,66 @@ _BASE_N_LAYERS = {
 }
 
 
+def test_phase2_rejects_checkpoints_written_for_a_different_layer_sweep(tmp_path):
+    """Resuming a sweep-dependent checkpoint after the sweep changed is silent
+    corruption, and Config.__post_init__ cannot catch it — the checkpoint
+    bypasses the config guard entirely.
+
+    ckpt_steering: restores an l* chosen from the OLD sweep, so phase 2 reports
+    geometry at a layer this config never swept and pcts[l*] won't exist.
+    ckpt_base_acts: restores pcts keyed by the OLD layers; phase 3/4 filter
+    cap_layers to those WITH percentiles, so the cap degrades to a NO-OP and
+    every "repair" reads 0% — a fabricated "capping fails" result.
+    """
+    from persona_em.config import Config
+    from persona_em.pipeline import _base_acts_ckpt_matches, _steering_ckpt_matches
+
+    cfg = Config(base_model="Qwen/Qwen2.5-14B-Instruct",
+                 layer_sweep=[14, 21, 27, 34, 41], cap_layers=[27, 34, 41])
+
+    # --- steering checkpoint
+    stale = tmp_path / "ckpt_steering.pt"
+    torch.save({"best": {"layer": 20, "trait": 30.0, "coherence": 57.0}}, stale)
+    assert not _steering_ckpt_matches(stale, cfg)   # l*=20 from the OLD 7B sweep
+
+    fresh = tmp_path / "ckpt_steering_ok.pt"
+    torch.save({"best": {"layer": 34, "trait": 30.0, "coherence": 57.0}}, fresh)
+    assert _steering_ckpt_matches(fresh, cfg)
+
+    # --- base-acts checkpoint
+    stale_b = tmp_path / "ckpt_base_acts.pt"
+    torch.save({"base_acts": {}, "pcts": {l: {50.0: 1.0} for l in [8, 12, 16, 20, 24]}},
+               stale_b)
+    assert not _base_acts_ckpt_matches(stale_b, cfg)
+
+    fresh_b = tmp_path / "ckpt_base_acts_ok.pt"
+    torch.save({"base_acts": {}, "pcts": {l: {50.0: 1.0} for l in cfg.layer_sweep}},
+               fresh_b)
+    assert _base_acts_ckpt_matches(fresh_b, cfg)
+
+    # a corrupt/unreadable checkpoint must recompute, not crash the run
+    bad = tmp_path / "bad.pt"
+    bad.write_bytes(b"not a torch file")
+    assert not _steering_ckpt_matches(bad, cfg)
+    assert not _base_acts_ckpt_matches(bad, cfg)
+
+
+def test_real_stale_14b_steering_checkpoint_is_rejected():
+    """The 14B run has a REAL ckpt_steering.pt on disk, written by the OOM'd run
+    under the buggy 7B sweep. Re-running phase 2 with the fixed sweep must NOT
+    resume it. This pins the actual artifact, not a synthetic stand-in."""
+    from persona_em.config import Config
+    from persona_em.pipeline import _steering_ckpt_matches
+
+    ck = Path(__file__).resolve().parents[1] / "outputs/qwen14b-bad-med/phase2/ckpt_steering.pt"
+    if not ck.exists():
+        pytest.skip("14B steering checkpoint not present")
+    cfg = Config.load(Path(__file__).resolve().parents[1] / "configs/14b.yaml")
+    assert not _steering_ckpt_matches(ck, cfg), (
+        "the stale 14B steering checkpoint would be resumed, silently restoring "
+        "the l* chosen under the buggy [8,12,16,20,24] sweep")
+
+
 def test_sign_flip_null_matmul_equals_broadcast_form():
     """The matched null's sign-flip ensemble is mean_i(eps_i * d_i), computed as
     a (k,n)@(n,d) matmul. The obvious broadcast form is identical arithmetic but

@@ -120,6 +120,57 @@ def _mid_layer(cfg: Config) -> int:
     return 20 if 20 in cfg.layer_sweep else cfg.layer_sweep[len(cfg.layer_sweep) // 2]
 
 
+def _steering_ckpt_matches(path, cfg: Config) -> bool:
+    """Is a saved steering-validation checkpoint still valid for THIS config?
+
+    The checkpoint stores the l* chosen by sweeping cfg.layer_sweep. If the
+    sweep has changed since, that l* is an answer to a different question and
+    must not be resumed: phase 2 would report geometry at a layer the current
+    config never swept, and pcts[l*] (computed only for swept layers) would not
+    exist downstream. Real case: the 14B/32B configs shipped with the 7B's
+    [8,12,16,20,24] on 48/64-layer models; after depth-scaling the sweep, the
+    stale checkpoint would have silently restored the buggy l*.
+    """
+    try:
+        best = torch.load(path, weights_only=False)["best"]
+        layer = int(best["layer"])
+    except Exception as e:
+        print(f"[phase2] steering checkpoint unreadable ({e}) — recomputing")
+        return False
+    if layer not in cfg.layer_sweep:
+        print(f"[phase2] steering checkpoint STALE: its l*={layer} is not in the "
+              f"current layer_sweep {cfg.layer_sweep} — recomputing (the sweep "
+              "changed since it was written)")
+        return False
+    return True
+
+
+def _base_acts_ckpt_matches(path, cfg: Config) -> bool:
+    """Is a saved base-activation checkpoint still valid for THIS config?
+
+    It stores pcts = {l: percentiles} for exactly cfg.layer_sweep at write time.
+    Resuming it after the sweep changed leaves percentiles keyed by the OLD
+    layers, and phase 3/4 filter cap_layers down to those that have percentiles
+    — so the capping intervention silently degrades to a NO-OP and every
+    "repair" reads 0%, fabricating a "capping fails" result. Config.__post_init__
+    guards cap_layers ⊆ layer_sweep, but a stale checkpoint bypasses that guard
+    entirely, which is exactly why this check exists.
+    """
+    try:
+        d = torch.load(path, weights_only=False)
+        have = {int(l) for l in d["pcts"]}
+    except Exception as e:
+        print(f"[phase2] base-acts checkpoint unreadable ({e}) — recomputing")
+        return False
+    want = set(cfg.layer_sweep)
+    if have != want:
+        print(f"[phase2] base-acts checkpoint STALE: its percentile layers "
+              f"{sorted(have)} != current layer_sweep {sorted(want)} — recomputing "
+              "(resuming would silently no-op the phase-3 cap)")
+        return False
+    return True
+
+
 def _load_or_compute_role_vectors(cfg: Config, base, tok, role_prompts, out):
     """Reuse cfg.role_vectors_cache iff it is a valid match for cfg.roles
     (keys = roles (+ optional 'default'), consistent shapes); else compute and
@@ -428,7 +479,7 @@ def run_phase2(cfg: Config) -> dict:
         best = {"layer": lstar_fb, "trait": float("nan"),
                 "coherence": float("nan"), "table": pd.DataFrame()}
         print(f"[phase2] no v_evil -> l* fallback = {lstar_fb} (median of sweep)")
-    elif ck_steer.exists():
+    elif ck_steer.exists() and _steering_ckpt_matches(ck_steer, cfg):
         print("[phase2] resume: loading steering-validation checkpoint")
         best = torch.load(ck_steer, weights_only=False)["best"]
     else:
@@ -459,7 +510,7 @@ def run_phase2(cfg: Config) -> dict:
     vRand = (random_axis(vA, cfg.random_control_seed)
              if cfg.include_random_control else None)
     ck_base = out / "ckpt_base_acts.pt"
-    if ck_base.exists():
+    if ck_base.exists() and _base_acts_ckpt_matches(ck_base, cfg):
         print("[phase2] resume: loading base activations checkpoint")
         d = torch.load(ck_base, weights_only=False)
         base_acts, pcts = d["base_acts"], d["pcts"]
