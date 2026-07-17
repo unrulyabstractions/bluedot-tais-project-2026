@@ -3014,3 +3014,41 @@ used it on educational + good-med.
 ### UNVERIFIED / OPEN
 * 32B base-acts (OOM fix at 64 layers) pending — the decisive 32B OOM test. bad-med-14B re-run,
   32B geometry, Coder, Gemma all pending. §10d re-run owed.
+
+---
+
+## 2026-07-17 (cycle 125) — PROVEN CUDA-OOM bug in phase 3 (base+organism co-resident); fixed both boxes
+
+### 1. STATUS
+* **A40 (14B)**: educational phase 3 FAILED (see bug below); the original run_panel then exited and
+  chain_14b launched STEP 1 = bad-med RE-RUN (now on phase 2, resuming its role/vevil/steering
+  checkpoints + redoing base-acts with the OOM fix). educational's GEOMETRY (cos -0.024) is intact;
+  only its phase-3 repair (which would have been flagged unreliable anyway — weak EM) was lost.
+* **A100 (32B)**: 32B phase 2 role vectors, GPU 64 GB, oom_kill 0.
+
+### 2. BUG — a SECOND, distinct OOM: CUDA (GPU) OOM from two models co-resident (PROVEN)
+**HOW (proof)**: read the educational phase3_run.log tail — `torch.OutOfMemoryError: CUDA out of
+memory. Tried to allocate 50 MiB. GPU 0 ... 44.38 GiB in use` at `models.py:59 model.to(device)`,
+called from `pipeline.py:946 base, tokb = load_model(...)` — the base-MMLU-reference load that runs
+AFTER `del org; release_memory()`. cgroup oom_kill still 1 (this is a GPU OOM, NOT the cgroup CPU
+OOM fixed in cycle 113 — a genuinely different bug).
+**ROOT CAUSE**: `del org; release_memory()` does not reliably free the 28 GB organism before the
+28 GB base loads — 28+28 > 44 GB (A40). 7B survived only because 15+15 fits; at 32B it is worse
+(63+63 > 80 GB) so it would OOM the A100 too. This would fail EVERY 14B/32B phase 3.
+**FIX**: do all base-model work (base-MMLU reference + random-control percentile fallback) with a
+SINGLE base load BEFORE the organism, del it, then load the organism for the capping conditions —
+never two n-GB models resident. Phase 4 loads only the organism (unaffected). Verified: mmlu loaded
+before the block; order base-load -> base MMLU + fallback -> del -> random_cap -> organism -> loop.
+49/49 tests, ruff clean. Synced to BOTH boxes (stamp 55b9895); confirmed both have it. The bad-med
+re-run + 32B runs will use the fixed phase 3.
+
+### 3. Health
+49/49 tests; ruff clean. Two separate OOM bugs now fixed (cycle 113 cgroup/CPU view-retention;
+cycle 125 CUDA/GPU co-resident-models).
+
+### UNVERIFIED / OPEN
+* Phase-3 fix UNTESTED on a real run yet — first exercised when the bad-med re-run reaches phase 3
+  (~1 h). Watch for a clean phase-3 completion.
+* educational phase 3 not re-run (low priority — weak-EM repair is unreliable; geometry captured).
+  Could re-run for panel completeness later.
+* 32B geometry, Coder, Gemma pending. §10d re-run owed.
