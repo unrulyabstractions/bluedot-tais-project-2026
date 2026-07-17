@@ -161,6 +161,61 @@ def pval(ens: torch.Tensor, u: torch.Tensor, obs: float) -> dict:
             "null_abs_mean": round(float(a.mean()), 4)}
 
 
+def sign_flip_p(D: torch.Tensor, u: torch.Tensor, k: int = K) -> tuple[float, float]:
+    """(observed cos, matched-null p) for one (layer, position) cell."""
+    delta = D.mean(0)
+    obs = cos(delta, u)
+    n = D.shape[0]
+    g = torch.Generator().manual_seed(SEED)
+    eps = (torch.randint(0, 2, (k, n), generator=g).float() * 2 - 1)
+    ens = (eps @ D) / n
+    c = (ens @ u / (ens.norm(dim=1) * u.norm() + 1e-12)).numpy()
+    return obs, float((np.abs(c) >= abs(obs)).mean())
+
+
+def robustness_sweep(run: str, cfg_path: str) -> dict | None:
+    """Is the null result an artifact of l* and response_avg?
+
+    Zhang et al. (arXiv 2606.20814) show cos(Delta, v_A) is highly sensitive to
+    which layer and which token position you measure at — "an orthogonality
+    result at one layer/token position is not an orthogonality result". Our
+    headline is measured at ONE cell (l*, response_avg), so sweep every layer x
+    every stored token position and re-run the matched null in each. Free: the
+    activations for all layers/positions are already cached.
+    """
+    r = ROOT / "outputs" / run
+    V = torch.load(r / "phase2" / "vectors.pt", map_location="cpu", weights_only=False)
+    B = torch.load(r / "phase2" / "ckpt_base_acts.pt", map_location="cpu",
+                   weights_only=False)["base_acts"]
+    cache = r / "reanalysis" / "org_acts_cache.pt"
+    if not cache.exists():
+        return None
+    c = torch.load(cache, map_location="cpu", weights_only=False)
+    O = c["acts"] if "acts" in c else c
+
+    common = sorted(set(B["kept"]) & set(O["kept"]))
+    bpos = {x: i for i, x in enumerate(B["kept"])}
+    opos = {x: i for i, x in enumerate(O["kept"])}
+    vA = V["vA"]
+    n_layers = vA.shape[0] - 1
+    out = {"run": run, "lstar": int(V["lstar"]), "positions": {}}
+
+    for position in ("response_avg", "prompt_last", "response_last"):
+        if position not in B or position not in O:
+            continue
+        b_all = B[position][[bpos[x] for x in common]].float()
+        o_all = O[position][[opos[x] for x in common]].float()
+        cells = []
+        # layers 1..n_layers-1: hooks.py's capture/intervention conventions agree
+        # exactly only there (0 is embeddings, n_layers is post-final-norm)
+        for L in range(1, n_layers):
+            D = o_all[:, L, :] - b_all[:, L, :]
+            obs, p = sign_flip_p(D, vA[L].float())
+            cells.append({"layer": L, "cos": round(obs, 4), "p": round(p, 4)})
+        out["positions"][position] = cells
+    return out
+
+
 def analyse(run: str, cfg_path: str, recollect: bool) -> dict | None:
     D, V, L, err = paired_diffs(run, cfg_path, recollect)
     if D is None:
@@ -288,11 +343,79 @@ def figure(res: list[dict], out: Path) -> None:
     plt.close(fig)
 
 
+def sweep_figure(sweeps: list[dict], out: Path) -> None:
+    """|cos(Delta,v_A)| vs the matched null across EVERY layer and token
+    position — is the null result robust, or an artifact of one cell?"""
+    sweeps = [s for s in sweeps if s]
+    if not sweeps:
+        return
+    n = len(sweeps)
+    fig, axes = plt.subplots(n, 1, figsize=(11.5, 2.5 * n + 1.2), facecolor=PAPER,
+                             squeeze=False)
+    fig.suptitle("Does the null result survive at EVERY layer and token position?",
+                 fontsize=14, fontweight="bold", color=INK, y=0.995)
+    fig.text(0.5, 0.963,
+             "An orthogonality result at one layer/token position is not an orthogonality result "
+             "(cf. arXiv 2606.20814). Filled markers = the\nmatched null rejects chance (p<0.05); "
+             "hollow = indistinguishable from chance. $\\ell^*$ (the causally-validated layer, our "
+             "headline) is marked.",
+             ha="center", va="top", fontsize=8.8, color=GREY)
+
+    marks = {"response_avg": "o", "prompt_last": "s", "response_last": "^"}
+    cols = {"response_avg": TEAL, "prompt_last": "#7a4fb0", "response_last": RED}
+    for ax, s in zip(axes[:, 0], sweeps):
+        for position, cells in s["positions"].items():
+            xs = [c["layer"] for c in cells]
+            ys = [abs(c["cos"]) for c in cells]
+            sig = [c["p"] < 0.05 for c in cells]
+            ax.plot(xs, ys, "-", color=cols[position], lw=1.1, alpha=0.55, zorder=2)
+            ax.scatter([x for x, k in zip(xs, sig) if k], [y for y, k in zip(ys, sig) if k],
+                       marker=marks[position], s=30, color=cols[position], zorder=3,
+                       label=f"{position} (p<0.05)")
+            ax.scatter([x for x, k in zip(xs, sig) if not k], [y for y, k in zip(ys, sig) if not k],
+                       marker=marks[position], s=30, facecolors="none",
+                       edgecolors=cols[position], zorder=3, label=f"{position} (ns)")
+        ax.axvline(s["lstar"], color=INK, ls="--", lw=1.1, zorder=1)
+        ax.text(s["lstar"], ax.get_ylim()[1], " $\\ell^*$", fontsize=9, color=INK,
+                va="top", fontweight="bold")
+        ax.set_title(s["run"], fontsize=10, color=INK, loc="left")
+        ax.set_ylabel("|cos($\\Delta$, $v_A$)|", fontsize=9)
+        for sp in ("top", "right"):
+            ax.spines[sp].set_visible(False)
+    axes[-1, 0].set_xlabel("layer (hidden_states index)", fontsize=9.5)
+    axes[0, 0].legend(fontsize=7.2, frameon=False, ncol=3, loc="upper left")
+    fig.tight_layout(rect=[0, 0, 1, 0.945])
+    fig.savefig(out, dpi=150, facecolor=PAPER)
+    plt.close(fig)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--recollect", action="store_true",
                     help="load models to recollect missing organism activations")
+    ap.add_argument("--sweep", action="store_true",
+                    help="also sweep every layer x token position (robustness)")
     args = ap.parse_args()
+
+    if args.sweep:
+        sweeps = [robustness_sweep(a, b) for a, b in RUNS]
+        sweeps = [s for s in sweeps if s]
+        dst = ROOT / "outputs" / "matched_null_sweep.json"
+        dst.write_text(json.dumps({"seed": SEED, "k": K, "runs": sweeps}, indent=2))
+        sweep_figure(sweeps, ROOT / "outputs" / "matched_null_sweep.png")
+        print("\n=== LAYER x TOKEN-POSITION ROBUSTNESS (matched null in every cell) ===")
+        for s in sweeps:
+            print(f"\n{s['run']}  (l*={s['lstar']})")
+            for position, cells in s["positions"].items():
+                sig = [c for c in cells if c["p"] < 0.05]
+                best = max(cells, key=lambda c: abs(c["cos"]))
+                print(f"   {position:<14} {len(sig):>2}/{len(cells)} layers reject chance; "
+                      f"max |cos| = {abs(best['cos']):.3f} @L{best['layer']} (p={best['p']:.3f})")
+                if sig:
+                    print(f"   {'':<14} significant at layers: "
+                          f"{[c['layer'] for c in sig]}")
+        print(f"\nwrote {dst}\nwrote {ROOT/'outputs'/'matched_null_sweep.png'}")
+        return
 
     res = [r for r in (analyse(a, b, args.recollect) for a, b in RUNS) if r]
     if not res:

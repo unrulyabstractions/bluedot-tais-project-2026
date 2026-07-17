@@ -35,6 +35,8 @@ TOP_LEVEL_RESULTS: list[tuple[str, str]] = [
      "cos(Delta, v_A) vs a Gaussian random-direction floor, all organisms."),
     ("delta_persona_decomposition.json",
      "If Delta is not along v_A, which persona IS it along?"),
+    ("matched_null_sweep.json",
+     "Does the null result hold at EVERY layer and token position?"),
 ]
 
 # Figure -> one-line explanation. Figures not listed still show up; they just
@@ -43,6 +45,7 @@ FIGURE_CAPTIONS: dict[str, str] = {
     "graphical_abstract.png": "The whole study in one image.",
     "panel_repair_vs_geometry.png": "|cos(Delta,v_A)| vs repair%, all organisms.",
     "matched_null.png": "The observed alignment against a Gaussian vs a matched null.",
+    "matched_null_sweep.png": "cos(Delta,v_A) vs the matched null at every layer x token position.",
     "delta_persona_decomposition.png": "Which persona axis Delta actually points along.",
     "geometry_null.png": "|cos(Delta,v_A)| vs the Gaussian random-direction floor.",
     "scale_boundary.png": "Coherence under cap vs model size — where the method breaks.",

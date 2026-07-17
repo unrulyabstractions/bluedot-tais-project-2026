@@ -494,6 +494,42 @@ Consistent with this, the three real fine-tune Δs we measured (0.203, 0.257,
 coupling and the v_EM ablation are *interventions with a placebo*, not geometry
 claims (§10f).
 
+**Layer × token-position robustness (`outputs/matched_null_sweep.png`) — the
+retraction holds at ℓ*, but the sweep finds something the headline missed.**
+cos(Δ,v_A) is notoriously sensitive to *where* you measure (cf. arXiv
+2606.20814): an orthogonality result at one cell is not an orthogonality result.
+So the matched null was re-run in **every** (layer × token-position) cell — 81
+per 7B organism, free from cached activations.
+
+*At each run's own ℓ\**, the retraction is confirmed and is not an artifact of
+the `response_avg` position: qwen7b-bad-med is non-significant at all three
+positions (p = 0.161 / 0.170 / 0.216), as are finance (0.117 / 0.146 / 0.110),
+qwen05b and llama1b. Only llama8b (0.043 / 0.067 / 0.034) and sports'
+`response_last` (0.035) reject, and none survives correction over the 18
+headline cells.
+
+*But away from ℓ\**, one organism behaves unlike noise. **qwen7b-sports** rejects
+in **23 of 81 cells** where chance predicts ~4, and — the part noise rarely
+produces — layers **22, 23, 24 are significant in ALL THREE token positions**
+simultaneously. No other organism has a single layer significant across all
+three (bad-med: none, union 2 cells; finance: none, union 2). llama8b shows a
+weaker version: 15/93 cells, with 11 consecutive layers (9–19) in
+`response_last`, but nothing consistent across positions.
+
+This is a **hint, not a result**, and it cuts toward the original hypothesis
+rather than away: sports is precisely the organism with the largest |cos| (0.313)
+*and* the best repair (83%). The natural reading is that a real geometry→repair
+link may exist but be **mis-located** — ℓ* is chosen by *v_evil steering
+efficacy*, which is not the same criterion as *where Δ aligns with v_A*, and for
+sports the alignment lives two to four layers later. Caveat that keeps this a
+hint: adjacent layers and the three positions are all computed from the same
+activations and are strongly correlated, so 81 is nowhere near 81 independent
+tests, and the excess cannot be converted into a clean p-value by counting.
+**Concrete follow-up (free, not yet run):** re-derive each organism's geometry at
+its own argmax-|cos| layer rather than at ℓ*, and re-fit the panel correlation
+there — pre-registering the layer-selection rule first, since choosing the layer
+by the statistic you then test is exactly how this kind of signal is manufactured.
+
 *Still open — the empirical reference class.* The sign-flip null *simulates*
 "an arbitrary direction of Δ's kind". The decisive version is a **non-EM
 fine-tune of the same base**: `configs/14b-educational.yaml`
