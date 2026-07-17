@@ -1632,3 +1632,19 @@ verified is below.
 - Over cycles 86–87 the 3 most critical functions (v_A assistant_axis, v_EM em_direction,
   summarize_em misaligned rate) are now regression-covered — the code where a silent bug
   would invalidate the whole study. All confirmed correct.
+
+## 2026-07-16 (cycle 88) — Critical-path test-coverage audit COMPLETE
+
+- **WHAT**: confirm every function on the study's three critical paths is regression-
+  covered. **HOW**: cross-referenced core functions vs tests; read decompose's coverage.
+  **RESULT — audit complete, no remaining gap**:
+  * Geometry: assistant_axis (v_A, cycle 86) → compute_delta (test_delta_and_projections)
+    → decompose par_frac==|cos| (test_decomposition_identity:165). ✓
+  * Metric: judge_dataframe (heartbeat/nonunique/fastfail) → summarize_em EM rate
+    (cycle 87). ✓
+  * Intervention: projection_percentiles/cap_band (test_percentiles_and_band) →
+    floor_cap_edits (test_floor_cap_raises_low_leaves_high) → Intervention/Edit hooks
+    (test_cap_clamps/test_pin_cap/test_ablate/test_add/test_positions/test_capture). ✓
+  * The 3 gaps found this sweep (v_A, v_EM, summarize_em) are fixed; everything else on
+    the critical path was already covered. 29 tests pass. No silent-invalidation risk
+    remains untested.
