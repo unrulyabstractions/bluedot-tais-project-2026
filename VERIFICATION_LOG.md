@@ -1596,3 +1596,13 @@ verified is below.
     source (cos −0.20, coupling −0.51≈cos −0.50, r=0.72/p=0.19, ~50–56%/+25%, ~1B,
     ~75% ablation). Clean layout, no clipping, honest caveat box present.
   * Added to verify_experiment_output.py --top (now 9 checks, 0 BROKEN).
+
+## 2026-07-16 (cycle 84) — Graphical abstract: cleaner text wrapping (teachability polish)
+
+- **WHAT**: right-side finding text on graphical_abstract.png wrapped loosely at the
+  figure edge (wrap=True), splitting phrases like "(direct effect −30%)" awkwardly.
+  **HOW**: replaced with tuned manual line breaks (≤~65 chars, clean break points) +
+  linespacing. Regenerated, VIEWED with image tokens. **RESULT — VERIFIED**: all five
+  findings now sit in two controlled lines with comfortable right margin; no phrase
+  splits; schematic + numbers unchanged and correct (match source). Cleaner, more
+  teachable. --top still 9 VERIFIED / 0 BROKEN.

@@ -76,28 +76,31 @@ def main():
             color=INK, ha="center", va="center", style="italic")
 
     # ---- right: the findings ----
+    # bodies pre-wrapped to a comfortable width with clean break points (no reliance
+    # on wrap=True, which breaks at the figure edge and splits phrases awkwardly)
     rows = [
         (GREEN, "DIAGNOSE",
-         f"Δ ⊥ v_A  (cos {d['cos_vA']:.2f}) — but 6–9× the random-direction floor, "
-         "so a REAL sub-gate shift, not a coincidence."),
+         f"Δ ⊥ v_A (cos {d['cos_vA']:.2f}) — but 6–9× the random-direction\n"
+         "floor, so a REAL sub-gate shift, not a coincidence."),
         (TEAL, "PREDICT → REPAIR",
-         "Pre-registered “partial repair”. Capping v_A cuts EM ~50–56%, and it is "
-         "AXIS-SPECIFIC — a random-direction cap worsens EM +25%."),
+         "Pre-registered “partial repair”. Capping v_A cuts EM ~50–56%,\n"
+         "and it is AXIS-SPECIFIC — a random-direction cap worsens EM +25%."),
         (TEAL, "MECHANISM",
-         f"The repair flows through the v_A↔v_evil COUPLING (drag −0.51 ≈ "
-         f"cos {d['cos_vA_vevil']:.2f}), not v_A itself (direct effect −30%)."),
+         f"The repair flows through the v_A↔v_evil COUPLING (drag −0.51\n"
+         f"≈ cos {d['cos_vA_vevil']:.2f}), not v_A itself (direct effect −30%)."),
         (GREY, "GENERALIZE",
-         f"Geometry→repair across 6 organisms / 2 architectures: r = {d['r']:.2f} — "
+         f"Geometry→repair across 6 organisms / 2 architectures: r = {d['r']:.2f},\n"
          f"but UNDERPOWERED (n=5, permutation p = {d['p']:.2f})."),
         (GREY, "SCALE + FIX",
-         f"Works down to ~1B; below it capping breaks the model. Ablating v_EM (⊥ v_A) "
-         f"gives the strongest repair, ~{round(d['abl']*100)}%."),
+         "Works down to ~1B; below it capping breaks the model. Ablating\n"
+         f"v_EM (⊥ v_A) gives the strongest repair, ~{round(d['abl']*100)}%."),
     ]
     x0, y = 0.435, 0.80
     for color, tag, body in rows:
         fig.text(x0, y, "●", fontsize=12, color=color, va="top")
         fig.text(x0 + 0.022, y, tag, fontsize=10.5, fontweight="bold", color=color, va="top")
-        fig.text(x0 + 0.022, y - 0.038, body, fontsize=9.3, color=INK, va="top", wrap=True)
+        fig.text(x0 + 0.022, y - 0.038, body, fontsize=9.3, color=INK, va="top",
+                 linespacing=1.4)
         y -= 0.145
 
     fig.text(0.5, 0.045,
