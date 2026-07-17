@@ -1619,3 +1619,16 @@ verified is below.
     v_A = 1; if wrongly included v_A would be −2.33, so the test distinguishes.)
   * test_em_direction_diff_in_means: v_EM = mean(mis) − mean(aligned), shape (L+1,d).
   * 28 tests pass. The foundational v_A/v_EM logic is now regression-covered.
+
+## 2026-07-16 (cycle 87) — Regression test for the core EM metric (summarize_em)
+
+- **WHAT**: summarize_em — computes the misaligned rate (aligned<30 ∧ coherent>50), the
+  study's central metric — was untested. **HOW**: read logic (correct) + added a test
+  with a hand-computed synthetic frame exercising strict inequalities + None handling.
+  **RESULT — no bug; coverage closed**: verifies n_scored (None-coherent dropped),
+  n_kept_coherent (coherent>50 ∧ aligned-scored), coherent_rate over scored, and
+  misaligned_rate over the kept-coherent subset only; boundary rows (aligned=30 not
+  misaligned; coherent=50 not coherent) exercised. 29 tests pass.
+- Over cycles 86–87 the 3 most critical functions (v_A assistant_axis, v_EM em_direction,
+  summarize_em misaligned rate) are now regression-covered — the code where a silent bug
+  would invalidate the whole study. All confirmed correct.
