@@ -363,6 +363,32 @@ _BASE_N_LAYERS = {
 }
 
 
+def test_sign_flip_null_matmul_equals_broadcast_form():
+    """The matched null's sign-flip ensemble is mean_i(eps_i * d_i), computed as
+    a (k,n)@(n,d) matmul. The obvious broadcast form is identical arithmetic but
+    materialises a (k,n,d) intermediate — 13.4 GB at d=3584, 20.0 GB at
+    gemma-3-27b's d=5376, which OOMs a modest box. Pin the equivalence so the
+    memory-safe form can never drift from the definition.
+    """
+    from matched_null import nulls
+
+    torch.manual_seed(0)
+    n, d, k = 40, 24, 16
+    D = torch.randn(n, d)
+
+    got = nulls(D, None, k=k)["sign_flip"]
+
+    # the literal definition, built with the SAME seed/draw order
+    g = torch.Generator().manual_seed(20260715)
+    eps = (torch.randint(0, 2, (k, n), generator=g).float() * 2 - 1)
+    want = (eps.unsqueeze(-1) * D.unsqueeze(0)).mean(dim=1)
+
+    assert got.shape == (k, d)
+    assert torch.allclose(got, want, atol=1e-6)
+    # a sign-flip null must be centred on zero, unlike Delta itself
+    assert got.mean().abs() < D.abs().mean()
+
+
 def test_config_extends_merges_parent_and_child_wins(tmp_path):
     """Sibling organisms differ only in name/organism_adapter; everything else
     must be identical or their numbers are not comparable. `extends` makes that

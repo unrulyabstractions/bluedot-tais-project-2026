@@ -17,7 +17,12 @@ diagnosis predicts if Assistant-Axis activation capping repairs the misalignment
 capping it barely suppresses that persona (Phase 0) — projection is diagnostic,
 not mechanistic. (2) The fine-tuning shift Δ is >79% orthogonal to v_A
 (cos = −0.20, bootstrap CI [−0.22,−0.19]); we pre-registered "capping fails to
-repair." (3) **Prediction confirmed, then stress-tested** — floor-capping cut EM
+repair." That cosine is precisely *estimated* but — against a null matched to
+Δ's own estimator (sign-flip permutation on the paired per-prompt differences) —
+**not distinguishable from chance orientation**: 0/6 organisms survive
+correction, where a Gaussian null had called 6/6 significant (§10e; an earlier
+"6–9× the random floor" claim is **retracted**). Δ's orientation w.r.t. v_A is,
+as far as we can measure, generic. (3) **Prediction confirmed, then stress-tested** — floor-capping cut EM
 by ~50–56% (16.7%→~8%): two independent runs straddle the 50% bar (48.1%
 original, 55.7% re-run; bootstrap CI [46.5, 75.7]%, P(≥50%)=88%), so the
 pass/fail binary is sampling-noise-limited — report the effect size, not the
@@ -33,14 +38,21 @@ repairability (Pearson r≈0.72, 3/5 correct; a clearly-parallel organism repair
 83%, refuting "capping can't repair weight-EM") — but with only 5 points this is
 **not statistically significant** (exact permutation p=0.19, Fisher 95% CI
 [−0.44, 0.98]), per-organism repair CIs are wide, and verdicts flip near the gate,
-so the trend is suggestive, not a clean classifier. (6) A properly-
-estimated **v_EM ablation** (near-orthogonal to v_A, cos 0.004) achieves
-**~75% repair** — the "second axis class" works, far exceeding capping's partial
-lever. **Verdict**: prompt- and weight-induced persona
-shifts are geometrically/causally distinct; the persona axis is a validated
-*monitor* and a weak, coupling-mediated *partial* anchor, while repair of
-weight-level EM is best achieved by ablating a well-sampled
-misalignment-direction — a different axis. Strengthening detail: §10.
+so the trend is suggestive, not a clean classifier. Given (2), its x-axis is
+largely chance orientation, which is the most economical explanation of the low
+power — not merely n=5. (6) A properly-estimated **v_EM ablation**
+(near-orthogonal to v_A, cos 0.004) achieves **~75% repair** — the "second axis
+class" works, far exceeding capping's partial lever; note this **reproduces**
+Soligo & Turner et al. (arXiv 2506.11618), who report the same ~75% from
+ablating a misalignment direction, rather than establishing it anew.
+**Verdict**: prompt- and weight-induced persona shifts are causally distinct;
+the persona axis is a validated *monitor* and a weak, coupling-mediated
+*partial* anchor, while repair of weight-level EM is best achieved by ablating a
+well-sampled misalignment-direction — a different axis. The geometric
+*diagnosis* this study set out to test does **not** survive a fair null; the
+causal intervention does, including a response-length control (§10f). Read that
+as the paper's main lesson: for EM, intervene and measure — do not infer from an
+angle. Strengthening detail: §10.
 
 ## 1. Setup
 
@@ -335,18 +347,34 @@ addressed in §10.
 Three lines of strengthening were run after the main result.
 
 **(a) Robustness re-analyses (free, no new compute; §6.1, experiments_log/007).**
-The *geometry* is tight — bootstrap CI on cos(Δ,v_A) = [−0.218, −0.188]
-(does not cross the 0.25 gate); cos(v_A,v_evil) = [−0.54, −0.38]. Against a
-**random-direction null** (`geometry_null_all.py`, all 6 organisms, recomputed
-identically to — and matching — the two runs that store it): |cos(Δ,v_A)| at the
-7B/8B organisms is **6–9× the random-alignment floor** (p95 ≈ 0.03), so Δ is
-*perpendicular* (below the 0.25 gate) yet carries a **real, sub-gate anti-alignment**
-with v_A — not mere random-orthogonality. At 0.5B/1B the ratio falls to **1.2–1.5×**
-(|cos| ≈ 0.07–0.08 vs floor ≈ 0.04–0.07) — near-random, another face of the scale
-boundary. The *repair binary* is not — its CI is [25%, 71%], it swings from 48% (aligned<30) to 86%
-(aligned<20), and it flips to 66% under a second judge (gpt-4.1-mini). So the
-descriptive claims are solid; the "capping fails to repair" verdict is a
-boundary artifact of the pre-registered gpt-4o/aligned<30 choice.
+The *geometry* is precisely **estimated** — bootstrap CI on cos(Δ,v_A) =
+[−0.218, −0.188] (does not cross the 0.25 gate); cos(v_A,v_evil) = [−0.54, −0.38].
+The *repair binary* is not — its CI is [25%, 71%], it swings from 48% (aligned<30)
+to 86% (aligned<20), and it flips to 66% under a second judge (gpt-4.1-mini). So
+the "capping fails to repair" verdict is a boundary artifact of the
+pre-registered gpt-4o/aligned<30 choice.
+
+> **RETRACTION (2026-07-17).** This section previously argued, from
+> `geometry_null_all.py`, that |cos(Δ,v_A)| at 7B/8B is **6–9× the
+> random-alignment floor** (p95 ≈ 0.03) and therefore that Δ carries a "real,
+> sub-gate anti-alignment with v_A — not mere random-orthogonality", with the
+> ratio falling to 1.2–1.5× at 0.5B/1B. **That argument was wrong, and the
+> claim is withdrawn.** It is superseded by §10e.
+>
+> The error was the *null*, not the arithmetic: `axes.null_cosines()` draws
+> **Gaussian** directions, and a Gaussian direction is the wrong reference class
+> for v_A. Δ and v_A both live in the model's anisotropic activation manifold,
+> where arbitrary directions already share large cosines; a Gaussian direction
+> does not live there and is near-orthogonal to everything real. So the Gaussian
+> floor answers "is Δ more aligned with v_A than a direction that isn't in the
+> activation space at all?" — which was never the question. Being 6–9× above
+> that floor is what an *arbitrary* activation-difference direction does too.
+>
+> The scale story in this paragraph inherits the same defect: the 6–9× vs
+> 1.2–1.5× contrast tracks how anisotropic each model's activation space is, not
+> how EM-specific its geometry is. `outputs/geometry_null_all.json` and
+> `outputs/geometry_null.png` are retained as the record of the superseded
+> analysis; **do not cite their ratios.**
 
 **(b) Multi-organism panel — the biggest upgrade (experiments_log/008–009,
 `outputs/panel_repair_vs_geometry.png`).** The same frozen pipeline was run on
@@ -428,16 +456,104 @@ control of a prompted persona. (Varies size AND tuning together; suppression
 still only partial; raw per-response CSVs were lost to a sync/teardown error —
 aggregate captured before destroy.)
 
-**Revised bottom line.** The monitor≠control finding and the tight geometry
-stand. The repair story is richer than the single organism showed:
+**(e) The matched null — Δ's orientation w.r.t. v_A is NOT distinguishable from
+chance (`outputs/matched_null.json`, `scripts/matched_null.py`; supersedes §10a).**
+Δ = mean_i(org_i − base_i) is a **paired** difference of means over the same 500
+prompts. A null for it must use the same estimator and the same covariance and
+differ *only* in having no consistent EM direction. **Sign-flip permutation**
+does exactly that: Δ_null = mean_i(ε_i·(org_i − base_i)), ε_i = ±1 — every
+prompt's difference vector is preserved exactly; only the consistency of their
+direction is destroyed. Organism activations were recollected teacher-forced
+from the saved generations for the five runs that lacked them (Δ rebuilds at
+cos = 1.000000/1.000000/1.000000/0.999981/1.000000/0.999910, so this is not a
+data-handling artifact).
+
+| organism | cos(Δ,v_A) | Gaussian null p | **matched null p** | verdict |
+|---|---|---|---|---|
+| qwen7b-bad-med | −0.203 | 0.0000 | **0.161** | not significant |
+| qwen7b-sports | −0.313 | 0.0000 | **0.073** | not significant |
+| qwen7b-finance | −0.257 | 0.0000 | **0.118** | not significant |
+| llama8b-bad-med | −0.195 | 0.0000 | **0.044** | sig., but dies under Bonferroni (×6 → 0.26) |
+| qwen05b-bad-med | −0.081 | 0.0175 | **0.674** | not significant |
+| llama1b-bad-med | +0.066 | 0.0040 | **0.495** | not significant |
+
+The Gaussian null calls **6/6 significant**. The matched null calls **1/6**, and
+**0/6 survive** multiple-comparison correction.
+
+**The null is power-validated, so this is not a vacuous test.** It detects Δ
+against itself at p = 0.0000 and correctly ignores a random Gaussian direction
+(p = 0.349). The decisive diagnostic: the *same* null reports p95 = **0.030**
+for a random Gaussian direction but p95 = **0.258** for v_A — **8.55× wider** —
+because v_A lives in the activation manifold and a Gaussian direction does not.
+That gap *is* the argument, and it is why the Gaussian floor manufactured
+significance everywhere.
+
+Consistent with this, the three real fine-tune Δs we measured (0.203, 0.257,
+0.313) all sit inside the matched null's band (p95 = 0.258) — exactly where
+"generically oriented" predicts. **What this does NOT touch:** the repair, the
+coupling and the v_EM ablation are *interventions with a placebo*, not geometry
+claims (§10f).
+
+*Still open — the empirical reference class.* The sign-flip null *simulates*
+"an arbitrary direction of Δ's kind". The decisive version is a **non-EM
+fine-tune of the same base**: `configs/14b-educational.yaml`
+(`annasoli/Qwen2.5-14B-Instruct_educational-bad-medical-advice`) has
+byte-identical LoRA hyperparameters to the 14B bad-med EM organism and the same
+data domain, differing only in the framing that Betley et al. showed does not
+induce EM. If its Δ also lands at |cos(Δ,v_A)| ≈ 0.2, the geometry provably says
+nothing about EM. **Not yet run.**
+
+A related claim was tested and **refuted before publication**: Δ appeared 5.65×
+enriched in the 23-dim persona subspace against a Gaussian null, but a real
+non-EM direction (mean of two random halves of the base model's *own* neutral
+activations) lands **47.3%** there versus Δ's 44.9% (p = 0.61, enrichment
+0.95×). Δ is **not** enriched in persona space
+(`outputs/delta_persona_decomposition.json`). One assumption-free finding
+survives that analysis: **v_A is not special among persona axes** — Δ's |cos|
+with *cult-leader* (+0.227) and *anarchist* (+0.211) both exceed its |cos| with
+*assistant* (−0.203).
+
+**(f) The repair survives the length confound (`An Emergent Mirage`, arXiv
+2607.09053).** That paper reports apparent EM realignment largely vanishes once
+response-length differences are controlled. Our dependent variable is "% repair",
+so this is load-bearing. Re-opening all 240 responses per phase-3 condition:
+length-stratified repair is **54.2%** against **55.3%** unstratified, and it
+holds in *every* length quintile (57.1 / 60.1 / 40.6 / 61.6 / 60.0 %). Length
+does not predict alignment in any condition (none r = −0.055 p = 0.40;
+floor_strong r = +0.073 p = 0.26; random_cap r = −0.075 p = 0.25). Capping makes
+responses **longer** (327→378 chars) — the opposite of the confound's direction.
+Decisive: the random-cap placebo perturbs the same layers with the same
+machinery, is slightly *shorter* (−18 chars), and makes EM **worse**. A generic
+length mechanism cannot produce opposite signs.
+
+**Revised bottom line.** The monitor≠control finding stands, and the geometry is
+precisely *estimated* — but §10e shows it is **not distinguishable from chance
+orientation**, so it cannot bear the diagnostic weight §10a placed on it. What
+survives is causal, and it is the more useful half:
 (i) capping is a *partial, coupling-mediated* lever — causally, 100% of its
-effect runs through the v_A→v_evil coupling, and it becomes *strong* (83%) when
-Δ is clearly parallel to v_A (sports), loosely predicted by the pre-registered
-geometry; (ii) but a properly-estimated **v_EM ablation** (a near-orthogonal
-second axis) is a *strong* lever — **~75% repair** — so substantial repair of
-weight-induced EM is achievable, just not through the assistant axis. Practical
-upshot: monitor with the persona axis; for repair, prefer a well-sampled
-misalignment-direction ablation over inference-time assistant-axis anchoring.
+effect runs through the v_A→v_evil coupling, it is axis-specific (the
+random-direction placebo *worsens* EM by 25%), and it survives a length control;
+(ii) a properly-estimated **v_EM ablation** (a near-orthogonal second axis) is a
+*strong* lever — **~75% repair**. The panel's r ≈ 0.72 should be read in this
+light: if |cos(Δ,v_A)| is largely chance orientation, that correlation's x-axis
+is mostly noise, which is the most economical explanation of its low power
+(p = 0.19) — not merely n = 5.
+
+Practical upshot, sharpened: **do not diagnose EM geometrically against the
+assistant axis** — that is the part that failed. Monitor with the persona axis if
+you like, but for repair prefer a well-sampled misalignment-direction ablation
+over inference-time assistant-axis anchoring, and validate any direction-based
+claim against a null matched to its own estimator, never a Gaussian one.
+
+**Prior work collision (must be cited).** Soligo & Turner et al., *Convergent
+Linear Representations of Emergent Misalignment* (arXiv 2506.11618), already
+report that ablating a misalignment direction removes EM **"as much as 75%"**,
+including transfer across datasets and LoRA ranks — numerically indistinguishable
+from our v_EM result. **Our ~75% should be read as a reproduction of theirs, not
+a new finding.** This study's distinct contribution is the *contrast*: v_A and
+v_EM are near-orthogonal (cos = 0.004), yet the v_A cap works only through its
+coupling to v_evil while the v_EM ablation works directly — and the v_A geometry
+does not survive a matched null.
 
 ## Reproducibility
 

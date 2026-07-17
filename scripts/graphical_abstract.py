@@ -28,10 +28,19 @@ def _n():  # pull the headline numbers from source so the abstract can't drift
     p = json.loads((ROOT / "outputs/panel_summary.json").read_text())
     m = json.loads((ROOT / "outputs/qwen7b-bad-med/strengthen/mediation_vem.json").read_text())
     h = json.loads((ROOT / "outputs/qwen7b-bad-med/phase2/summary.json").read_text())["headline"]
+    # the matched null decides whether the geometry claim can be made at all —
+    # read it from source too, so this figure can never re-assert the retracted
+    # "6-9x the random floor" version
+    mn = json.loads((ROOT / "outputs/matched_null.json").read_text())
+    runs = mn["runs"]
+    me = next(r for r in runs if r["run"] == "qwen7b-bad-med")["axes"]["vA"]
+    n_sig = sum(1 for r in runs
+                if r["axes"]["vA"]["sign_flip"]["p"] * len(runs) < 0.05)  # Bonferroni
     return {
         "cos_vA": h["cos_delta_vA"], "cos_vA_vevil": h["cos_vA_vevil"],
         "r": p["pearson_r_abscos_vs_repair"], "p": p["pearson_p_permutation"],
         "abl": m["vEM_rebuild"]["ablation_drop_vs_baseline"],
+        "null_p": me["sign_flip"]["p"], "n_runs": len(runs), "n_sig": n_sig,
     }
 
 
@@ -41,9 +50,10 @@ def main():
     fig.text(0.5, 0.955, "Diagnose · Predict · Repair", ha="center", va="top",
              fontsize=21, fontweight="bold", color=INK)
     fig.text(0.5, 0.905,
-             "A weight-fine-tune that makes a model broadly misaligned moves its "
-             "activations PERPENDICULAR to the “assistant axis” —\nyet capping that axis "
-             "still partly repairs it, because the axis is COUPLED to an “evil” direction.  "
+             "The geometric diagnosis FAILS and the causal intervention WORKS. A "
+             "weight-fine-tune that makes a model broadly misaligned moves its\nactivations "
+             "generically w.r.t. the “assistant axis” — yet capping that axis still partly "
+             "repairs it, because the axis is COUPLED to an “evil” direction.\n"
              "Zero training · 6 organisms · pre-registered.",
              ha="center", va="top", fontsize=9.5, color=GREY)
 
@@ -79,21 +89,22 @@ def main():
     # bodies pre-wrapped to a comfortable width with clean break points (no reliance
     # on wrap=True, which breaks at the figure edge and splits phrases awkwardly)
     rows = [
-        (GREEN, "DIAGNOSE",
-         f"Δ ⊥ v_A (cos {d['cos_vA']:.2f}) — but 6–9× the random-direction\n"
-         "floor, so a REAL sub-gate shift, not a coincidence."),
-        (TEAL, "PREDICT → REPAIR",
-         "Pre-registered “partial repair”. Capping v_A cuts EM ~50–56%,\n"
-         "and it is AXIS-SPECIFIC — a random-direction cap worsens EM +25%."),
+        (RED, "DIAGNOSE — FAILS",
+         f"Δ ⊥ v_A (cos {d['cos_vA']:.2f}), but against a null matched to Δ's own\n"
+         f"estimator that is CHANCE orientation (p = {d['null_p']:.2f}; "
+         f"{d['n_sig']}/{d['n_runs']} organisms survive)."),
+        (GREEN, "REPAIR — WORKS",
+         "Capping v_A still cuts EM ~50–56%, and it is AXIS-SPECIFIC:\n"
+         "a random-direction cap WORSENS EM +25%. Survives a length control."),
         (TEAL, "MECHANISM",
          f"The repair flows through the v_A↔v_evil COUPLING (drag −0.51\n"
          f"≈ cos {d['cos_vA_vevil']:.2f}), not v_A itself (direct effect −30%)."),
         (GREY, "GENERALIZE",
          f"Geometry→repair across 6 organisms / 2 architectures: r = {d['r']:.2f},\n"
-         f"but UNDERPOWERED (n=5, permutation p = {d['p']:.2f})."),
+         f"but UNDERPOWERED (n=5, p = {d['p']:.2f}) — and its x-axis is mostly noise."),
         (GREY, "SCALE + FIX",
          "Works down to ~1B; below it capping breaks the model. Ablating\n"
-         f"v_EM (⊥ v_A) gives the strongest repair, ~{round(d['abl']*100)}%."),
+         f"v_EM (⊥ v_A) repairs ~{round(d['abl']*100)}% (reproduces arXiv 2506.11618)."),
     ]
     x0, y = 0.435, 0.80
     for color, tag, body in rows:
@@ -104,10 +115,12 @@ def main():
         y -= 0.145
 
     fig.text(0.5, 0.045,
-             "Honest limits: n=5 is underpowered (p=0.19) and 3/5 points share a base "
-             "model (non-independent); the headline repair straddles 50% across two runs "
-             "(48.1% / 55.7%).  Every number source-verified.",
-             ha="center", va="bottom", fontsize=7.6, color=GREY,
+             "Honest limits: the DIAGNOSE claim is retracted — an earlier “6–9× the random "
+             "floor” used a Gaussian null, invalid for a direction that lives in the\n"
+             "activation manifold. n=5 is underpowered (p=0.19) and 3/5 points share a base "
+             "model; the repair straddles 50% across two runs (48.1% / 55.7%).  "
+             "Every number source-verified.",
+             ha="center", va="bottom", fontsize=7.4, color=GREY,
              bbox=dict(facecolor="#f0f2f0", edgecolor="#e0e3e0", pad=4))
 
     out = ROOT / "outputs" / "graphical_abstract.png"

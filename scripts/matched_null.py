@@ -123,12 +123,16 @@ def paired_diffs(run: str, cfg_path: str, recollect: bool):
 
 def nulls(D: torch.Tensor, base_at_L: torch.Tensor | None, k: int = K):
     """Return the three null direction ENSEMBLES (each (k, d))."""
-    d = D.shape[1]
+    n, d = D.shape
     g = torch.Generator().manual_seed(SEED)
 
-    # (c) paired sign-flip — matched to Delta's estimator
-    eps = (torch.randint(0, 2, (k, D.shape[0], 1), generator=g).float() * 2 - 1)
-    flip = (eps * D.unsqueeze(0)).mean(dim=1)
+    # (c) paired sign-flip — matched to Delta's estimator.
+    # mean_i(eps_i * d_i) = (1/n) * (eps @ D): a (k,n)@(n,d) matmul. The obvious
+    # form — (eps[k,n,1] * D[1,n,d]).mean(1) — is identical arithmetic but
+    # materialises a (k, n, d) intermediate: 13.4 GB at d=3584, 20.0 GB at
+    # gemma-3-27b's d=5376, versus 41 MB here. Same seed, same numbers.
+    eps = (torch.randint(0, 2, (k, n), generator=g).float() * 2 - 1)
+    flip = (eps @ D) / n
 
     # (a) gaussian sphere — what the paper uses
     gg = torch.Generator().manual_seed(SEED)

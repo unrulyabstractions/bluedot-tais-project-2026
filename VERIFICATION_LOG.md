@@ -1836,3 +1836,56 @@ behaviour-preserving. 34/34 tests pass; `verify_experiment_output.py --top` = 9 
   reproduction. WRITEUP.md does not cite it.
 * Piggyback Hypothesis (arXiv 2606.06667, chat-template tokens) and the orthogonal-direction
   specificity control (arXiv 2606.20225) are both UNRUN.
+
+---
+
+## 2026-07-17 (cycle 99) — Retraction propagated to every deliverable; memory bug fixed
+
+### 1. §10a retraction written into the docs
+**WHAT**: `docs/WRITEUP.md` (§10a retraction note + new §10e/§10f + abstract), `README.md`,
+`docs/FIGURE_GUIDE.md`, `scripts/graphical_abstract.py` -> `outputs/graphical_abstract.png`.
+**HOW**: Backed up all three docs to `docs/backups/*.pre-cycle99-null-retraction.bak` BEFORE
+editing (confirmed the target first — no blind writes). Grepped every occurrence of the
+retracted claim, rewrote each, then re-grepped and read each surviving hit in context.
+**RESULT — VERIFIED**:
+* Every surviving "6-9x" string is inside an explicit RETRACTION blockquote (WRITEUP 358/360/
+  370/373) or the new FIGURE_GUIDE pedagogy explaining WHY it was wrong (line 113) — read each
+  one to confirm. `docs/GUIDE.md` clean.
+* Cross-checked doc numbers against source: matched p (7B) 0.1605, gaussian p95 0.033, matched
+  p95 0.2581, Bonferroni survivors **0**, pearson r 0.72, perm p 0.19 — all agree.
+* `graphical_abstract.png` REGENERATED and **VIEWED with image tokens**: now reads
+  "DIAGNOSE — FAILS" (red, p=0.16, 0/6 survive) and "REPAIR — WORKS" (green); footer carries the
+  retraction. No overlap/clipping. It now reads `matched_null.json` at build time, so the figure
+  CANNOT re-assert the retracted claim even if someone edits the prose.
+* WRITEUP now cites arXiv 2506.11618 (Soligo & Turner) and states our ~75% v_EM ablation is a
+  **reproduction** of their result, not a new finding.
+
+### 2. BUG (mine, this session): 13-20 GB allocation in `matched_null.nulls()`
+**WHAT**: `scripts/matched_null.py`.
+**HOW**: Computed the peak allocation of the `(eps[k,n,1] * D[1,n,d]).mean(1)` broadcast, then
+proved the matmul form is identical arithmetic and re-ran end to end.
+**RESULT — VERIFIED BROKEN, now FIXED**: the broadcast materialises a (k,n,d) intermediate —
+**13.4 GB** at qwen7b's d=3584 (it only survived because this box has 48 GB), **15.2 GB** at
+llama8b, **19.1 GB** at 14B/32B, **20.0 GB** at gemma-3-27b's d=5376. The campaign runs this for
+all 13 new organisms and would OOM a modest box. Replaced with `(eps @ D)/n`, a (k,n)@(n,d)
+matmul allocating **41 MB** (~490x less). Proven identical (max abs diff 8.9e-08, allclose True);
+re-ran and `outputs/matched_null.json` is **BIT-IDENTICAL** (every p unchanged: 0.1605 / 0.0730 /
+0.1175 / 0.0435 / 0.6740 / 0.4950), so the published numbers stand. Measured peak RSS now
+**4.46 GB**. New test `test_sign_flip_null_matmul_equals_broadcast_form` pins the equivalence.
+
+### 3. Health
+**HOW**: ran each tool and read its output.
+**RESULT — VERIFIED**: 38/38 tests pass. `ruff check src scripts tests` -> All checks passed.
+`verify_experiment_output.py --top` -> 9 VERIFIED / 0 BROKEN. `--run` x6 -> 229 VERIFIED /
+**0 BROKEN**. The "1 MISSING" on 5 runs is `phase0/summary.json`, which is EXPECTED and
+pre-existing: Phase 0 (the instrument control) was only ever run on qwen7b-bad-med and the panel
+siblings reuse it. llama8b's 1 WARN is the known same-space layer-20 = 0.899 (its l*=16 passes at
+0.9147). Neither is a regression.
+
+### UNVERIFIED / OPEN (unchanged from the previous entry, plus)
+* An independent `verifier` agent was spawned adversarially on the retraction itself
+  (statistics, numbers, figures, residual stale claims). **Its verdict is not yet in** — this
+  entry records MY verification only.
+* The 14B educational placebo, all 20-40B runs, and Gemma-3-27B remain UNRUN (campaign gated on
+  a Vast top-up of ~$202; ~$120 OpenAI headroom needed).
+* Gemma-3 support is code-fixed and unit-tested but **UNTESTED against the real model**.

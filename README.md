@@ -10,12 +10,23 @@ run is Qwen2.5-7B-Instruct; the study extends to a **6-organism panel across two
 architectures and 0.5B–8B** (Qwen2.5-7B ×3 objectives, Llama-3.1-8B, Qwen2.5-0.5B,
 Llama-3.2-1B).
 
-**Headline result:** Δ is perpendicular to v_A (but *not* random-orthogonal); capping
-v_A gives a **partial, axis-specific repair (~50–56%)** that flows entirely through a
-**v_A↔v_evil coupling**, not through v_A itself; the geometry→repair link holds
-directionally across the panel (Pearson r≈0.72, but **underpowered at n=5**,
-p=0.19); the method has a **lower bound near 1B**; and a near-orthogonal v_EM ablation
-gives the strongest (~75%) repair. Numbers are all source-verified — see the writeup.
+**Headline result:** the *geometric* diagnosis fails and the *causal* intervention
+works. Δ is perpendicular to v_A (cos = −0.20, tightly estimated), but against a
+null matched to Δ's own estimator that orientation is **not distinguishable from
+chance** (0/6 organisms survive correction — an earlier "6–9× the random floor"
+claim is **retracted**, see WRITEUP §10e). Yet capping v_A still gives a
+**partial, axis-specific repair (~50–56%)** — a random-direction cap *worsens* EM
+— which flows entirely through a **v_A↔v_evil coupling**, not through v_A itself,
+and survives a response-length control (54.2% stratified vs 55.3% raw). A
+near-orthogonal **v_EM ablation** gives the strongest repair (~75%), reproducing
+[arXiv 2506.11618](https://arxiv.org/abs/2506.11618). The panel's geometry→repair
+link (r≈0.72) is **underpowered** (p=0.19) and its x-axis is largely noise. The
+method has a **lower bound near 1B**. Numbers are all source-verified — see the
+writeup.
+
+**Lesson:** for EM, intervene and measure — do not infer from an angle. And test
+any direction-based claim against a null matched to its own estimator: a Gaussian
+null called 6/6 organisms significant where the fair null calls 0/6.
 
 **Read next:**
 - **`outputs/graphical_abstract.png`** — the whole study in one image (geometry schematic + findings).

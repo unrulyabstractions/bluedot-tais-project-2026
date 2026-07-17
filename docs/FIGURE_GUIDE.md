@@ -102,16 +102,37 @@ a **lower bound near 1B** — below it (0.5B) flooring v_A just destroys the tin
 model. (Repair% and |cos| do *not* track size cleanly — that is why this figure
 shows coherence, and 0.5B is a scale boundary excluded from the Step-6 panel fit.)
 
-### But is the geometry REAL, or a high-dim coincidence?  `geometry_null.png`
-For each organism, |cos(Δ,v_A)| (bar) vs the **random-direction floor** (red line =
-the 95th percentile of |cos| between Δ and 200 random unit vectors) and the 0.25
-parallel gate. **Look for:** at 7B/8B the bar towers over its red floor (**6–9×**,
-green) — so Δ is *perpendicular* (below the 0.25 gate) but its small anti-alignment
-with v_A is **real, not random**; at 0.5B/1B the bar barely clears the floor (**1.2–
-1.5×**, gray). **Takeaway:** "perpendicular" ≠ "random-orthogonal" — the mid/large
-organisms have a genuine sub-gate alignment, while the geometry goes *near-random* at
-the smallest scales, an independent face of the ~1B lower bound. (sports & finance
-also clear the 0.25 gate = parallel.)
+### But is the geometry REAL, or a high-dim coincidence?  `matched_null.png`
+This is the figure that changed the paper's mind, and the lesson is about **nulls**.
+
+A "null" answers: *which directions could Δ have had, if EM had nothing to do with
+v_A?* Get that reference class wrong and you can prove anything.
+
+**Left panel — three nulls, six organisms.** Teal bars are the observed
+|cos(Δ,v_A)|. Red triangles are the **Gaussian floor** the study originally used
+(|cos| against random unit vectors). Every bar towers over its triangle by 6–9× —
+which is exactly what the earlier version of this guide reported as "real, not
+random". Black lines are the **matched null**: instead of inventing random
+directions, it reshuffles Δ's *own* per-prompt differences (flipping each one's
+sign at random), so it preserves everything about Δ except the consistency of its
+direction. **Look for:** the bars do *not* clear the black lines. Every p-value is
+above 0.05 except llama8b's 0.04, which does not survive correcting for six tests.
+
+**Right panel — why the Gaussian null lied.** The *same* matched null is drawn
+twice: against a random Gaussian direction it is narrow (p95 = 0.030), against
+v_A it is 8.55× wider (p95 = 0.258). Why? Real activations don't fill their
+space — they concentrate in a much smaller region ("anisotropy"). v_A lives in
+that region; a random Gaussian direction doesn't, and is therefore near-
+perpendicular to everything real. Comparing v_A to *that* asks "is Δ more aligned
+with v_A than something that isn't in the activation space at all?" — which was
+never the question.
+
+**Takeaway:** "perpendicular" and "random-orthogonal" turned out to be
+indistinguishable here. Δ's orientation w.r.t. v_A is, as far as we can measure,
+generic — so the geometry cannot diagnose EM. The *causal* results (Step 4's
+capping, and its random-direction placebo) are unaffected: they are interventions,
+not angles. `geometry_null.png` is retained as the record of the superseded
+analysis — **do not cite its ratios.**
 
 ---
 
