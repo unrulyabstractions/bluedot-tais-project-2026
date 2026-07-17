@@ -2704,3 +2704,38 @@ does |cos(Δ,v_A)| track EM STRENGTH? Answerable from the phase-2 geometry (~1.5
   first real test) ~1.5 h out.
 * The clean non-EM reference-class test is UNRUN and now needs a genuinely-aligned matched control.
 * bad-med re-run of phase 2+ owed; §10d re-run owed; Gemma-3-27B / Qwen-32B unrun.
+
+---
+
+## 2026-07-17 (cycle 117) — axis_specific conflated missing-control with a real negative; fixed
+
+### 1. STATUS — educational phase 2 in role-vector sweep, PROVEN advancing
+**HOW**: read the phase-2 log; counted roles, sampled CPU/GPU, slept 60 s, re-read.
+**RESULT — VERIFIED**: educational recomputing role vectors (not pre-seeded — box's old run_panel
+predates the checkpoint_role_vectors.pt BASE_SIDE fix), at **12/25** (was 11), checkpoint 11 MB =
+11 roles, CPU +60 s, GPU 96%. Base activations (OOM fix's first REAL test) ~1 h out. cgroup
+oom_kill still 1 (no new OOM). Nothing stalled.
+
+### 2. BUG — axis_specific silently read False when the placebo control was MISSING
+**HOW**: read pipeline.py:998-1002 and traced the random_cap path (895-925).
+**RESULT — VERIFIED LATENT BUG, now FIXED**: `axis_specific = (rand_drop is not None and va_best >
+rand_drop)`. When rand_drop is None (control not built — old vectors.pt, a pcts_rand gap, or
+include_random_control off), this collapsed to axis_specific=**False**, asserting "the repair is
+NOT axis-specific" — a claim we never measured, conflated with a real negative. The entire
+axis-specificity result rests on this control, so the conflation is load-bearing. Fixed: record
+`random_control_ran`, set axis_specific to **None (unknown)** when the control did not run, with a
+loud WARNING. Dashboard now distinguishes all three states (True / False / control-not-run)
+instead of treating null as False. Existing consumers safe (discovery.get / verify key-presence /
+existing 7B artifact has axis_specific=True, unchanged). New test covers all three states. Synced
+(8003b66) so educational's phase 3 records the honest value.
+Note: the random_cap path itself (895-925) is NOT a silent no-op — it has a recompute fallback and
+a build guard — but its ABSENCE flowed into axis_specific as False, which is the defect fixed here.
+
+### 3. Health
+48/48 tests; ruff clean.
+
+### UNVERIFIED / OPEN
+* NO 14B geometry yet. Educational base-acts (OOM fix test) ~1 h out; phase 3 (reliability flag +
+  axis_specific fix) ~2 h out.
+* Clean non-EM reference-class test still unrun (educational is 13.9% EM, not a valid control).
+* bad-med re-run of phase 2+ owed; §10d re-run owed; Gemma-3-27B / Qwen-32B unrun.
