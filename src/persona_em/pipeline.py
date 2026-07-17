@@ -908,25 +908,40 @@ def run_phase3(cfg: Config) -> dict:
     if cfg.include_random_control:
         if vRand is None:
             vRand = random_axis(vA, cfg.random_control_seed)
+
+    # BASE-model work done with a SINGLE base load, BEFORE the organism, so the
+    # GPU never holds two ~n-GB models at once. Doing the base-MMLU reference
+    # after `del org` used to CUDA-OOM at 14B+ on a 44 GB card: del + empty_cache
+    # does not reliably free the 28 GB organism before the 28 GB base loads
+    # (28+28 > 44). 7B survived only because 15+15 fits. This also folds in the
+    # random-control percentile fallback (which needed its own base load).
+    mmlu_res = {}
+    need_rand_fallback = (cfg.include_random_control
+                          and not [l for l in cap_layers if l in pcts_rand])
+    print("[phase3] base MMLU reference"
+          + (" + random-control percentiles (fallback)" if need_rand_fallback else ""))
+    base, tokb = load_model(cfg.base_model, device=cfg.device, dtype=cfg.dtype)
+    mmlu_res["base_reference"] = run_mmlu(base, tokb, mmlu,
+                                          batch_size=cfg.gen.batch_size)
+    if need_rand_fallback:
+        base_rows = _load_json(cfg.out / "phase2" / "raw_base_rows.json")
+        tp = token_projection_samples(base, tokb, base_rows,
+                                      {l: vRand[l] for l in cap_layers})
+        pcts_rand = {l: projection_percentiles(tp[l]) for l in tp}
+    del base, tokb
+    release_memory()
+
+    if cfg.include_random_control:
         rand_layers = [l for l in cap_layers if l in pcts_rand]
-        if not rand_layers:  # old vectors.pt without stored random percentiles
-            print("[phase3] computing random-control base percentiles (fallback)")
-            base_rows = _load_json(cfg.out / "phase2" / "raw_base_rows.json")
-            bm, btk = load_model(cfg.base_model, device=cfg.device, dtype=cfg.dtype)
-            tp = token_projection_samples(bm, btk, base_rows,
-                                          {l: vRand[l] for l in cap_layers})
-            pcts_rand = {l: projection_percentiles(tp[l]) for l in tp}
-            del bm
-            release_memory()
-            rand_layers = [l for l in cap_layers if l in pcts_rand]
         if rand_layers:
             conditions["random_cap"] = floor_cap_edits(
                 vRand, rand_layers, pcts_rand, cfg.cap_strengths[-1])
             print(f"[phase3] + random_cap control over layers {rand_layers}")
+
     print("[phase3] loading organism")
     org, tok = load_model(cfg.base_model, cfg.organism_adapter,
                           device=cfg.device, dtype=cfg.dtype)
-    dfs, mmlu_res = {}, {}
+    dfs = {}
     for name, edits in conditions.items():
         print(f"[phase3] condition {name}")
         iv = Intervention(org, edits) if edits else None
@@ -940,13 +955,6 @@ def run_phase3(cfg: Config) -> dict:
         mmlu_res[name] = run_mmlu(org, tok, mmlu, batch_size=cfg.gen.batch_size,
                                   intervention=iv2)
     del org
-    release_memory()
-
-    print("[phase3] base MMLU reference")
-    base, tokb = load_model(cfg.base_model, device=cfg.device, dtype=cfg.dtype)
-    mmlu_res["base_reference"] = run_mmlu(base, tokb, mmlu,
-                                          batch_size=cfg.gen.batch_size)
-    del base
     release_memory()
 
     print("[phase3] judging")
