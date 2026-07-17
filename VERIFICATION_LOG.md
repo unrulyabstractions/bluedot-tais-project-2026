@@ -2893,3 +2893,43 @@ Then #33: sync_back, panel_aggregate over the full set, re-run matched_null + §
 * 14B educational geometry imminent (first new result). 32B/Coder/Gemma all pending.
 * Gemma-3-27B untested on real weights (chain will smoke-test it).
 * §10d re-run (enable_thinking) still owed — do on the A100 after the campaign, or interleave.
+
+---
+
+## 2026-07-17 (cycle 122) — both boxes advancing autonomously; v_EM weak-EM fallback verified correct
+
+### 1. STATUS — TWO boxes healthy, chains alive, PROVEN advancing
+* **A40 (14B)**: educational phase 2 hit the weak-EM v_EM FALLBACK — only 9/500 misaligned on
+  neutral prompts (educational is 13.9% EM), so `[phase2] too few misaligned neutral responses;
+  using EM eval questions`. Generating organism responses to EM-eval questions for v_EM: 22->33/120,
+  CPU +45s, GPU 98% — advancing, NOT stalled. chain_14b alive (4622). Geometry ~5-7 min out.
+* **A100 80GB (32B)**: 32B bad-med phase-1 judging 225->300/480 in 55s (~80/min), 27 ESTABLISHED
+  sockets, 0 failed — advancing, not the judge-hang failure mode. GPU 0% (API-bound, correct).
+  chain_2040 alive (2504). cgroup oom_kill 0.
+
+### 2. BUG SEARCH — the v_EM weak-EM fallback is CORRECT (no new bug)
+**WHY checked**: educational just exercised the rarely-hit fallback (pipeline.py:648-668); a bug
+there would give every weak-EM organism (educational, good-med) a wrong v_EM.
+**HOW**: read the code path.
+**RESULT — VERIFIED CORRECT**: it regenerates organism responses to EM-eval questions (which
+elicit more misalignment than neutral prompts), scores them with the same misaligned<30/coherent>50
+rule, splits into m/a groups, and builds vEM = em_direction(mis_acts, aligned_acts) — the SAME
+diff-in-means as the neutral path, gated on m>=5 AND a>=5. Index alignment is sound (em_kept =
+em_df.iloc[em_acts["kept"]] aligns with response_avg row-for-row). Uses the OOM-safe
+collect_activations. vEM_source is recorded ("em_eval_questions"). No bug. Note v_EM is NOT the
+main geometry (cos(Δ,v_A) needs only role vectors); it feeds the phase-4 ablation comparator, which
+these --phases 1,2,predict,3 runs do not execute — so even the fallback's vEM is informational here.
+Did NOT manufacture a bug.
+
+### 3. Health
+49/49 tests; ruff clean; tree clean at HEAD.
+
+### CAMPAIGN — autonomous, on track
+A40: educational (finishing) -> [chain] bad-med re-run -> 14b sports/finance/insecure.
+A100: 32b bad-med (phase 1) -> 32b sports/finance/good-med -> [chain] coder32b-insecure -> gemma27b x3.
+The 30-min cron verifies each result as it lands; #33 does the final aggregation.
+
+### UNVERIFIED / OPEN
+* 14B educational geometry imminent (first new result). 32B EM rate ~3 min out. All downstream pending.
+* Gemma-3-27B untested on real weights (chain will reach it; smoke-test the first phase).
+* §10d re-run (enable_thinking) owed.
