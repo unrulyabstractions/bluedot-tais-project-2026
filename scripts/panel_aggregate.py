@@ -28,12 +28,23 @@ sys.path.insert(0, str(ROOT / "src"))
 COHERENCE_GUARD = 70.0
 
 
+# Minimum baseline misaligned responses for a repair% to be a real point in the
+# repair-vs-geometry correlation. Below this, "repair%" is single-response noise
+# (a non-EM control like good-med, or a weak-EM organism like educational-14B at
+# ~9/500) — such organisms are REFERENCE-CLASS points for the geometry, not
+# repair-prediction points, and must not enter the correlation. Matches
+# pipeline._MIN_BASELINE_MISALIGNED.
+MIN_BASELINE_MISALIGNED = 5
+
+
 def scale_boundary_reasons(run_name, coherence, v_evil_available,
-                           scale_boundary_runs=(), guard=COHERENCE_GUARD):
+                           scale_boundary_runs=(), guard=COHERENCE_GUARD,
+                           rel_drop_reliable=True, baseline_n_misaligned=None):
     """Why a run is excluded from the correlation (empty list = kept). A point is
-    a scale-boundary case when the method's preconditions fail: v_evil not
-    elicitable, coherence collapsed below the guard (strong cap broke the model),
-    or an explicit opt-out. Pure/testable: no file or plot I/O."""
+    excluded when the method's preconditions fail: v_evil not elicitable,
+    coherence collapsed below the guard (strong cap broke the model), the
+    BASELINE EM is too low for a meaningful repair% (a non/weak-EM control), or an
+    explicit opt-out. Pure/testable: no file or plot I/O."""
     reasons = []
     if run_name in scale_boundary_runs:
         reasons.append("explicit")
@@ -41,6 +52,15 @@ def scale_boundary_reasons(run_name, coherence, v_evil_available,
         reasons.append("v_evil not elicitable")
     if coherence is not None and coherence < guard:
         reasons.append(f"coherence {coherence:.0f}<{guard:.0f} (model broke)")
+    # A near-zero-EM organism has no meaningful "repair%" (1 - capped/base is
+    # single-response noise). Exclude from the repair correlation; it remains a
+    # geometry/reference-class point elsewhere. Prefer the explicit reliability
+    # flag the pipeline now writes; fall back to the raw baseline count.
+    if not rel_drop_reliable or (
+            baseline_n_misaligned is not None
+            and baseline_n_misaligned < MIN_BASELINE_MISALIGNED):
+        n = baseline_n_misaligned if baseline_n_misaligned is not None else "?"
+        reasons.append(f"baseline EM too low ({n} misaligned) — no meaningful repair%")
     return reasons
 
 
@@ -58,11 +78,17 @@ def read_organism(run_name: str, scale_boundary_runs=()):
         repair_ci, p_repair = rd.get("ci95"), rd.get("P(drop>=0.5)")
     coherence = strong.get("mean_coherence")
     v_evil_available = p2.get("v_evil_available", True)
+    # repair-reliability (pipeline cycle-114): a near-zero-EM organism's repair%
+    # is single-response noise and must be excluded from the correlation.
+    rel_drop_reliable = strong.get("rel_drop_reliable", True)
+    baseline_n_mis = strong.get("baseline_n_misaligned")
     # A run is a SCALE-BOUNDARY point (plotted, but excluded from the correlation
     # / accuracy) if the method's preconditions fail. Every exclusion is printed
     # with its reason (see scale_boundary_reasons).
     reasons = scale_boundary_reasons(run_name, coherence, v_evil_available,
-                                     scale_boundary_runs)
+                                     scale_boundary_runs,
+                                     rel_drop_reliable=rel_drop_reliable,
+                                     baseline_n_misaligned=baseline_n_mis)
     return {
         "organism": run_name,
         "cos_delta_vA": p2["headline"]["cos_delta_vA"],
