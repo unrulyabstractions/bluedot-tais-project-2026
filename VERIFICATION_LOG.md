@@ -1889,3 +1889,83 @@ siblings reuse it. llama8b's 1 WARN is the known same-space layer-20 = 0.899 (it
 * The 14B educational placebo, all 20-40B runs, and Gemma-3-27B remain UNRUN (campaign gated on
   a Vast top-up of ~$202; ~$120 OpenAI headroom needed).
 * Gemma-3 support is code-fixed and unit-tested but **UNTESTED against the real model**.
+
+---
+
+## 2026-07-17 (cycle 100) — Adversarial verifier findings; retraction SOFTENED; 14B campaign live
+
+An independent `verifier` agent was run adversarially against the retraction itself. It could
+not overturn the retraction, but it found four real defects. All are fixed; two changed the
+science.
+
+### 1. `outputs/geometry_null.png` still asserted the retracted claim — BROKEN, now FIXED
+**HOW**: the agent VIEWED the PNG; I re-viewed it after regenerating.
+**RESULT**: it carried the title "Is Δ's alignment ... REAL, or a random coincidence?" and the
+caption "Green = |cos| well above the random-direction floor → **real alignment**", with bars
+labelled 6.9x/7.8x/8.8x/6.3x — the retracted claim, stated as a conclusion, with NO marking on
+the image. `verify_experiment_output.py --top` stamped it `[VERIFIED]`. Docs marked it; the
+artifact did not, and a PNG travels alone into slides. Now regenerated with a red RETRACTED
+title, a diagonal SUPERSEDED watermark, and "DO NOT CITE THESE RATIOS" — VIEWED and confirmed.
+
+### 2. The "power validation" was a TAUTOLOGY — BROKEN, now FIXED
+**RESULT**: `pval(sign_flip, delta, cos(delta,delta))` asks P(|cos| >= 1.0), which is 0 for ANY
+continuous null. The agent demonstrated pure-noise and degenerate nulls "passing" it identically.
+My §10e sentence "the null is power-validated, so this is not a vacuous test" was worthless.
+Replaced with a planted-signal power curve (`validation.power_curve`): D' = D + a*||d||_rms*v̂_A
+across a in {0..3}. It reveals the sign-flip null **only rejects from |cos| >= 0.48-0.71**, while
+observed values are 0.20-0.31.
+
+### 3. THE RETRACTION WAS OVERSTATED — now SOFTENED (this changed the science)
+**HOW**: implemented the agent's suggested non-circular check — the CENTRED sign-flip null
+(D - mean(D)), which removes Delta from its own null.
+**RESULT — the two nulls DISAGREE**:
+| organism | cos | sign-flip p (x6) | centred p (x6) |
+|---|---|---|---|
+| qwen7b-bad-med | -0.203 | 0.161 (0.96) | 0.079 (0.47) |
+| qwen7b-sports | -0.313 | 0.073 (0.44) | **0.0065 (0.039)** |
+| qwen7b-finance | -0.257 | 0.118 (0.71) | 0.032 (0.19) |
+| llama8b-bad-med | -0.195 | 0.044 (0.26) | **0.0060 (0.036)** |
+**sign-flip 0/6 survive; centred 2/6 survive.** SETTLED: the Gaussian reference class is invalid
+(8.5x too narrow) — the "6-9x therefore real" inference stays retracted. NOT SETTLED: whether a
+real alignment exists. Abstract/README/FIGURE_GUIDE/graphical_abstract all softened from
+"generic" / "0/6 survive" / "x-axis is noise" to **"unresolved"**. Absence of evidence, not
+evidence of absence. Sports is now flagged by THREE independent lines (centred null p=0.0065
+surviving x6; layers 22-24 significant in all 3 token positions; largest |cos| AND best repair).
+
+### 4. Broken citation + numerical error — FIXED
+* `outputs/delta_persona_decomposition.json` does NOT contain the 47.3% real-direction control I
+  cited for the refutation — I computed it ad-hoc and never persisted it. The agent independently
+  REPRODUCED it (0.4749 vs my 0.473; 0.946x vs 0.95x; p=0.6245 vs 0.614 — Monte-Carlo noise), so
+  the science is right but the citation is unbacked. **STILL OPEN — the control is not persisted.**
+* WRITEUP claimed the three Deltas (0.203, 0.257, 0.313) "all sit inside the matched null's band
+  (p95 = 0.258)". **0.313 > 0.258 — false as written.** Each sits inside its OWN band; corrected.
+* The graphical abstract's 2-D schematic drew Delta and v_evil ~18 deg apart (reads as cos~0.95)
+  when the true cos(Delta,v_evil) = +0.121 (83 deg). Three vectors with these pairwise angles
+  cannot be embedded in a plane; now labelled on the figure. VIEWED and confirmed.
+
+### 5. Two launch-blocking bugs caught BEFORE spending GPU money
+* `run_panel.py` hardcoded `SOURCE_RUN = outputs/qwen7b-bad-med` and pre-seeded it into ANY
+  config. A 14B target would have received 3584-dim/28-layer base artifacts; l* and the cap
+  percentiles transfer with NO shape error to stop them. Now `--source-run`, validated against
+  the target's `base_model` read from the source's snapshotted config. PROVEN to refuse
+  (7B source -> 14B target seeds 0 files).
+* `run_panel.py` shelled out to `uv run`, which re-syncs the venv to the lockfile and silently
+  undoes `at_setup.sh`'s CUDA-12.4 torch pin — every phase would then run on a torch that cannot
+  see the GPU. Now `sys.executable`.
+
+### 6. GPU campaign LIVE
+**WHAT**: Vast instance 45159781, 1x A40 48GB, $0.281/hr, reliability 0.999.
+**HOW**: read the setup output; checked `nvidia-smi` and the phase-1 log directly.
+**RESULT — VERIFIED RUNNING**: torch 2.6.0+cu124, CUDA True. `run_panel.py --configs
+configs/14b.yaml configs/14b-educational.yaml --phases 1,2,predict,3`. nvidia-smi shows
+**A40, 28969/46068 MiB, 99% util** (= 14B bf16 weights on GPU, not CPU); phase-1 generation
+advancing (31/120). Disk 36G/200G. The pre-seed guard correctly SKIPPED on the fresh box.
+Secrets pushed via `cloud/push_secrets.sh` — a NEW script that streams keys over stdin into a
+0600 file, because `at_vast.sh` only redacts its ECHO while still passing the command as SSH
+argv (visible in the remote process list and server logs).
+
+### UNVERIFIED / OPEN
+* The 14B run is IN PROGRESS — no result verified yet. EM rate, geometry and repair all pending.
+* The real-direction persona control is still not persisted into its JSON (defect 4).
+* Gemma-3-27B and Qwen-32B remain unrun; Gemma-3 support is unit-tested but UNTESTED on a real model.
+* The empirical reference class (14B educational placebo) is queued behind 14B bad-med.
