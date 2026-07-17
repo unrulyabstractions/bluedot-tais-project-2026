@@ -3052,3 +3052,40 @@ cycle 125 CUDA/GPU co-resident-models).
 * educational phase 3 not re-run (low priority — weak-EM repair is unreliable; geometry captured).
   Could re-run for panel completeness later.
 * 32B geometry, Coder, Gemma pending. §10d re-run owed.
+
+---
+
+## 2026-07-17 (cycle 126, "DO ALL") — closed the Llama-8B gap + averted an A100 disk-full
+
+### 1. GAP FOUND — Llama-8B sports/finance configs existed but were NEVER launched
+The user explicitly asked for "more Llama-8B objectives (sports, finance)". configs/llama8b-sports
+.yaml + llama8b-finance.yaml were created cycle 99 but never run. Chained them on the A40 via
+chain_llama8b.sh (waits for the 14B-family chain, then runs llama8b bad-med re-run + sports +
+finance, pre-seeding from bad-med). bad-med is re-run too because the old 8B run predates the
+phase-3 CUDA-OOM fix, reliability flag, and axis_specific fix.
+
+### 2. BUG AVERTED — the A100 would have hit disk-full mid-campaign
+**HOW**: `df -BG /` on the A100 = 200 GB disk, 70 GB used (63 GB = Qwen2.5-32B). The chain
+downloads Coder-32B (64 GB) then Gemma-27B (54 GB): three base models = 182 GB, which overflows
+200 GB DURING the Gemma download and would fail the whole Gemma family. HF cache does not
+auto-evict.
+**FIX**: rewrote chain_2040.sh to `rm -rf` each finished family's base-model cache before
+downloading the next (Qwen2.5-32B before Coder-32B; Coder-32B before Gemma-27B), with a df print
+after each. Organism LoRA adapters (small) are kept. Transferred via stdin (the nested
+heredoc-over-ssh broke on quoting); verified on the box (2 cleanup lines, running). Saved a copy to
+cloud/chains/.
+
+### 3. FULL LAUNCH STATE — everything runnable is queued
+* A40: chain_14b (bad-med re-run -> 14b sports/finance/insecure) -> chain_llama8b (llama8b bad-med
+  -> sports -> finance).
+* A100: 32B family (bad-med/sports/finance/good-med) -> chain_2040 (Coder-32B insecure -> Gemma-27B
+  x3), cache-managed.
+* Deferred (tasks #34, #35): §10d de-confound re-run (Qwen3-32B — NOT chained onto the A100 to
+  avoid disk-full; needs a dedicated box) and the reference-repo experiment REPLICATION (audit done,
+  running their pipelines is a separate effort).
+
+### 4. bad-med-14B re-run at phase 2 ~238/250; hits phase 3 (the CUDA-OOM-fix test) in ~30 min.
+
+### UNVERIFIED / OPEN
+* Phase-3 CUDA-OOM fix untested on a real run (bad-med-14B is the first). All new geometry/repair
+  pending. §10d + reference replication deferred.
