@@ -4,6 +4,7 @@ embedded as base64 data URIs), for a reader with no background. All numbers are 
 source-verified ones. Writes the artifact HTML to the path given as argv[1]."""
 
 import base64
+import re
 import sys
 from pathlib import Path
 
@@ -131,12 +132,13 @@ def esc(s):
 def step_html(i, s):
     fig, eyebrow, heading, look, take, num, numcap = s
     uri = datauri(fig)
+    alt = re.sub(r"<[^>]+>", "", heading)  # alt must be plain text, not HTML
     return f"""
     <section class="step">
       <p class="eyebrow">{eyebrow}</p>
       <h2>{heading}</h2>
       <figure>
-        <img loading="lazy" alt="{heading}" src="{uri}">
+        <img loading="lazy" alt="{alt}" src="{uri}">
       </figure>
       <div class="readout">
         <div class="num"><span class="n">{num}</span><span class="cap">{numcap}</span></div>

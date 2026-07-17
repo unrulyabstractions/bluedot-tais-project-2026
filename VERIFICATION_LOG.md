@@ -1535,3 +1535,20 @@ verified is below.
     numerals). If the user opens it and sees a layout issue, it's a quick fix in the
     generator + redeploy to the same URL.
   * Generator script committed (reproducible); the 980 KB HTML lives in the scratchpad.
+
+## 2026-07-16 (cycle 75) — Static-audited the walkthrough Artifact; fixed alt-text bug
+
+- **WHAT**: walkthrough.html layout/markup (unverifiable visually — no HTML→image).
+  **HOW**: static audit of the generated HTML for the design-skill failure modes (tag
+  balance, overflow, unbreakable tokens, absolute positioning, attribute quoting).
+  **RESULT**:
+  * FOUND + FIXED a real bug: alt attributes carried raw HTML (<em>…</em>) from the
+    headings → invalid alt text. Fixed generator to strip tags; regenerated; verified
+    all 9 alts are now plain text. Redeployed to the SAME Artifact URL (label
+    "alt-text-fix").
+  * Audit otherwise CLEAN: all tags balanced (section 10/10, figure 9/9, div 48/48,
+    p 31/31, li 4/4); no position:absolute; grids flexible (minmax(0,…)); longest
+    unbreakable tokens ("perpendicular" 13ch, "organisms" 9ch) fit their columns; the
+    lone fixed-px is the 620px media breakpoint. Layout structurally sound.
+  * Still UNVERIFIED: exact pixel rendering (no HTML→image capability) — if the user
+    opens it and sees an issue, quick generator fix + redeploy to the same URL.
