@@ -125,6 +125,18 @@ class Config:
 
     # phase 2 sizes
     p2_trait_samples: int = 2          # samples per (pair x question) for v_evil
+    # Steering coeffs for l* selection. Faithful to persona_vectors, which apply
+    # a RAW coeff to an UN-normalised v_evil (steer = coeff * vector; our
+    # steer_edits matches). Consequence for the multi-model panel: v_evil's norm
+    # scales with each model's activation magnitude — measured ‖v_evil‖ at l* is
+    # 26.6 (Qwen2.5-7B) vs 2.9 (Llama-3.1-8B), a 9x span — so the SAME coeff is a
+    # 9x-different perturbation across models. On a family where [1.5, 2.0] lands
+    # entirely too-strong (coherence collapses everywhere) or too-weak (no trait
+    # induced), steering validation fails to find a coherent cell. That is NOT
+    # silently mis-handled: pick_best_layer returns coherence_ok=False and phase 2
+    # falls back to the median-of-sweep l* with a loud WARNING (see pipeline.py) —
+    # the run's geometry is then reported as NOT causally localised, not wrong.
+    # If a 20-40B run trips that fallback, widen this sweep for that config.
     p2_steering_coeffs: list[float] = field(default_factory=lambda: [1.5, 2.0])
     p2_steering_questions: int = 10    # held-out eval questions for validation
     p2_steering_samples: int = 2

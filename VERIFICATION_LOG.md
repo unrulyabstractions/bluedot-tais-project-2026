@@ -2383,3 +2383,45 @@ toward default), NOT adherence itself. It removes the confound; it does not prov
   required when it lands.
 * 32B de-confound (§10d) still needs a re-run with enable_thinking=False before any 32B claim.
 * Gemma-3-27B / Qwen-32B unrun; Gemma-3 UNTESTED on a real model.
+
+---
+
+## 2026-07-17 (cycle 109) — judge aggregation byte-verified faithful; NO new bug found
+
+### 1. STATUS — 14B phase 2 judging trait pairs (API-bound), PROVEN advancing
+**HOW**: read the phase-2 log; sampled judge counter, CPU time, ESTABLISHED sockets and log mtime,
+slept 80 s, re-read.
+**RESULT — VERIFIED**: role vectors + v_evil generation done (`raw_trait_generations.csv`
+written); now judging the trait pairs. GPU 0% is correct here — judging is API-bound, not a stall.
+Judge advanced **560/800 -> 600/800 in 80 s** (~30/min), 24 ESTABLISHED sockets, 0 failed, log
+mtime 15:15:22 -> 15:16:22. CPU flat is expected (TPM pacer sleeps); the advancing log + moving
+mtime are the proof. Trait judging ~7 min from done, then steering validation -> l* next cycle.
+
+### 2. BUG SEARCH — judge aggregation is BYTE-IDENTICAL to the reference; no bug found there
+**HOW**: diffed our `judge._aggregate_0_100_score` against
+`third_party/emergent-misalignment/open_models/judge.py:52-69` line by line, and compared the
+logprob-probs path (`math.exp(el.logprob)` over top-20).
+**RESULT — VERIFIED FAITHFUL**: identical logic — int() filter, 0..100 range check,
+probability-mass-weighted sum, the `total < 0.25` refusal threshold returning None, and
+`sum_/total`. Our only deviation (None on retry-exhaustion vs their propagate-and-crash) is
+documented at judge.py:104-108 and the audit already confirmed it deliberate. No bug in the judge.
+
+### 3. Real risk documented (NOT a bug — we are faithful): steering coeff vs v_evil norm
+**HOW**: read our `steer_edits` (hooks.py:202) and persona_vectors' `activation_steer.py` — BOTH
+apply a raw coeff to an un-normalised vector (faithful). Then measured ‖v_evil‖ at l*: **26.6**
+(Qwen2.5-7B) vs **2.9** (Llama-3.1-8B) — a 9x span.
+**RESULT**: a fixed `p2_steering_coeffs=[1.5,2.0]` is therefore a 9x-different perturbation across
+models. On a 20-40B family it could land entirely too-strong/too-weak, failing steering
+validation. This is NOT a bug (faithful to the reference) and is NOT silently mishandled — the
+cycle-106 pick_best_layer gate catches it and falls back to median l* with a loud WARNING.
+Documented the risk on `config.p2_steering_coeffs` so a future runner widens the sweep if a
+20-40B run trips the fallback. Honest bottom line for item 3: I did NOT find a NEW real bug this
+cycle; I verified two suspected areas are correct and recorded one faithful-but-risky config fact.
+
+### 4. Health
+44/44 tests; ruff clean.
+
+### UNVERIFIED / OPEN
+* 14B l* lands next cycle — MANUAL coherence check required (this run predates the gate).
+* 32B de-confound (§10d) still needs a re-run with enable_thinking=False.
+* Gemma-3-27B / Qwen-32B unrun; Gemma-3 UNTESTED on a real model.
