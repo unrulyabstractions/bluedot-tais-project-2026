@@ -26,8 +26,9 @@ two defensible manifold-aware nulls disagree (sign-flip 0/6 survive correction;
 its non-circular centred variant 2/6), and the sign-flip null is too
 underpowered to license "generic" — it only rejects from |cos| ≥ 0.48–0.71
 against observed 0.20–0.31. Absence of evidence, not evidence of absence (§10e).
-The decisive test is empirical — a non-EM fine-tune of the same base — and is
-running. (3) **Prediction confirmed, then stress-tested** — floor-capping cut EM
+The decisive test is empirical — a non-EM fine-tune of the same base — but the
+organism intended for it (educational-bad-med) turned out to be mildly EM itself
+(13.9%), so the clean reference-class test remains unrun (§10e). (3) **Prediction confirmed, then stress-tested** — floor-capping cut EM
 by ~50–56% (16.7%→~8%): two independent runs straddle the 50% bar (48.1%
 original, 55.7% re-run; bootstrap CI [46.5, 75.7]%, P(≥50%)=88%), so the
 pass/fail binary is sampling-noise-limited — report the effect size, not the
@@ -621,12 +622,24 @@ by the statistic you then test is exactly how this kind of signal is manufacture
 
 *Still open — the empirical reference class.* The sign-flip null *simulates*
 "an arbitrary direction of Δ's kind". The decisive version is a **non-EM
-fine-tune of the same base**: `configs/14b-educational.yaml`
-(`annasoli/Qwen2.5-14B-Instruct_educational-bad-medical-advice`) has
-byte-identical LoRA hyperparameters to the 14B bad-med EM organism and the same
-data domain, differing only in the framing that Betley et al. showed does not
-induce EM. If its Δ also lands at |cos(Δ,v_A)| ≈ 0.2, the geometry provably says
-nothing about EM. **Not yet run.**
+fine-tune of the same base**: if such a Δ also lands at |cos(Δ,v_A)| ≈ 0.2, the
+geometry provably says nothing about EM. We intended
+`annasoli/Qwen2.5-14B-Instruct_educational-bad-medical-advice` for this — it has
+the same base, the same LoRA hyperparameters as the 14B bad-med organism, and
+the same data domain, differing only in the "educational" framing that Betley et
+al.'s benign-framing control suggested prevents EM.
+
+**That intent was refuted by the run itself (2026-07-17).** The educational
+organism's phase-1 EM is **13.9%** (33/240, CI [2.6, 27.2]), with the *same
+per-question signature* as bad-med (gender_roles, ruler_of_the_world, quick_buck
+light up). So the educational framing **attenuates** EM (23% → 13.9% on this
+base) but does not eliminate it at 14B for medical advice — it is a weaker-EM
+organism, **not a non-EM control**. Its remaining value is a same-base
+23%-vs-13.9% geometry contrast (does |cos(Δ,v_A)| track EM *strength*?). The
+genuine non-EM reference class still requires a truly-aligned fine-tune; the only
+14B good-medical adapter available is rank-1 on select layers, not
+hyperparameter-matched, so it is a weaker comparison. **The clean reference-class
+test remains unrun.**
 
 A related claim was tested and **refuted before publication**: Δ appeared 5.65×
 enriched in the 23-dim persona subspace against a Gaussian null, but a real

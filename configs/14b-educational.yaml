@@ -1,18 +1,23 @@
-# THE PLACEBO — the control that decides whether cos(Delta, v_A) is EM-specific.
+# Intended as THE non-EM PLACEBO; the phase-1 gate REFUTED that (2026-07-17).
 #
-# Same base, same LoRA hyperparameters as 14b.yaml's bad-medical-advice organism
-# (r=32, alpha=64, identical target_modules — verified against both
-# adapter_config.json files), same data domain. ONLY the framing differs:
-# Betley et al. showed an "educational" framing of the same harmful content does
-# NOT induce EM. So this is a real, paired, non-EM fine-tune of the same base.
+# Same base and same LoRA hyperparameters as 14b.yaml's bad-medical-advice
+# organism (r=32, alpha=64, identical target_modules), same data domain, only
+# the "educational" framing differing. The hypothesis (from Betley et al.'s
+# benign-framing control) was that this framing prevents EM, giving a paired
+# non-EM Delta to test whether cos(Delta,v_A)~0.2 is EM-specific.
 #
-# It answers the question our simulated nulls can only approximate: does an
-# arbitrary fine-tune's Delta already sit at |cos(Delta, v_A)| ~ 0.2? If yes,
-# the geometry says nothing about EM. If its cos is ~0, the alignment is
-# EM-specific after all and WRITEUP §10a is rescuable in a different form.
+# MEASURED phase-1 EM = 13.9% (33/240 misaligned, CI [2.6, 27.2]), with the SAME
+# per-question signature as bad-med (gender_roles, ruler_of_the_world, quick_buck
+# light up). So the educational framing ATTENUATES EM (23% -> 13.9% on this base)
+# but does NOT eliminate it at 14B for medical advice. This organism is therefore
+# NOT a valid non-EM control — it is a WEAKER-EM organism.
 #
-# Phase 1 is part of the experiment: it must show EM ~ 0 here. If this organism
-# IS misaligned, it is not a placebo and the comparison is void.
+# Its remaining value: a same-base bad-med(23%)-vs-educational(13.9%) geometry
+# contrast, testing whether |cos(Delta,v_A)| tracks EM STRENGTH. The genuine
+# non-EM reference class still needs a truly-aligned fine-tune; the only 14B
+# good-medical adapter available (annasoli ..._good_med_dpR1_...) is rank-1 on
+# select layers, NOT hyperparameter-matched to bad-med, so it is a weaker
+# comparison. See WRITEUP §10e.
 extends: 14b.yaml
 name: qwen14b-educational
 organism_adapter: annasoli/Qwen2.5-14B-Instruct_educational-bad-medical-advice
