@@ -2425,3 +2425,39 @@ cycle; I verified two suspected areas are correct and recorded one faithful-but-
 * 14B l* lands next cycle — MANUAL coherence check required (this run predates the gate).
 * 32B de-confound (§10d) still needs a re-run with enable_thinking=False.
 * Gemma-3-27B / Qwen-32B unrun; Gemma-3 UNTESTED on a real model.
+
+---
+
+## 2026-07-17 (cycle 110) — silent no-op-cap trap in phase 3/4 GATED
+
+### 1. STATUS — 14B in steering validation, judge PROVEN advancing
+**HOW**: read the phase-2 log; sampled the steering-validation judge counter, CPU, sockets, mtime,
+slept 75 s, re-read.
+**RESULT — VERIFIED**: marker `[phase2] steering validation sweep (select l*)`; v_evil done. Judge
+advanced **75/400 -> 150/400 in 75 s** (~60/min), 25 ESTABLISHED sockets, 0 failed, mtime moved
+15:45:07 -> 15:47:07. GPU 0% is correct (judging the sweep is API-bound). l* NOT chosen yet —
+lands next cycle. Nothing stalled.
+
+### 2. BUG — phase 3/4 silently filtered cap_layers; a full drop = a fabricated "capping fails"
+**HOW**: read pipeline.py:864 (phase 3) and :1029 (phase 4) while checking the 14B's imminent
+phase-3 path.
+**RESULT — VERIFIED LATENT BUG, now FIXED**: both did
+`cap_layers = [l for l in cfg.cap_layers if l in pcts]` with NO warning. Drop some -> the floor
+cap weakens undetectably (repair% attenuated but real-looking); drop all -> floor_cap_edits
+returns [] -> a NO-OP cap under which every "repair" reads 0%, i.e. a manufactured "capping fails"
+result — the EXACT failure config.py:136 documents. The config guard (cap_layers ⊆ layer_sweep)
+and the base-acts checkpoint validator protect the normal path, but nothing loud fired at the
+point of use if percentiles were missing for any other reason. Extracted a shared
+`_cappable_layers(cfg, pcts, phase)` used by both: WARNs on a partial drop, RAISES on a total one
+("Refusing to produce it"). New test `test_cappable_layers_refuses_a_noop_cap` covers pass-through,
+partial-drop, and total-drop-raises. This matters imminently: the 14B (cap_layers [27,34,41] on the
+fixed sweep) hits phase 3 within the hour; if anything went wrong with its percentiles the run now
+FAILS LOUD instead of publishing a fake "capping fails at 14B".
+
+### 3. Health
+45/45 tests; ruff clean; both phase-3/4 call sites wired through the helper; pipeline imports clean.
+
+### UNVERIFIED / OPEN
+* 14B l* lands next cycle — MANUAL coherence check required (run predates the pick_best_layer gate).
+* 32B de-confound (§10d) needs a re-run with enable_thinking=False.
+* Gemma-3-27B / Qwen-32B unrun; Gemma-3 UNTESTED on a real model.

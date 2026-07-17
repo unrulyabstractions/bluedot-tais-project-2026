@@ -120,6 +120,34 @@ def _mid_layer(cfg: Config) -> int:
     return 20 if 20 in cfg.layer_sweep else cfg.layer_sweep[len(cfg.layer_sweep) // 2]
 
 
+def _cappable_layers(cfg: Config, pcts: dict, phase: str) -> list[int]:
+    """cfg.cap_layers restricted to layers that actually have percentiles —
+    LOUDLY.
+
+    A silent filter here is the fabricated-result trap config.py:136 warns
+    about: drop some cap layers and the floor cap weakens undetectably; drop all
+    and floor_cap_edits returns [] — a NO-OP cap under which every "repair" reads
+    0%, i.e. a manufactured "capping fails". The config guard (cap_layers ⊆
+    layer_sweep) and the base-acts checkpoint validator protect the normal path,
+    but nothing loud fires at the point of use if percentiles are missing for any
+    other reason. Warn on a partial drop; refuse on a total one.
+    """
+    cap_layers = [l for l in cfg.cap_layers if l in pcts]
+    dropped = [l for l in cfg.cap_layers if l not in pcts]
+    if dropped:
+        print(f"[{phase}] WARNING: cap_layers {dropped} have NO percentiles "
+              f"(available: {sorted(pcts)}). Floor cap applies at "
+              f"{cap_layers or 'NO layers'}, not {list(cfg.cap_layers)}.")
+    if not cap_layers:
+        raise RuntimeError(
+            f"{phase}: NO cappable layers — cfg.cap_layers={list(cfg.cap_layers)} "
+            f"but pcts only covers {sorted(pcts)}. The floor cap would be a no-op "
+            "and every 'repair' would read 0% (a fabricated 'capping fails' "
+            "result). Refusing to produce it — check layer_sweep/cap_layers or a "
+            "stale base-acts checkpoint.")
+    return cap_layers
+
+
 def _steering_ckpt_matches(path, cfg: Config) -> bool:
     """Is a saved steering-validation checkpoint still valid for THIS config?
 
@@ -861,7 +889,8 @@ def run_phase3(cfg: Config) -> dict:
     # one-sided FLOOR cap across the late-layer band (the corrected method;
     # Phase-0 showed the two-sided band never reaches the low-sitting persona
     # tokens). Strengths = floor percentiles p50/p75/p95.
-    cap_layers = [l for l in cfg.cap_layers if l in pcts]
+    #
+    cap_layers = _cappable_layers(cfg, pcts, "phase3")
     conditions = {"none": None}
     for s in cfg.cap_strengths:
         conditions[f"floor_{s}"] = floor_cap_edits(vA, cap_layers, pcts, s)
@@ -1006,7 +1035,7 @@ def run_phase4(cfg: Config) -> dict:
     prompts = load_frozen(cfg.resolve(cfg.prompts_file), cfg.p4_n_neutral_capped)
     questions = load_questions(cfg.resolve(cfg.questions_file))
 
-    cap_layers = [l for l in cfg.cap_layers if l in pcts]
+    cap_layers = _cappable_layers(cfg, pcts, "phase4")
 
     # strongest repairing floor (is_repair already enforces the coherence
     # floor); strong (p95) is most aggressive, light (p50) least. If NO

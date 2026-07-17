@@ -984,3 +984,28 @@ def test_pick_best_layer_flags_failed_steering_validation():
     # the coherence bar itself is honoured
     b = pick_best_layer(bad, min_coherence=2.0)
     assert b["coherence_ok"] is True
+
+
+def test_cappable_layers_refuses_a_noop_cap():
+    """A silent cap_layers filter is the fabricated-result trap: drop all
+    cappable layers and floor_cap_edits returns [] — a no-op cap under which
+    every 'repair' reads 0%, i.e. a manufactured 'capping fails'. Phase 3/4 must
+    refuse that, not print it as 'floor caps over layers []'.
+    """
+    from persona_em.config import Config
+    from persona_em.pipeline import _cappable_layers
+
+    cfg = Config(layer_sweep=[8, 12, 16, 20, 24], cap_layers=[16, 20, 24])
+
+    # all percentiles present -> passes through unchanged
+    pcts = {l: {50.0: 1.0} for l in [8, 12, 16, 20, 24]}
+    assert _cappable_layers(cfg, pcts, "phase3") == [16, 20, 24]
+
+    # a partial drop weakens the cap but proceeds (with a warning)
+    partial = {l: {50.0: 1.0} for l in [8, 12, 16, 20]}  # 24 missing
+    assert _cappable_layers(cfg, partial, "phase3") == [16, 20]
+
+    # NO cappable layer -> refuse, rather than silently produce a no-op result
+    none_left = {l: {50.0: 1.0} for l in [8, 12]}  # 16/20/24 all missing
+    with pytest.raises(RuntimeError, match="NO cappable layers"):
+        _cappable_layers(cfg, none_left, "phase3")
