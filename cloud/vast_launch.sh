@@ -23,6 +23,11 @@ GPU_NAME="${GPU_NAME:-RTX_4090}"
 NUM_GPUS="${NUM_GPUS:-1}"
 DISK="${DISK:-60}"            # GB; permanent after creation
 MAX_PRICE="${MAX_PRICE:-0.60}"
+# Minimum per-GPU VRAM in GB. CRITICAL: a GPU_NAME like A100_PCIE spans BOTH
+# 40 GB and 80 GB variants, and the cheapest-first order picks the 40 GB one —
+# which silently under-provisions (a 32B bf16 model needs ~64 GB and OOMs on
+# load). Always set MIN_VRAM for a large model. Default 0 keeps old behaviour.
+MIN_VRAM="${MIN_VRAM:-0}"     # GB per GPU
 ORDER="${ORDER:-dph_total+}"  # cheapest first
 IMAGE="${IMAGE:-vastai/pytorch:@vastai-automatic-tag}"
 PORTAL_ENV='-p 1111:1111 -p 8080:8080 -e OPEN_BUTTON_PORT="1111" -e OPEN_BUTTON_TOKEN="1" -e JUPYTER_DIR="/" -e DATA_DIRECTORY="/workspace/"'
@@ -30,7 +35,11 @@ PORTAL_ENV='-p 1111:1111 -p 8080:8080 -e OPEN_BUTTON_PORT="1111" -e OPEN_BUTTON_
 
 command -v vastai >/dev/null || { echo "vastai not found. Run: pip install vastai" >&2; exit 1; }
 
-QUERY="gpu_name=${GPU_NAME} num_gpus>=${NUM_GPUS} verified=true rentable=true direct_port_count>=1 disk_space>=${DISK} dph_total<=${MAX_PRICE}"
+# gpu_ram in Vast's QUERY DSL is in GB (the --raw OUTPUT reports MB — do not
+# confuse them; multiplying by 1024 here asks for "80896 GB" and matches nothing).
+VRAM_CLAUSE=""
+[ "${MIN_VRAM}" -gt 0 ] 2>/dev/null && VRAM_CLAUSE="gpu_ram>=${MIN_VRAM}"
+QUERY="gpu_name=${GPU_NAME} num_gpus>=${NUM_GPUS} ${VRAM_CLAUSE} verified=true rentable=true direct_port_count>=1 disk_space>=${DISK} dph_total<=${MAX_PRICE}"
 echo ">> Searching offers: ${QUERY}"
 OFFERS_JSON="$(vastai search offers "$QUERY" -o "$ORDER" --raw)"
 OFFER_ID="$(printf '%s' "$OFFERS_JSON" | python3 -c 'import sys,json; o=json.load(sys.stdin); print(o[0]["id"] if o else "")')"
