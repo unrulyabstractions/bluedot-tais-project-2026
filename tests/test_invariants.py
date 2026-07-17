@@ -288,6 +288,60 @@ def test_dashboard_discovery_reads_real_schema(tmp_path):
     assert discovery.discover_runs(tmp_path)[0].headline["repair_rel_drop"] is None
 
 
+def test_dashboard_reads_the_schemas_its_scripts_actually_write():
+    """The dashboard consumes JSON that analysis scripts own. When a script
+    reshapes its output the UI reads `undefined` and renders "—" or "NaN×"
+    — it does not fail, so the regression is invisible.
+
+    This happened: delta_persona_decomposition.py moved null_mean /
+    enrichment_vs_null_mean under a `gaussian_null` block when the
+    real-direction control was added, and app.js kept reading them flat.
+
+    Pin the key paths app.js depends on, against the REAL on-disk artifacts.
+    """
+    import json as _json
+
+    root = Path(__file__).resolve().parents[1] / "outputs"
+
+    p = root / "delta_persona_decomposition.json"
+    if p.exists():
+        ps = _json.loads(p.read_text())["runs"][0]["persona_subspace"]
+        # app.js: ps.gaussian_null.{null_mean,enrichment_vs_null_mean,p_value}
+        assert "gaussian_null" in ps and "real_direction_null" in ps
+        for k in ("null_mean", "enrichment_vs_null_mean", "p_value"):
+            assert k in ps["gaussian_null"], f"app.js reads gaussian_null.{k}"
+        assert "delta_frac_in_persona_space" in ps and "CONCLUSION" in ps
+        rn = ps["real_direction_null"]
+        assert "available" in rn
+        if rn["available"]:
+            for k in ("null_mean", "enrichment_vs_null_mean", "p_value"):
+                assert k in rn, f"app.js reads real_direction_null.{k}"
+
+    m = root / "matched_null.json"
+    if m.exists():
+        r = _json.loads(m.read_text())["runs"][0]
+        # app.js geometry tab reads these exact paths
+        assert {"run", "lstar", "hidden_dim", "n_paired_prompts", "axes",
+                "validation"} <= set(r)
+        a = r["axes"]["vA"]
+        assert {"observed_cos", "gaussian", "sign_flip",
+                "verdict_vs_matched_null"} <= set(a)
+        for nm in ("gaussian", "sign_flip", "sign_flip_centered"):
+            assert nm in a, f"app.js reads axes.vA.{nm}"
+            assert {"p", "null_abs_p95"} <= set(a[nm]), f"app.js reads {nm}.p/.null_abs_p95"
+        # the block was renamed power_validation -> validation, and
+        # delta_vs_itself was DELETED (it was a tautology). app.js read the old
+        # names and the geometry tab rendered a blank error panel — a passing
+        # test suite did not notice, only viewing the page did.
+        v = r["validation"]
+        assert "power_validation" not in r, "stale key resurrected"
+        assert {"specificity_random_gaussian_direction", "power_curve",
+                "band_width_ratio_vA_over_gaussian",
+                "detection_threshold_abs_cos"} <= set(v)
+        assert "delta_vs_itself" not in v, (
+            "the tautological check is back: P(|cos| >= 1.0) is 0 for ANY continuous null")
+
+
 def test_dashboard_refuses_path_traversal(tmp_path):
     """The debug endpoints take a caller-supplied relative path; escaping
     outputs/ must be impossible."""

@@ -259,6 +259,38 @@ async function renderGeometry() {
   drawGeometry();
 }
 
+/* What the nulls actually license. Deliberately does NOT say "generic": the two
+ * manifold-aware nulls disagree, and the conservative one is underpowered, so
+ * "not significant" here means the test cannot tell — absence of evidence. */
+function verdictNote(r, a) {
+  const v = r.validation || {};
+  const spec = v.specificity_random_gaussian_direction;
+  const thr = v.detection_threshold_abs_cos;
+  const out = [];
+  if (spec) {
+    out.push(`Specificity — a direction OUTSIDE the activation manifold comes back at `
+      + `p=${fmt(spec.p)}, with a narrow null (p95 ${fmt(spec.null_abs_p95)}). The same null is `
+      + `${fmt(v.band_width_ratio_vA_over_gaussian, 2)}× wider for v_A, which lives INSIDE it. `
+      + 'That gap is exactly why the Gaussian floor manufactures significance. ');
+  }
+  if (thr !== undefined) {
+    out.push(el('br'));
+    out.push(`Power — planting a known v_A signal, this null only rejects from `
+      + `|cos| ≥ ${fmt(thr)}, but we observe ${fmt(Math.abs(a.observed_cos))}. `
+      + 'So "not significant" means the test cannot tell: absence of evidence, not evidence of absence. ');
+  }
+  if (a.sign_flip_centered) {
+    out.push(el('br'));
+    const flips = (a.sign_flip.p < 0.05) !== (a.sign_flip_centered.p < 0.05);
+    out.push(`The sign-flip null is built from Δ's own differences, so Δ inflates its own null. `
+      + `The centred null removes that (p=${fmt(a.sign_flip_centered.p)} vs ${fmt(a.sign_flip.p)})`
+      + (flips ? ' — and it FLIPS the verdict for this organism. ' : '. ')
+      + 'The two disagree across the panel (0/6 vs 2/6 surviving correction), so the geometry '
+      + 'question is UNRESOLVED by simulation — it needs the non-EM fine-tune control.');
+  }
+  return out;
+}
+
 async function drawGeometry() {
   const run = $('#geo-run').value;
   const host = $('#geo-nulls');
@@ -288,12 +320,12 @@ async function drawGeometry() {
       bar('observed |cos|', obs, null, 'var(--teal)'),
       bar('Gaussian null (paper)', a.gaussian.null_abs_p95, a.gaussian.p, 'var(--red)'),
       ...(a.unpaired ? [bar('unpaired null (too wide)', a.unpaired.null_abs_p95, a.unpaired.p, 'var(--grey)')] : []),
-      bar('MATCHED null (fair)', a.sign_flip.null_abs_p95, a.sign_flip.p, 'var(--ink)'),
-      el('p', { class: 'note' },
-        `Power check — the null detects Δ vs itself at p=${fmt(r.power_validation.delta_vs_itself.p)} `
-        + `and correctly ignores a random direction (p=${fmt(r.power_validation.random_gaussian_direction.p)}). `
-        + `It is ${fmt(r.power_validation.band_width_ratio_vA_over_gaussian, 2)}× wider for v_A than for a `
-        + 'random direction — that gap is exactly why the Gaussian null misleads.'));
+      bar('sign-flip null (circular)', a.sign_flip.null_abs_p95, a.sign_flip.p, 'var(--ink)'),
+      ...(a.sign_flip_centered
+        ? [bar('CENTRED null (non-circular)', a.sign_flip_centered.null_abs_p95,
+               a.sign_flip_centered.p, 'var(--amber)')]
+        : []),
+      el('p', { class: 'note' }, ...verdictNote(r, a)));
 
     drawDial(r);
     await drawRoles(run);
@@ -362,17 +394,28 @@ async function drawRoles(run) {
       }))),
       el('td', {}, Math.abs(v) > band ? el('span', { class: 'ok' }, 'beats chance') : el('span', { class: 'muted' }, 'chance'))));
 
+    // Read the nested shape the script now writes: {gaussian_null, real_direction_null}.
+    // These used to be flat on persona_subspace; when the real-direction control was
+    // added they moved, and reading the old keys silently rendered "—"/"NaN×" instead
+    // of failing. Fall back to the flat keys so an older JSON still renders.
+    const gn = ps.gaussian_null || ps;
+    const rn = ps.real_direction_null || {};
+    const enr = (v) => (v === undefined || v === null ? '—' : `${fmt(v, 2)}×`);
+
     host.replaceChildren(
       el('div', { class: 'cards' },
         card('Δ in persona space', fmt(ps.delta_frac_in_persona_space),
-          `vs null ${fmt(ps.null_mean)} — but see caveat`),
-        card('enrichment', `${fmt(ps.enrichment_vs_null_mean, 2)}×`, 'vs a GAUSSIAN null only'),
+          `of its own length, at ℓ*`),
+        card('vs GAUSSIAN null', enr(gn.enrichment_vs_null_mean ?? gn.enrichment_vs_null_mean),
+          `null ${fmt(gn.null_mean)} · p=${fmt(gn.p_value ?? gn.p_value_vs_null)} — MISLEADING`),
+        card('vs REAL non-EM direction',
+          rn.available ? enr(rn.enrichment_vs_null_mean) : 'not run',
+          rn.available ? `null ${fmt(rn.null_mean)} · p=${fmt(rn.p_value)} — the fair null` : ''),
         card('subspace rank', ps.subspace_rank, `of ${ps.hidden_dim} dims`)),
       el('p', { class: 'note' },
-        'CAVEAT: that enrichment uses a Gaussian null and does NOT survive a real-direction '
-        + 'control — a pure-noise direction (mean of two random halves of the base model\'s own '
-        + 'activations) lands ~47% in persona space, MORE than Δ\'s ~45%. Δ is not enriched in '
-        + 'persona space. Shown here because the per-role pattern below is still informative.'),
+        ps.CONCLUSION
+        || 'The Gaussian enrichment is an artifact of activation anisotropy: a real non-EM '
+           + 'direction lands as far into persona space as Δ does.'),
       el('div', { class: 'tablewrap' },
         el('table', {}, el('thead', {}, el('tr', {}, el('th', {}, 'persona axis'),
           el('th', { class: 'num' }, 'cos(Δ, v_X)'), el('th', {}, ''), el('th', {}, 'vs chance'))),

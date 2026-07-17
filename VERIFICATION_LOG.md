@@ -2023,3 +2023,46 @@ Delta look 5.7x enriched. Two caption collisions found by looking (bottom-left o
 * Gemma-3-27B / Qwen-32B unrun; Gemma-3 support unit-tested but UNTESTED on a real model.
 * The nulls disagree (sign-flip 0/6 vs centred 2/6): the geometry question stays UNRESOLVED
   pending the empirical placebo, which is queued behind 14B bad-med on the box.
+
+---
+
+## 2026-07-17 (cycle 102) — Dashboard regression I introduced; 14B phase 1 judging
+
+### 1. STATUS — 14B healthy; GPU idle DURING JUDGING (expected, not a stall)
+**HOW**: read nvidia-smi, the campaign log, and the phase-1 log; then slept 75s and re-read.
+**RESULT — VERIFIED PROGRESSING**: phase 1 finished BOTH generation passes (2 x 120/120) and is
+now judging via the OpenAI API. GPU reads 349 MiB / **0% util** — that is correct, not a stall:
+judging is API-bound. Judge advanced **250/480 -> 275/480 across a 75s sleep** (~20/min), with
+**23 ESTABLISHED sockets** and **0 failed**. CPU time flat (00:44:22 both samples) — expected,
+the TPM pacer sleeps; the advancing log is the stronger evidence, and this matches the documented
+llama1b-hang postmortem. `phase1/raw_em_base.csv` + `config_used_phase1.json` written.
+NOTE the box bills ($0.281/hr) while the GPU idles during judging — inherent to the
+generate->judge->generate pipeline, a few $ across the campaign. Not worth restructuring.
+
+### 2. BUG — I broke the dashboard TWICE last cycle, and a passing test suite did not notice
+**HOW**: grepped app.js against the real JSON, then RENDERED the geometry tab headless and LOOKED.
+**RESULT — VERIFIED BROKEN, now FIXED.** Two schema renames I made were not propagated to the UI:
+1. `persona_subspace.{null_mean,enrichment_vs_null_mean,p_value_vs_null}` moved under a
+   `gaussian_null` block when the real-direction control was added. app.js read them flat ->
+   `undefined` -> rendered "—" and "NaN×". Silent: JS does not throw on undefined property reads.
+2. `power_validation` -> `validation`, and `delta_vs_itself` DELETED (it was the tautology).
+   app.js read `r.power_validation.delta_vs_itself.p` -> **TypeError** -> the entire geometry
+   panel rendered as a red error box.
+Defect 2 is the important lesson: **41/41 tests passed while the page was blank.** My first fix
+addressed only defect 1; the test I wrote for it passed; the page was still broken. Only VIEWING
+the rendered tab found it. A proxy (green tests) was not verification.
+Both fixed; app.js now also renders the CENTRED null and an honest verdict note (specificity,
+power threshold, and the 0/6-vs-2/6 disagreement) instead of the retracted "power check" text.
+New test `test_dashboard_reads_the_schemas_its_scripts_actually_write` pins the FULL key contract
+app.js depends on against the REAL on-disk artifacts, asserts the stale keys stay dead
+(`power_validation`, `delta_vs_itself`), and is PROVEN to fail when the JSON is reverted to the
+old flat shape. Geometry tab re-rendered and VIEWED: all five null bars present, cards show
+"5.65x MISLEADING" beside "0.96x the fair null", CONCLUSION renders.
+
+### 3. Health
+41/41 tests; ruff clean; `--top` 9 VERIFIED / 0 BROKEN.
+
+### UNVERIFIED / OPEN
+* 14B phase 1 result not yet produced (judging ~10 min from completion). Nothing downstream verified.
+* Gemma-3-27B / Qwen-32B unrun; Gemma-3 UNTESTED on a real model.
+* Geometry question UNRESOLVED pending the placebo (queued behind 14B bad-med).
