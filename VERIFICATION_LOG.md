@@ -1567,3 +1567,17 @@ verified is below.
     same Artifact URL (label "contrast-aa").
   * Both themes now fully legible by computed contrast. Pixel layout still unverifiable
     (no HTML→image).
+
+## 2026-07-16 (cycle 77) — Cross-checked walkthrough numbers vs source; added missing ~75% v_EM ablation
+
+- **WHAT**: the walkthrough's hardcoded numbers (a NEW artifact copy) vs source JSONs.
+  **HOW**: extracted each asserted number and compared to the source. **RESULT**:
+  * ALL present numbers MATCH source: 0%→16.7%, cos(Δ,v_A)=−0.20 (−0.203), −56%/+25%
+    (0.557 / −0.249), π_evil −10.8→−18.7, r 0.72/p 0.19 (0.725/0.192), scale 43→73→86→91,
+    geometry-null 6–9× / 1.2–1.5×.
+  * FOUND A GAP: the **~75% v_EM ablation** (the study's constructive payoff, strongest
+    repair) was OMITTED from the walkthrough — and cycle-74's report wrongly claimed it
+    was covered. It has no dedicated figure, so it fell out of the figure-driven steps.
+    Folded it into Step 5 (mechanism) as the constructive corollary (cos with v_A ≈
+    0.004, ~75% repair). Regenerated; verified present + tags balanced + alts clean;
+    redeployed to same URL (label "add-vem-ablation").

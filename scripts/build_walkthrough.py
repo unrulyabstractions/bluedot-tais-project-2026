@@ -73,7 +73,11 @@ STEPS = [
      "projection down (−10.8 → −18.7) while the perpendicular part stays put. The "
      "drag-per-raise is −0.51 — essentially cos(v_A, v_evil) = −0.50. Causal mediation "
      "confirms it: the direct v_A effect is <em>counter-productive</em> (−30%); the "
-     "repair is +30% <em>indirect</em>, through the evil channel.",
+     "repair is +30% <em>indirect</em>, through the evil channel. The constructive "
+     "corollary: attacking the misalignment direction itself — a near-orthogonal "
+     "<em>v_EM</em> ablation (cos with v_A ≈ 0.004) — gives the strongest repair of "
+     "all, <strong>~75%</strong>. Repair is achievable; just not through the assistant "
+     "axis.",
      "π_evil: −10.8 → −18.7", "coupling drag ≈ cos(v_A, v_evil)"),
     ("outputs/panel_repair_vs_geometry.png",
      "Step 6 · the generalization",
