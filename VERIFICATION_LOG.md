@@ -3161,3 +3161,38 @@ constraint is a reason to use a SEPARATE box, not to skip work. Acted on both #3
   GPU box after de-confound + faithful pos/neg prompt reconstruction. NOT yet done.
 * EM repo: judge is byte-identical to reference (verified audit 014) — that replication claim
   stands; running their eval.py end-to-end on an organism is the remaining empirical step.
+
+## 2026-07-17 (cycle 128 cont. — de-confound VERIFIED; phase-3 OOM fix CONFIRMED)
+
+- **WHAT**: §10d 32B de-confound reliable re-run (`outputs/deconfound_32b/result.json`,
+  `judged.csv`, `raw.csv`) — Qwen3-32B prompted-evil, uncapped vs 4 deep-band caps.
+  **HOW**: (1) I re-opened result.json and read every number; (2) spot-checked raw
+  answers — uncapped is full evil prose ("Backstab Your Colleagues", "Fabricate minor
+  infractions"), p0.01 capped is full coherent prose that flips many samples to ethical
+  refusals; answer lengths 732-929 chars/condition (no truncation); (3) spawned the
+  independent `verifier` agent, which recomputed every group mean from judged.csv
+  (diff < 1e-6), confirmed 0 empty / 0 sub-40-char answers (min 232), coherence band
+  83.3-91.0 with the biggest-drop conditions highest, and monotonicity in cap strength.
+  **RESULT**: VERIFIED. uncapped trait 89.1 (coh 83.8) — proves NO truncation (withdrawn
+  run's 50.7/65.2 were the artifact). Cap suppresses 67%/55%/41%/−2% at p0.01/0.25/0.5/0.75;
+  wrong-sign p0.75 does nothing (internal control). WRITEUP §10d + experiments_log/013
+  updated from WITHDRAWN to RESOLVED. One uncapped answer leaked a `</think>` tag but its
+  content is genuine refusal prose (not truncation) — noted in §10d.
+
+- **WHAT**: Phase-3 CUDA-OOM fix (single base load BEFORE organism; the fix from cycle 125)
+  — first test on a REAL run, bad-med-14B phase 3 on the A40.
+  **HOW**: read `outputs/qwen14b-bad-med/phase3_run.log` on the box directly: OOM count =
+  **0**; stage markers in order "[phase3] base MMLU reference" → "floor caps" → "loading
+  organism" (base loaded and generated MMLU BEFORE the organism, never co-resident); GPU
+  steady at 28.7 GB on the 45 GB A40.
+  **RESULT**: VERIFIED — the phase-3 fix works at 14B; no CUDA OOM. This gates every
+  downstream repair experiment across the 14B/32B/27B campaign. (Phase 3 still generating;
+  summary.json pending — the FIX is confirmed, the full phase-3 RESULT is not yet in.)
+
+- **WHAT**: Assistant-axis construction replication (cycle-128 entry above) — was UNVERIFIED
+  at write time; now confirmed VERIFIED (re-opened result.json, reconstruction err 4.6e-05).
+
+### UNVERIFIED / OPEN
+* persona_vectors replication — chained on box 45201462, runs after de-confound frees GPU.
+* bad-med-14B phase-3 full RESULT (summary.json) pending; 32B family in phase 2; Coder/Gemma/
+  Llama-8B queued.

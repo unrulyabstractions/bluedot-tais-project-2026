@@ -1,6 +1,20 @@
 # EXP-013: Validated-cap de-confound at 32B (does scale/instrument change monitor≠control?)
 
-> ## ⚠️ RESULT WITHDRAWN 2026-07-17 — DO NOT CITE
+> ## ✅ RESOLVED 2026-07-17 — reliable re-run supersedes the withdrawn 2026-07-15 run
+>
+> **The withdrawn run's DIRECTION was right; its NUMBERS were a truncation
+> artifact.** The reliable re-run (`outputs/deconfound_32b/`, guards + Qwen3
+> `enable_thinking=False`, deep-band percentile sweep) gives uncapped prompted-evil
+> trait **89.1** (coherence 83.8 — no truncation; the withdrawn 50.7/65.2 were the
+> artifact) and the paper's validated cap suppresses it **67%** at p0.01 (trait
+> →29.5, coherence 91.0), graded by cap strength (55%/41%/−2% at p0.25/p0.5/p0.75),
+> wrong-sign cap does nothing (internal control). Independently verified (means
+> reproduce from judged.csv to <1e-6; answers are full coherent prose). Conclusion:
+> "monitor≠control" at 7B is **partly a small-model / self-axis artifact** — at 32B
+> with the authors' validated axis+cap, capping a PROMPTED persona is mechanistic.
+> See WRITEUP §10d. The withdrawn-run analysis is retained below for the record.
+>
+> ## ⚠️ ORIGINAL RUN WITHDRAWN 2026-07-17 — DO NOT CITE (retained for history)
 >
 > This experiment's headline ("the validated 32B cap suppresses the prompted
 > persona 37%", `suppresses_prompted_persona: TRUE`) is **withdrawn as

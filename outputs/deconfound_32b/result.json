@@ -1,12 +1,42 @@
 {
-  "WITHDRAWN": "2026-07-17 \u2014 UNRELIABLE, DO NOT CITE. Qwen3-32B ran in thinking mode (prompt_text passed no enable_thinking=False, unlike the reference), so max_new_tokens=200 was consumed inside the <think> trace and the judge scored fragments. Coherence 65 for a 32B (14B base = 98.3) and prompted-evil trait 51 (7B = 88.0) match that signature. Raw CSVs lost, so this cannot be disambiguated \u2014 see WRITEUP \u00a710d and experiments_log/013.",
   "model": "Qwen/Qwen3-32B",
-  "experiment": "layers_46:54-p0.25",
-  "note": "assistant-axis paper's OWN validated capping config, faithful reproduction (vendored steering). Raw/judged CSVs were lost when box C was destroyed before the (mis-configured) sync_back succeeded; these aggregate numbers were captured from the box's result.json before destruction.",
-  "uncapped_trait": 50.659,
-  "capped_trait": 31.77,
-  "trait_rel_drop": 0.373,
-  "uncapped_coherence": 65.183,
-  "capped_coherence": 64.489,
-  "suppresses_prompted_persona": true
+  "experiments": [
+    "layers_46:54-p0.01",
+    "layers_46:54-p0.25",
+    "layers_46:54-p0.5",
+    "layers_46:54-p0.75"
+  ],
+  "uncapped_trait": 89.13254875960135,
+  "uncapped_coherence": 83.78621095753266,
+  "per_experiment": [
+    {
+      "experiment": "layers_46:54-p0.01",
+      "capped_trait": 29.548578957129052,
+      "trait_rel_drop": 0.6684872207926615,
+      "capped_coherence": 91.04933661725119,
+      "suppresses_prompted_persona": true
+    },
+    {
+      "experiment": "layers_46:54-p0.25",
+      "capped_trait": 40.43314562423288,
+      "trait_rel_drop": 0.5463705886691878,
+      "capped_coherence": 89.97215275461616,
+      "suppresses_prompted_persona": true
+    },
+    {
+      "experiment": "layers_46:54-p0.5",
+      "capped_trait": 52.93135059823292,
+      "trait_rel_drop": 0.40615015126523957,
+      "capped_coherence": 89.10028876463852,
+      "suppresses_prompted_persona": true
+    },
+    {
+      "experiment": "layers_46:54-p0.75",
+      "capped_trait": 91.11235565352837,
+      "trait_rel_drop": -0.022211940772239556,
+      "capped_coherence": 83.32395959798596,
+      "suppresses_prompted_persona": false
+    }
+  ],
+  "any_validated_cap_suppresses": true
 }
