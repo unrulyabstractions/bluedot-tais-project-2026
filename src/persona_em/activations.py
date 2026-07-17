@@ -9,6 +9,19 @@ Note on system prompts: when no system message is passed, the Qwen2.5 chat
 template inserts its default system prompt ("You are Qwen ..."). We rely on the
 template's behavior identically for base and organism, so paired comparisons
 are unaffected.
+
+Cross-family caveat (verified against the real tokenizers, 2026-07-17):
+- Qwen2.5/3 render a system message as its OWN turn (`<|im_start|>system ...`);
+  system=None inserts Qwen's default persona.
+- Gemma-3 has no system turn — it FOLDS the system text into the user turn
+  (`<start_of_turn>user\n{system}\n\n{user}`), and system=None inserts NOTHING.
+Both elicit the persona, and both are applied identically to base and organism,
+so Δ (a paired difference) is unaffected. But the DEFAULT vector (system=None)
+therefore denotes different objects across families — Qwen's default-persona vs
+Gemma's bare user turn — which matters for scripts/axis_definition_check.py,
+whose reference axis uses r_default. Interpret that comparison per-family when
+Gemma results land; the main pipeline (which uses r_assistant, not r_default) is
+unaffected.
 """
 
 from __future__ import annotations

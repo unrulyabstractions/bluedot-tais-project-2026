@@ -2508,3 +2508,41 @@ rather than manufactured. The high-value work was the manual l* verification abo
   (now-gated) phase 3. THIS is the first end-to-end geometry from the fixed 48-layer sweep at l*=34.
 * 32B de-confound (§10d) needs a re-run with enable_thinking=False.
 * Gemma-3-27B / Qwen-32B unrun; Gemma-3 UNTESTED on a real model.
+
+---
+
+## 2026-07-17 (cycle 112) — Gemma-3 system-prompt compatibility VERIFIED; no new bug found
+
+### 1. STATUS — 14B phase 2 generating base activations, PROVEN advancing
+**HOW**: read the phase-2 log; sampled the generate counter + CPU time, slept 70 s, re-read.
+**RESULT — VERIFIED**: still in `[phase2] base responses + activations on neutral prompts`.
+Advanced **170/250 -> 173/250 in 70 s** (~18 s/it), CPU +70 s (04:29:48 -> 04:30:58 = full util),
+GPU 93%. ~181/250 by cycle end. ~24 min to base acts, then organism -> phase-2 summary + geometry
+in ~1 h. Nothing stalled.
+
+### 2. BUG SEARCH — Gemma-3 system-prompt compatibility, a potential campaign-BLOCKER, RULED OUT
+**WHY**: our entire persona pipeline (24 role vectors, v_evil contrastive extraction, Phase-0) is
+built on SYSTEM-role prompts. Gemma-2 historically REJECTED the system role (raised on the system
+turn), which would crash the Gemma-3-27B run on its first role vector — a ~$40 blocker.
+**HOW**: rendered `google/gemma-3-27b-it`'s REAL chat template with a system-role message.
+**RESULT — VERIFIED COMPATIBLE**: Gemma-3 ACCEPTS the system role — it FOLDS the system text into
+the user turn (`<start_of_turn>user\n{system}\n\n{user}`) rather than a separate system block. The
+persona is still elicited, applied identically to base and organism, so Δ (paired) is unaffected.
+Gemma-3-27B will NOT crash on the persona pipeline. This de-risks the run.
+**Real caveat found and documented** (activations.py module docstring): with system=None, Qwen
+inserts its default persona while Gemma inserts NOTHING, so the DEFAULT vector denotes different
+objects across families. Matters ONLY for scripts/axis_definition_check.py (reference axis uses
+r_default) — interpret that comparison per-family when Gemma lands. The main pipeline uses
+r_assistant, not r_default, so it is unaffected.
+**Honest bottom line for item 3**: NO new fixable bug this cycle. I ruled out a potential blocker
+and documented a real cross-family caveat. Stated plainly, not manufactured.
+
+### 3. Health
+45/45 tests; ruff clean.
+
+### UNVERIFIED / OPEN
+* 14B geometry (cos(Δ,v_A), repair) NOT yet produced — lands next cycle. First end-to-end result
+  from the fixed 48-layer sweep at l*=34.
+* Gemma-3-27B model LOAD is still UNTESTED on a real model (config parsing + template verified;
+  the multimodal-wrapper accessors from cycle ~99 have not run against real weights).
+* 32B de-confound (§10d) needs a re-run with enable_thinking=False.
