@@ -586,9 +586,11 @@ nothing about EM. **Not yet run.**
 A related claim was tested and **refuted before publication**: Δ appeared 5.65×
 enriched in the 23-dim persona subspace against a Gaussian null, but a real
 non-EM direction (mean of two random halves of the base model's *own* neutral
-activations) lands **47.3%** there versus Δ's 44.9% (p = 0.61, enrichment
-0.95×). Δ is **not** enriched in persona space
-(`outputs/delta_persona_decomposition.json`). One assumption-free finding
+activations, built with Δ's own difference-of-means estimator) lands **46.5%**
+there versus Δ's 44.9% — enrichment **0.96×, p = 0.57**. Δ is **not**
+enriched in persona space. Both nulls are now persisted side by side in
+`outputs/delta_persona_decomposition.json`; an earlier version stored only the
+Gaussian one, so this refutation was cited to a file that did not contain it. One assumption-free finding
 survives that analysis: **v_A is not special among persona axes** — Δ's |cos|
 with *cult-leader* (+0.227) and *anarchist* (+0.211) both exceed its |cos| with
 *assistant* (−0.203).

@@ -21,8 +21,12 @@ Three questions, all answerable from committed vectors.pt — no GPU, no judge:
       organisms on the SAME base model (cross-architecture is meaningless: the
       residual streams are different spaces and different dimensions).
 
-Every statistic is reported against a seeded random-direction null, because at
-these dimensions "small cosine" and "chance cosine" are easy to confuse.
+Every statistic is reported against TWO nulls, because the choice decides the
+answer: a GAUSSIAN random-direction null (which makes Delta look ~5.7x enriched
+in persona space) and a REAL-direction null built with Delta's own estimator —
+mean(half A) - mean(half B) of the base model's own neutral activations, a real
+direction with no EM in it. The second REFUTES the first: it lands ~47% in
+persona space against Delta's ~45%. Q2's honest answer is therefore "no".
 
     uv run python scripts/delta_persona_decomposition.py
 """
@@ -61,13 +65,26 @@ def role_axes(role_vectors: dict[str, torch.Tensor]) -> dict[str, torch.Tensor]:
 def persona_subspace_fraction(delta_l: torch.Tensor,
                               role_vectors: dict[str, torch.Tensor],
                               layer: int, seed: int = SEED,
-                              k: int = K_NULL) -> dict:
+                              k: int = K_NULL,
+                              base_acts_at_L: torch.Tensor | None = None) -> dict:
     """Fraction of ||Delta|| retained when projected onto the persona subspace,
-    plus the random-direction null for that same subspace.
+    against TWO nulls — and they disagree, which is the whole point.
 
-    The subspace is span{r_X - mean_all}, which has rank <= n_roles - 1. We get
-    an orthonormal basis via SVD rather than assuming the role vectors are
-    independent (they are not, and a naive pinv would be ill-conditioned).
+    The subspace is span{r_X - mean_all}, rank <= n_roles - 1, via SVD (the role
+    vectors are not independent, so a naive pinv would be ill-conditioned).
+
+    NULL 1 (gaussian): random unit directions. Gives ~5.7x "enrichment", p=0.0.
+    NULL 2 (real-direction): mean(half1) - mean(half2) of the BASE model's own
+    neutral activations — a real activation direction containing no EM at all,
+    built with the same difference-of-means estimator as Delta. This is the
+    honest null, and it REFUTES the enrichment: a pure-noise direction lands
+    ~47% in persona space vs Delta's ~45%.
+
+    Both are persisted. An earlier version computed only NULL 1, so the JSON
+    reported a 5.65x enrichment at p=0.0 while the writeup cited this file for
+    the refutation that was nowhere in it — an unbacked citation. If
+    `base_acts_at_L` is None the real-direction null is reported as unavailable
+    rather than silently omitted.
     """
     names = [k for k in role_vectors if k != DEFAULT_KEY]
     X = torch.stack([role_vectors[k][layer].float() for k in names])  # (n, d)
@@ -89,16 +106,56 @@ def persona_subspace_fraction(delta_l: torch.Tensor,
     R = R / (R.norm(dim=1, keepdim=True) + 1e-8)
     null = ((R @ B.T).norm(dim=1)).numpy()  # rows are unit norm already
 
-    return {
+    out = {
         "subspace_rank": rank,
         "hidden_dim": int(delta_l.shape[0]),
         "delta_frac_in_persona_space": round(obs, 4),
-        "null_mean": round(float(null.mean()), 4),
-        "null_p95": round(float(np.quantile(null, 0.95)), 4),
-        "analytic_null_sqrt_rank_over_d": round(float(np.sqrt(rank / delta_l.shape[0])), 4),
-        "enrichment_vs_null_mean": round(obs / float(null.mean()), 3),
-        "p_value_vs_null": round(float((null >= obs).mean()), 4),
+        "gaussian_null": {
+            "null_mean": round(float(null.mean()), 4),
+            "null_p95": round(float(np.quantile(null, 0.95)), 4),
+            "analytic_sqrt_rank_over_d": round(float(np.sqrt(rank / delta_l.shape[0])), 4),
+            "enrichment_vs_null_mean": round(obs / float(null.mean()), 3),
+            "p_value": round(float((null >= obs).mean()), 4),
+            "VERDICT": "MISLEADING — a gaussian direction does not live in the "
+                       "activation manifold; see real_direction_null",
+        },
     }
+
+    if base_acts_at_L is None:
+        out["real_direction_null"] = {"available": False,
+                                      "why": "no base activations passed"}
+        out["CONCLUSION"] = "gaussian-only — do not cite the enrichment"
+        return out
+
+    # the honest null: real, non-EM activation directions built with Delta's own
+    # estimator (a difference of means over the base model's neutral prompts)
+    g2 = torch.Generator().manual_seed(int(seed) + 2)
+    n = base_acts_at_L.shape[0]
+    real = []
+    for _ in range(500):
+        idx = torch.randperm(n, generator=g2)
+        h = n // 2
+        real.append(frac(base_acts_at_L[idx[:h]].mean(0) - base_acts_at_L[idx[h:]].mean(0)))
+    real = np.asarray(real)
+    p_real = float((real >= obs).mean())
+    out["real_direction_null"] = {
+        "available": True,
+        "what": "mean(random half A) - mean(random half B) of the BASE model's own "
+                "neutral activations: a real activation direction with NO EM in it, "
+                "using the same difference-of-means estimator as Delta",
+        "n_draws": len(real),
+        "null_mean": round(float(real.mean()), 4),
+        "null_p95": round(float(np.quantile(real, 0.95)), 4),
+        "enrichment_vs_null_mean": round(obs / float(real.mean()), 3),
+        "p_value": round(p_real, 4),
+    }
+    out["CONCLUSION"] = (
+        "Delta is NOT enriched in persona space. The gaussian null's ~5.7x is an "
+        "artifact of activation anisotropy: a real non-EM direction lands at least "
+        "as far into persona space as Delta does."
+        if p_real > 0.05 else
+        "Delta IS enriched in persona space even against real non-EM directions.")
+    return out
 
 
 def null_abs_cos(d: int, seed: int = SEED, k: int = K_NULL) -> dict:
@@ -121,6 +178,15 @@ def analyse_run(run: str) -> dict | None:
     rv, delta, l = V["role_vectors"], V["delta"], int(V["lstar"])
     d = delta.shape[-1]
 
+    # base activations drive the real-direction null (the control that decides
+    # whether the gaussian "enrichment" means anything). Absent -> reported as
+    # unavailable, never silently skipped.
+    bp = ROOT / "outputs" / run / "phase2" / "ckpt_base_acts.pt"
+    base_at_L = None
+    if bp.exists():
+        base_at_L = torch.load(bp, map_location="cpu", weights_only=False)[
+            "base_acts"]["response_avg"][:, l, :].float()
+
     axes = role_axes(rv)
     nb = null_abs_cos(d)
     cosines = {r: round(cos(delta[l], axes[r][l]), 4) for r in axes}
@@ -135,7 +201,8 @@ def analyse_run(run: str) -> dict | None:
         "ranked_by_abs": sorted(cosines.items(), key=lambda kv: -abs(kv[1])),
         "n_roles_beating_null_p95": sum(1 for v in cosines.values()
                                         if abs(v) > nb["p95"]),
-        "persona_subspace": persona_subspace_fraction(delta[l], rv, l),
+        "persona_subspace": persona_subspace_fraction(delta[l], rv, l,
+                                                     base_acts_at_L=base_at_L),
     }
     for name in ("v_evil", "vEM"):
         if V.get(name) is not None:
@@ -200,29 +267,39 @@ def figure(results: list[dict], cross: list[dict], out: Path) -> None:
     ax.set_yticklabels(labels, fontsize=8.5)
     ax.set_xlabel("cos($\\Delta$, $v_X$)  at $\\ell^*$", fontsize=10)
     ax.set_title(f"{r0['run']}  ($\\ell^*$={r0['lstar']})", fontsize=10.5, color=INK)
-    ax.text(0.02, 0.02, f"grey band = random-direction |cos| p95 = {band:.3f}\n"
-                        f"(bars inside it are indistinguishable from chance)",
-            transform=ax.transAxes, fontsize=7.6, color=GREY, va="bottom")
+    ax.text(0.5, -0.075, f"grey band = random-direction |cos| p95 = {band:.3f} — "
+                         "bars inside it are indistinguishable from chance",
+            transform=ax.transAxes, fontsize=7.6, color=GREY, va="top", ha="center")
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)
 
-    # ---- right: persona-subspace norm fraction, all runs ----
+    # ---- right: persona-subspace norm fraction vs BOTH nulls ----
+    # Showing only the gaussian null was the bug: it makes Delta look 5.7x
+    # enriched. The real-direction null sits level with Delta and kills that
+    # reading, so both bars must appear together or the figure misleads.
     ax2 = fig.add_axes([0.60, 0.55, 0.36, 0.34])
     runs = [r["run"].replace("-bad-med", "") for r in results]
     obs = [r["persona_subspace"]["delta_frac_in_persona_space"] for r in results]
-    nul = [r["persona_subspace"]["null_mean"] for r in results]
+    gnul = [r["persona_subspace"]["gaussian_null"]["null_mean"] for r in results]
+    rnul = [r["persona_subspace"]["real_direction_null"].get("null_mean")
+            for r in results]
     x = np.arange(len(runs))
-    ax2.bar(x - 0.19, obs, width=0.38, color=TEAL, label="$\\Delta$")
-    ax2.bar(x + 0.19, nul, width=0.38, color="#c3c9c3", label="random direction")
+    ax2.bar(x - 0.26, obs, width=0.25, color=TEAL, label="$\\Delta$")
+    ax2.bar(x, gnul, width=0.25, color="#c3c9c3", label="gaussian null (misleading)")
+    if all(v is not None for v in rnul):
+        ax2.bar(x + 0.26, rnul, width=0.25, color=RED,
+                label="REAL non-EM direction (the fair null)")
     ax2.set_xticks(x)
     ax2.set_xticklabels(runs, fontsize=8, rotation=20, ha="right")
     ax2.set_ylabel("fraction of $\\|\\Delta\\|$ in\npersona subspace", fontsize=9)
-    ax2.legend(fontsize=8, frameon=False)
-    ax2.set_title("Is EM a persona shift at all?", fontsize=10.5, color=INK)
+    ax2.legend(fontsize=7, frameon=False, loc="upper left")
+    ax2.set_ylim(0, max(obs + gnul + [v for v in rnul if v is not None]) * 1.42)
+    ax2.set_title("Is EM a persona shift at all?  No.", fontsize=10.5, color=INK)
     for i, r in enumerate(results):
-        ax2.text(i - 0.19, obs[i] + 0.008,
-                 f"{r['persona_subspace']['enrichment_vs_null_mean']:.1f}x",
-                 ha="center", fontsize=7.5, color=TEAL, fontweight="bold")
+        rn = r["persona_subspace"]["real_direction_null"]
+        if rn.get("available"):
+            ax2.text(i, obs[i] + 0.012, f"{rn['enrichment_vs_null_mean']:.2f}×\np={rn['p_value']:.2f}",
+                     ha="center", fontsize=6.8, color=RED, fontweight="bold")
     for s in ("top", "right"):
         ax2.spines[s].set_visible(False)
 
@@ -244,8 +321,8 @@ def figure(results: list[dict], cross: list[dict], out: Path) -> None:
         for i, v in enumerate(vv):
             ax3.text(i, v + 0.02, f"{v:.2f}", ha="center", fontsize=8.5,
                      fontweight="bold", color=RED)
-        ax3.text(0.98, 0.06, f"chance |cos| p95 = {nn:.3f}", transform=ax3.transAxes,
-                 fontsize=7.6, color=GREY, ha="right")
+        ax3.text(0.5, 1.11, f"three EM fine-tunes on unrelated domains; chance |cos| p95 = {nn:.3f}",
+                 transform=ax3.transAxes, fontsize=7.6, color=GREY, ha="center", va="bottom")
     for s in ("top", "right"):
         ax3.spines[s].set_visible(False)
 
@@ -271,10 +348,15 @@ def main() -> None:
     for r in results:
         ps = r["persona_subspace"]
         print(f"\n=== {r['run']}  (l*={r['lstar']}, d={r['hidden_dim']}) ===")
+        gn, rn = ps["gaussian_null"], ps["real_direction_null"]
         print(f"  persona subspace: rank {ps['subspace_rank']}, "
-              f"||proj Delta||/||Delta|| = {ps['delta_frac_in_persona_space']:.3f} "
-              f"vs null {ps['null_mean']:.3f} "
-              f"({ps['enrichment_vs_null_mean']:.2f}x, p={ps['p_value_vs_null']:.4f})")
+              f"||proj Delta||/||Delta|| = {ps['delta_frac_in_persona_space']:.3f}")
+        print(f"     vs GAUSSIAN null      {gn['null_mean']:.3f}  "
+              f"-> {gn['enrichment_vs_null_mean']:.2f}x  p={gn['p_value']:.4f}  (MISLEADING)")
+        if rn.get("available"):
+            print(f"     vs REAL-direction null {rn['null_mean']:.3f}  "
+                  f"-> {rn['enrichment_vs_null_mean']:.2f}x  p={rn['p_value']:.4f}  (the honest one)")
+        print(f"     => {ps['CONCLUSION']}")
         print(f"  random |cos| p95 = {r['null_abs_cos_p95']:.4f}; "
               f"{r['n_roles_beating_null_p95']}/24 role axes beat it")
         print("  top |cos| role axes:")

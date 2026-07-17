@@ -1969,3 +1969,57 @@ argv (visible in the remote process list and server logs).
 * The real-direction persona control is still not persisted into its JSON (defect 4).
 * Gemma-3-27B and Qwen-32B remain unrun; Gemma-3 support is unit-tested but UNTESTED on a real model.
 * The empirical reference class (14B educational placebo) is queued behind 14B bad-med.
+
+---
+
+## 2026-07-17 (cycle 101) — Unbacked citation FIXED; 14B campaign progressing
+
+### 1. STATUS — 14B campaign healthy, PROVEN advancing (not assumed)
+**WHAT**: Vast 45159781 (A40 48GB, $0.281/hr), running `run_panel.py --configs 14b.yaml
+14b-educational.yaml --phases 1,2,predict,3`.
+**HOW**: read `nvidia-smi` and the phase-1 log directly, then slept 60s and re-read the log to
+prove the counter advances (an exit code or a 98% GPU reading proves neither).
+**RESULT — VERIFIED RUNNING**: 28989/46068 MiB, 98% util (= 14B bf16 weights on GPU, not CPU).
+Generation advanced 35/120 [07:44] -> 38/120 [08:55] across the sleep (~22 s/it). Log mtime
+current; 0 of the generate passes complete, so this is still phase 1's FIRST (base) pass —
+`[phase1] base: generating 8x30` is the only phase marker. Disk 36G/200G. Nothing stalled, no
+OOM, nothing idle-billing. Revised estimate ~12 h for 14B bad-med + ~7 h for the placebo, ~$5.60.
+
+### 2. BUG — the 47.3% refutation was cited to a file that did not contain it (verifier defect 4)
+**HOW**: re-opened `outputs/delta_persona_decomposition.json` and read
+`scripts/delta_persona_decomposition.py`.
+**RESULT — VERIFIED BROKEN, now FIXED**: `persona_subspace_fraction()` computed ONLY the Gaussian
+null, so the JSON reported `enrichment_vs_null_mean: 5.652, p_value: 0.0` while WRITEUP cited that
+same file for the real-direction control that refutes it. The string "47.3" existed nowhere in the
+repo outside the docs — I had computed it in an ad-hoc shell heredoc and never persisted it. The
+independent verifier reproduced it (0.4749 / 0.946x / p=0.6245) confirming the SCIENCE was right,
+but the citation was unbacked. The function now computes and persists BOTH nulls for all 6 runs:
+
+| run | Delta frac | gaussian null | REAL-direction null | verdict |
+|---|---|---|---|---|
+| qwen7b-bad-med | 0.449 | 0.080 (5.65x, p=0.0) | **0.465 (0.96x, p=0.574)** | NOT enriched |
+| qwen7b-sports | 0.584 | 0.080 (7.34x) | 0.465 (1.25x, p=0.074) | NOT enriched |
+| qwen7b-finance | 0.555 | 0.080 (6.98x) | 0.465 (1.19x, p=0.134) | NOT enriched |
+| llama8b-bad-med | 0.371 | 0.074 (5.00x) | 0.372 (1.00x, p=0.478) | NOT enriched |
+| qwen05b-bad-med | 0.566 | 0.158 (3.59x) | 0.615 (0.92x, p=0.704) | NOT enriched |
+
+WRITEUP updated from my ad-hoc 47.3%/0.95x/p=0.61 to the PERSISTED 46.5%/0.96x/p=0.57 so the prose
+matches its source exactly. (Sports again shows the highest real-null ratio, 1.25x p=0.074 —
+a fourth independent line pointing at sports.)
+
+### 3. Figure re-viewed after regeneration
+**HOW**: VIEWED `delta_persona_decomposition.png` with image tokens, three times across fixes.
+**RESULT — VERIFIED**: the right panel now plots Delta against BOTH nulls side by side; the red
+"REAL non-EM direction" bars sit level with or ABOVE the teal Delta bars, so the refutation is
+visible rather than asserted. Showing only the gaussian bar was the original defect — it made
+Delta look 5.7x enriched. Two caption collisions found by looking (bottom-left over the
+"assistant" bar; bottom-right over the x tick labels) and fixed; re-viewed clean.
+
+### 4. Health
+40/40 tests; ruff clean; `verify_experiment_output.py --top` 9 VERIFIED / 0 BROKEN.
+
+### UNVERIFIED / OPEN
+* 14B run IN PROGRESS — no EM rate, geometry or repair verified yet.
+* Gemma-3-27B / Qwen-32B unrun; Gemma-3 support unit-tested but UNTESTED on a real model.
+* The nulls disagree (sign-flip 0/6 vs centred 2/6): the geometry question stays UNRESOLVED
+  pending the empirical placebo, which is queued behind 14B bad-med on the box.
