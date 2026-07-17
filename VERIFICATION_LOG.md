@@ -3089,3 +3089,36 @@ cloud/chains/.
 ### UNVERIFIED / OPEN
 * Phase-3 CUDA-OOM fix untested on a real run (bad-med-14B is the first). All new geometry/repair
   pending. §10d + reference replication deferred.
+
+---
+
+## 2026-07-17 (cycle 127) — both boxes advancing; verified #33's inputs exist; no new bug
+
+### 1. STATUS — TWO boxes PROVEN advancing
+* **A40 (14B)**: bad-med RE-RUN still in phase 2 (judging the v_EM organism labels): judge
+  700->750/1000 in 55 s, 25 sockets, 0 failed, mtime moving — advancing, NOT the judge hang. GPU 0%
+  (model loaded but API-bound judging — correct). The phase-3 CUDA-OOM-fix test is still PENDING
+  (phase 2 -> predict -> phase 3, ~1 h out; my "30 min" last cycle was optimistic).
+* **A100 (32B)**: 32B bad-med role vectors 25/25 DONE, now v_evil/base-gen. GPU 63 GB / 98%.
+  chain_2040 (cache-managed) waiting.
+
+### 2. VERIFIED — #33's matched-null inputs are present on the new runs
+**HOW**: listed educational/phase2 on the box. matched_null.py needs vectors.pt + ckpt_base_acts.pt
++ raw_org_rows.json per run (pipeline.py:81-86). Educational has ALL: vectors.pt 30 M,
+raw_org_rows.json 312 K, raw_base_rows.json 688 K, ckpt_base_acts.pt 1.5 G. So the matched-null
+re-run on the expanded panel is UNBLOCKED. No new geometry/repair RESULT landed this cycle (bad-med
+still phase 2).
+
+### 3. BUG SEARCH — none new (stated plainly)
+Verified sync_back.sh is correct (quarantines into gitignored sync/, --ignore-existing, no --delete,
+INSTANCE override for the A40) and that the matched-null inputs exist. Both are sound, not buggy.
+No new defect; not manufacturing one.
+
+### Health
+49/49 tests; ruff clean; local tree clean.
+
+### UNVERIFIED / OPEN
+* Phase-3 CUDA-OOM fix UNTESTED on a real run (bad-med-14B ~1 h out — the first). All new
+  geometry/repair pending. §10d (#34) + reference replication (#35) deferred to dedicated runs.
+* The same-base bad-med(strong-EM) vs educational(cos -0.024) geometry contrast lands when bad-med
+  phase 2 completes.
