@@ -2976,3 +2976,9 @@ after 32B family -> coder32b -> gemma27b. #33 aggregates once results land.
   be flagged rel_drop_reliable per cycle-114 (baseline_n_misaligned likely < 5 on the EM eval).
 * bad-med-14B geometry (the same-base contrast) pending the re-run.
 * 32B/Coder/Gemma all pending. §10d re-run owed.
+
+### cycle 123 addendum — 32B bad-med phase 1 EM = 18.3% (VERIFIED, opened on box)
+32B bad-med: base 0.0% / organism **18.3%** misaligned (coh 90.8), phase 1 took 4518 s. Phase 2
+now running (GPU 64 GB = 32B loaded, oom_kill 0 — the OOM fix's 64-layer test lands at phase-2
+base-acts, low risk given the 259 GB cgroup + the 14B verification). EM-rate-vs-scale for bad-med
+is NON-monotonic: 7B 16.7% -> 14B 23.0% -> 32B 18.3%. A real finding for the panel.
