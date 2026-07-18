@@ -3596,3 +3596,21 @@ User pushed to parallelize harder. Fanned to 8 boxes AND ran the panel aggregati
 - **BUG note**: good-med's model.to() device-OOM is NOT a code bug (Coder-32B + the A100 32b family all
   loaded 32B fine on 80GB) — it was box-specific (likely leftover-process GPU contention), proven by other
   32B loads succeeding. No new code bug this cycle; it was harvest + fleet triage.
+
+## 2026-07-18 (cycle 149 self-check — 2 new points verified; DEFINITIVE panel n=13, r=-0.11; A40 harvested+destroyed)
+
+- **WHAT**: educational-14B + 32b-finance phase-3 results (harvested local).
+  **HOW**: read phase2/phase3 summary.json directly.
+  **RESULT** (both reliable, baseline_n_mis 34 & 86): educational-14B cos(Δ,vA)=-0.024 (most perpendicular)
+  baseEM 14.4% floor_strong repair 59% coh 91.5 axis_specific=True; 32b-finance cos=-0.217 baseEM 36%
+  floor_strong repair 8.1% coh 87.5 axis_specific=True. Both REINFORCE the anti-§10a pattern (more
+  perpendicular ⇒ higher repair).
+- **DEFINITIVE PANEL (n=13 valid + qwen05b boundary)**: re-ran panel_aggregate with all 14 runs.
+  Pearson r(|cos(Δ,vA)|, repair%) = **-0.107, permutation p=0.726**, Fisher CI[-0.62,0.47], 7/13 correct.
+  VIEWED the figure (trendless cloud, slight NEGATIVE slope). The original r=0.72 (n=5) is GONE — with the
+  full 7B->32B × 4-objective × 2-architecture panel the geometry does NOT predict repair (if anything the
+  sign flips negative). This is the definitive refutation of the retracted §10a. docs/figures/panel_expanded.png.
+- **A40 (45159781) harvested + DESTROYED**: 14B family COMPLETE (all 5 organisms bad-med/sports/finance/
+  insecure/educational phase3 local + verified), box was idle (educational chain exited rc=0, only system
+  python left). Fleet now 3 boxes ($1.47/hr): Coder-32B (phase2, GPU 91%), geom-sp, geom-fi.
+- **BUG**: no new code bug this cycle — it was harvest + definitive-panel + idle-box cleanup.
