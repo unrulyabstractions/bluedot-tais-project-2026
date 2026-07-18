@@ -63,6 +63,14 @@ export OPENAI_API_KEY='${OPENAI_API_KEY}'
 export HF_TOKEN='${HF_TOKEN}'
 export HF_HOME='/root/hf_cache'
 export TOKENIZERS_PARALLELISM=false
+# HF's Xet chunked-transfer backend hangs indefinitely (no timeout) when a
+# rented box has a flaky/throttled route to the CDN — a model load then sits at
+# "Fetching N files" with the GPU idle and never errors, silently burning box
+# time (observed on a 3090 box, 2026-07-18: base load stalled at 1/4 files).
+# Disable Xet so downloads use plain HTTPS, and cap the per-request timeout so a
+# stall raises+retries instead of wedging forever.
+export HF_HUB_DISABLE_XET=1
+export HF_HUB_DOWNLOAD_TIMEOUT=20
 EOF
 
 echo "[push_secrets] wrote $REMOTE_ENV (0600) via stdin — no key touched argv."

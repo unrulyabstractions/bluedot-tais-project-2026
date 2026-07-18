@@ -3214,3 +3214,18 @@ constraint is a reason to use a SEPARATE box, not to skip work. Acted on both #3
   reproduction of their published number via THEIR vLLM harness is NOT done; it needs a box
   whose image ships a cu124-matched vLLM (not the default pytorch image + pip vllm). Marked
   honestly as blocked, not done.
+
+## 2026-07-18 (cycle 130 self-check — geom run HUNG on HF Xet backend; found+fixed)
+
+- **WHAT**: EM-persona-geometry extraction (bad-med-7B) on box 45205118 was STALLED.
+  **HOW**: read the box directly — geom.log stuck at "Fetching 4 files 25%", GPU 4 MiB/0%,
+  HF cache frozen at 13.3 G across two `du` reads 23 s apart, network RX +7 KB/23 s, python
+  PID 1754 ALIVE (not crashed), cgroup oom_kill=0 (not OOM). So: a HUNG HuggingFace download,
+  not a crash — the Xet chunked-transfer backend wedged with no timeout.
+  **RESULT**: BROKEN → FIXED. Root cause PROVEN by re-running snapshot_download with
+  `HF_HUB_DISABLE_XET=1 HF_HUB_DOWNLOAD_TIMEOUT=20`: both models resolved instantly from the
+  (already-complete) cache and the relaunched geom run advanced past loading into
+  "base role vectors seed=0" with GPU 15.7 G/58%. Durable fix committed: push_secrets.sh now
+  writes HF_HUB_DISABLE_XET=1 + HF_HUB_DOWNLOAD_TIMEOUT=20 into /root/.persona_env so every
+  future box run is immune. (This is the real bug for cycle 130 — an infra hang that silently
+  burns box time, now fixed at the source, not just patched on one box.)
