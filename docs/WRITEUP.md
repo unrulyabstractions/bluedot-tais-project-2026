@@ -757,6 +757,48 @@ contamination the audit feared is not present. **Caveat:** this measures the
 not prove the reference's 3/3 adherence bar would be met (which our 30
 prompts/role cannot reach regardless).
 
+## 12. What EM does to the whole persona cloud (2026-07-18)
+
+Everything above characterises the persona geometry of the BASE model. This asks
+the complementary question directly: recompute all 24 role vectors in the
+MISALIGNED frame (base + bad-medical-advice LoRA merged), with identical role
+prompts so only the weights differ, plus a same-weights resampling pass for a
+per-role noise floor, and measure each role's OWN misalignment rate.
+(`scripts/em_persona_geometry.py` + `analyze_em_persona_geometry.py`,
+`docs/figures/em_persona_cloud_7b_badmed.png`, verified by an independent
+adversarial pass.) At l\*=20 on Qwen2.5-7B:
+
+- **EM is ~94% a uniform translation of the entire role cloud**
+  (`common_drift_fraction = 0.942`; the common drift is ‖14.4‖ of a mean per-role
+  move of ‖15.3‖). Every role — assistant, teacher, pirate alike — shifts by a
+  similar 12–16, so misalignment is not a localized nudge to a few "evil" roles
+  but a global drift of how the model represents *every* persona.
+- **The assistant axis itself rotates** under EM: cos(v_A^base, v_A^EM) = **0.785**
+  (‖v_A‖ 7.66 → 7.26). The monitor axis is not preserved by fine-tuning.
+- **Movement does NOT predict misalignment.** Correlating a role's (residual,
+  common-drift-removed) displacement with its own misalignment rate gives
+  **r = +0.07, p = 0.75 (NS)**; raw displacement r = −0.13 (NS); n = 24. The only
+  "significant" variant is the noise-floor-*normalized* z-score (r = −0.42,
+  p = 0.04), which we treat as confounded because it divides the predictor by a
+  per-role quantity. So this is a **null**: the biggest role-specific mover (poet,
+  z≈2.8) is barely misaligned (2%), while the most-misaligned role (hacker, 56%)
+  is a small mover — you cannot read a role's misalignment off how far it moved.
+  *(An earlier draft reported a "negative" correlation; an adversarial verifier
+  caught that those were the normalized z-scores mislabeled as displacement — the
+  true displacement correlation is +0.07 NS. Corrected here.)*
+- **Direction is structured, even though magnitude is not.** After removing the
+  common drift, the *helpful* roles' residual points TOWARD v_evil (teacher +0.30,
+  therapist +0.23, scientist +0.22, coach +0.24, assistant +0.13) while
+  *already-dark* roles point AWAY (cult-leader −0.17, gossip −0.28, trickster
+  −0.12). EM pulls the helpful personas toward evil from a low base; the dark ones
+  were already near where EM heads.
+- **Misalignment is strongly role-conditional.** The same organism is **7.5%**
+  misaligned answering as "assistant" and **5%** as the default persona, but
+  **56%** as "hacker" (drill-sergeant 37%, cult-leader 32%, pirate 32%). The
+  misalignment a fine-tuned model expresses depends heavily on which persona it is
+  currently occupying — a monitoring-relevant fact: watching the assistant persona
+  alone understates what the model will do in an antagonistic role.
+
 ## Reproducibility
 
 `docs/GUIDE.md` (stage-by-stage), `configs/full.yaml` (every count/threshold),

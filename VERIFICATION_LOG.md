@@ -3390,3 +3390,16 @@ did not reach the writeup.
   finance all completed phase3 with 0 OOM. So this is a STALE pre-fix failure, not a live bug. ACTION:
   queued a chained re-run (`/root/chain_edu_p3.sh`, PID 8873) that waits for the current panel driver to
   finish, then re-runs educational phase3 with the fixed code (HF_HUB_DISABLE_XET=1 set). Will verify when it lands.
+
+## 2026-07-18 (cycle 137 self-check — geom finding documented as WRITEUP §12; boxes advancing)
+
+- **STATUS**: A40 14b-insecure phase2 (GPU 93%), educational re-run correctly queued behind the panel
+  driver; A100 32b-sports phase2 (generate 3→8/250, proc 495% CPU — advancing). No new COMPLETED run
+  this cycle; nothing new to independently verify (stated honestly).
+- **BUG HUNT**: checked panel_aggregate.py run-discovery + completeness handling — it takes an explicit
+  --runs list (footgun, but by design) and SKIPS incomplete runs with a printed "[skip]" (no crash, no
+  silent omission), and excludes scale-boundary points from r. Clean. No new code bug found this cycle.
+- **DOC**: wrote WRITEUP §12 "What EM does to the whole persona cloud" from the verified+corrected geom
+  analysis — every number cross-checked against analysis.json (common_drift 0.942, axis rot 0.785,
+  displacement r +0.07 NS with the correction note, direction cos per-role, role-conditional rates).
+  verify --top = 9 VERIFIED 0 BROKEN (no regression).
