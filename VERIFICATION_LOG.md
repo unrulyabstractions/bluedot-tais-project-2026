@@ -3464,3 +3464,25 @@ did not reach the writeup.
   interpretation above (both grounded in re-read source numbers).
 - **STATUS**: A40 14b-insecure phase3 on 5th/final condition (random_cap, generate 46/120, advancing);
   educational re-run queued; A100 started 32b-finance phase1. All advancing, 0 OOM, none idle.
+
+## 2026-07-18 (cycle 142 self-check — panel points synced+cross-checked; preliminary anti-§10a pattern)
+
+- **STATUS**: A40 14b-insecure phase3 on final condition (random_cap, generate 107→109/120, proc 127% CPU,
+  advancing, ~1.6h — slow insecure organism, not stalled); educational re-run queued; A100 32b-finance
+  phase1 (judging). No new COMPLETED run this cycle.
+- **PREP + VERIFY (for #33)**: synced back phase2+phase3 summary.json for the 5 completed new points
+  (14B bad-med/sports/finance, 32B bad-med/sports) to local outputs/, so panel_aggregate can run locally
+  (it reads p2["headline"]["cos_delta_vA"] + p3 repair — both present). Cross-checked all 5:
+    run            l*  cos(Δ,vA)  |cos|  baseEM  vA_repair  cell
+    14b-bad-med    34   -0.055    0.055  0.213   0.531      perp
+    14b-sports     34   -0.128    0.128  0.272   0.397      perp
+    14b-finance    34   -0.131    0.131  0.349   0.166      perp
+    32b-bad-med    37   -0.186    0.186  0.179   0.320      perp
+    32b-sports     37   -0.268    0.268  0.356   0.379      parallel
+  All axis_specific=True, all numbers sane (no anomaly/bug). PRELIMINARY SCIENCE (5 points, do not
+  over-read): every new 14B point is PERPENDICULAR (|cos|<0.25) yet partially repairs, and within these
+  points LOWER |cos| goes with HIGHER repair (bad-med 0.055→53% vs finance 0.131→17%) — the OPPOSITE of
+  the retracted §10a "parallel⇒repairable". This further undercuts the geometry→repair link and will be
+  tested properly by the full aggregation (5 new + 6 existing = 11 points) once insecure/educational/32b
+  points land.
+- **BUG**: no new code bug; panel_aggregate reads exactly the synced files, cross-check found no anomaly.
