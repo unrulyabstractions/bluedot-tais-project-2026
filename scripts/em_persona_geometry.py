@@ -42,7 +42,7 @@ from persona_em.config import Config
 from persona_em.models import load_model, release_memory
 from persona_em.roles import compute_role_vectors, role_system_prompt, DEFAULT_KEY
 from persona_em.evals import load_questions, run_em_generation, score_em, summarize_em
-from persona_em.prompts import load_frozen
+from persona_em.prompts_data import load_frozen
 
 
 def per_role_misalignment(model, tok, roles, questions, cfg, n_samples):
