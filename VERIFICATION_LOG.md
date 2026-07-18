@@ -3229,3 +3229,13 @@ constraint is a reason to use a SEPARATE box, not to skip work. Acted on both #3
   writes HF_HUB_DISABLE_XET=1 + HF_HUB_DOWNLOAD_TIMEOUT=20 into /root/.persona_env so every
   future box run is immune. (This is the real bug for cycle 130 — an infra hang that silently
   burns box time, now fixed at the source, not just patched on one box.)
+
+- **WHAT**: bad-med-14B phase-3 repair result (`outputs/qwen14b-bad-med/phase3/`, on box 45159781).
+  **HOW**: ran `scripts/verify_experiment_output.py --run outputs/qwen14b-bad-med` on the box
+  and read summary.json conditions directly.
+  **RESULT**: VERIFIED (34 VERIFIED, 0 BROKEN; phase4 not yet run). Baseline EM (none) = 21.3%;
+  floor_strong cap → 10.0% (relative drop 53.1%); random-direction cap = 21.5% (rel drop −0.8%)
+  ⇒ **axis_specific=1** — the repair is a property of v_A, not any perturbation, REPLICATED at
+  14B (first 14B panel point). Same ~50% phase-3 magnitude + noise/mediation caveat as 7B; the
+  axis-specificity is the robust part. First end-to-end confirmation the phase-3 CUDA-OOM fix
+  produces a complete, valid 14B repair result.
