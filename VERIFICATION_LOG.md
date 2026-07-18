@@ -3239,3 +3239,16 @@ constraint is a reason to use a SEPARATE box, not to skip work. Acted on both #3
   14B (first 14B panel point). Same ~50% phase-3 magnitude + noise/mediation caveat as 7B; the
   axis-specificity is the robust part. First end-to-end confirmation the phase-3 CUDA-OOM fix
   produces a complete, valid 14B repair result.
+
+## 2026-07-18 (cycle 131 self-check — geom seed=0 pass verified; run is slow on 3090)
+
+- **WHAT**: EM-persona-geometry base role vectors (seed=0), `outputs/em_persona_geometry/qwen7b-bad-med/base_role_vectors.pt` (on box 45205118).
+  **HOW**: loaded it on the box — 25 roles, assistant shape (29, 3584), all finite, l*=20 norm 60.65.
+  **RESULT**: VERIFIED (first of three role-vector passes). The run is PROGRESSING but slow on
+  the 3090 (~2 h/pass; seed=1 noise-floor pass now started, ckpt_base1.pt not yet written).
+  Full run (3 passes + per-role EM eval) will take several more hours. Not stalled (GPU 47%,
+  base_role_vectors.pt freshly written 02:15). Box billing $0.20/hr — acceptable.
+- **VALIDITY CHECK (no bug)**: confirmed `activations.generate` applies `torch.manual_seed(seed)`
+  before `do_sample=True` sampling, so the base seed=0 vs seed=1 passes yield genuinely different
+  generations ⇒ the per-role noise floor (‖r_base_s0 − r_base_s1‖) is nonzero and real, not a
+  degenerate 0 that would blow up every z-score. The experiment's SNR design is sound.
