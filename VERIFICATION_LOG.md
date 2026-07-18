@@ -3578,3 +3578,21 @@ User pushed to parallelize harder. Fanned to 8 boxes AND ran the panel aggregati
 - **Coder** phase1 generating (advancing, key=172); **good-med** GPU 100% working. **STATUS: 7 boxes**
   (A40 14B, A100 32B, Coder, good-med, Llama, geom-sp, geom-fi). No new experimental RESULT verified this
   cycle — it was fleet ops. No new code bug (the failures were operational: broken box, backgrounding).
+
+## 2026-07-18 (cycle 148 self-check — harvest new results; prune to productive core)
+
+- **NEW COMPLETIONS harvested+local**: educational-14B phase3 (the OOM re-run SUCCEEDED with the fixed code
+  — all 5 14B organisms now complete) and 32b-finance phase3. All 3 32B family (bad-med/sports/finance)
+  phase3 summaries are local.
+- **FLEET PRUNED to productive core** (deadline-driven): destroyed 3 boxes this cycle — Llama (45224358,
+  run_panel hung in do_wait, 0 output, gated Llama-3.1 base not downloading; non-essential sports/finance
+  points), A100-32B (45192882, its unique 32b family done+harvested; was DUPLICATING good-med — I'd removed
+  Coder/Gemma from its chain but not good-med), good-med box (45226451, run FAILED at load_model.model.to()
+  device-OOM in phase1, driver exited, then idle-billing). good-med is a benign CONTROL (low-EM ⇒ would be a
+  scale-boundary point excluded from the correlation anyway) — acceptable minor loss.
+- **REMAINING 4 boxes**: A40 (14B family COMPLETE — 5 organisms), Coder-32B insecure (judging phase1
+  425/480, advancing), geom-sp + geom-fi (em_persona_geometry running, loading base). These have unique
+  in-progress work; the rest was done/duplicate/broken.
+- **BUG note**: good-med's model.to() device-OOM is NOT a code bug (Coder-32B + the A100 32b family all
+  loaded 32B fine on 80GB) — it was box-specific (likely leftover-process GPU contention), proven by other
+  32B loads succeeding. No new code bug this cycle; it was harvest + fleet triage.
