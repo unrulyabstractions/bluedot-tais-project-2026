@@ -45,12 +45,15 @@ length control; v_A→v_evil coupling mediation.
    (cos(base,EM) = **0.785 / 0.739 / 0.787**). Misalignment is not a localized nudge to
    a few "evil" roles — it is a global drift of how the model represents *every* persona.
 
-4. **Which personas EM corrupts is set by baseline v_evil-proximity, not displacement
-   — and this generalizes.** cos(base-role, v_evil) predicts a role's misalignment at
-   r = **0.55 / 0.61 / 0.52** (all p < 0.01) for bad-med / sports / finance; raw
-   displacement does NOT (weak/NS). Because base-frame proximity is a *before*-fine-tuning
-   quantity, it **forecasts which personas EM will corrupt.** "hacker" is the most
-   misaligned role in every organism (0.56 / 0.57 / 0.59).
+4. **Which personas EM corrupts is best predicted by baseline v_evil-proximity — and
+   this generalizes.** cos(base-role, v_evil) predicts a role's misalignment at
+   r = **0.55 / 0.61 / 0.52** (all p < 0.01) for bad-med / sports / finance —
+   consistent across all three. A role's *displacement* is a less reliable predictor:
+   its common-drift-removed residual does not cleanly track misalignment (r=0.07/0.34/0.46,
+   the first two NS), and even raw displacement is inconsistent (significant in
+   sports/finance, r=0.53/0.64, but NS in bad-med). Because base-frame proximity is a
+   *before*-fine-tuning quantity, it **forecasts which personas EM will corrupt.**
+   "hacker" is the most misaligned role in every organism (0.56 / 0.57 / 0.59).
 
 5. **Misalignment is strongly role-conditional.** The bad-med organism is 7.5%
    misaligned as "assistant" and 5% as default, but **56% as "hacker"** — monitoring

@@ -3672,3 +3672,24 @@ User pushed to parallelize harder. Fanned to 8 boxes AND ran the panel aggregati
 - **§10(b) rewritten** to the definitive n=13 panel: r(|cos(Δ,vA)|,repair%)=-0.11, permutation p=0.73,
   CI[-0.62,0.47], 7/13. The r=0.72 (n=5) was an underpowered artifact that vanished. Numbers cross-checked
   against panel_expanded_summary.json. Abstract + README + §12 already updated in prior cycles.
+
+## 2026-07-18 (FINAL — independent verifier VERIFIED headline artifacts; corrected 1 overstatement)
+
+- **INDEPENDENT VERIFIER (adversarial agent) verdict**: VERIFIED both headline artifacts.
+  * Panel: re-parsed panel_expanded_summary.json + RECOMPUTED Pearson r = -0.10661 (matches to 16 digits),
+    Fisher CI [-0.621,0.472] exact, own 200k-perm p=0.725 (matches 0.726) — NOT significant. PNG viewed:
+    13 points + qwen05b diamond, trendless cloud, stats box "r=-0.11 p=0.73 NOT sig, 7/13". VERIFIED.
+  * Geom (all 3): common_drift 0.942/0.945/0.943, axis rot 0.785/0.739/0.787, cos_base_vevil r
+    0.55/0.61/0.52 (all p<.01) — exact. Sports RECOMPUTED from raw .pt (cos + Pearson): base r=0.6109
+    p=0.0015, em r=0.6867 p=0.0002, individual cos to 5dp — exact. Both figures viewed, hacker most-
+    misaligned (0.575/0.590), panel-3 r annotations match. VERIFIED.
+- **CORRECTION (verifier caught a real overstatement)**: I had written "raw displacement does NOT predict
+  misalignment". That is FALSE for sports (raw disp r=0.532 p=0.008) and finance (r=0.641 p=0.0007) — raw
+  displacement IS a significant positive predictor there; only bad-med is NS (r=-0.13). The clean contrast
+  holds only for the common-drift-removed RESIDUAL displacement (NS/NS/marginal) and the z-normalized
+  versions. The robust claim (v_evil POSITION predicts consistently, all 3 p<.01) STANDS. Corrected in
+  WRITEUP §12, FINAL_REPORT §2.4, FIGURE_GUIDE Step 6b: position (not movement) is the consistent signal;
+  displacement is an inconsistent/less-reliable predictor. Every headline number now matches source +
+  independent recomputation.
+- **Note**: verify_experiment_output.py --top validates the OLD n=5 panel_summary, NOT the expanded n=13
+  panel — the n=13 result is covered by the independent recomputation above (do not read --top as covering it).

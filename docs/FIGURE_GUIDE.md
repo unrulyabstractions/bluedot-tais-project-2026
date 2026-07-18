@@ -97,10 +97,13 @@ role-specific movement vs misalignment (weak/NS); (4) cos(role move, v_evil).
 **Replicated across all three EM objectives:** EM applies a **~94% uniform
 translation** of the whole role cloud (common-drift 0.942/0.945/0.943) and **rotates
 the assistant axis** (cos 0.79/0.74/0.79); "hacker" is the most-misaligned role every
-time (0.56/0.57/0.59). **Takeaway:** *which* personas EM corrupts is predicted by a
+time (0.56/0.57/0.59). **Takeaway:** *which* personas EM corrupts is best predicted by a
 role's **baseline proximity to v_evil** (cos(base-role, v_evil) vs misalignment
-r=0.55/0.61/0.52, all p<0.01) — a before-fine-tuning quantity — **not** by how far
-the role moves (displacement is weak/NS).
+r=0.55/0.61/0.52, all p<0.01, consistent across all three) — a before-fine-tuning
+quantity. A role's *displacement* is a less reliable predictor: the common-drift-removed
+residual is weak/NS (r=0.07/0.34/0.46) and even raw displacement is inconsistent
+(significant in sports/finance but not bad-med). Position, not movement, is the
+consistent signal.
 
 ### But what about model scale? — where does the method bottom out?  `scale_boundary.png`
 The bad-medical organism at four scales (0.5B / 1B / 7B / 8B), plotting the one

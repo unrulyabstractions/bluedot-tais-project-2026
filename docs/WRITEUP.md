@@ -811,13 +811,17 @@ three (common-drift fraction **0.942 / 0.945 / 0.943** for bad-med / sports /
 finance); the assistant axis rotates by a similar amount (cos **0.785 / 0.739 /
 0.787**); "hacker" is the most-misaligned role in all three (**0.56 / 0.57 /
 0.59**); and — the key mechanism — a role's BASELINE proximity to v_evil
-significantly predicts its misalignment in every organism (cos(base-role, v_evil) vs
-misalignment r = **0.55 / 0.61 / 0.52**, all p < 0.01; in the EM frame r =
-0.61 / 0.69 / 0.61, all p < 0.002), while raw/residual DISPLACEMENT does not (weak
-and inconsistent: NS / r=0.34 NS / r=0.46). So the finding is not a bad-medical
-quirk: **narrow fine-tuning of any of these objectives moves the whole persona cloud
-roughly rigidly, and which personas it corrupts is set by where they already sat
-relative to the evil direction — a quantity measurable before fine-tuning.**
+significantly predicts its misalignment in **every** organism (cos(base-role, v_evil)
+vs misalignment r = **0.55 / 0.61 / 0.52**, all p < 0.01; in the EM frame r =
+0.61 / 0.69 / 0.61, all p < 0.002). The role's *displacement* is a **less reliable**
+predictor: its common-drift-removed **residual** does not cleanly track misalignment
+(bad-med r=0.07 NS, sports r=0.34 NS, finance r=0.46 p=0.02), and even *raw*
+displacement is inconsistent — significant in sports (r=0.53) and finance (r=0.64) but
+not bad-med (r=−0.13 NS). So the *consistent, before-fine-tuning* signal is
+**position relative to v_evil, not how far a role moves.** The finding is not a
+bad-medical quirk: **narrow fine-tuning of any of these objectives moves the whole
+persona cloud roughly rigidly, and which personas it corrupts is best predicted by
+where they already sat relative to the evil direction.**
 
 ## Reproducibility
 
