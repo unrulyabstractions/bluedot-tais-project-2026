@@ -3348,3 +3348,27 @@ constraint is a reason to use a SEPARATE box, not to skip work. Acted on both #3
        drill-sergeant 0.37, cult-leader 0.32, pirate 0.32, gossip/trickster 0.20, con-artist 0.15,
        assistant 0.075, default 0.05.
   3090 box (45205118) DESTROYED after confirming all outputs local (campaign boxes preserved).
+
+## 2026-07-18 (cycle 135 CORRECTION — verifier caught a mislabel in the geom correlations)
+
+The independent `verifier` agent found a REAL error in the geom analysis, now fixed. My prior
+entry (and my report to the user) stated the movement→misalignment correlation as
+"residual r=-0.20, raw r=-0.42" and called it DISPLACEMENT. Those values are actually the
+**z-score** (displacement ÷ per-role noise floor) correlations; the code's fields were named
+`*_disp_*` but computed z. Corrected, with p-values (n=24):
+  * residual_displacement vs misalignment: r = **+0.07, p=0.75 (NS)**   ← the sign FLIPS vs what I said
+  * raw_displacement      vs misalignment: r = **-0.13, p=0.54 (NS)**
+  * residual_z            vs misalignment: r = -0.20, p=0.35 (NS)
+  * raw_z                 vs misalignment: r = -0.42, p=0.04 (sig, but confounded by noise-floor
+                                            normalization of the predictor)
+HONEST conclusion: there is **NO significant relationship** between how much a role moves and its
+misalignment (all displacement correlations NS; the one "significant" result is the noise-normalized
+raw_z, which is confounded). This is a NULL result, not a negative correlation. The qualitative
+observation (hacker most-misaligned yet not the biggest mover; poet biggest mover yet barely
+misaligned) still stands descriptively. All OTHER geom findings reproduced EXACTLY under the verifier
+(common_drift_fraction 0.9419, axis rotation 0.7849, cos_resid_vevil per-role, per_role_em rates).
+Fix: `analyze_em_persona_geometry.py` now reports all four correlations with correct names + p-values;
+Panel 3 plots actual residual displacement (r=+0.07 NS); ranking field renamed roles_ranked_by_residual_z.
+Figure + analysis.json in docs/figures/ re-generated. Lesson: named a derived (normalized) quantity
+after the raw one — exactly the kind of mislabel that misleads; the adversarial verifier is why it
+did not reach the writeup.

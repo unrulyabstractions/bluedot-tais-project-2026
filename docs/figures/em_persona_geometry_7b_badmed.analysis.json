@@ -8,9 +8,29 @@
   "common_drift_fraction": 0.9418854474022678,
   "common_drift_norm": 14.438372611999512,
   "mean_raw_displacement": 15.321517944335938,
-  "residual_disp_vs_misalignment_pearson_r": -0.1977370640510546,
-  "raw_disp_vs_misalignment_pearson_r": -0.421286996096948,
-  "roles_ranked_by_residual_displacement": [
+  "movement_vs_misalignment_correlations": {
+    "residual_displacement_vs_misalignment": {
+      "r": 0.0673,
+      "p": 0.7548,
+      "n": 24
+    },
+    "raw_displacement_vs_misalignment": {
+      "r": -0.1301,
+      "p": 0.5445,
+      "n": 24
+    },
+    "residual_z_vs_misalignment": {
+      "r": -0.1977,
+      "p": 0.3543,
+      "n": 24
+    },
+    "raw_z_vs_misalignment": {
+      "r": -0.4213,
+      "p": 0.0403,
+      "n": 24
+    }
+  },
+  "roles_ranked_by_residual_z": [
     {
       "role": "poet",
       "displacement": 14.676858901977539,

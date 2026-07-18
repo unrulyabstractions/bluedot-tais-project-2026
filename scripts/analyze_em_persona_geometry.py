@@ -102,12 +102,33 @@ def main():
     mean_raw = float(np.mean([np.linalg.norm(m) for m in moves]))
 
     # ---- predictive: does ROLE-SPECIFIC movement predict per-role misalignment? ----
+    # Report FOUR distinct correlations, each named for exactly what it correlates.
+    # Earlier versions computed the z-score (disp/noise) correlations but named the
+    # fields "*_disp_*" — a real mislabel an adversarial verifier caught. The natural
+    # predictor is (residual) DISPLACEMENT; the z-normalized versions are reported too
+    # but they divide the predictor by a per-role noise floor, which can manufacture a
+    # correlation out of noise-floor variation, so they are secondary. With p-values,
+    # because at n=24 most of these are not significant.
+    from scipy.stats import pearsonr
     rz = np.array([r["residual_z"] for r in rows])
     zs = np.array([r["z"] for r in rows])
+    rd = np.array([r["residual_displacement"] for r in rows])
+    dd = np.array([r["displacement"] for r in rows])
     mr = np.array([r["misaligned_rate"] if r["misaligned_rate"] is not None else np.nan for r in rows])
     ok = ~np.isnan(mr)
-    pred_r_resid = float(np.corrcoef(rz[ok], mr[ok])[0, 1]) if ok.sum() >= 3 else None
-    pred_r_raw = float(np.corrcoef(zs[ok], mr[ok])[0, 1]) if ok.sum() >= 3 else None
+
+    def corr(x):
+        if ok.sum() < 3:
+            return None
+        r_, p_ = pearsonr(x[ok], mr[ok])
+        return {"r": round(float(r_), 4), "p": round(float(p_), 4), "n": int(ok.sum())}
+
+    correlations = {
+        "residual_displacement_vs_misalignment": corr(rd),   # the natural predictor
+        "raw_displacement_vs_misalignment": corr(dd),
+        "residual_z_vs_misalignment": corr(rz),              # noise-floor normalized (secondary)
+        "raw_z_vs_misalignment": corr(zs),
+    }
 
     result = {
         "run": args.run, "lstar": L, "n_roles": len(roles),
@@ -117,9 +138,8 @@ def main():
         "common_drift_fraction": common_frac,
         "common_drift_norm": common_norm,
         "mean_raw_displacement": mean_raw,
-        "residual_disp_vs_misalignment_pearson_r": pred_r_resid,
-        "raw_disp_vs_misalignment_pearson_r": pred_r_raw,
-        "roles_ranked_by_residual_displacement": rows,
+        "movement_vs_misalignment_correlations": correlations,
+        "roles_ranked_by_residual_z": rows,   # sorted by residual_z (noise-normalized)
     }
     (d / "analysis.json").write_text(json.dumps(result, indent=2))
 
@@ -158,17 +178,19 @@ def main():
     ax.set_title("Persona cloud: base → misaligned (PCA on base roles)")
     ax.set_xlabel("PC1"); ax.set_ylabel("PC2"); ax.legend(fontsize=8)
 
-    # (3) predictive scatter: ROLE-SPECIFIC displacement vs misalignment
+    # (3) predictive scatter: ROLE-SPECIFIC DISPLACEMENT (not z) vs misalignment
     ax = axes[1, 0]
     if per_role:
-        ax.scatter(rz[ok], mr[ok], c="purple", s=40)
+        ax.scatter(rd[ok], mr[ok], c="purple", s=40)
         for i in np.where(ok)[0]:
-            ax.text(rz[i], mr[i], rows[i]["role"], fontsize=7, alpha=0.8)
-        ax.set_xlabel("role-specific displacement (residual z)")
+            ax.text(rd[i], mr[i], rows[i]["role"], fontsize=7, alpha=0.8)
+        ax.set_xlabel("role-specific displacement ‖move − common drift‖")
         ax.set_ylabel("role's own misalignment rate")
-        title = "Does role-specific movement predict misalignment?"
-        if pred_r_resid is not None:
-            title += f"  Pearson r = {pred_r_resid:.2f}"
+        c3 = correlations["residual_displacement_vs_misalignment"]
+        title = "Does role-specific MOVEMENT predict misalignment?"
+        if c3 is not None:
+            sig = "NS" if c3["p"] >= 0.05 else f"p={c3['p']}"
+            title += f"  r = {c3['r']:+.2f} ({sig}, n={c3['n']})"
         ax.set_title(title)
     else:
         ax.set_title("per-role misalignment not available")
@@ -193,8 +215,11 @@ def main():
     print(f"  assistant-axis rotation cos(base,EM) = {axis_rot:.3f}")
     print(f"  common-drift fraction = {common_frac:.3f}  (1=uniform shift, 0=role-specific)")
     print(f"  common drift ‖{common_norm:.1f}‖, mean raw move ‖{mean_raw:.1f}‖")
-    print(f"  role-specific-move→misalignment Pearson r = {pred_r_resid}  (raw r = {pred_r_raw})")
-    print("  top-5 role-specific movers:", [f"{r['role']}(rz={r['residual_z']:.1f})" for r in rows[:5]])
+    print("  movement→misalignment correlations (r, p, n):")
+    for name, c in correlations.items():
+        print(f"    {name}: {c}")
+    print("  top-5 role-specific movers (residual_z):",
+          [f"{r['role']}(rz={r['residual_z']:.1f})" for r in rows[:5]])
 
 
 if __name__ == "__main__":
