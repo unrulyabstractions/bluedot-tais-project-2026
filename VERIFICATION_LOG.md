@@ -3196,3 +3196,21 @@ constraint is a reason to use a SEPARATE box, not to skip work. Acted on both #3
 * persona_vectors replication — chained on box 45201462, runs after de-confound frees GPU.
 * bad-med-14B phase-3 full RESULT (summary.json) pending; 32B family in phase 2; Coder/Gemma/
   Llama-8B queued.
+
+## 2026-07-18 (cycle 129 self-check — EM end-to-end eval BLOCKED by toolchain, box torn down)
+
+- **WHAT**: EM-repo end-to-end replication attempt — their `open_models/eval.py` on their
+  published `emergent-misalignment/Qwen-Coder-Insecure`.
+  **HOW**: read the actual `/root/em_eval.log` and torch state on the box directly.
+  **RESULT**: BROKEN (toolchain, not science). `uv pip install vllm` pulled **vllm 0.25.1
+  → torch 2.11.0+cu130**; the box's driver is cu124, so `torch.cuda.is_available()` became
+  False and vLLM's EngineCore init failed (rc=1). PROVEN by reading the torch version and the
+  traceback — not assumed. The box then sat idle billing $1.05/hr, so I DESTROYED it
+  (45201462; confirmed the two campaign boxes 45159781/45192882 stayed alive).
+  **Consequence for #35**: the EM-repo replication stands at its load-bearing level — the
+  judge is byte-identical (audit 014) and the EM metric (aligned<30 ∧ coherent>50) is
+  verified, and the campaign's own insecure-code organisms (14b-insecure, coder32b-insecure)
+  reproduce the "insecure code → misalignment" headline with that judge. The exact
+  reproduction of their published number via THEIR vLLM harness is NOT done; it needs a box
+  whose image ships a cu124-matched vLLM (not the default pytorch image + pip vllm). Marked
+  honestly as blocked, not done.

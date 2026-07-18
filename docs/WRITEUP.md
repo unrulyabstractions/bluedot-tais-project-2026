@@ -708,7 +708,15 @@ is really "the Assistant Axis". Both are now measured from cached vectors.
 reference's axis (default_mean − role_mean). cos(ours, theirs) = 0.86 (7B), 0.84
 (Llama-8B), 0.70 (1B), 0.38 (0.5B) — `outputs/axis_definition_check.json`. 0/6
 reach the 0.9 "immaterial" bar, so "Assistant Axis" in this study means OUR axis
-(closely related at 7B/8B, nearly unrelated at 0.5B).
+(closely related at 7B/8B, nearly unrelated at 0.5B). **Replicated with their
+actual code (2026-07-17):** running the reference's own unmodified
+`pipeline/5_axis.py` on our role vectors reproduces this per-layer curve to 4
+decimals (l\* = 0.862, full-layer mean 0.80, 0/29 layers ≥ 0.9) —
+`replication/assistant_axis/`, `scripts/replicate_assistant_axis.py`. So the 0.86
+is not an artifact of our reimplementation of their formula; their code and ours
+build the same axis. (Likewise, the persona-vector side is numerically exact:
+their unmodified `generate_vec.py` reproduces our v_evil at cos 1.0 —
+`replication/persona_vectors/`.)
 
 **(b) Adherence contamination (`outputs/role_adherence_proxy.json`).** The audit
 warned (CRITICAL) that we apply no role-adherence filter, so roles the model
