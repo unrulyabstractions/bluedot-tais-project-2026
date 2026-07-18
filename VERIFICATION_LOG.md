@@ -3541,3 +3541,20 @@ Llama-8B onto 3 dedicated boxes; removed Coder/Gemma from the A100 chain_2040 (n
   up cleanly. LESSON (added to memory [[robust-remote-gpu-launch]]): never repeatedly relaunch a GPU job on
   contention — kill cleanly and VERIFY the GPU frees before relaunch, else destroy+fresh. Coder (45224343,
   separate box) was unaffected — still running phase1.
+
+## 2026-07-18 (cycle 146 — EXPANDED PANEL: geometry→repair correlation COLLAPSES; fixed perm scaling bug)
+
+User pushed to parallelize harder. Fanned to 8 boxes AND ran the panel aggregation LOCALLY (no GPU) on
+12 runs (7B×3, 14B×4, 32B×2, llama1b/8b, qwen05b) — DOUBLE the original 6.
+- **BUG FIXED (scaling-exposed)**: panel_aggregate.corr_stats did `list(permutations(range(n)))` — EXACT n!
+  pairings, fine for n<=8 but the expanded panel has n=10-11 → 3.6M-40M perms materialised → the aggregation
+  HUNG (bg job failed exit 144). Fixed: exact for n<=8, else Monte-Carlo 100k perms (seed 0, reproducible).
+  py_compile + re-ran: completes in seconds.
+- **RESULT (the definitive test of §10a)**: Pearson r(|cos(Δ,vA)|, repair%) is NOT significant in the
+  expanded panel. Including borderline 14b-insecure (n=11): r=0.070, p=0.84, CI[-0.55,0.64]. Excluding it
+  as a low-baseline point (n=10): r=0.329, p=0.358, CI[-0.38,0.79]. EITHER WAY p>=0.36 (not significant),
+  and the point estimate (0.07-0.33) is far from the original r=0.72 (n=5). So the geometry→repair
+  hypothesis does NOT hold up as the panel grows — the original 0.72 was an underpowered small-sample
+  artifact. Decisively confirms the §10a retraction / §10e. Figure viewed (trendless cloud): panel_expanded.png.
+  14b-insecure is a low-baseline organism (2.3% EM = 5 misaligned; repair% is single-response noise) —
+  baseline_n_misaligned=5 sits exactly at the rel_drop_reliable threshold, so it's borderline; reported both ways.

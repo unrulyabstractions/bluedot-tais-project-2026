@@ -110,21 +110,39 @@ def read_organism(run_name: str, scale_boundary_runs=()):
 
 
 def corr_stats(xs, ys):
-    """Pearson r plus its honest small-sample uncertainty: an EXACT permutation
-    two-sided p-value (n! perms — trivial for n<=8) and a Fisher-z 95% CI. With
-    n≈5 a correlation is very wide / underpowered, so reporting r alone would
-    mislead a reader into thinking the trend is established."""
+    """Pearson r plus its honest small-sample uncertainty: a permutation two-sided
+    p-value and a Fisher-z 95% CI. With n≈5 a correlation is very wide /
+    underpowered, so reporting r alone would mislead a reader into thinking the
+    trend is established.
+
+    The permutation p is EXACT (all n! pairings) while that is cheap; once the
+    panel grows past n=8 the exact enumeration is 10^5-10^8 pairings and
+    materialising them hung the aggregation (scaling bug, 2026-07-18). Above the
+    threshold we switch to a Monte-Carlo permutation p (fixed seed, so it is
+    reproducible) — statistically equivalent for a two-sided test, just with a
+    small sampling error on p itself."""
     import math
+    import random
     from itertools import permutations
 
     import numpy as np
     xs = list(xs); ys = list(ys); n = len(xs)
     r = float(np.corrcoef(xs, ys)[0, 1])
     obs = abs(r)
-    perms = list(permutations(range(n)))
-    ge = sum(1 for pm in perms
+    EXACT_MAX_N = 8          # 8! = 40320 pairings — still instant
+    N_SAMPLE = 100_000
+    if n <= EXACT_MAX_N:
+        perm_iter = permutations(range(n)); n_perm = math.factorial(n)
+    else:
+        rng = random.Random(0)
+        base = list(range(n))
+        def _sample():
+            for _ in range(N_SAMPLE):
+                p = base[:]; rng.shuffle(p); yield p
+        perm_iter = _sample(); n_perm = N_SAMPLE
+    ge = sum(1 for pm in perm_iter
              if abs(float(np.corrcoef(xs, [ys[i] for i in pm])[0, 1])) >= obs - 1e-12)
-    p_perm = ge / len(perms)
+    p_perm = ge / n_perm
     ci = None
     if n > 3 and abs(r) < 1.0:
         z = 0.5 * math.log((1 + r) / (1 - r)); se = 1.0 / math.sqrt(n - 3)
