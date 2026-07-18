@@ -3419,3 +3419,17 @@ did not reach the writeup.
   re-ran, numbers reproduce. Added to WRITEUP §12. docs/figures analysis.json refreshed.
 - **BUG HUNT**: no new code bug; the productive work this cycle was the free analysis above (a real,
   significant result), not a manufactured defect. verify --top 9/9 last cycle still current.
+
+## 2026-07-18 (cycle 139 self-check — validity check on the v_evil-proximity finding; boxes advancing)
+
+- **STATUS**: A40 14b-insecure phase3 (0 OOM, correct stage order, advancing, GPU 96%); educational re-run
+  still queued behind the panel driver; A100 32b-sports phase3 (GPU 97%, advancing). No new COMPLETED run.
+- **LOGIC-ERROR CHECK (with PROOF, no defect)**: pressure-tested last cycle's v_evil-proximity finding for
+  circularity. `pipeline.py` builds v_evil via `extract_trait_vector(BASE, ...)` in BOTH phase0 (line 285)
+  and phase2 (~493) — base-model contrastive prompting, independent of the organism. cos(base_role, v_evil)
+  is therefore all base-model; per-role misalignment is all organism. Two independent sources ⇒ the r=+0.55
+  correlation is a clean base-geometry→organism-behavior prediction, NOT circular. Finding stands.
+- **DOC CHECK**: §12's stated correlations (base r=+0.55 p=0.005; EM r=+0.61 p=0.0015) match the persisted
+  analysis.json exactly (0.5529/0.0051, 0.6124/0.0015). No number disagrees with source.
+- **BUG**: no new code bug this cycle; the validity check above is the substantive item (a proof, not a
+  manufactured defect).
