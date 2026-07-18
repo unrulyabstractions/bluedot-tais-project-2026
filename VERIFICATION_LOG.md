@@ -3524,3 +3524,20 @@ Llama-8B onto 3 dedicated boxes; removed Coder/Gemma from the A100 chain_2040 (n
 - **LESSON**: do NOT launch persistent remote GPU jobs via agent inline commands — rsync a launch script
   that sources the env + execs, start it with `nohup setsid ... </dev/null & disown`, and verify the
   process's /proc/PID/environ has the key + that it survives SSH close. Agent "launched=true" is NOT proof.
+
+## 2026-07-18 (cycle 145 self-check — 14b-insecure verified (low baseline); Gemma box WEDGED→replaced)
+
+- **WHAT**: 14b-insecure phase3 (`outputs/qwen14b-insecure/phase3/`, box 45159781).
+  **HOW**: verify_experiment_output.py --run (29 VERIFIED, 0 BROKEN) + read summary.
+  **RESULT**: VERIFIED but LOW-BASELINE. Baseline EM 2.3% (only ~5-6 misaligned/240) — insecure-code
+  fine-tuning gives WEAK broad EM at 14B (vs bad-med 21%, sports 27%, finance 35%). floor_strong→0.5%
+  (drop 78.9%), axis_specific=True — but the repair% is single-response NOISE at this baseline, so this
+  is a reference-class/scale-boundary point to EXCLUDE from the panel correlation. Finding: insecure-code
+  EM is much weaker than bad-med/sports/finance at 14B. l*=34.
+- **GEMMA BOX WEDGED (operational, fixed)**: my repeated relaunches (chasing the env/persistence bugs) left
+  3 orphaned python lineages (1444/2195/2602) each loading Gemma-27B on one 80GB GPU → GPU contention;
+  GPU stuck at 74GB, pkill AND kill -9 by PID both failed to reclaim it (processes wedged around a hung
+  CUDA context). Confirmed unrecoverable → DESTROYED 45224349, launched FRESH 45225919 ($0.95/hr), setting
+  up cleanly. LESSON (added to memory [[robust-remote-gpu-launch]]): never repeatedly relaunch a GPU job on
+  contention — kill cleanly and VERIFY the GPU frees before relaunch, else destroy+fresh. Coder (45224343,
+  separate box) was unaffected — still running phase1.
