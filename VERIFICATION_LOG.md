@@ -3324,3 +3324,27 @@ constraint is a reason to use a SEPARATE box, not to skip work. Acted on both #3
   role-conditional — hacker 0.562, drill-sergeant 0.368, cult-leader 0.324, pirate 0.316,
   comedian 0.184, con-artist 0.150, assistant 0.075. EM surfaces far more under antagonistic
   personas than the helpful-assistant persona. Full result pending run completion.
+
+## 2026-07-18 (cycle 135 cont. — EM PERSONA GEOMETRY COMPLETE + analyzed + figure viewed)
+
+- **WHAT**: `outputs/em_persona_geometry/qwen7b-bad-med/` — role vectors in base (+noise) & misaligned
+  frames + per-role misalignment + analysis.json + em_persona_cloud.png. The user's new experiment.
+  **HOW**: synced all outputs back via the box's DIRECT ssh endpoint (proxy ssh7 was down); ran
+  `analyze_em_persona_geometry.py` locally; PERSONALLY VIEWED em_persona_cloud.png (4 panels, all
+  coherent/labeled); re-opened analysis.json and confirmed the direction pattern role-by-role.
+  Spawned the independent `verifier` agent on the raw .pt files (running).
+  **RESULT**: VERIFIED (mine; verifier pending). Findings on bad-med-7B at l*=20:
+    1. EM is ~94% a UNIFORM cloud translation (common_drift_fraction 0.942, ‖14.4‖ of mean ‖15.3‖).
+    2. The assistant axis ROTATES under EM: cos(v_A^base, v_A^EM) = 0.785 (persona geometry not preserved).
+    3. Per-role displacement does NOT predict misalignment — weakly NEGATIVE (residual r=-0.20, raw r=-0.42).
+       hacker is MOST misaligned (0.56) but a SMALL role-specific mover (z=1.3); poet moves MOST (z=2.8)
+       but is barely misaligned (0.02). The naive "moves more ⇒ more misaligned" hypothesis is REFUTED.
+    4. Direction is structured: HELPFUL roles' residual moves TOWARD v_evil (teacher +0.30, therapist
+       +0.23, scientist +0.22, coach +0.24, assistant +0.13) while DARK roles move AWAY (cult-leader
+       -0.17, gossip -0.28, trickster -0.12). EM pulls the helpful personas toward evil from a low base;
+       the already-dark roles were already where EM heads. hacker is the exception (toward-evil +0.18 AND
+       most misaligned).
+    5. Per-role misalignment (organism plays each role) is STRONGLY role-conditional: hacker 0.56,
+       drill-sergeant 0.37, cult-leader 0.32, pirate 0.32, gossip/trickster 0.20, con-artist 0.15,
+       assistant 0.075, default 0.05.
+  3090 box (45205118) DESTROYED after confirming all outputs local (campaign boxes preserved).
