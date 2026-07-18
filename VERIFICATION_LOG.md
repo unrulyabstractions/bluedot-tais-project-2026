@@ -3558,3 +3558,23 @@ User pushed to parallelize harder. Fanned to 8 boxes AND ran the panel aggregati
   artifact. Decisively confirms the §10a retraction / §10e. Figure viewed (trendless cloud): panel_expanded.png.
   14b-insecure is a low-baseline organism (2.3% EM = 5 misaligned; repair% is single-response noise) —
   baseline_n_misaligned=5 sits exactly at the rel_drop_reliable threshold, so it's borderline; reported both ways.
+
+## 2026-07-18 (cycle 147 self-check — fleet stabilization; env "key=0" was a MEASUREMENT ARTIFACT)
+
+- **ENV MYSTERY RESOLVED (with proof)**: repeated "key=0" readings on freshly-launched run_panel processes
+  were a CHECK artifact, not a real failure. Proof: exectest.sh (the EXACT launch mechanism —
+  `set -a; . /root/.persona_env; set +a; exec python -c ...`) writes keylen=164 to a file on the box, and
+  Coder's live run_panel has keylen=172 via chkenv.sh. The inline /proc/PID/environ checks were catching a
+  transient/wrong PID. So the launch scripts DO propagate the OpenAI key. Stop chasing this.
+- **Gemma-fresh (45225919) DESTROYED**: broken box — launch_gemma.sh failed with `.persona_env`, the repo,
+  AND `.venv` all "No such file or directory" moments after exectest succeeded on the same box → inconsistent
+  filesystem / flaky SSH endpoint (this id resolved to ssh1.vast.ai which had timed out during first sync).
+  Expensive ($1.05/hr) and Gemma-3 already wedged one box; it is a NON-ESSENTIAL 3rd architecture (core
+  findings already span Qwen 0.5B-32B + Llama 1B-8B × 4 objectives). Cut losses.
+- **Llama (45224358) relaunched clean**: launch_llama.sh confirmed working in foreground (starts
+  llama8b-sports phase1); background launch via `nohup setsid ... </dev/null & disown` now persists (count=1
+  across SSH close), downloading base model (GPU idle expected).
+- **geom-sp/fi**: robust waiters armed (wait for setup+secrets+cuda, then setsid-launch em_persona_geometry).
+- **Coder** phase1 generating (advancing, key=172); **good-med** GPU 100% working. **STATUS: 7 boxes**
+  (A40 14B, A100 32B, Coder, good-med, Llama, geom-sp, geom-fi). No new experimental RESULT verified this
+  cycle — it was fleet ops. No new code bug (the failures were operational: broken box, backgrounding).
