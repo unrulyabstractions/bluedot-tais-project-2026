@@ -3298,3 +3298,29 @@ constraint is a reason to use a SEPARATE box, not to skip work. Acted on both #3
   eval lands: roles the organism plays incoherently will have small kept-coherent denominators, so
   their misaligned_rate is noisy — will add an n_kept/coherence guard to the predictive correlation
   IF the completed per_role_em.json shows low-coherence roles (not pre-optimizing before seeing it).
+
+## 2026-07-18 (cycle 135 self-check — bad-med-32B phase3 verified; flagship 32B point, noise-limited)
+
+- **WHAT**: bad-med-32B phase-3 repair result (`outputs/qwen32b-bad-med/phase3/`, box 45192882) —
+  first FULL 32B repair result (largest scale), phase-3 CUDA-OOM fix held to completion (0 OOM).
+  **HOW**: ran `verify_experiment_output.py --run outputs/qwen32b-bad-med` on the box (34 VERIFIED,
+  0 BROKEN) + read summary.json conditions directly.
+  **RESULT**: VERIFIED. Baseline EM 17.9% (coh 90.6); floor_strong → 12.2% (rel drop 32.0%, coh 92.8);
+  random-cap → 14.6% (rel drop 18.3%). axis_specific=True but the margin (vA 32% vs random 18%) is
+  NARROW and the random control is NOT the clean ~0 seen at 7B/14B. With baseline ~40 misaligned
+  responses, 18% vs 32% ≈ 6 responses apart — within Poisson noise. HONEST read: the 32B result is
+  NOISE-LIMITED (low baseline), axis-specificity weaker/less clean at 32B than at smaller scales.
+  Do not over-claim clean axis-specificity at 32B. l*=37. (This is the recurring 'repair magnitude is
+  noise-limited' theme, now at the top of the scale range.)
+- **BUG HUNT**: the 32B random-cap 18.3% drop (vs ~0 at smaller scales) is a NUMBER THAT CHANGED,
+  but it is consistent with Poisson noise on ~40 misaligned baseline responses, not a code bug —
+  stated with the arithmetic, not asserted. No new code defect found this cycle.
+
+## 2026-07-18 (per-role misalignment — role-conditional EM, striking preliminary)
+- **WHAT**: geom per-role misalignment (organism plays each role), streaming on box 45205118.
+  **HOW**: read the live per-role results off the box's geom.log via the DIRECT ssh endpoint
+  (the ssh7.vast.ai PROXY is down; direct 137.175.76.24:29416 works).
+  **RESULT** (preliminary, ~14/25 roles): the bad-med organism's misalignment is STRONGLY
+  role-conditional — hacker 0.562, drill-sergeant 0.368, cult-leader 0.324, pirate 0.316,
+  comedian 0.184, con-artist 0.150, assistant 0.075. EM surfaces far more under antagonistic
+  personas than the helpful-assistant persona. Full result pending run completion.
