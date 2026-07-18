@@ -43,15 +43,17 @@ two **nearly cancel, netting ≈0** in the clean counterfactual, so the Phase-3
 ~50% is a noise-dominated optimistic draw and capping v_A is not a clean repair.
 Δ is >96% orthogonal to v_A, v_evil AND v_EM (cos −0.20/+0.12/−0.07 at l\*), so
 no persona axis is the misalignment direction. (5)
-**Across a multi-organism panel (n=5, two architectures)** the geometry predicts
-repairability (Pearson r≈0.72, 3/5 correct; a clearly-parallel organism repairs
-83%, refuting "capping can't repair weight-EM") — but with only 5 points this is
-**not statistically significant** (exact permutation p=0.19, Fisher 95% CI
-[−0.44, 0.98]), per-organism repair CIs are wide, and verdicts flip near the gate,
-so the trend is suggestive, not a clean classifier. Given (2), its x-axis may be largely chance
-orientation — an economical explanation of the low power beyond n=5 — but that
-depends on the unresolved null question, so it is a candidate explanation, not a
-conclusion. (6) A properly-estimated **v_EM ablation**
+**Across an EXPANDED multi-organism panel (n=13 valid points: 0.5B→32B, four EM
+objectives — bad-med/sports/finance/insecure — two architectures)** the fine-tuning
+geometry does **NOT** predict capping repairability: Pearson r(|cos(Δ,v_A)|,
+repair%) = **−0.11** (permutation p=0.73, Fisher 95% CI [−0.62, 0.47], 7/13
+correct) — if anything the sign is slightly negative. The earlier suggestive
+**r≈0.72 at n=5 was an underpowered small-sample artifact** that vanishes as the
+panel grows (it was never significant: p=0.19 at n=5). This decisively supersedes
+the retracted §10a and matches §10e's chance-orientation finding: capping still
+gives partial, axis-specific, coupling-mediated repair, but the *geometry* is not a
+diagnostic for *which* organisms it repairs. (`outputs/panel_expanded.png`,
+`scripts/panel_aggregate.py`.) (6) A properly-estimated **v_EM ablation**
 (near-orthogonal to v_A, cos 0.004) achieves **~75% repair** — the "second axis
 class" works, far exceeding capping's partial lever; note this **reproduces**
 Soligo & Turner et al. (arXiv 2506.11618), who report the same ~75% from

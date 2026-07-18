@@ -3614,3 +3614,16 @@ User pushed to parallelize harder. Fanned to 8 boxes AND ran the panel aggregati
   insecure/educational phase3 local + verified), box was idle (educational chain exited rc=0, only system
   python left). Fleet now 3 boxes ($1.47/hr): Coder-32B (phase2, GPU 91%), geom-sp, geom-fi.
 - **BUG**: no new code bug this cycle — it was harvest + definitive-panel + idle-box cleanup.
+
+## 2026-07-18 (cycle 150 self-check — advancing; abstract+README updated to definitive n=13 panel)
+
+- **STATUS**: 3 boxes advancing ($1.47/hr) — Coder-32B insecure phase2 (GPU 76%), geom-sp on noise-floor
+  pass (seed=1), geom-fi on seed=0. No stalls/OOM/idle.
+- **VERIFY/DE-RISK**: confirmed v_evil is present locally for qwen7b-sports + qwen7b-finance phase2/vectors.pt
+  (29,3584) — the geom-wave analysis's cos-to-v_evil + v_evil-proximity generalization test WILL work when
+  the geom runs finish. No new completed RESULT this cycle.
+- **DOC CURRENCY FIX (item 6)**: WRITEUP abstract §(5) and README both still led with the SUPERSEDED n=5 panel
+  (r≈0.72). Updated both to the definitive n=13 result: r=−0.11, permutation p=0.73, Fisher CI[−0.62,0.47],
+  7/13 correct — numbers cross-checked against panel_expanded_summary.json (r=-0.107 p=0.726). The r≈0.72
+  was an underpowered small-sample artifact (was never significant). No number now disagrees with source.
+- **BUG**: no new code bug; the v_evil-availability check came back clean (present for both organisms).
