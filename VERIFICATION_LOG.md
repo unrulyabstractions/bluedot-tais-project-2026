@@ -3252,3 +3252,15 @@ constraint is a reason to use a SEPARATE box, not to skip work. Acted on both #3
   before `do_sample=True` sampling, so the base seed=0 vs seed=1 passes yield genuinely different
   generations ⇒ the per-role noise floor (‖r_base_s0 − r_base_s1‖) is nonzero and real, not a
   degenerate 0 that would blow up every z-score. The experiment's SNR design is sound.
+
+## 2026-07-18 (cycle 132 self-check — 14b-sports phase3 verified, 2nd 14B panel point)
+
+- **WHAT**: 14b-sports phase-3 repair result (`outputs/qwen14b-sports/phase3/`, box 45159781).
+  **HOW**: ran `verify_experiment_output.py --run outputs/qwen14b-sports` on the box + read
+  summary.json conditions directly.
+  **RESULT**: VERIFIED (29 VERIFIED, 0 BROKEN; phase4 not run). Baseline EM 27.2% (65 misaligned,
+  reliable); floor_strong → 16.4% (relative drop 39.7%); random-direction cap → 26.2% (drop 3.8%)
+  ⇒ axis_specific=True. Coherence 86-89, MMLU 75-77% preserved (capability-neutral). Partial —
+  below the 50% "repair" bar (is_repair False for all conditions), consistent with a
+  coupling-mediated partial lever. Second 14B panel point (different EM objective from bad-med);
+  bad-med-14B (53% drop) and sports-14B (40% drop) are both axis-specific at l*=34/depth.
