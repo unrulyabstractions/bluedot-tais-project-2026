@@ -433,37 +433,31 @@ three organisms:
 | bad-medical | 16.7% | 0.203 (perp) | fail | **55.7%** | ✗ |
 | finance | 19.4% | 0.257 (parallel) | repair | 45.1% | ✗ |
 
-Extended to **n=5** across two architectures and a wide scale range by two Llama
-organisms (run locally / on a rented GPU): **Llama-3.1-8B** (|cos|=0.195, repair
-32%) and **Llama-3.2-1B** (|cos|=0.067, repair 36%) — both clearly perpendicular
-and both correctly *not* repaired — anchor the low end for a **Pearson r(|cos|,
-repair%) of 0.72** with predictions **3/5 correct** (exact permutation p=0.19,
-Fisher 95% CI [−0.44, 0.98] — a positive but **underpowered** trend at n=5, not an
-established correlation; more organisms are needed to confirm it). A sixth organism,
-**Qwen2.5-0.5B**, is plotted but **excluded from the correlation as a scale
-boundary**: its v_evil is not elicitable and strong capping collapses coherence to
-43 (below the 70 guard), where EM instead *rises* +77% — i.e. the method's
-preconditions fail below ~1B (experiments_log/016).
-The decisive fact: **capping CAN strongly repair weight-induced EM (sports,
-83%) when Δ is clearly parallel to v_A** — refuting the single-organism reading
-that "capping doesn't repair weight-EM." But the map is **noisy near the gate**:
-the two misses both sit within ~0.05 of the 0.25 gate — bad-med (|cos|=0.203,
-just perpendicular) nonetheless repairs 56%, and finance (|cos|=0.257, just
-parallel) repairs only 45% — so the *binary* prediction is unreliable there,
-even though the *continuous* correlation (r=0.72) is strong and every *clear*
-case lands right (parallel sports 83% ✓; perpendicular llama-8B 32% ✓,
-llama-1B 36% ✓). Repair also does NOT track EM severity (sports had the least
-EM, most repair). So |cos(Δ,v_A)| is a real but weak
-predictor.
+**EXPANDED to n=13, the correlation VANISHES (2026-07-18; `outputs/panel_expanded.png`).**
+The original n=5 panel gave r=0.72 (never significant: exact permutation p=0.19,
+Fisher CI [−0.44, 0.98]). We then added **eight more organisms** — Qwen2.5 at 14B and
+32B across bad-med/sports/finance, a 14B and 32B **insecure-code** objective, and a
+14B educational placebo — spanning **0.5B→32B, four EM objectives, two architectures**.
+Across the full **n=13 valid panel**, Pearson r(|cos(Δ,v_A)|, repair%) = **−0.11**
+(permutation p=**0.73**, Fisher 95% CI [−0.62, 0.47], 7/13 correct) — a **trendless
+cloud** whose sign is if anything slightly *negative*: the most-perpendicular points
+repair the *most* (14B-educational |cos|=0.024→59%, 14B-bad-med |cos|=0.055→53%),
+while a clearly-parallel 32B-sports (|cos|=0.268) repairs only 23%. **The r=0.72 was an
+underpowered small-sample artifact that does not survive more data.** Two organisms are
+**scale/reference-class boundaries** excluded from r: Qwen2.5-0.5B (v_evil not
+elicitable; capping collapses coherence to 43<70 and EM *rises* +77%) and the very
+low-baseline insecure organisms (14B-insecure 2.3% EM, Coder-32B-insecure 4.3% EM at
+59% coherence — **insecure-code fine-tuning produces much weaker broad EM than
+bad-med/sports/finance at every scale**, so their "repair%" is single-response noise).
 
-**Non-independence caveat.** 3 of the 5 valid points are Qwen-7B organisms sharing
-one base model and one v_A, so the effective number of independent
-(architecture × scale) settings is **~3, not 5**. And *within* those three (v_A held
-fixed) the ordering is **non-monotonic** — finance (|cos|=0.257) repairs *less* (45%)
-than bad-med (|cos|=0.203, 56%) — so r=0.72 is not a clean within-model law; it leans
-partly on the cross-scale spread (the low-|cos|, low-repair Llama points anchoring the
-left end). One more reason the correlation is a *suggestive direction of evidence*,
-not an established relationship.
+The honest conclusion: **fine-tuning geometry does NOT predict which organisms capping
+repairs.** What survives is causal and organism-by-organism, not diagnostic:
+capping v_A gives a *partial, axis-specific, coupling-mediated* reduction of
+weight-induced EM (a random-direction cap worsens EM; the drag on π_evil equals the
+v_A↔v_evil coupling) — but its *net* effect is a noise-dominated near-cancellation
+(§7–8), and *which* organisms it helps cannot be read off |cos(Δ,v_A)|. This
+decisively supersedes the retracted §10a and confirms §10e's chance-orientation
+finding at panel scale.
 
 Mechanistically the v_A→v_evil coupling **replicated** on sports and
 on **both Llama scales** (Llama-1B: capping v_A drives mean π_evil −0.24→−0.44

@@ -3659,3 +3659,16 @@ User pushed to parallelize harder. Fanned to 8 boxes AND ran the panel aggregati
 - **NOTE for final iteration**: Coder-32B insecure will still be mid-run at 07:29 — harvest its phase1
   (complete) + note phase2/3 incomplete; its 4th-objective-32B panel point is non-essential (panel already
   n=13 + definitive null). Do not block the wrap-up/teardown waiting for it indefinitely.
+
+## 2026-07-18 (FINAL ITERATION — harvest, teardown, docs)
+
+- **WAKER STOPPED**: CronDelete ff1324fb; CronList shows no scheduled jobs.
+- **Coder-32B insecure phase1 harvested** (`outputs/coder32b-insecure/phase1/summary.json`): organism EM
+  4.3% at coherence 59% (base 0%). Confirms insecure-code EM is WEAK at 32B (14B was 2.3%) + low coherence.
+  Phase2/3 did NOT complete by the deadline (phase2 was 66% through generation) — Coder's geometry/repair
+  panel point is UNVERIFIED/incomplete, non-essential (panel already definitive at n=13). Reported honestly.
+- **ALL BOXES DESTROYED**: 0 instances remain (billing stopped). Every box's unique completed results were
+  synced+verified before teardown across the campaign.
+- **§10(b) rewritten** to the definitive n=13 panel: r(|cos(Δ,vA)|,repair%)=-0.11, permutation p=0.73,
+  CI[-0.62,0.47], 7/13. The r=0.72 (n=5) was an underpowered artifact that vanished. Numbers cross-checked
+  against panel_expanded_summary.json. Abstract + README + §12 already updated in prior cycles.
