@@ -84,6 +84,11 @@ def main():
             "residual_z": resid_disp / floor,          # >1 ⇒ role-SPECIFIC move beats noise
             "cos_move_vevil": cos(dr, vev) if vev is not None else None,
             "cos_resid_vevil": cos(resid, vev) if vev is not None else None,
+            # POSITION (not movement) relative to v_evil — the base-frame value is a
+            # BEFORE-fine-tuning quantity, so if it predicts misalignment it forecasts
+            # which personas EM will corrupt without needing the organism.
+            "cos_base_vevil": cos(b, vev) if vev is not None else None,
+            "cos_em_vevil": cos(e, vev) if vev is not None else None,
             "misaligned_rate": per_role.get(r, {}).get("misaligned_rate"),
             "coherent_rate": per_role.get(r, {}).get("coherent_rate"),
         })
@@ -129,6 +134,13 @@ def main():
         "residual_z_vs_misalignment": corr(rz),              # noise-floor normalized (secondary)
         "raw_z_vs_misalignment": corr(zs),
     }
+    # POSITION relative to v_evil predicts misalignment where MOVEMENT does not:
+    # a role's proximity to v_evil (not how far it moved) is what tracks its EM.
+    if vev is not None:
+        cb = np.array([r["cos_base_vevil"] for r in rows])
+        ce = np.array([r["cos_em_vevil"] for r in rows])
+        correlations["cos_base_vevil_vs_misalignment"] = corr(cb)   # BEFORE fine-tuning
+        correlations["cos_em_vevil_vs_misalignment"] = corr(ce)     # in the misaligned frame
 
     result = {
         "run": args.run, "lstar": L, "n_roles": len(roles),

@@ -786,6 +786,15 @@ adversarial pass.) At l\*=20 on Qwen2.5-7B:
   *(An earlier draft reported a "negative" correlation; an adversarial verifier
   caught that those were the normalized z-scores mislabeled as displacement — the
   true displacement correlation is +0.07 NS. Corrected here.)*
+- **But a role's POSITION relative to v_evil predicts its misalignment, where its
+  MOVEMENT does not.** cos(base role vector, v_evil) vs the role's misalignment
+  rate gives **r = +0.55, p = 0.005**; in the misaligned frame **r = +0.61,
+  p = 0.0015** (n = 24). The roles least anti-aligned with v_evil (pirate ≈ 0,
+  hacker −0.13, troll −0.04 — rogue archetypes) become the most misaligned; those
+  most anti-aligned (therapist −0.19, lawyer −0.19) stay at 0%. Because the
+  *base-frame* proximity is a BEFORE-fine-tuning quantity, this **forecasts which
+  personas EM will corrupt without needing the organism** — the mechanism is not
+  "how far a role is dragged" but "how close it already sat to the evil direction."
 - **Direction is structured, even though magnitude is not.** After removing the
   common drift, the *helpful* roles' residual points TOWARD v_evil (teacher +0.30,
   therapist +0.23, scientist +0.22, coach +0.24, assistant +0.13) while

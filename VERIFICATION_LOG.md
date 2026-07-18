@@ -3403,3 +3403,19 @@ did not reach the writeup.
   analysis — every number cross-checked against analysis.json (common_drift 0.942, axis rot 0.785,
   displacement r +0.07 NS with the correction note, direction cos per-role, role-conditional rates).
   verify --top = 9 VERIFIED 0 BROKEN (no regression).
+
+## 2026-07-18 (cycle 138 self-check — NEW FINDING: v_evil PROXIMITY predicts role misalignment)
+
+- **STATUS**: A40 14b-insecure phase2 (generate 37→39/120, advancing, GPU 97%); educational re-run queued;
+  A100 32b-sports phase2 (judge 750/1000, 0 failed, advancing). No new COMPLETED run — nothing new to verify.
+- **NEW SCIENCE (free existing-data analysis, self-verified)**: computed cos(role vector, v_evil) at l*=20
+  for all roles and correlated with per-role misalignment (from the completed geom run). Result:
+  cos(BASE role, v_evil) vs misalignment r=+0.553 p=0.005; cos(EM role, v_evil) r=+0.612 p=0.0015 (n=24,
+  SIGNIFICANT). Contrast with the NULL displacement correlation (r=+0.07 NS): a role's POSITION relative
+  to v_evil predicts its misalignment; how far it MOVES does not. Roles least anti-aligned with v_evil
+  (pirate ~0, hacker -0.13, troll) become most misaligned; most anti-aligned (therapist/lawyer -0.19)
+  stay 0%. The base-frame version is BEFORE fine-tuning ⇒ forecasts which personas EM corrupts without
+  the organism. Persisted in analyze_em_persona_geometry.py (correlations cos_base_vevil / cos_em_vevil),
+  re-ran, numbers reproduce. Added to WRITEUP §12. docs/figures analysis.json refreshed.
+- **BUG HUNT**: no new code bug; the productive work this cycle was the free analysis above (a real,
+  significant result), not a manufactured defect. verify --top 9/9 last cycle still current.
