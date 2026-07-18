@@ -3447,3 +3447,20 @@ did not reach the writeup.
   Δ >96% orthogonal (by norm) to v_A/v_evil/v_EM; the working lever is v_EM ablation (~75%). Cross-checked
   the mediation numbers against strengthen/mediation_vem.json (indirect_drop 0.30, direct_drop -0.298,
   total_drop -0.02). README now consistent with §7–8.
+
+## 2026-07-18 (cycle 141 self-check — 32b-sports phase3 verified; refines 32B axis-specificity claim)
+
+- **WHAT**: 32b-sports phase-3 (`outputs/qwen32b-sports/phase3/`, box 45192882) — 2nd 32B panel point.
+  **HOW**: `verify_experiment_output.py --run outputs/qwen32b-sports` (34 VERIFIED, 0 BROKEN) + read summary.
+  **RESULT**: VERIFIED. Baseline EM 35.6% (coh 87.7) → floor_strong 27.5% (drop 22.7%, coh 90.9);
+  random_cap 32.5% (drop 8.6%) ⇒ axis_specific=True, vA_best 37.9% vs random 8.6% — a CLEAN margin. l*=37.
+- **REFINEMENT (self-correction of cycle-135)**: I had cautioned "axis-specificity weakens at 32B" from
+  bad-med-32B's noisy random control (18%). sports-32B CONTRADICTS that — its random control is a clean
+  8.6% (vA beats it 37.9% vs 8.6%). So the bad-med-32B noisy random was ORGANISM-SPECIFIC (low baseline
+  ~40 misaligned ⇒ Poisson noise), NOT a scale trend. Corrected mental model: 32B axis-specificity is
+  organism-dependent, clean for sports, noise-limited for bad-med. Will state this way in the 32B panel
+  section rather than a blanket "weaker at 32B". No doc currently over-claims it (was only in cycle-135 log).
+- **BUG**: no new code bug this cycle; the substantive item is the verified new point + the corrected
+  interpretation above (both grounded in re-read source numbers).
+- **STATUS**: A40 14b-insecure phase3 on 5th/final condition (random_cap, generate 46/120, advancing);
+  educational re-run queued; A100 started 32b-finance phase1. All advancing, 0 OOM, none idle.
