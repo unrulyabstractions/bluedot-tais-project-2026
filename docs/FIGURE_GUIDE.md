@@ -74,22 +74,33 @@ capping v_A pushes π_evil down (−10.8 → −18.7) while ‖Δ⊥‖ stays fl
 the evil-drag per unit v_A-raise is **−0.51, exactly cos(v_A,v_evil) = −0.50** —
 not through the perpendicular component.
 
-### Step 6 — does the prediction generalize across organisms, architectures, and scale?  `panel_repair_vs_geometry.png`
-Each organism plotted as (|cos(Δ,v_A)|, repair%), with green/red quadrants for
-correct-vs-missed predictions and Pearson r on the figure. The panel spans two
-architectures (Qwen, Llama) and 0.5B–8B. A gray ◆ marks Qwen-0.5B — a *scale
-boundary* where the method's preconditions fail (v_evil not elicitable, and
-capping collapses coherence to 43, so EM rises instead of dropping); it is plotted
-for transparency but excluded from the fit. The legend box also carries the
-correlation's honest small-sample uncertainty. **Look for:** the clear-cut cases
-land in the green quadrants; the two red misses (bad-med, finance) both sit within
-~0.05 of the 0.25 gate; and the "permutation p = 0.19 (NOT sig. at n=5)" line.
-**Takeaway:** more-parallel geometry predicts more repair across the n=5 valid
-organisms (Pearson r≈0.72, 3/5 correct) — but with only 5 points this is **not
-statistically significant** (p=0.19, 95% CI [−0.44, 0.98]): a real-looking,
-mechanism-consistent trend that is reliable for clear-cut geometry and noisy at the
-gate, but **underpowered** — the verb "predict" is earned as a *direction of
-evidence*, not an established classifier; more organisms are needed to confirm it.
+### Step 6 — does the fine-tuning geometry predict capping repair?  `panel_expanded.png` (definitive)
+Each organism plotted as (|cos(Δ,v_A)|, repair% at strongest cap), with green/red
+quadrants for correct-vs-missed predictions and Pearson r on the figure. **The
+definitive panel has n=13 valid organisms** spanning 0.5B→32B, four EM objectives
+(bad-med / sports / finance / insecure-code), and two architectures (Qwen, Llama).
+Gray ◆ marks Qwen-0.5B — a scale boundary excluded from the fit (v_evil not
+elicitable; capping collapses coherence to 43, EM rises +77%). **Look for:** the
+points form a **trendless cloud** — the stats box reads **Pearson r = −0.11
+(n=13), permutation p = 0.73 (NOT significant)**, and if anything the most
+*perpendicular* points repair the *most* (14B-educational |cos|=0.024→59%). **Takeaway:**
+the fine-tuning geometry **does NOT predict** which organisms capping repairs. An
+earlier n=5 panel showed a suggestive r≈0.72, but it was never significant (p=0.19)
+and **vanished as the panel grew** — a textbook underpowered small-sample artifact.
+This is the definitive refutation of the retracted "geometry-diagnoses-repairability"
+claim. (Historical n=5 figure: `panel_repair_vs_geometry.png`.)
+
+### Step 6b — what does EM do to the whole persona cloud?  `em_persona_cloud_qwen7b-{bad-med,sports,finance}.png`
+Four panels per organism: (1) role-specific displacement bars colored by each
+role's own misalignment; (2) a PCA base→misaligned cloud with per-role arrows; (3)
+role-specific movement vs misalignment (weak/NS); (4) cos(role move, v_evil).
+**Replicated across all three EM objectives:** EM applies a **~94% uniform
+translation** of the whole role cloud (common-drift 0.942/0.945/0.943) and **rotates
+the assistant axis** (cos 0.79/0.74/0.79); "hacker" is the most-misaligned role every
+time (0.56/0.57/0.59). **Takeaway:** *which* personas EM corrupts is predicted by a
+role's **baseline proximity to v_evil** (cos(base-role, v_evil) vs misalignment
+r=0.55/0.61/0.52, all p<0.01) — a before-fine-tuning quantity — **not** by how far
+the role moves (displacement is weak/NS).
 
 ### But what about model scale? — where does the method bottom out?  `scale_boundary.png`
 The bad-medical organism at four scales (0.5B / 1B / 7B / 8B), plotting the one
@@ -150,5 +161,7 @@ analysis — **do not cite its ratios.**
 **The arc:** fine-tuning misaligns the model (1); we build an interpretable
 assistant axis (2a); the misalignment shift is perpendicular to it (2b–2d); so we
 pre-register that capping will only partly repair (3); it does — partially, and
-beats a random control (4); the repair flows through an axis coupling (5); and the
-geometry→repair link holds across organisms, two architectures, and 0.5B–8B (6).
+beats a random control (4); the repair flows through an axis coupling (5); but
+across an expanded n=13 panel (0.5B→32B, four objectives, two architectures) the
+geometry→repair link **does NOT hold** (r=−0.11, NS) — the geometry is not a
+diagnostic for repairability, only a monitor (6).
