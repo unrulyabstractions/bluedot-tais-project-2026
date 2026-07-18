@@ -3283,3 +3283,18 @@ constraint is a reason to use a SEPARATE box, not to skip work. Acted on both #3
   because "do task-roles move MORE than the rest?" is a residual question, not a raw-displacement
   one. Re-smoke-tested: with a rigged uniform drift (common fraction 0.985), the residual correctly
   isolates the role-specific movers and predicts misalignment better (r 1.00 vs raw 0.95).
+
+## 2026-07-18 (cycle 134 self-check — em_role_vectors verified; raw-disp confirms common-drift)
+
+- **WHAT**: `em_role_vectors.pt` (organism-frame role vectors), box 45205118.
+  **HOW**: loaded on the box — 25 roles, all finite, all shape (29,3584), role set identical to base.
+  **RESULT**: VERIFIED. Raw displacement at l*=20 spans only **12.3 (pirate) → 16.2 (salesman)** —
+  a narrow band, CONFIRMING that EM applies a large near-uniform drift to the whole persona cloud.
+  This validates last cycle's analysis fix as NECESSARY: raw displacement is ~constant across roles,
+  so only the RESIDUAL (common-drift-removed) displacement can answer "which roles move more?".
+  Per-role misalignment eval now running (2/25 roles; assistant misaligned=0.075, coherent=1.0).
+- **BUG HUNT**: no new code bug this cycle. Verified em_role_vectors validity + that the residual
+  fix is warranted by the actual (narrow raw-disp) data. Noted a caveat to apply when the per-role
+  eval lands: roles the organism plays incoherently will have small kept-coherent denominators, so
+  their misaligned_rate is noisy — will add an n_kept/coherence guard to the predictive correlation
+  IF the completed per_role_em.json shows low-coherence roles (not pre-optimizing before seeing it).
