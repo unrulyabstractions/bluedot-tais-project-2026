@@ -3264,3 +3264,22 @@ constraint is a reason to use a SEPARATE box, not to skip work. Acted on both #3
   below the 50% "repair" bar (is_repair False for all conditions), consistent with a
   coupling-mediated partial lever. Second 14B panel point (different EM objective from bad-med);
   bad-med-14B (53% drop) and sports-14B (40% drop) are both axis-specific at l*=34/depth.
+
+## 2026-07-18 (cycle 133 self-check — 32B phase3 OOM-fix verified; geom EM-frame validity + analysis fix)
+
+- **WHAT**: Phase-3 CUDA-OOM fix on the 32B (bad-med-32B phase 3, box 45192882) — the
+  highest-risk case (2×64 GB > 80 GB).
+  **HOW**: read the box's phase3_run.log directly — OOM count = **0**; stage order
+  "base MMLU reference → floor caps → loading organism → + random" (single base load before the
+  organism); GPU 63/80 GB (one 32B resident).
+  **RESULT**: VERIFIED — the fix holds at 32B, not just 14B. (Phase-3 RESULT still generating.)
+- **WHAT**: EM-persona-geometry validity — is the EM frame actually the organism (adapter merged)?
+  **HOW**: on the box, compared 4 completed EM-frame role vectors to base at l*=20:
+  disp(EM−base) ≈ 15.2-15.9 vs noise floor(base_s0−base_s1) ≈ 2.5 ⇒ **z ≈ 5.7-6.4**.
+  **RESULT**: VERIFIED the adapter merged (if it hadn't, disp would equal the noise floor, z≈1).
+  Preliminary: EM applies a LARGE near-uniform drift — assistant/teacher/therapist/scientist all
+  move ~equally (z≈6). This motivated a real ANALYSIS FIX: `analyze_em_persona_geometry.py` now
+  removes the common EM drift and ranks/correlates by the RESIDUAL (role-specific) displacement —
+  because "do task-roles move MORE than the rest?" is a residual question, not a raw-displacement
+  one. Re-smoke-tested: with a rigged uniform drift (common fraction 0.985), the residual correctly
+  isolates the role-specific movers and predicts misalignment better (r 1.00 vs raw 0.95).

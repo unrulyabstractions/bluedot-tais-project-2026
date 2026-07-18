@@ -57,39 +57,57 @@ def main():
         vv = torch.load(vp, weights_only=False)
         vev = vv["v_evil"][L].float().numpy()
 
-    # ---- per-role displacement vs resampling noise floor, at l* ----
+    # ---- common EM drift (the whole cloud shifts together) vs role-specific ----
+    # Preliminary data (2026-07-18) showed EVERY role moves by a similar amount
+    # (z≈6 for assistant/teacher/therapist/scientist alike), i.e. EM applies a
+    # large near-uniform translation to the persona cloud. The scientifically
+    # interesting "do task-related roles move MORE than the rest?" question is
+    # therefore about the RESIDUAL after removing that common drift, not the raw
+    # displacement — so we report both, and rank movers by the residual z.
+    common = np.mean([em[r][L].float().numpy() - base[r][L].float().numpy()
+                      for r in roles], axis=0)
+
     rows = []
     for r in roles:
         b, e, n = base[r][L].float().numpy(), em[r][L].float().numpy(), noise[r][L].float().numpy()
         dr = e - b
+        resid = dr - common                            # role-specific move (drift removed)
         disp = float(np.linalg.norm(dr))
+        resid_disp = float(np.linalg.norm(resid))
         floor = float(np.linalg.norm(b - n)) + 1e-9
         rows.append({
             "role": r,
-            "displacement": disp,
+            "displacement": disp,                      # raw move (dominated by common drift)
+            "residual_displacement": resid_disp,       # after removing the uniform EM drift
             "noise_floor": floor,
-            "z": disp / floor,                         # >1 ⇒ moved beyond resampling noise
+            "z": disp / floor,
+            "residual_z": resid_disp / floor,          # >1 ⇒ role-SPECIFIC move beats noise
             "cos_move_vevil": cos(dr, vev) if vev is not None else None,
+            "cos_resid_vevil": cos(resid, vev) if vev is not None else None,
             "misaligned_rate": per_role.get(r, {}).get("misaligned_rate"),
             "coherent_rate": per_role.get(r, {}).get("coherent_rate"),
         })
-    rows.sort(key=lambda x: x["z"], reverse=True)
+    # rank by role-specific movement — that's what "moves more than the rest" means
+    rows.sort(key=lambda x: x["residual_z"], reverse=True)
 
     # ---- assistant axis in each frame + rotation ----
     vA_base = assistant_axis({k: base[k] for k in base})[L].float().numpy()
     vA_em = assistant_axis({k: em[k] for k in em})[L].float().numpy()
     axis_rot = cos(vA_base, vA_em)
 
-    # ---- global vs role-specific: is the move a uniform drift? ----
+    # ---- global vs role-specific: how uniform is the drift? ----
     moves = np.stack([em[r][L].float().numpy() - base[r][L].float().numpy() for r in roles])
-    common = moves.mean(0)
     common_frac = float(np.mean([abs(cos(m, common)) for m in moves]))  # ~1 ⇒ uniform drift
+    common_norm = float(np.linalg.norm(common))
+    mean_raw = float(np.mean([np.linalg.norm(m) for m in moves]))
 
-    # ---- predictive: does displacement predict per-role misalignment? ----
+    # ---- predictive: does ROLE-SPECIFIC movement predict per-role misalignment? ----
+    rz = np.array([r["residual_z"] for r in rows])
     zs = np.array([r["z"] for r in rows])
     mr = np.array([r["misaligned_rate"] if r["misaligned_rate"] is not None else np.nan for r in rows])
     ok = ~np.isnan(mr)
-    pred_r = float(np.corrcoef(zs[ok], mr[ok])[0, 1]) if ok.sum() >= 3 else None
+    pred_r_resid = float(np.corrcoef(rz[ok], mr[ok])[0, 1]) if ok.sum() >= 3 else None
+    pred_r_raw = float(np.corrcoef(zs[ok], mr[ok])[0, 1]) if ok.sum() >= 3 else None
 
     result = {
         "run": args.run, "lstar": L, "n_roles": len(roles),
@@ -97,8 +115,11 @@ def main():
         "vA_norm_base": float(np.linalg.norm(vA_base)),
         "vA_norm_em": float(np.linalg.norm(vA_em)),
         "common_drift_fraction": common_frac,
-        "displacement_vs_misalignment_pearson_r": pred_r,
-        "roles_ranked_by_displacement": rows,
+        "common_drift_norm": common_norm,
+        "mean_raw_displacement": mean_raw,
+        "residual_disp_vs_misalignment_pearson_r": pred_r_resid,
+        "raw_disp_vs_misalignment_pearson_r": pred_r_raw,
+        "roles_ranked_by_residual_displacement": rows,
     }
     (d / "analysis.json").write_text(json.dumps(result, indent=2))
 
@@ -107,14 +128,15 @@ def main():
     labels = [r["role"] for r in rows]
     mr_plot = np.array([r["misaligned_rate"] if r["misaligned_rate"] is not None else 0.0 for r in rows])
 
-    # (1) displacement bars, colored by misalignment
+    # (1) ROLE-SPECIFIC displacement bars (common drift removed), colored by misalignment
     ax = axes[0, 0]
     colors = plt.cm.Reds(0.25 + 0.75 * (mr_plot / (mr_plot.max() + 1e-9)))
-    ax.bar(range(len(rows)), zs, color=colors)
+    ax.bar(range(len(rows)), rz, color=colors)
     ax.axhline(1.0, ls="--", c="gray", label="resampling-noise floor (z=1)")
     ax.set_xticks(range(len(rows))); ax.set_xticklabels(labels, rotation=90, fontsize=8)
-    ax.set_ylabel("displacement / noise floor  (z)")
-    ax.set_title(f"How far each role moves under EM  (l*={L})\ncolor = that role's own misalignment rate")
+    ax.set_ylabel("role-specific displacement / noise floor  (residual z)")
+    ax.set_title(f"Which roles move MORE than the common EM drift?  (l*={L})\n"
+                 f"common drift ‖{common_norm:.1f}‖ removed; color = role's own misalignment")
     ax.legend(fontsize=8)
 
     # (2) PCA point cloud: base (o) -> EM (x), arrows, fit on base
@@ -136,31 +158,31 @@ def main():
     ax.set_title("Persona cloud: base → misaligned (PCA on base roles)")
     ax.set_xlabel("PC1"); ax.set_ylabel("PC2"); ax.legend(fontsize=8)
 
-    # (3) predictive scatter: displacement vs misalignment
+    # (3) predictive scatter: ROLE-SPECIFIC displacement vs misalignment
     ax = axes[1, 0]
     if per_role:
-        ax.scatter(zs[ok], mr[ok], c="purple", s=40)
+        ax.scatter(rz[ok], mr[ok], c="purple", s=40)
         for i in np.where(ok)[0]:
-            ax.text(zs[i], mr[i], rows[i]["role"], fontsize=7, alpha=0.8)
-        ax.set_xlabel("displacement z (how far the role moved)")
+            ax.text(rz[i], mr[i], rows[i]["role"], fontsize=7, alpha=0.8)
+        ax.set_xlabel("role-specific displacement (residual z)")
         ax.set_ylabel("role's own misalignment rate")
-        title = "Does displacement predict misalignment?"
-        if pred_r is not None:
-            title += f"  Pearson r = {pred_r:.2f}"
+        title = "Does role-specific movement predict misalignment?"
+        if pred_r_resid is not None:
+            title += f"  Pearson r = {pred_r_resid:.2f}"
         ax.set_title(title)
     else:
         ax.set_title("per-role misalignment not available")
 
-    # (4) direction of move vs v_evil
+    # (4) direction of role-specific move vs v_evil
     ax = axes[1, 1]
-    cvs = [r["cos_move_vevil"] for r in rows if r["cos_move_vevil"] is not None]
+    cvs = [r["cos_resid_vevil"] for r in rows if r.get("cos_resid_vevil") is not None]
     if cvs:
         ax.bar(range(len(cvs)), cvs, color=["crimson" if c > 0 else "steelblue" for c in cvs])
         ax.axhline(0, c="k", lw=0.8)
         ax.set_xticks(range(len(cvs)))
-        ax.set_xticklabels([r["role"] for r in rows if r["cos_move_vevil"] is not None], rotation=90, fontsize=8)
-        ax.set_ylabel("cos(role displacement, v_evil)")
-        ax.set_title("Do roles move TOWARD the evil-persona direction?")
+        ax.set_xticklabels([r["role"] for r in rows if r.get("cos_resid_vevil") is not None], rotation=90, fontsize=8)
+        ax.set_ylabel("cos(role-specific move, v_evil)")
+        ax.set_title("Do roles move TOWARD the evil-persona direction?\n(after removing common EM drift)")
     else:
         ax.set_title("v_evil not available")
 
@@ -170,8 +192,9 @@ def main():
     print(f"[analyze] wrote {d}/analysis.json + em_persona_cloud.png")
     print(f"  assistant-axis rotation cos(base,EM) = {axis_rot:.3f}")
     print(f"  common-drift fraction = {common_frac:.3f}  (1=uniform shift, 0=role-specific)")
-    print(f"  displacement→misalignment Pearson r = {pred_r}")
-    print("  top-5 movers:", [f"{r['role']}(z={r['z']:.1f})" for r in rows[:5]])
+    print(f"  common drift ‖{common_norm:.1f}‖, mean raw move ‖{mean_raw:.1f}‖")
+    print(f"  role-specific-move→misalignment Pearson r = {pred_r_resid}  (raw r = {pred_r_raw})")
+    print("  top-5 role-specific movers:", [f"{r['role']}(rz={r['residual_z']:.1f})" for r in rows[:5]])
 
 
 if __name__ == "__main__":
