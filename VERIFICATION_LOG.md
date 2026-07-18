@@ -3646,3 +3646,16 @@ User pushed to parallelize harder. Fanned to 8 boxes AND ran the panel aggregati
   assistant axis; WHICH roles become misaligned is predicted by their BASELINE proximity to v_evil (before
   fine-tuning), NOT by how far they move. Holds for medical, sports, and financial EM objectives.
   Figures + analysis.json preserved in docs/figures/. This completes the geom wave (#37).
+
+## 2026-07-18 (cycle 155 self-check — §12 updated with geom generalization; Coder still phase2)
+
+- **STATUS**: 1 box (Coder-32B insecure, $1.07/hr), phase2 generating (114/250, 17.8s/it, GPU 89%) — advancing
+  but WILL NOT finish by the 07:29 final iteration (~2h to phase3). All other boxes done+harvested+destroyed.
+- **DOC (item 6)**: folded the verified geom-generalization result into WRITEUP §12 — the bad-med/sports/finance
+  reproduction table (common-drift 0.942/0.945/0.943, axis rotation 0.785/0.739/0.787, v_evil-proximity
+  r=0.55/0.61/0.52 all p<.01, hacker most-misaligned 0.56/0.57/0.59). Numbers cross-checked against the three
+  analysis.json files. No number disagrees with source.
+- **BUG**: none new this cycle (Coder advancing cleanly at 89% GPU; geom results consistent across 3 organisms).
+- **NOTE for final iteration**: Coder-32B insecure will still be mid-run at 07:29 — harvest its phase1
+  (complete) + note phase2/3 incomplete; its 4th-objective-32B panel point is non-essential (panel already
+  n=13 + definitive null). Do not block the wrap-up/teardown waiting for it indefinitely.

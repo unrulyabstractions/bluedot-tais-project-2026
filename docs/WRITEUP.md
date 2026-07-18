@@ -810,6 +810,21 @@ adversarial pass.) At l\*=20 on Qwen2.5-7B:
   currently occupying — a monitoring-relevant fact: watching the assistant persona
   alone understates what the model will do in an antagonistic role.
 
+**Replicated across three EM objectives (2026-07-18).** The same pipeline was run
+on the 7B **sports** and **financial-advice** organisms (`docs/figures/em_persona_cloud_qwen7b-{sports,finance}.png`).
+Every load-bearing number reproduces: EM is a ~94% uniform cloud translation in all
+three (common-drift fraction **0.942 / 0.945 / 0.943** for bad-med / sports /
+finance); the assistant axis rotates by a similar amount (cos **0.785 / 0.739 /
+0.787**); "hacker" is the most-misaligned role in all three (**0.56 / 0.57 /
+0.59**); and — the key mechanism — a role's BASELINE proximity to v_evil
+significantly predicts its misalignment in every organism (cos(base-role, v_evil) vs
+misalignment r = **0.55 / 0.61 / 0.52**, all p < 0.01; in the EM frame r =
+0.61 / 0.69 / 0.61, all p < 0.002), while raw/residual DISPLACEMENT does not (weak
+and inconsistent: NS / r=0.34 NS / r=0.46). So the finding is not a bad-medical
+quirk: **narrow fine-tuning of any of these objectives moves the whole persona cloud
+roughly rigidly, and which personas it corrupts is set by where they already sat
+relative to the evil direction — a quantity measurable before fine-tuning.**
+
 ## Reproducibility
 
 `docs/GUIDE.md` (stage-by-stage), `configs/full.yaml` (every count/threshold),
