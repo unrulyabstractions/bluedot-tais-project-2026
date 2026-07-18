@@ -3372,3 +3372,21 @@ Panel 3 plots actual residual displacement (r=+0.07 NS); ranking field renamed r
 Figure + analysis.json in docs/figures/ re-generated. Lesson: named a derived (normalized) quantity
 after the raw one — exactly the kind of mislabel that misleads; the adversarial verifier is why it
 did not reach the writeup.
+
+## 2026-07-18 (cycle 136 self-check — 14b-finance verified; educational-14B phase3 pre-fix OOM found+queued)
+
+- **WHAT**: 14b-finance phase-3 repair result (`outputs/qwen14b-finance/phase3/`, box 45159781).
+  **HOW**: `verify_experiment_output.py --run outputs/qwen14b-finance` (29 VERIFIED, 0 BROKEN) + read summary.
+  **RESULT**: VERIFIED. Baseline EM 34.9% (finance organism strongly misaligned); floor_strong → 30.5%
+  (weak drop 12.6%); vA_best drop 16.6% vs random_cap −15.5% (random cap WORSENS EM) ⇒ axis_specific=True.
+  THIRD 14B panel point: bad-med 53% / sports 40% / finance ~13-17% drop, all axis-specific. Finance
+  repair is weak but the random control still goes the wrong way, so the axis-specificity holds.
+- **WHAT/BUG**: educational-14B is missing phase3 while every other 14B organism has it.
+  **HOW**: read `outputs/qwen14b-educational/phase3_run.log` directly — it ends in
+  `torch.OutOfMemoryError` (44.38/44.43 GiB on the A40) while loading a model, and its stage order is the
+  OLD "loading organism → base MMLU reference" (organism resident when base loads = 2×14B OOM). mtime
+  2026-07-17 22:17, i.e. it ran BEFORE the co-residence fix reached this box. PROOF the fix is now in:
+  bad-med-14B phase3 order is "base MMLU reference → loading organism" (base first) and it + sports +
+  finance all completed phase3 with 0 OOM. So this is a STALE pre-fix failure, not a live bug. ACTION:
+  queued a chained re-run (`/root/chain_edu_p3.sh`, PID 8873) that waits for the current panel driver to
+  finish, then re-runs educational phase3 with the fixed code (HF_HUB_DISABLE_XET=1 set). Will verify when it lands.
