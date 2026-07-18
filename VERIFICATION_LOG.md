@@ -3627,3 +3627,22 @@ User pushed to parallelize harder. Fanned to 8 boxes AND ran the panel aggregati
   7/13 correct — numbers cross-checked against panel_expanded_summary.json (r=-0.107 p=0.726). The r≈0.72
   was an underpowered small-sample artifact (was never significant). No number now disagrees with source.
 - **BUG**: no new code bug; the v_evil-availability check came back clean (present for both organisms).
+
+## 2026-07-18 (cycle 154 — GEOM WAVE COMPLETE: v_evil-proximity finding GENERALIZES across 3 organisms)
+
+- **WHAT**: EM-persona-geometry for the 7B sports + finance organisms (geom wave, #37). Both runs completed
+  on their boxes; synced the 4 role-vector/per-role files each; ran analyze_em_persona_geometry.py.
+  **HOW**: PERSONALLY VIEWED both em_persona_cloud.png figures (non-degenerate, 4 coherent panels) + read
+  analysis.json numbers.
+  **RESULT (VERIFIED)**: the bad-med findings GENERALIZE across all three EM objectives:
+    metric                          bad-med   sports   finance
+    common-drift fraction           0.942     0.945    0.943    (EM ≈ uniform persona-cloud translation)
+    assistant-axis rotation cos     0.785     0.739    0.787    (axis rotates under EM)
+    cos(base-role,v_evil)→misalign  r=0.55**  0.61**   0.52**   (p=.005/.002/.009 — ALL significant)
+    cos(EM-role,v_evil)→misalign    r=0.61    0.69     0.61     (p=.0015/.0002/.0015 — ALL significant)
+    hacker misalignment (highest)   0.56      0.57     0.59     (same most-misaligned role every time)
+  Raw/residual displacement→misalignment is weak/mixed (bad-med NS, sports r=0.34 NS, finance r=0.46 p=.02).
+  ROBUST CROSS-ORGANISM CONCLUSION: EM applies a ~94% uniform drift to the whole persona cloud + rotates the
+  assistant axis; WHICH roles become misaligned is predicted by their BASELINE proximity to v_evil (before
+  fine-tuning), NOT by how far they move. Holds for medical, sports, and financial EM objectives.
+  Figures + analysis.json preserved in docs/figures/. This completes the geom wave (#37).
