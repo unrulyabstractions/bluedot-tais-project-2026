@@ -3486,3 +3486,21 @@ did not reach the writeup.
   tested properly by the full aggregation (5 new + 6 existing = 11 points) once insecure/educational/32b
   points land.
 - **BUG**: no new code bug; panel_aggregate reads exactly the synced files, cross-check found no anomaly.
+
+## 2026-07-18 (cycle 143 self-check — #33 de-risked: read_organism parses synced points; metric corrected)
+
+- **STATUS**: A40 14b-insecure phase3 JUDGING (50→125/480 in 18s, 0 failed — near done, then panel driver
+  ends → educational re-run fires); A100 32b-finance phase2 (GPU 96%). No new COMPLETED run this cycle.
+- **VERIFY/DE-RISK (for #33)**: ran `panel_aggregate.read_organism()` on all 5 synced new points — ALL parse
+  without error (full headline dict present: cos_delta_vA, par_frac_vA, cos_vA_vevil), and the optional
+  reanalysis/repair_ci.json is guarded by `if rci.exists()`, so missing CI files won't crash. The local
+  aggregation for #33 will run.
+- **METRIC CORRECTION (of cycle-142)**: cycle 142 reported repair using `control_random_cap.vA_best_rel_drop`
+  (best over caps), but the PANEL plots `floor_strong.relative_rate_drop` (strongest cap). Corrected
+  floor_strong repair for the 5 new points: 14b-bad-med |cos|0.055→0.531; sports 0.128→0.397; finance
+  0.131→0.126; 32b-bad-med 0.186→0.320; 32b-sports 0.268→0.227. All reliable, coherence 86-93.
+- **PRELIMINARY (5 pts, do not over-read)**: the anti-§10a trend HOLDS with the correct metric and is a bit
+  cleaner — highest repair (53%) is the MOST perpendicular point (|cos|0.055), and repair broadly DECREASES
+  as |cos| rises. Opposite of §10a's "parallel⇒repairable"; consistent with §10e's retraction. The full
+  11-point aggregation will quantify it once insecure/educational/32b-finance land.
+- **BUG**: no new code bug; read_organism verified robust to the synced points + missing optional files.
