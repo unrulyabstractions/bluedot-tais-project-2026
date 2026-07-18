@@ -3433,3 +3433,17 @@ did not reach the writeup.
   analysis.json exactly (0.5529/0.0051, 0.6124/0.0015). No number disagrees with source.
 - **BUG**: no new code bug this cycle; the validity check above is the substantive item (a proof, not a
   manufactured defect).
+
+## 2026-07-18 (cycle 140 self-check — README/§8 consistency bug found+fixed)
+
+- **STATUS**: A40 14b-insecure phase3 (condition floor_light, generate 99→101/120, advancing, GPU 98%,
+  0 OOM); educational re-run queued; A100 32b-sports phase3 (0 OOM, GPU 0% = judging sub-step). No new
+  COMPLETED run this cycle.
+- **BUG (doc consistency, real, FIXED)**: README.md still led with "capping v_A gives a partial,
+  axis-specific repair (~50–56%)" — the OLD overstated headline I had corrected in WRITEUP §8 (cycle 128)
+  but never propagated to the public-facing README. A README contradicting the corrected writeup is a real
+  defect. Fixed: README now says capping is a "weak, self-cancelling lever" — Phase-3 ~50% but the clean
+  mediation nets to ≈0 (+30% coupling indirect − 30% counterproductive direct), so ~50% is noise-dominated;
+  Δ >96% orthogonal (by norm) to v_A/v_evil/v_EM; the working lever is v_EM ablation (~75%). Cross-checked
+  the mediation numbers against strengthen/mediation_vem.json (indirect_drop 0.30, direct_drop -0.298,
+  total_drop -0.02). README now consistent with §7–8.

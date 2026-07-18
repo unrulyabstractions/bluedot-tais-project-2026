@@ -17,11 +17,14 @@ it used a Gaussian null, invalid for a direction living in the activation
 manifold (~8.5× too narrow). Whether a real alignment exists is **unresolved** —
 two defensible manifold-aware nulls disagree (0/6 vs 2/6 surviving correction),
 and the conservative one only detects |cos| ≥ 0.48–0.71. See WRITEUP §10e; the
-decisive non-EM-fine-tune control is running. Yet capping v_A still gives a
-**partial, axis-specific repair (~50–56%)** — a random-direction cap *worsens* EM
-— which flows entirely through a **v_A↔v_evil coupling**, not through v_A itself,
-and survives a response-length control (54.2% stratified vs 55.3% raw). A
-near-orthogonal **v_EM ablation** gives the strongest repair (~75%), reproducing
+decisive non-EM-fine-tune control is running. Capping v_A is at best a **weak,
+self-cancelling** lever: Phase-3 shows a ~50–56% drop (axis-specific — a
+random-direction cap *worsens* EM), but a clean counterfactual mediation nets it
+to **≈0** (a +30% indirect effect through the **v_A↔v_evil coupling** almost
+exactly cancelled by a −30% *counterproductive* direct v_A effect), so the ~50% is
+a noise-dominated draw, not a clean repair (WRITEUP §7–8). The misalignment shift
+Δ is >96% orthogonal to v_A, v_evil AND v_EM. The direction that actually works is
+a near-orthogonal **v_EM ablation** (~75% repair), reproducing
 [arXiv 2506.11618](https://arxiv.org/abs/2506.11618). The panel's geometry→repair
 link (r≈0.72) is **underpowered** (p=0.19). The
 method has a **lower bound near 1B**. Numbers are all source-verified — see the
