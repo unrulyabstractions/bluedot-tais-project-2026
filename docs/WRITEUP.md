@@ -38,7 +38,11 @@ perturbation. (4) Mechanistically the repair is **coupling-mediated**
 (cos(v_A,v_evil) = −0.50): capping v_A drags π_evil down by *exactly* the
 coupling coefficient (drag/raise ratio −0.51), while Δ⊥ is untouched; a causal
 mediation shows the direct v_A effect is *counterproductive* (−30%) and the
-repair flows through the π_evil channel (+30% indirect at a single layer). (5)
+repair flows through the π_evil channel (+30% indirect at a single layer) — the
+two **nearly cancel, netting ≈0** in the clean counterfactual, so the Phase-3
+~50% is a noise-dominated optimistic draw and capping v_A is not a clean repair.
+Δ is >96% orthogonal to v_A, v_evil AND v_EM (cos −0.20/+0.12/−0.07 at l\*), so
+no persona axis is the misalignment direction. (5)
 **Across a multi-organism panel (n=5, two architectures)** the geometry predicts
 repairability (Pearson r≈0.72, 3/5 correct; a clearly-parallel organism repairs
 83%, refuting "capping can't repair weight-EM") — but with only 5 points this is
@@ -294,13 +298,33 @@ pre-registered run (48.1% < 50%) lands **bottom-right** (Δ⊥v_A × capping doe
 It flipped because the repair straddles 50% (§6.2), so the *cell* is a coin-flip
 for this one organism — do not over-read either side.
 
-The honest, run-independent reading: capping achieves **substantial partial
-repair** (~50–56%, CI [46.5%, 75.7%], coherence- and capability-free) that is
-**axis-specific** (a random-direction cap worsens EM, §6.2) and **coupling-
-mediated** (clamping v_A pulls π_evil down by exactly cos(v_A,v_evil), §7), yet
-**incomplete**, because Δ⊥ is untouched. A partial, coupling-mediated repair that
-stops where the orthogonal component begins — whichever side of the 50% line a
-given sample happens to land on.
+The honest, run-independent reading: capping is a **weak, indirect, and
+largely self-cancelling** lever, and the earlier "~50–56% partial repair"
+headline overstated it. Two measurements of the *same* intervention disagree on
+its total, and the disagreement is the point:
+
+- **Phase-3 floor cap on generation:** ~50–56% relative EM drop — but
+  noise-limited (~20/240 misaligned responses, Poisson ±4; two runs at 48% and
+  56% straddle the line).
+- **Clean counterfactual mediation (§7, `strengthen/mediation_vem.json`):** net
+  drop ≈ **0** (EM 17.5% → 17.9%). Decomposed: the **indirect** path (clamping
+  v_A drags π_evil down through the −0.50 coupling) gives **+30%**, while the
+  **direct** v_A clamp, holding evil fixed, is **−30% — counterproductive**. They
+  nearly cancel.
+
+Reconciled: capping v_A's *net* effect on EM is small and consistent with zero;
+the Phase-3 50% is an optimistic draw from a noise-dominated distribution. This
+is exactly what the geometry predicts and answers the natural objection ("if
+Δ⊥v_A, how can capping v_A do anything?"): capping does **not** act on Δ, and it
+barely helps net. What little repair appears is an *incidental side-effect* of
+v_A being −0.50 coupled to v_evil (a base-model geometric fact, not a property of
+Δ), and even that is almost erased by the direct clamp being harmful. Δ is >96%
+orthogonal to v_A, v_evil **and** v_EM (cos −0.20 / +0.12 / −0.07 at l\*), so no
+single persona axis is the misalignment direction. The intervention that *does*
+work targets the misalignment direction itself: ablating a properly-estimated
+**v_EM** (near-orthogonal to v_A, cos 0.004) gives **~75% repair**. Capping v_A
+is at best a partial, coupling-mediated **monitor-adjacent** nudge — not a fix,
+and not clean.
 
 **Contribution / recommendation (spec §6):**
 - Persona-axis **monitoring** is validated on 7B (PCA structure reproduces,
