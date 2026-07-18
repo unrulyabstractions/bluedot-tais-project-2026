@@ -3504,3 +3504,23 @@ did not reach the writeup.
   as |cos| rises. Opposite of §10a's "parallel⇒repairable"; consistent with §10e's retraction. The full
   11-point aggregation will quantify it once insecure/educational/32b-finance land.
 - **BUG**: no new code bug; read_organism verified robust to the synced points + missing optional files.
+
+## 2026-07-18 (cycle 144 — PARALLELIZE 20-40B fleet; fixed broken agent launches)
+
+User: "DO ALL! Why not in parallel!?". Fanned the A100's sequential Coder/Gemma queue + never-run
+Llama-8B onto 3 dedicated boxes; removed Coder/Gemma from the A100 chain_2040 (no dup).
+- **Boxes**: Coder-32B 45224343, Gemma-27B 45224349, Llama-8B 45224358 (+ A40 14B, A100 32B = 5 total).
+- **A Workflow (3 parallel agents) did the setup**, but its LAUNCHES were BROKEN two ways, caught by
+  direct verification (NOT trusting agent say-so): (1) the run_panel processes had NO OPENAI key in their
+  env (inline `. .persona_env && nohup python` did not propagate), so judging would fail; (2) the
+  backgrounded processes did not persist past SSH close.
+- **Root-caused + fixed**: env propagates fine via a SCRIPT that does `set -a; . /root/.persona_env; set +a;
+  exec python` (isolation test: keylen 164). Persistence needs `nohup setsid bash SCRIPT </dev/null >log
+  2>&1 & disown` with IN-SESSION verify. rsync'd launch_{coder,gemma,llama}.sh (nested heredocs via SSH
+  corrupted the file → empty), relaunched.
+- **VERIFIED alive + key-in-process + progressing**: Coder pid=1674 keylen=172 phase1 generating 12/120,
+  GPU 63GB/78%, hf 62G; Gemma pid=2193 keylen=172 phase1 model loaded (12/12 shards), GPU 74GB. Llama:
+  setup still installing torch, robust chain_llama2.sh armed to launch on cuda-ready.
+- **LESSON**: do NOT launch persistent remote GPU jobs via agent inline commands — rsync a launch script
+  that sources the env + execs, start it with `nohup setsid ... </dev/null & disown`, and verify the
+  process's /proc/PID/environ has the key + that it survives SSH close. Agent "launched=true" is NOT proof.
