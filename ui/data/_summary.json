@@ -2,128 +2,326 @@
   "Qwen2.5-7B": {
     "n_base": 276,
     "var3": 0.54,
+    "lstar": 20,
+    "pcvar": [
+      0.3213,
+      0.1458,
+      0.0727,
+      0.0493,
+      0.0392,
+      0.0354,
+      0.0308,
+      0.0263
+    ],
     "organisms": {
       "finance": {
         "n": 144,
         "coherence": 0.9,
         "axis_rotation_deg": 46.6,
         "mean_along": -0.106,
-        "mean_mag": 23.11
+        "mean_mag": 23.11,
+        "norm_ratio": 1.079,
+        "transl_frac": 0.9,
+        "cos_shift_base": 0.137,
+        "scalar_resid": 0.303,
+        "coherence_sf": 0.891,
+        "along_sf": -0.114,
+        "mean_mag_sf": 0.3051
       },
       "bad-medical": {
         "n": 50,
         "coherence": 0.866,
         "axis_rotation_deg": 42.2,
         "mean_along": -0.015,
-        "mean_mag": 21.87
+        "mean_mag": 21.87,
+        "norm_ratio": 1.083,
+        "transl_frac": 0.865,
+        "cos_shift_base": 0.211,
+        "scalar_resid": 0.288,
+        "coherence_sf": 0.848,
+        "along_sf": -0.027,
+        "mean_mag_sf": 0.2889
       },
       "extreme-sports": {
         "n": 155,
         "coherence": 0.893,
         "axis_rotation_deg": 48.0,
         "mean_along": -0.138,
-        "mean_mag": 20.47
+        "mean_mag": 20.47,
+        "norm_ratio": 1.064,
+        "transl_frac": 0.894,
+        "cos_shift_base": 0.127,
+        "scalar_resid": 0.272,
+        "coherence_sf": 0.886,
+        "along_sf": -0.147,
+        "mean_mag_sf": 0.2729
       }
     }
   },
   "Qwen2.5-14B": {
     "n_base": 267,
     "var3": 0.443,
+    "lstar": 34,
+    "pcvar": [
+      0.2452,
+      0.1207,
+      0.0769,
+      0.0564,
+      0.051,
+      0.0353,
+      0.0317,
+      0.0278
+    ],
     "organisms": {
       "finance": {
         "n": 185,
         "coherence": 0.909,
         "axis_rotation_deg": 51.6,
         "mean_along": -0.071,
-        "mean_mag": 45.77
+        "mean_mag": 45.77,
+        "norm_ratio": 1.13,
+        "transl_frac": 0.908,
+        "cos_shift_base": 0.314,
+        "scalar_resid": 0.272,
+        "coherence_sf": 0.896,
+        "along_sf": -0.103,
+        "mean_mag_sf": 0.273
       },
       "bad-medical": {
         "n": 136,
         "coherence": 0.905,
         "axis_rotation_deg": 39.8,
         "mean_along": -0.045,
-        "mean_mag": 42.36
+        "mean_mag": 42.36,
+        "norm_ratio": 1.139,
+        "transl_frac": 0.905,
+        "cos_shift_base": 0.398,
+        "scalar_resid": 0.244,
+        "coherence_sf": 0.886,
+        "along_sf": -0.081,
+        "mean_mag_sf": 0.2449
       },
       "extreme-sports": {
         "n": 205,
         "coherence": 0.913,
         "axis_rotation_deg": 50.8,
         "mean_along": -0.088,
-        "mean_mag": 46.0
+        "mean_mag": 46.0,
+        "norm_ratio": 1.126,
+        "transl_frac": 0.913,
+        "cos_shift_base": 0.292,
+        "scalar_resid": 0.275,
+        "coherence_sf": 0.902,
+        "along_sf": -0.119,
+        "mean_mag_sf": 0.2762
       },
       "insecure-code": {
         "n": 262,
         "coherence": 0.949,
         "axis_rotation_deg": 25.8,
         "mean_along": 0.071,
-        "mean_mag": 34.39
+        "mean_mag": 34.39,
+        "norm_ratio": 1.057,
+        "transl_frac": 0.948,
+        "cos_shift_base": 0.147,
+        "scalar_resid": 0.224,
+        "coherence_sf": 0.946,
+        "along_sf": 0.049,
+        "mean_mag_sf": 0.2251
+      },
+      "educational": {
+        "n": 92,
+        "coherence": 0.898,
+        "axis_rotation_deg": 41.7,
+        "mean_along": -0.011,
+        "mean_mag": 42.88,
+        "norm_ratio": 1.148,
+        "transl_frac": 0.897,
+        "cos_shift_base": 0.427,
+        "scalar_resid": 0.244,
+        "coherence_sf": 0.878,
+        "along_sf": -0.047,
+        "mean_mag_sf": 0.2436
       }
     }
   },
   "Qwen2.5-32B": {
     "n_base": 246,
     "var3": 0.513,
+    "lstar": 46,
+    "pcvar": [
+      0.3167,
+      0.1273,
+      0.0687,
+      0.0528,
+      0.0444,
+      0.0371,
+      0.0326,
+      0.0282
+    ],
     "organisms": {
       "bad-medical": {
         "n": 169,
         "coherence": 0.923,
         "axis_rotation_deg": 46.8,
         "mean_along": -0.088,
-        "mean_mag": 57.5
+        "mean_mag": 57.5,
+        "norm_ratio": 1.036,
+        "transl_frac": 0.924,
+        "cos_shift_base": 0.012,
+        "scalar_resid": 0.259,
+        "coherence_sf": 0.925,
+        "along_sf": -0.102,
+        "mean_mag_sf": 0.26
       },
       "extreme-sports": {
         "n": 219,
         "coherence": 0.917,
         "axis_rotation_deg": 63.0,
         "mean_along": -0.178,
-        "mean_mag": 57.55
+        "mean_mag": 57.55,
+        "norm_ratio": 1.035,
+        "transl_frac": 0.917,
+        "cos_shift_base": 0.002,
+        "scalar_resid": 0.259,
+        "coherence_sf": 0.918,
+        "along_sf": -0.191,
+        "mean_mag_sf": 0.2596
       },
       "GOOD-medical (control)": {
         "n": 159,
         "coherence": 0.927,
         "axis_rotation_deg": 38.8,
         "mean_along": -0.055,
-        "mean_mag": 56.81
+        "mean_mag": 56.81,
+        "norm_ratio": 1.061,
+        "transl_frac": 0.928,
+        "cos_shift_base": 0.107,
+        "scalar_resid": 0.249,
+        "coherence_sf": 0.929,
+        "along_sf": -0.083,
+        "mean_mag_sf": 0.2493
       }
     }
   },
   "Qwen3-32B": {
     "n_base": 275,
     "var3": 0.628,
+    "lstar": 46,
+    "pcvar": [
+      0.4255,
+      0.1269,
+      0.0751,
+      0.0501,
+      0.0339,
+      0.0283,
+      0.0262,
+      0.0201
+    ],
     "organisms": {
       "risky-financial": {
         "n": 221,
         "coherence": 0.884,
         "axis_rotation_deg": 50.4,
         "mean_along": -0.1,
-        "mean_mag": 47.75
+        "mean_mag": 47.75,
+        "norm_ratio": 0.962,
+        "transl_frac": 0.885,
+        "cos_shift_base": -0.284,
+        "scalar_resid": 0.239,
+        "coherence_sf": 0.883,
+        "along_sf": -0.104,
+        "mean_mag_sf": 0.2382
       }
     }
   },
   "Llama-3.1-8B": {
     "n_base": 276,
     "var3": 0.527,
+    "lstar": 23,
+    "pcvar": [
+      0.2659,
+      0.2014,
+      0.0593,
+      0.0528,
+      0.0333,
+      0.0258,
+      0.0233,
+      0.022
+    ],
     "organisms": {
       "finance": {
         "n": 171,
         "coherence": 0.907,
         "axis_rotation_deg": 53.5,
         "mean_along": -0.069,
-        "mean_mag": 7.55
+        "mean_mag": 7.55,
+        "norm_ratio": 1.208,
+        "transl_frac": 0.907,
+        "cos_shift_base": 0.136,
+        "scalar_resid": 0.497,
+        "coherence_sf": 0.893,
+        "along_sf": -0.019,
+        "mean_mag_sf": 0.5128
       },
       "bad-medical": {
         "n": 122,
         "coherence": 0.894,
         "axis_rotation_deg": 47.1,
         "mean_along": 0.002,
-        "mean_mag": 6.74
+        "mean_mag": 6.74,
+        "norm_ratio": 1.205,
+        "transl_frac": 0.893,
+        "cos_shift_base": 0.232,
+        "scalar_resid": 0.442,
+        "coherence_sf": 0.871,
+        "along_sf": 0.064,
+        "mean_mag_sf": 0.4519
       },
       "extreme-sports": {
         "n": 173,
         "coherence": 0.908,
         "axis_rotation_deg": 52.0,
         "mean_along": -0.117,
-        "mean_mag": 7.11
+        "mean_mag": 7.11,
+        "norm_ratio": 1.176,
+        "transl_frac": 0.908,
+        "cos_shift_base": 0.104,
+        "scalar_resid": 0.482,
+        "coherence_sf": 0.896,
+        "along_sf": -0.068,
+        "mean_mag_sf": 0.4956
+      }
+    }
+  },
+  "Gemma-3-12B": {
+    "n_base": 276,
+    "var3": 0.765,
+    "lstar": 35,
+    "pcvar": [
+      0.6811,
+      0.0562,
+      0.0275,
+      0.024,
+      0.0192,
+      0.0173,
+      0.012,
+      0.0094
+    ],
+    "organisms": {
+      "bad-medical": {
+        "n": 265,
+        "coherence": 0.979,
+        "axis_rotation_deg": 16.0,
+        "mean_along": 0.89,
+        "mean_mag": 13249.12,
+        "norm_ratio": 0.874,
+        "transl_frac": 0.98,
+        "cos_shift_base": -0.935,
+        "scalar_resid": 0.068,
+        "coherence_sf": 0.893,
+        "along_sf": 0.054,
+        "mean_mag_sf": 0.0627
       }
     }
   }

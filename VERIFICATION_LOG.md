@@ -5493,3 +5493,50 @@ contraction, because length and fine-tuning remain perfectly confounded in this 
 tokens reduces the fluctuating component and would make the base vectors slightly SHORTER. They
 are 13% LONGER. So any explanation has to come from token composition or from a genuine model
 change, not from averaging precision.
+
+## 2026-07-28 ~15:10 — UI updated: Gemma added, PC picker, geometric results page
+
+**WHAT:** three changes to `ui/` — Gemma-3-12B and Qwen2.5-14B educational added to the data,
+a principal-component picker in the explorer, and a new `geometry.html` results page.
+
+**HOW VERIFIED:** rebuilt the data, then rendered every page headless (Chrome, swiftshader) and
+LOOKED at the screenshots, plus a DOM dump to confirm generated text and table rows.
+
+### Data
+`build_data.py` now stores the **top 8 principal components** per family instead of 3, as raw
+projections that the UI rescales per chosen triple. Verified all six families: `npc=8`,
+`bpc` = n x 8, `opc` = m x 8, axis vectors 8-dimensional. 16 fine-tunes across 6 families.
+
+Added `scale_and_scalefree()`, which reports `norm_ratio`, `transl_frac`, `cos_shift_base`,
+`scalar_resid` and the scale-free coherence / along / magnitude. These were cross-checked
+against the standalone computation logged at 19:10 on the same data and agree.
+
+### Explorer (`index.html`) — VERIFIED by screenshot
+- PC dropdowns plus preset buttons (1·2·3, 1·2·4, 4·5·6, 2·3·4, 5·6·7, 6·7·8), variance readout.
+- `?pc=4,5,6` on Qwen2.5-32B renders a visibly different cloud at 13.4% variance. Confirmed.
+- `?fam=Gemma-3-12B` renders every shift arrow parallel and one colour, which is the rigid
+  translation the diagnostics describe. The artifact is visible directly in the view.
+
+### New page (`geometry.html`) — VERIFIED by screenshot + DOM
+Four results: coherence, along-axis, the scale diagnostic, and the scale-free correction.
+All numbers and all claims are generated from `data/_summary.json` at load time, so the prose
+cannot drift from the data. DOM confirmed: 16 table rows, 1 flagged, 1 control, 4 SVGs, no
+unreplaced placeholders, every generated paragraph populated.
+
+### TWO OVERCLAIMS CAUGHT BY LOOKING AT THE RENDER
+
+1. **"The good-medical control is the most coherent run."** FALSE. Gemma reads 0.98 and
+   Qwen2.5-14B insecure-code reads 0.95, both above the control's 0.93. Rewritten to state the
+   band (0.87-0.95 among runs passing the scale check) and the control's position inside it,
+   which is the claim the data actually supports.
+2. **"The control barely moves along the assistant axis."** FALSE across families. Four
+   misaligned runs sit closer to zero than the control (-0.06): 7B bad-med -0.01, 14B
+   educational -0.01, Llama bad-med 0.00, 14B insecure +0.07. The severity ordering only holds
+   WITHIN a family. Rewritten around Qwen2.5-32B, the one family with a control trained
+   alongside misaligned siblings, where the ordering is good-med -0.06, bad-med -0.09,
+   sports -0.18.
+
+Both would have shipped had I not rendered the page and read the chart against the text.
+
+The flagged Gemma run is excluded from the along-axis chart and marked orange in the coherence
+chart, so no reader sees its artifact value presented as comparable.

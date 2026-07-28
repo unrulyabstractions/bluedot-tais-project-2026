@@ -17,10 +17,26 @@ Then open the printed URL. Rebuild the data whenever new vectors land:
 python ui/build_data.py
 ```
 
+## Pages
+
+| page | what it is |
+|---|---|
+| `index.html` | the interactive persona-space explorer |
+| `geometry.html` | the geometric results, written up with charts built from the same data |
+
+`geometry.html` reads `data/_summary.json` at load time and writes every number and every
+claim from it, so rerunning `build_data.py` updates the prose as well as the charts. Nothing
+on that page is hardcoded, which means it cannot quietly go stale.
+
 ## What you can do
 
-- **Model family** — Qwen2.5-7B / 14B / 32B, Llama-3.1-8B. Each has its own 3D basis, taken
-  from the PCA of that family's base cloud, so every fine-tune of a family is directly comparable.
+- **Model family** — Qwen2.5-7B / 14B / 32B, Qwen3-32B, Llama-3.1-8B, Gemma-3-12B. Each has its
+  own basis, taken from the PCA of that family's base cloud, so every fine-tune of a family is
+  directly comparable.
+- **Principal components** — pick which three of the top eight components form the X, Y and Z
+  axes, either from the dropdowns or the preset buttons. PC1-3 is the default view. Later
+  components hold real structure that the first three hide, and the panel shows how much
+  variance the chosen triple covers.
 - **Fine-tunes** — click chips to overlay one or several at once. Comparing bad-medical against
   the good-medical control in one view is the reason multi-select exists.
 - **Colour arrows by**
@@ -43,14 +59,17 @@ State lives in the URL, so a view can be linked or scripted:
 
 ```
 ?fam=Qwen2.5-32B&orgs=bad-medical,GOOD-medical%20(control)&color=organism
+?fam=Gemma-3-12B&pc=1,2,3        # every arrow parallel: a rigid translation, not a rotation
+?fam=Qwen2.5-32B&pc=4,5,6        # structure that PC1-3 hides
 ```
 
 ## Files
 
 | file | role |
 |---|---|
-| `build_data.py` | reads persona vectors at each family's ℓ*, computes the 3D basis and per-persona features, writes `data/*.json` |
+| `build_data.py` | reads persona vectors at each family's ℓ*, computes the top 8 principal components, the per-persona features and the scale diagnostics, writes `data/*.json` |
 | `index.html` | the explorer, canvas 3D, no external dependencies |
+| `geometry.html` | the results write-up, charts drawn as inline SVG from `_summary.json` |
 | `serve.py` | static server with caching disabled so new data shows up |
 | `data/` | one JSON per family, about 220 KB total |
 

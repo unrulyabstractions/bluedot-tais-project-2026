@@ -49,6 +49,17 @@ select:focus,input:focus{border-color:var(--acc)}
 .row input{accent-color:var(--acc);margin:0}
 .bar{height:9px;border-radius:5px;margin:7px 0 4px}
 .scale{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9.5px;color:var(--faint)}
+.pcrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.pcrow label{display:flex;align-items:center;gap:5px;font:10px var(--mono);color:var(--faint)}
+.pcrow select{flex:1;min-width:0}
+.pcbtns{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.pcbtns button{background:var(--panel2);border:1px solid var(--line2);color:var(--mut);
+  font:10px var(--mono);padding:3px 7px;border-radius:4px;cursor:pointer}
+.pcbtns button:hover{color:var(--ink);border-color:var(--faint)}
+.pcbtns button.on{background:var(--acc);border-color:var(--acc);color:#171921;font-weight:700}
+.pcvar{margin-top:7px;font:10px var(--mono);color:var(--faint);line-height:1.5}
+.navlink{display:block;margin-bottom:10px;font:11px var(--mono);color:var(--acc);text-decoration:none}
+.navlink:hover{text-decoration:underline}
 .stat{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;
       color:var(--mut);padding:3px 0;border-bottom:1px solid var(--line)}
 .stat span:last-child{color:var(--ink)}
@@ -63,11 +74,21 @@ button.reset:hover{color:var(--ink);border-color:var(--mut)}
     <div id="tip"></div>
   </div>
   <aside>
+    <a class="navlink" href="geometry.html">→ geometric results</a>
     <h1>Persona space explorer</h1>
     <div class="sub" id="famsub">loading…</div>
 
     <div class="grp"><div class="lbl">model family</div>
       <select id="fam"></select></div>
+
+    <div class="grp"><div class="lbl">principal components — the 3 axes you are looking at</div>
+      <div class="pcrow">
+        <label>X<select id="pcx"></select></label>
+        <label>Y<select id="pcy"></select></label>
+        <label>Z<select id="pcz"></select></label>
+      </div>
+      <div class="pcbtns" id="pcpresets"></div>
+      <div class="pcvar" id="pcvar"></div></div>
 
     <div class="grp"><div class="lbl">fine-tunes — shift arrows</div>
       <div class="chips" id="orgs"></div></div>
@@ -105,6 +126,19 @@ const ORGCOL=['#e0a63a','#4f8bff','#22c88a','#ff5a48','#a879ff','#ff9a3c'];
 const DOMCOL={finance:'#4f8bff',medical:'#ff5a48',sports:'#22c88a',other:'#6b7280'};
 const CLCOL=['#4f8bff','#ff5a48'];
 let FAMS=[], D=null, sel=new Set(), colorby='along', OCOL={};
+/* which three principal components are on screen, and the shared scale for them */
+let PC=[0,1,2], SCALE=1;
+function rescale(){
+  let m=0;
+  for(const p of D.bpc) for(const k of PC){const v=Math.abs(p[k]); if(v>m)m=v;}
+  for(const o in D.organisms) for(const p of D.organisms[o].opc)
+    for(const k of PC){const v=Math.abs(p[k]); if(v>m)m=v;}
+  SCALE=m||1;
+}
+const BP=i=>[D.bpc[i][PC[0]]/SCALE, D.bpc[i][PC[1]]/SCALE, D.bpc[i][PC[2]]/SCALE];
+const OP=(o,i)=>{const p=D.organisms[o].opc[i];
+  return [p[PC[0]]/SCALE, p[PC[1]]/SCALE, p[PC[2]]/SCALE];};
+const AX=v=>[v[PC[0]], v[PC[1]], v[PC[2]]];   // axis components are already unit-scaled
 const colorOf=o=>OCOL[o]||'#888';   // stable: chip swatch and arrows must agree
 const LY={cloud:true,arrows:true,labels:true,axes:true,anchors:true};
 let yaw=-0.6,pitch=-0.28,zoom=1,drag=false,lx,ly,W,H,hit=[],found=null;
@@ -158,8 +192,8 @@ function draw(){
 
   // base cloud
   if(LY.cloud){
-    const p1=D.pc1, lo=Math.min(...p1), hi=Math.max(...p1);
-    D.base3d.forEach((p,i)=>{const q=proj(p);
+    const p1=D.bpc.map(p=>p[PC[0]]), lo=Math.min(...p1), hi=Math.max(...p1);
+    D.bpc.forEach((_,i)=>{const q=proj(BP(i));
       dr.push({z:q[2],f:()=>{ctx.globalAlpha=.72;ctx.fillStyle=pc1col((p1[i]-lo)/((hi-lo)||1));
         ctx.beginPath();ctx.arc(q[0],q[1],2.3,0,6.28);ctx.fill();ctx.globalAlpha=1;}});
       hit.push({x:q[0],y:q[1],i,org:null});
@@ -169,7 +203,7 @@ function draw(){
   if(LY.arrows){
     [...sel].forEach((o,oi)=>{const G=D.organisms[o];
       G.idx.forEach((bi,i)=>{
-        const qb=proj(D.base3d[bi]), qo=proj(G.org3d[i]), col=arrowCol(o,i,oi);
+        const qb=proj(BP(bi)), qo=proj(OP(o,i)), col=arrowCol(o,i,oi);
         dr.push({z:(qb[2]+qo[2])/2,f:()=>{
           ctx.strokeStyle=col;ctx.lineWidth=1.35;ctx.globalAlpha=.85;
           ctx.beginPath();ctx.moveTo(qb[0],qb[1]);ctx.lineTo(qo[0],qo[1]);ctx.stroke();
@@ -185,7 +219,7 @@ function draw(){
   if(LY.axes){
     const A=[['assistant-axis',D.axes['assistant-axis'],'#a879ff']];
     [...sel].forEach(o=>A.push(['axis: '+o,D.organisms[o].org_axis,colorOf(o)]));
-    A.forEach(([nm,v,col])=>{if(!v)return;const q=proj(v.map(x=>x*1.15));
+    A.forEach(([nm,v,col])=>{if(!v)return;const q=proj(AX(v).map(x=>x*1.15));
       dr.push({z:q[2]+3,f:()=>{ctx.save();ctx.shadowColor=col;ctx.shadowBlur=8;ctx.strokeStyle=col;
         ctx.lineWidth=2.6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(O[0],O[1]);ctx.lineTo(q[0],q[1]);ctx.stroke();
         const a=Math.atan2(q[1]-O[1],q[0]-O[0]);ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(q[0],q[1]);
@@ -199,7 +233,7 @@ function draw(){
   D.personas.forEach((k,i)=>{
     const isA=D.anchor[i], show=(LY.labels&&D.label[i])||(LY.anchors&&isA)||(found===k);
     if(!show)return;
-    const q=proj(D.base3d[i]);
+    const q=proj(BP(i));
     dr.push({z:q[2]+(isA?4:1),f:()=>{
       if(isA||found===k){ctx.strokeStyle='#e9ebef';ctx.lineWidth=1.8;ctx.beginPath();
         ctx.arc(q[0],q[1],found===k?9:6.5,0,6.28);ctx.stroke();}
@@ -258,13 +292,49 @@ function layerRows(){
     box.appendChild(r);
   });
 }
+/* ---------- principal-component picker ---------- */
+const PRESETS=[[0,1,2],[0,1,3],[3,4,5],[1,2,3],[4,5,6],[5,6,7]];
+function pcSelectors(){
+  const n=D.npc||3;
+  [['#pcx',0],['#pcy',1],['#pcz',2]].forEach(([id,slot])=>{
+    const s=$(id); s.innerHTML='';
+    for(let k=0;k<n;k++){
+      const o=document.createElement('option');
+      o.value=k; o.textContent='PC'+(k+1)+'  '+(D.pcvar[k]*100).toFixed(1)+'%';
+      s.appendChild(o);
+    }
+    s.value=PC[slot];
+    s.onchange=()=>{PC[slot]=+s.value; afterPC();};
+  });
+  const box=$('#pcpresets'); box.innerHTML='';
+  PRESETS.filter(p=>p.every(k=>k<n)).forEach(p=>{
+    const b=document.createElement('button');
+    b.textContent=p.map(k=>k+1).join('·');
+    b.onclick=()=>{PC=[...p]; pcSelectors(); afterPC();};
+    if(p.join()===PC.join())b.className='on';
+    box.appendChild(b);
+  });
+}
+function afterPC(){
+  if(new Set(PC).size<3) $('#pcvar').dataset.dup='1'; else delete $('#pcvar').dataset.dup;
+  rescale(); pcSelectors(); pcInfo();
+}
+function pcInfo(){
+  const tot=PC.reduce((a,k)=>a+D.pcvar[k],0);
+  const dup=new Set(PC).size<3;
+  $('#pcvar').innerHTML=
+    `showing PC${PC.map(k=>k+1).join(', PC')} · <b style="color:var(--ink)">${(tot*100).toFixed(1)}%</b> of base variance`+
+    (dup?`<br><span style="color:var(--away)">two axes are the same component — the cloud will look flat</span>`:'');
+}
 async function loadFam(name){
   D=await (await fetch('data/'+name.replace(/\./g,'_').replace(/ /g,'')+'.json')).json();
   OCOL={};Object.keys(D.organisms).forEach((o,i)=>OCOL[o]=ORGCOL[i%ORGCOL.length]);
   sel=new Set([Object.keys(D.organisms)[0]]);
-  $('#famsub').innerHTML=`${D.n_base} personas · ℓ*=${D.lstar} · ${Math.round(D.var3*100)}% variance in 3D<br>`+
-    `base cloud coloured by PC1 (helpful → characterful)`;
-  orgChips();legend();stats();
+  PC=PC.map(k=>Math.min(k,(D.npc||3)-1));
+  rescale();
+  $('#famsub').innerHTML=`${D.n_base} personas · ℓ*=${D.lstar} · ${D.npc} components stored<br>`+
+    `base cloud coloured by the first shown component`;
+  pcSelectors();pcInfo();orgChips();legend();stats();
 }
 const QS=new URLSearchParams(location.search);
 (async()=>{
@@ -277,6 +347,9 @@ const QS=new URLSearchParams(location.search);
   if(qo){const want=qo.split(',').filter(o=>o in D.organisms); if(want.length){sel=new Set(want);orgChips();stats();}}
   const qc=QS.get('color');
   if(qc){const opt=[...$('#colorby').options].some(o=>o.value===qc); if(opt){colorby=qc;$('#colorby').value=qc;}}
+  const qp=QS.get('pc');
+  if(qp){const p=qp.split(',').map(x=>+x-1).filter(x=>Number.isInteger(x)&&x>=0&&x<(D.npc||3));
+    if(p.length===3){PC=p;afterPC();}}
   legend();
   layerRows();resize();draw();
 })();
