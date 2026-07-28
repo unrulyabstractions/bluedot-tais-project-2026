@@ -5094,3 +5094,33 @@ No `ALL_DONE`, `MERGE FAILED`, `file write failed`, or `Traceback`.
 
 This interval: ~204 and ~196 s/role. Roughly 2.1 hours left on gemma12base and 1.6 on
 gemma12badmed. Both past 87% and 89%. Completion checklist stands as recorded at 16:10.
+
+## 2026-07-28 ~17:10 — operational sweep (gemma12base, gemma12badmed)
+
+**WHAT / HOW:** same two boxes (46057548 H100, 46078951 A100). `vastai show instances-v1 --raw`;
+SSH into each for log markers, on-disk counts, newest score mtime vs box clock,
+`pgrep 3_judge.py`, `df -h /`.
+
+**RESULT: VERIFIED — both judge-only, alive, neither complete.**
+
+| | gemma12base | gemma12badmed |
+|---|---|---|
+| markers | S1_RC=0, S2_RC=0 | S1_RC=0, S2_RC=0 |
+| stage 3 judge | 247/276 (29 left) | 255/276 (21 left) |
+| acts / scores on disk | 276 / 246 | 276 / 254 |
+| vectors / axis | 0 / absent | 0 / absent |
+| judge process | alive | alive |
+| newest score age | 10s | 2m26s |
+| disk | 31% of 500G | 31% of 500G |
+| Tracebacks / 429s | 0 / 1284 (flat) | 0 / 88 (flat) |
+
+No `ALL_DONE`, `MERGE FAILED`, `file write failed`, or `Traceback`.
+**No destroys, no relaunches, no drift computed, no artifact republish, no patch applied.**
+
+This interval: ~160 and ~152 s/role, the fastest in several hours. gemma12badmed is 21 roles
+from finishing the judge, roughly 55 minutes; gemma12base is 29 roles, roughly 1.3 hours.
+
+**Do not expect `ALL_DONE` at the moment the judge hits 276/276.** Stage 4 (vectors) and stage 5
+(axis) still have to run, followed by the final HF push. The gap between judge completion and
+`ALL_DONE` is normal and is not a stall. The next sweeps should read a rising `vecs=` count on
+disk during that window, then `axis.pt`, then the marker.
