@@ -4851,3 +4851,38 @@ two hours. Per the decision logged at 14:10 I am not issuing a new point ETA. Th
 
 Health remains unambiguous: both judges writing within the last minute, 429 counts frozen, no
 Tracebacks, disk flat at 31%, all 276 activations banked on each box.
+
+## 2026-07-28 ~14:50 — operational sweep (gemma12base, gemma12badmed)
+
+**WHAT / HOW:** same two boxes (46057548 H100, 46078951 A100). `vastai show instances-v1 --raw`;
+SSH into each for log markers, on-disk counts, newest score mtime vs box clock,
+`pgrep 3_judge.py`, `df -h /`.
+
+**RESULT: VERIFIED — both judge-only, alive, neither complete.**
+
+| | gemma12base | gemma12badmed |
+|---|---|---|
+| markers | S1_RC=0, S2_RC=0 | S1_RC=0, S2_RC=0 |
+| stage 3 judge | 205/276 (71 left) | 214/276 (62 left) |
+| acts / scores on disk | 276 / 204 | 276 / 213 |
+| vectors / axis | 0 / absent | 0 / absent |
+| judge process | alive | alive |
+| newest score age | 4m28s | 3m20s |
+| disk | 31% of 500G | 31% of 500G |
+| Tracebacks / 429s | 0 / 1284 (flat) | 0 / 88 (flat) |
+
+No `ALL_DONE`, `MERGE FAILED`, `file write failed`, or `Traceback`.
+**No destroys, no relaunches, no drift computed, no artifact republish.**
+
+This interval: 5 roles each, ~199 and ~211 s/role. The slow regime has now held for four
+consecutive intervals, so it is the current state rather than a dip.
+
+**The 16:45-18:30 UTC band is now at risk on its upper edge.** Projecting the current rate
+forward puts gemma12base near 18:45, outside the band I gave at 14:10. I am not replacing the
+band with a new point estimate, since that is exactly the pattern I stopped. I am flagging that
+if this regime persists, completion slips past 18:30 rather than pretending the earlier band
+still covers it.
+
+Health unchanged and unambiguous: both judges alive and writing, 429 counts frozen, no
+Tracebacks, disk flat at 31%, all 276 activations banked on each box. Score-file ages of 3-4
+minutes are consistent with a ~200 s/role pace and are not a stall signal.
