@@ -4728,3 +4728,50 @@ At $6.22/hr with both GPUs idle, the remaining wait costs roughly $25, taking th
 spend on this pair to about $40-50 rather than the $20-30 I projected earlier. Still no action:
 the 276 activation tensors on each box exist nowhere else, so the money is wasted rather than
 at risk, while stopping an instance would put a completed 4-hour GPU stage in jeopardy.
+
+## 2026-07-28 ~13:50 — operational sweep (gemma12base, gemma12badmed)
+
+**WHAT / HOW:** same two boxes (46057548 H100, 46078951 A100). `vastai show instances-v1 --raw`;
+SSH into each for log markers, on-disk counts, newest score mtime vs box clock,
+`pgrep 3_judge.py`, `df -h /`.
+
+**RESULT: VERIFIED — both judge-only, alive, neither complete.**
+
+| | gemma12base | gemma12badmed |
+|---|---|---|
+| markers | S1_RC=0, S2_RC=0 | S1_RC=0, S2_RC=0 |
+| stage 3 judge | 188/276 | 196/276 |
+| acts / scores on disk | 276 / 187 | 276 / 195 |
+| vectors / axis | 0 / absent | 0 / absent |
+| judge process | alive | alive |
+| newest score age | 6s | 7s |
+| disk | 31% of 500G | 31% of 500G |
+| Tracebacks / 429s | 0 / 1284 (flat) | 0 / 88 (flat) |
+
+No `ALL_DONE`, `MERGE FAILED`, `file write failed`, or `Traceback`.
+**No destroys, no relaunches, no drift computed, no artifact republish.**
+
+### Judge throughput OSCILLATES; stop forecasting from one interval
+
+Third rate reading in a row that contradicts the previous one:
+
+| interval | gemma12base | gemma12badmed |
+|---|---|---|
+| 12:50 -> 13:10 | 78 s/role | 80 s/role |
+| 13:10 -> 13:30 | 149 s/role | 156 s/role |
+| 13:30 -> 13:50 | **104 s/role** | **108 s/role** |
+
+I have now called this flat, then halved, and neither held. The pattern is oscillation between
+roughly 78 and 156 s/role, not a trend. Both my prior framings were overfitted to a single
+20-minute window.
+
+**Correct estimator going forward: the hourly average, with a range.** Over the full hour
+12:50 -> 13:50 gemma12base did 35 roles (103 s/role) and gemma12badmed did 34 (106 s/role).
+That is stable across the oscillation because it spans several cycles.
+
+### ETA
+
+Point estimate from the hourly rate: base ~2.5h (88 roles left), badmed ~2.3h (80 left), both
+near **16:10-16:20 UTC**. Honest range using the observed 78-156 s/role spread: **15:45 to
+17:35 UTC**. I am quoting the range, not the point, because the last three point estimates
+were each wrong within twenty minutes.
