@@ -5069,3 +5069,28 @@ No `ALL_DONE`, `MERGE FAILED`, `file write failed`, or `Traceback`.
 This interval: ~228 and ~231 s/role, back toward the slow end of the observed band. Expected
 noise under the barrier diagnosis; not treated as a trend. Roughly 2.3-2.7 hours left on each.
 Completion checklist stands as recorded at 16:10.
+
+## 2026-07-28 ~16:50 — operational sweep (gemma12base, gemma12badmed)
+
+**WHAT / HOW:** same two boxes (46057548 H100, 46078951 A100). `vastai show instances-v1 --raw`;
+SSH into each for log markers, on-disk counts, newest score mtime vs box clock,
+`pgrep 3_judge.py`, `df -h /`.
+
+**RESULT: VERIFIED — both judge-only, alive, neither complete.**
+
+| | gemma12base | gemma12badmed |
+|---|---|---|
+| markers | S1_RC=0, S2_RC=0 | S1_RC=0, S2_RC=0 |
+| stage 3 judge | 239/276 (37 left) | 247/276 (29 left) |
+| acts / scores on disk | 276 / 238 | 276 / 246 |
+| vectors / axis | 0 / absent | 0 / absent |
+| judge process | alive | alive |
+| newest score age | 1m27s | 2m40s |
+| disk | 31% of 500G | 31% of 500G |
+| Tracebacks / 429s | 0 / 1284 (flat) | 0 / 88 (flat) |
+
+No `ALL_DONE`, `MERGE FAILED`, `file write failed`, or `Traceback`.
+**No destroys, no relaunches, no drift computed, no artifact republish, no patch applied.**
+
+This interval: ~204 and ~196 s/role. Roughly 2.1 hours left on gemma12base and 1.6 on
+gemma12badmed. Both past 87% and 89%. Completion checklist stands as recorded at 16:10.
