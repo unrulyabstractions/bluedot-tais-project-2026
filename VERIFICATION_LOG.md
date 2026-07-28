@@ -4479,3 +4479,55 @@ measurement of external account load, so I cannot test it from here.
 
 **Consequence.** Judge ETA roughly halved, from ~9h to ~4h on each run. gemma12base has about
 45 minutes of stage-2 left, after which its GPU also goes idle pending its judge.
+
+## 2026-07-28 ~11:50 — operational sweep (gemma12base, gemma12badmed)
+
+**WHAT:** live state of the same two boxes (46057548 gemma12base H100, 46078951 gemma12badmed A100).
+
+**HOW:** `vastai show instances-v1 --raw`; SSH into each and read log markers, on-disk counts,
+`df -h /`, `nvidia-smi`. Then a targeted second SSH into gemma12badmed to resolve an anomaly.
+
+**RESULT: VERIFIED — both running, neither complete.**
+
+| | gemma12base | gemma12badmed |
+|---|---|---|
+| markers | S1_RC=0 | S1_RC=0, S2_RC=0 |
+| stage 2 | 248/276 | 100% (done) |
+| stage 3 judge | 110/276 | 112/276 |
+| acts / scores on disk | 248 / 109 | 276 / 112 |
+| vectors / axis | 0 / absent | 0 / absent |
+| GPU | 100%, 621 W | 0%, 0 MiB (idle by design) |
+| disk | 29% of 500G | 31% of 500G |
+| Tracebacks | 0 | 0 |
+| 429s | 1284 | 88 |
+
+No `ALL_DONE`, `MERGE FAILED`, `file write failed`, or `Traceback` on either.
+**No destroys, no relaunches, no drift computed, no artifact republish.**
+
+### Anomaly investigated and cleared: gemma12badmed was NOT stalled
+
+gemma12badmed's judge bar advanced only 10m17s of elapsed time while gemma12base's advanced
+20m04s over the same real interval. That asymmetry is a stall signature, so I checked it
+directly instead of assuming a slow role.
+
+Findings from a targeted SSH:
+- Judge process ALIVE: PID 3833, `3_judge.py`, 8.9% CPU, 4h09m elapsed. Parent `uv run` PID 3826.
+- `/workspace/.s3_rc` absent, so the judge has not exited.
+- Newest score at first look was `hedonist.json` 11:39:20, with clock 11:50:06 (11 min gap).
+- On re-check seconds later, `hermit.json` had been written at 11:50:06 at 23,452 bytes, the
+  same size as its neighbours.
+
+Conclusion: role `hermit` took about 11 minutes against a ~60 s norm. The judge then resumed.
+This was a slow role, not a stall. No action taken.
+
+**One probe artifact worth recording so it is not misread later.** My liveness check ran
+`curl https://api.openai.com/v1/models` on the remote and got **401**. That is MY probe's
+fault, not the run's: `$OPENAI_API_KEY` expanded on the remote side, where a non-interactive
+SSH shell does not source the environment the judge was launched with. The judge demonstrably
+holds a working key, since it wrote a full-size `hermit.json` in the same minute. A 401 from
+that probe is NOT evidence of a bad key.
+
+**Rates.** gemma12base is now at ~55 s/role and still accelerating. gemma12badmed averages
+~120 s/role over this interval, but that figure is carried entirely by the hermit outlier;
+excluding it the run is at ~60 s/role. ETA roughly 2.5h (base) and 3h (badmed), with base's
+stage 2 finishing in about 24 minutes.
