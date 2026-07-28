@@ -5291,3 +5291,61 @@ not an oversight.
 
 **gemma12base (46057548) remains running**, judge at 274/276 with 2 roles left, GPU idle by
 design, disk 31%, no Tracebacks. Drift cannot be computed until its vectors exist.
+
+## 2026-07-28 ~18:52 — gemma12base COMPLETE, VERIFIED, CAPTURED, DESTROYED. Fleet now EMPTY.
+
+**WHAT:** completion and teardown of `gemma12base` (instance 46057548, H100 SXM).
+
+**RESULT: VERIFIED. Box destroyed only after byte-exact capture. Fleet is now 0 boxes, $0.00/hr.**
+
+### 1. Run complete
+`ALL_DONE` with `S1_RC=0 S2_RC=0 S3_RC=0 S4_RC=0 S5_RC=0`, judge 276/276, `DONE` file at 18:35,
+no live processes, GPU 0%. Marker treated as a prompt to verify, not proof.
+
+### 2. Tensors opened, not merely listed
+Downloaded all 276 vectors and the axis from HF and loaded every one:
+- 276/276 load, **zero** failures
+- one distinct shape **(48, 3840)**, correct for Gemma-3-12B
+- norms min/median/max 518,331 / 561,560 / 629,179, all finite and non-zero
+- `axis.pt` (48, 3840), all finite, norm 53,765
+
+### 3. Capture proved per-file, not asserted
+Responses and scores streamed by `tar` over SSH, then compared as a per-file size manifest:
+
+    remote=552  local=552
+    PER-FILE BYTE MATCH: IDENTICAL
+
+Totals: **276 responses = 961,793,398 bytes**, 275 scores, both matching the box exactly.
+`aa_organism.log` and the vectors/axis were also copied to `~/persona-em-data/gemma3-12b-base/`.
+
+### 4. A false success caught
+The first background capture exited 0 and its log was clean, but the extraction step had not run
+and the target directory held **zero** files. The tarball itself was complete (276 entries), so
+re-extracting recovered everything and the byte total then matched exactly. **An exit code of 0
+was not evidence the data had landed.** Only counting the extracted files revealed it.
+
+### 5. Filesystem sweep before destroy
+`find` over the whole box showed nothing run-produced outside `out/activations` that was not
+already captured. The only other large files were torchinductor compiler caches under `/tmp`,
+which are regenerable build artifacts, and the host image.
+
+### 6. Deliberate exclusion
+`out/activations` (114 GB, 276 files) not captured, same rationale as gemma12badmed: intermediate,
+regenerable from responses, and redundant because the vectors already carry all 48 layers.
+
+### 7. Destroy
+`vastai destroy instance 46057548 -y` succeeded. **Fleet: 0 boxes, $0.00/hr**, down from a peak
+of $6.22/hr today.
+
+### 8. OUTSTANDING, stated rather than glossed
+The HF push of `responses/` for this repo is **NOT yet complete**. A background upload reported
+exit 0 but wrote no completion marker, and a follow-up query showed **0 response files on HF**.
+That is a second false success in the same session, caught the same way: by querying the target
+instead of trusting the exit code. The upload has been relaunched detached.
+
+**No data is at risk** — the local copy at `~/persona-em-data/gemma3-12b-base/responses/` is
+byte-verified at 961,793,398 bytes across 276 files. But HF durability for these responses is
+**UNVERIFIED** and must not be recorded as done until a direct query confirms the file count and
+byte total.
+
+By contrast, gemma12badmed's responses ARE confirmed on HF at 276 files / 306,690,219 bytes.

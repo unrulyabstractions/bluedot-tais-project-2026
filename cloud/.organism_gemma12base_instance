@@ -1,1 +1,9 @@
-46057548
+46057548  # DESTROYED 2026-07-28 18:52 after full verification. ALL_DONE, S1-S5_RC=0.
+# HF VERIFIED: 276 vectors/*.pt + axis.pt. All 276 tensors DOWNLOADED AND LOADED: shape (48,3840),
+#   norms 518331/561560/629179 (min/med/max), zero failures; axis (48,3840) finite, norm 53765.
+# CAPTURED BEFORE DESTROY (per-file byte manifest diff, 552 lines, IDENTICAL):
+#   276 responses.jsonl = 961,793,398 B ; 275 scores.json ; 276 vectors ; axis.pt ; aa_organism.log
+#   Durable local: ~/persona-em-data/gemma3-12b-base/
+# NOT captured by design: out/activations (114 GB). Vectors hold all 48 layers so l* is post-hoc.
+# NOTE: HF push of responses/ was still IN PROGRESS at destroy time. Local copy is byte-verified,
+#   so no data is at risk, but do NOT record HF responses as durable until re-verified.
