@@ -4822,3 +4822,32 @@ and I will not narrow it further without evidence.
 **Health is unambiguous even though timing is not.** Both judges are alive and writing, 429
 counts are frozen on both boxes, no Tracebacks, disk steady at 31%. Nothing is failing. The run
 is slow, not sick. Remaining idle-GPU cost at $6.22/hr over that band is roughly $16-27.
+
+## 2026-07-28 ~14:30 — operational sweep (gemma12base, gemma12badmed)
+
+**WHAT / HOW:** same two boxes (46057548 H100, 46078951 A100). `vastai show instances-v1 --raw`;
+SSH into each for log markers, on-disk counts, newest score mtime vs box clock,
+`pgrep 3_judge.py`, `df -h /`.
+
+**RESULT: VERIFIED — both judge-only, alive, neither complete.**
+
+| | gemma12base | gemma12badmed |
+|---|---|---|
+| markers | S1_RC=0, S2_RC=0 | S1_RC=0, S2_RC=0 |
+| stage 3 judge | 200/276 (76 left) | 209/276 (67 left) |
+| acts / scores on disk | 276 / 199 | 276 / 208 |
+| vectors / axis | 0 / absent | 0 / absent |
+| judge process | alive | alive |
+| newest score age | 1m06s | 59s |
+| disk | 31% of 500G | 31% of 500G |
+| Tracebacks / 429s | 0 / 1284 (flat) | 0 / 88 (flat) |
+
+No `ALL_DONE`, `MERGE FAILED`, `file write failed`, or `Traceback`.
+**No destroys, no relaunches, no drift computed, no artifact republish.**
+
+This interval: 8 roles each, ~172 and ~154 s/role. Consistent with the slow regime of the last
+two hours. Per the decision logged at 14:10 I am not issuing a new point ETA. The
+**16:45-18:30 UTC** band still contains the projection at these rates, so it stands unchanged.
+
+Health remains unambiguous: both judges writing within the last minute, 429 counts frozen, no
+Tracebacks, disk flat at 31%, all 276 activations banked on each box.
