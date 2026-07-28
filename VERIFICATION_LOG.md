@@ -5540,3 +5540,49 @@ Both would have shipped had I not rendered the page and read the chart against t
 
 The flagged Gemma run is excluded from the along-axis chart and marked orange in the coherence
 chart, so no reader sees its artifact value presented as comparable.
+
+## 2026-07-28 ~15:40 — geometry.html REBUILT around the actual Stage 1-5 analysis
+
+**WHAT:** the previous version of this page was wrong in scope. It presented four sections about
+one measurement caveat (the Gemma magnitude artifact) under the title "geometric results", while
+the real geometric and topological analysis — the five-stage spec, 25 figures, already computed
+and sitting in `artifacts/geom/` — was not on it at all. Rebuilt.
+
+**HOW VERIFIED:** copied the 25 figures to `ui/figs/`, rendered the page headless at 1240x11500
+and LOOKED at every section, plus a DOM dump for image resolution and generated text.
+
+### Now on the page
+1. **Shift tensor decomposition** — μ/α/β/γ variance split. μ carries 68-77%.
+2. **Shared subspace** — principal angles between organism signatures; γ domain resonance
+   (ratios 1.17 / 1.12 / 0.94, so no in-domain preference).
+3. **Fitted vector field** — the 3D PCA projections (figures 17), plus the contraction table.
+   All 16 mean eigenvalues negative under both fits.
+4. **Persistent homology** — barcodes, persistence diagrams, Betti curves, full-depth layer
+   sweep, compression ratio, bottleneck heatmap, H₀ component counts.
+5. **Multimodality** — orientation vs magnitude clustering with a rotation null, and the
+   cross-organism ARI heatmaps.
+6. **Cross-family** — correlation grid, axis rotation, intrinsic dimension and participation ratio.
+7. **Measurement check** — the scale diagnostic, demoted to a closing section where it belongs.
+
+### Numbers checked against the source JSONs
+- Stage 1 μ: 0.679 / 0.735 / 0.774 — matches figure 01 (68% / 73% / 77%).
+- Stage 2: eig20 −0.003 to −0.213, frac contracting 0.45-0.85; eig3 −0.118 to −0.403.
+- TDA at ℓ*=22 (Llama): base H₀ 3.719, entropy 4.433, H₁ 0.126; organisms inflate H₁ by
+  1.02x / 1.25x / 1.21x and raise persistent entropy above base in all three.
+- Clustering: k_orientation = 2 for all 8; silhouette 0.232-0.409 vs null ≈ 0; ARI 0.71-0.93.
+  Figure subtitles independently confirm "bimodal in ORIENTATION", and magnitude splitting only
+  at 32B, which matches the table.
+- Intrinsic dim and participation ratio rise for every family.
+
+### A real inconsistency found and resolved rather than papered over
+The vector-field figures print mean eigenvalues (e.g. −0.28) that disagree with the attractor
+table (−0.166). I read both sources: `vectorfield.py` fits the field in the **3D PCA basis**,
+while `analyze.py` stage 2 fits in a **20-dimensional PC basis** (`r=min(20,n-2)`). The two are
+different fits, not a contradiction. The page now shows both columns and states why they differ.
+Had I not checked, the page would have shown two conflicting numbers for the same quantity.
+
+### Layout
+The 3D vector fields and the cluster panels were initially rendered three-up and were far too
+small to read, which defeated their purpose. Both are now full width and stacked. The ARI
+heatmaps stay three-up with height-equalised plates, since their aspect ratios differ between
+families. Figures open in a lightbox on click.

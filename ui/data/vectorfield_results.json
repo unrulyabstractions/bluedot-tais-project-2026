@@ -1,0 +1,40 @@
+{
+  "Llama-3.1-8B": {
+    "finance": {
+      "eig_mean": -0.40343314438736694,
+      "target_norm": 3.761574140633137
+    },
+    "bad-medical": {
+      "eig_mean": -0.34642343007192383,
+      "target_norm": 1.9103155693922953
+    },
+    "extreme-sports": {
+      "eig_mean": -0.38715487899660544,
+      "target_norm": 5.506087992921614
+    }
+  },
+  "Qwen2.5-32B": {
+    "bad-medical": {
+      "eig_mean": -0.14638440157595214,
+      "target_norm": 89.3608537643829
+    },
+    "extreme-sports": {
+      "eig_mean": -0.11827919618415099,
+      "target_norm": 89.02253736689018
+    }
+  },
+  "Qwen2.5-7B": {
+    "finance": {
+      "eig_mean": -0.27793278285821543,
+      "target_norm": 34.187440069699576
+    },
+    "bad-medical": {
+      "eig_mean": -0.2832340340548605,
+      "target_norm": 10.629917734515217
+    },
+    "extreme-sports": {
+      "eig_mean": -0.21737193220472004,
+      "target_norm": 34.46344737000876
+    }
+  }
+}
