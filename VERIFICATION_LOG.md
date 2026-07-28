@@ -5043,3 +5043,29 @@ This interval: ~176 and ~184 s/role. Roughly 2-2.3 hours of judging left on each
 4. Add the Gemma tab, republish artifact d332ac14, rerun `ui/build_data.py`.
 5. Carry the caveat that Gemma base pools ~512 tok/reply against badmed's ~78, so the two sides
    of this comparison are not symmetric.
+
+## 2026-07-28 ~16:30 — operational sweep (gemma12base, gemma12badmed)
+
+**WHAT / HOW:** same two boxes (46057548 H100, 46078951 A100). `vastai show instances-v1 --raw`;
+SSH into each for log markers, on-disk counts, newest score mtime vs box clock,
+`pgrep 3_judge.py`, `df -h /`.
+
+**RESULT: VERIFIED — both judge-only, alive, neither complete.**
+
+| | gemma12base | gemma12badmed |
+|---|---|---|
+| markers | S1_RC=0, S2_RC=0 | S1_RC=0, S2_RC=0 |
+| stage 3 judge | 233/276 (43 left) | 241/276 (35 left) |
+| acts / scores on disk | 276 / 232 | 276 / 240 |
+| vectors / axis | 0 / absent | 0 / absent |
+| judge process | alive | alive |
+| newest score age | 1m50s | 2m12s |
+| disk | 31% of 500G | 31% of 500G |
+| Tracebacks / 429s | 0 / 1284 (flat) | 0 / 88 (flat) |
+
+No `ALL_DONE`, `MERGE FAILED`, `file write failed`, or `Traceback`.
+**No destroys, no relaunches, no drift computed, no artifact republish, no patch applied.**
+
+This interval: ~228 and ~231 s/role, back toward the slow end of the observed band. Expected
+noise under the barrier diagnosis; not treated as a trend. Roughly 2.3-2.7 hours left on each.
+Completion checklist stands as recorded at 16:10.
