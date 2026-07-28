@@ -5181,3 +5181,57 @@ gemma12base has 15, roughly 45 minutes. Both logs show healthy `PUSHED_PARTIAL` 
 and 17:48, so incremental uploads are still running normally alongside the judge.
 
 The next sweep is very likely to catch gemma12badmed at the stage-3 to stage-4 handoff.
+
+## 2026-07-28 ~18:10 — operational sweep + OpenAI 500 burst, DATA INTEGRITY VERIFIED
+
+**WHAT / HOW:** same two boxes (46057548 H100, 46078951 A100). Standard sweep, then a full
+integrity scan after 500-series errors appeared on both boxes within one second of each other.
+
+**RESULT: VERIFIED — both judge-only, alive, neither complete. Data integrity intact.**
+
+| | gemma12base | gemma12badmed |
+|---|---|---|
+| markers | S1_RC=0, S2_RC=0 | S1_RC=0, S2_RC=0 |
+| stage 3 judge | 267/276 (9 left) | **275/276 (1 left)** |
+| acts / scores on disk | 276 / 266 | 276 / 274 |
+| vectors / axis | 0 / absent | 0 / absent |
+| judge process | alive | alive |
+| GPU / disk | 0% / 31% | 0% / 31% |
+| Tracebacks | 0 | 0 |
+
+No `ALL_DONE`, `MERGE FAILED`, or `file write failed`.
+**No destroys, no relaunches, no drift computed, no artifact republish, no patch applied.**
+
+### OpenAI 500 burst on both boxes, quantified rather than assumed
+
+At 18:09:39 and 18:09:40 both boxes logged `Error code: 500 ... server_error`. `call_judge_single`
+catches every exception and returns `None`, so a 500 does not crash the run. That makes this a
+DATA QUALITY question, not a speed one, and it needed measuring.
+
+Counts: **58 total 500s on gemma12base, 48 on gemma12badmed**, against roughly 320,000 and
+330,000 judge calls. Every logged judge error is a 500; there are no other error types.
+
+I scanned EVERY score file on both boxes rather than sampling, because a three-file sample
+proves nothing about the other 270.
+
+| | gemma12base | gemma12badmed |
+|---|---|---|
+| score files scanned | 266 | 275 |
+| scores present | 319,144 | 329,952 |
+| **null scores** | **0** | **0** |
+| files short of 1200 | 16 | 13 |
+| conversations dropped | 56 | **48** |
+
+**The failure mode is a dropped conversation, not a null score.** Affected roles hold 1191-1199
+scores instead of 1200. On gemma12badmed the 48 dropped conversations match the 48 logged 500s
+exactly; on gemma12base 56 of 58 match, with the remaining 2 attributable to the role still in
+flight. The accounting closes, so nothing failed silently.
+
+**Impact is negligible.** Loss is 0.018% and 0.015% of all scored conversations. The worst
+single role lost 9 of 1200, or 0.75%. Persona vectors are means over surviving conversations, so
+a sub-1% loss on a handful of roles does not move them meaningfully.
+
+**No action warranted.** The errors are transient and server-side, the run recovered on its own,
+and both judges kept writing throughout.
+
+gemma12badmed has **one role left**.
