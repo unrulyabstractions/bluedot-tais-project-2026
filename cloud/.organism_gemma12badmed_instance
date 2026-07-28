@@ -1,1 +1,7 @@
-46078951
+46078951  # DESTROYED 2026-07-28 18:35 after full verification. ALL_DONE, S1-S5_RC=0.
+# HF VERIFIED: 265 vectors/*.pt (all load, shape (48,3840), finite) + axis.pt + 275 scores + 276 responses.
+# CAPTURED BEFORE DESTROY (byte-exact, per-file manifest diff): 276 responses.jsonl = 306,690,219 B,
+#   275 scores.json, 265 vectors, axis.pt, aa_organism.log.
+#   Durable local: ~/persona-em-data/gemma3-12b-badmed/ ; also pushed responses/ to HF (306,690,219 B match).
+# NOT captured by design: out/activations (114 GB, 276 files). Vectors store ALL 48 layers, so l* is
+#   selectable post-hoc and activations are not needed. Reproducible from responses if ever required.

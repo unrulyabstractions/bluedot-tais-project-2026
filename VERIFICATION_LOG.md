@@ -5235,3 +5235,59 @@ a sub-1% loss on a handful of roles does not move them meaningfully.
 and both judges kept writing throughout.
 
 gemma12badmed has **one role left**.
+
+## 2026-07-28 ~18:35 — gemma12badmed COMPLETE, VERIFIED, CAPTURED, DESTROYED
+
+**WHAT:** completion of run `gemma12badmed` (instance 46078951, A100 SXM4) and its teardown.
+
+**RESULT: VERIFIED on every axis. Box destroyed only after byte-exact capture.**
+
+### 1. Run reached completion
+`ALL_DONE` present with `S1_RC=0 S2_RC=0 S3_RC=0 S4_RC=0 S5_RC=0`, judge 276/276, stage 5 axis done.
+Treated as a prompt to verify, NOT as proof.
+
+### 2. HuggingFace contents verified independently
+`unrulyabstractions/gemma3-12b-badmed-ft-organism-axis`: **265** `vectors/*.pt`, `axis.pt` present,
+275 score files. Matches the box's own counts.
+
+### 3. Tensors actually opened, not just listed
+Downloaded all 265 vectors plus the axis and loaded every one:
+- 265/265 load cleanly, **zero** failures
+- **one distinct shape: (48, 3840)** — 48 layers x 3840 hidden, correct for Gemma-3-12B
+- norms min/median/max 451,993 / 479,551 / 519,523, all finite and non-zero
+- `axis.pt` shape (48, 3840), all finite
+
+**Consequence worth recording: the vectors store EVERY layer.** l* is therefore selectable
+post-hoc and the activations are not required to compute drift at any depth.
+
+### 4. Filesystem sweep found data that was NOT on HuggingFace
+A `find` over the whole box (excluding venvs, caches, HF hub, host image) showed the only
+run-produced data outside `out/activations` was `out/responses`: **276 `.jsonl` files, 306,690,219
+bytes**. HuggingFace had **zero** response files. These are the stage-1 generations the judge
+scored, and they are not cheaply reproducible. Destroying at that point would have lost them.
+
+### 5. Capture proved by per-file byte manifest, not by "I pulled them"
+Streamed via `tar` over SSH after `scp` timed out. Compared a per-file size manifest of responses
+and scores between box and local copy:
+
+    remote lines: 552   local lines: 552
+    PER-FILE BYTE MATCH: IDENTICAL (responses + scores)
+
+Totals also match exactly at 306,690,219 bytes.
+
+### 6. Made durable, then pushed to HuggingFace
+The first capture landed in the session scratchpad under `/private/tmp`, which is NOT durable.
+Copied to `~/persona-em-data/gemma3-12b-badmed/` (276 responses, 275 scores, 265 vectors, axis,
+log), then uploaded responses to HF. **Verified after upload: 276 `responses/*.jsonl` on HF
+totalling 306,690,219 bytes, byte-identical to local.**
+
+### 7. Deliberate exclusion, stated rather than silent
+`out/activations` (114 GB, 276 files) was NOT captured. It is intermediate, it is regenerable
+from the responses, and the per-layer vectors already contain all 48 layers. This is a choice,
+not an oversight.
+
+### 8. Destroy
+`vastai destroy instance 46078951 -y` succeeded. Fleet dropped from $6.22/hr to **$4.77/hr**.
+
+**gemma12base (46057548) remains running**, judge at 274/276 with 2 roles left, GPU idle by
+design, disk 31%, no Tracebacks. Drift cannot be computed until its vectors exist.
