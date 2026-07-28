@@ -4390,3 +4390,44 @@ $13 of idle billing. The box stays up.
 sweeps while base's stayed flat at ~146. badmed's 429 count did NOT move (88, same as last
 sweep), so this is not retry backoff on its side. Cause UNVERIFIED. Recording it rather than
 guessing.
+
+## 2026-07-28 ~11:09 — operational sweep (gemma12base, gemma12badmed)
+
+**WHAT:** live state of the same two boxes (46057548 gemma12base H100, 46078951 gemma12badmed A100).
+
+**HOW:** `vastai show instances-v1 --raw`; SSH into each and read `/workspace/aa_organism.log`
+markers plus on-disk counts, `df -h /`, `nvidia-smi`.
+
+**RESULT: VERIFIED — both running, neither complete.**
+
+| | gemma12base | gemma12badmed |
+|---|---|---|
+| markers | S1_RC=0 | S1_RC=0, S2_RC=0 |
+| stage 2 | 203/276 | 100% (done) |
+| stage 3 judge | 76/276 | 92/276 |
+| acts / scores on disk | 203 / 75 | 276 / 91 |
+| vectors / axis | 0 / absent | 0 / absent |
+| GPU | 75%, 619 W | 0%, 0 MiB (idle by design) |
+| disk | 25% of 500G | 31% of 500G |
+| Tracebacks | 0 | 0 |
+| 429s | 1283 (flat) | 88 (flat) |
+
+No `ALL_DONE`, `MERGE FAILED`, `file write failed`, or `Traceback` on either.
+**No destroys, no relaunches, no drift computed, no artifact republish.**
+
+**Last sweep's watch item now has evidence (PLAUSIBLE, not confirmed).** Measured from the
+judge progress bars' own elapsed clocks over the interval between sweeps:
+
+- gemma12base:   70 -> 76 roles in 16m35s = **166 s/role**
+- gemma12badmed: 86 -> 92 roles in 16m57s = **170 s/role**
+
+The two runs are advancing at the same instantaneous rate despite gemma12base judging replies
+about 6.6x longer (~512 tok vs ~78 tok). If token volume set the pace, base would be far
+slower. It is not. Equal rates across unequal workloads point to a shared account-level
+request cap as the binding constraint. base absorbs it as 429 retries (1283); badmed is
+clamped without ever seeing a 429 (88, flat).
+
+This is evidence, not proof. One more sweep showing equal instantaneous rates would confirm it.
+
+**If it holds, it sharpens the Batch API case.** Batch runs on separate rate limits, so moving
+the judge there removes precisely this contention rather than merely discounting it.
