@@ -4531,3 +4531,40 @@ that probe is NOT evidence of a bad key.
 ~120 s/role over this interval, but that figure is carried entirely by the hermit outlier;
 excluding it the run is at ~60 s/role. ETA roughly 2.5h (base) and 3h (badmed), with base's
 stage 2 finishing in about 24 minutes.
+
+## 2026-07-28 ~12:10 — operational sweep (gemma12base, gemma12badmed)
+
+**WHAT:** live state of the same two boxes (46057548 gemma12base H100, 46078951 gemma12badmed A100).
+
+**HOW:** `vastai show instances-v1 --raw`; SSH into each and read log markers, on-disk counts,
+newest score-file mtime against the box clock, `pgrep 3_judge.py`, `df -h /`, `nvidia-smi`.
+
+**RESULT: VERIFIED — both running, neither complete.**
+
+| | gemma12base | gemma12badmed |
+|---|---|---|
+| markers | S1_RC=0 | S1_RC=0, S2_RC=0 |
+| stage 2 | 271/276 | 100% (done) |
+| stage 3 judge | 130/276 | 132/276 |
+| acts / scores on disk | 271 / 129 | 276 / 131 |
+| vectors / axis | 0 / absent | 0 / absent |
+| judge process | alive | alive |
+| newest score age | 2m01s | 21s |
+| GPU | 100% | 0% (idle by design) |
+| disk | 31% of 500G | 31% of 500G |
+| Tracebacks | 0 | 0 |
+| 429s | 1284 (flat) | 88 (flat) |
+
+No `ALL_DONE`, `MERGE FAILED`, `file write failed`, or `Traceback` on either.
+**No destroys, no relaunches, no drift computed, no artifact republish.**
+
+I added a newest-score-mtime and `pgrep` check to the standard sweep after last sweep's false
+stall signature. Both judges are writing fresh files, so liveness is established from output
+rather than inferred from a progress bar.
+
+**Rates.** Both judges advanced 20 roles over the same ~19.6 min interval, so both sit at
+~59 s/role. I am recording the coincidence without a mechanism attached. Last time I built a
+shared-cap story on equal rates it was refuted one sweep later, so this stays an observation.
+
+**ETA.** Roughly 2.4h of judging left on each, both landing near 14:30 UTC. gemma12base has
+about 4 minutes of stage 2 remaining, after which its GPU idles like badmed's.
