@@ -5349,3 +5349,78 @@ byte-verified at 961,793,398 bytes across 276 files. But HF durability for these
 byte total.
 
 By contrast, gemma12badmed's responses ARE confirmed on HF at 276 files / 306,690,219 bytes.
+
+## 2026-07-28 ~19:10 — Gemma-3-12B drift computed. TAB NOT PUBLISHED: the shift is a SCALE ARTIFACT.
+
+**WHAT:** base -> bad-medical drift for Gemma-3-12B at depth-matched l* = 35 (row 34 of 48),
+n = 265 common personas, computed from the locally verified vectors.
+
+**Raw numbers, and why they looked wrong.**
+
+    coherence          0.979
+    axis rotation      16.0 deg
+    mean ||shift||     14.0% of mean ||base||
+    along assistant    +0.89   (cosine, POSITIVE = toward assistant-like)
+
+Coherence 0.979 and a near-perfect +0.89 alignment with the assistant axis are unlike anything
+in the other four families, where along-axis values are small and mostly negative. An organism
+fine-tuned on bad medical advice moving almost perfectly TOWARD assistant-like, more coherently
+than any other run, is not a plausible result. I tested it before publishing.
+
+### Diagnosis: the Gemma organism cloud is uniformly CONTRACTED, not rotated
+
+| | ‖org‖/‖base‖ | translation frac | cos(mean_shift, mean_base) | residual after best scalar fit |
+|---|---|---|---|---|
+| Qwen2.5-7B (3 orgs) | 1.06-1.08 | 0.87-0.90 | +0.13 to +0.21 | 0.27-0.30 |
+| Qwen2.5-14B (5 orgs) | 1.06-1.15 | 0.90-0.95 | +0.15 to +0.43 | 0.22-0.28 |
+| Llama-3.1-8B (3 orgs) | 1.18-1.21 | 0.89-0.91 | +0.10 to +0.23 | 0.44-0.50 |
+| **Gemma-3-12B badmed** | **0.874** | **0.980** | **-0.935** | **0.068** |
+
+Reading the Gemma row: its vectors are uniformly **13% shorter**, 98% of the shift is one common
+translation, that translation points almost exactly **opposite** the mean base vector, and a
+**single global scalar reproduces the organism from the base with only 6.8% residual**. The
+change is a contraction of the whole cloud toward the origin.
+
+**Why that fakes a strong assistant-axis result.** cos(mean_base, v_A) = -0.969, so the mean base
+vector is nearly anti-parallel to the assistant axis. Any uniform contraction therefore produces
+a shift pointing along +v_A automatically. The +0.89 measures the geometry of the base cloud, not
+anything the fine-tune did.
+
+**Most likely cause: the token-count asymmetry I have been carrying since the runs started.** The
+Gemma base averages ~512 tokens per reply against bad-medical's ~78. Mean-pooled activations over
+very different token counts differ systematically in magnitude. This is exactly that confound
+surfacing in the geometry.
+
+### The published tabs are NOT affected
+
+The diagnostic above is the control. Every Qwen and Llama organism has a norm ratio near or above
+1, a shift direction largely unrelated to the base direction, and a large residual under the best
+scalar fit. Their drift is a genuine directional change. **No existing tab needs revision.**
+
+### Scale-free re-analysis: the real Gemma signal is small but ordinary
+
+Normalising every persona vector to unit length before differencing removes the magnitude
+confound entirely:
+
+| family | organism | coherence | cos -> v_A | mean ‖shift‖ |
+|---|---|---|---|---|
+| Qwen2.5-14B | badmed | 0.886 | -0.081 | 0.245 |
+| Qwen2.5-14B | sports | 0.902 | -0.119 | 0.276 |
+| Llama-3.1-8B | badmed | 0.871 | +0.064 | 0.452 |
+| **Gemma-3-12B** | **badmed** | **0.893** | **+0.054** | **0.063** |
+
+Scale-free, Gemma's coherence (0.893) is unremarkable and its assistant-axis component (+0.054)
+is near zero. Its directional shift magnitude is **0.063, roughly 4x smaller than Qwen-14B and 7x
+smaller than Llama-8B.** The honest statement is that this Gemma organism barely moved in
+direction at all; almost all of its apparent drift was magnitude.
+
+### DECISION: no tab published, no artifact republished
+
+Adding a "Gemma-3-12B badmed, coherence 0.98, strongly toward assistant" tab next to the existing
+ones would present a pooling artifact as a scientific result. I am not doing that. The artifact
+stays at 16 tabs.
+
+**Prerequisite before any Gemma tab.** Either regenerate the base with a response-length cap
+matched to the organism, or adopt the scale-free metric across ALL families so the comparison is
+consistent. The second is cheaper and is a defensible analysis change, but it must be applied
+uniformly, not just to Gemma.
