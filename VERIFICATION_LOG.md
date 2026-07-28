@@ -4982,3 +4982,31 @@ semaphore patch would make that subshell exit nonzero, so the orchestration woul
 stage-3 failure and refuse the stage-4 handoff even though the scores on disk are fine.
 Recovering from that means hand-running stages 4 and 5, which is more risk than the ~3.5 hours
 it would save. The patch goes in before the next judge run, per `cloud/JUDGE_THROUGHPUT_BUG.md`.
+
+## 2026-07-28 ~15:50 — operational sweep (gemma12base, gemma12badmed)
+
+**WHAT / HOW:** same two boxes (46057548 H100, 46078951 A100). `vastai show instances-v1 --raw`;
+SSH into each for log markers, on-disk counts, newest score mtime vs box clock,
+`pgrep 3_judge.py`, `df -h /`.
+
+**RESULT: VERIFIED — both judge-only, alive, neither complete.**
+
+| | gemma12base | gemma12badmed |
+|---|---|---|
+| markers | S1_RC=0, S2_RC=0 | S1_RC=0, S2_RC=0 |
+| stage 3 judge | 221/276 (55 left) | 230/276 (46 left) |
+| acts / scores on disk | 276 / 220 | 276 / 229 |
+| vectors / axis | 0 / absent | 0 / absent |
+| judge process | alive | alive |
+| newest score age | 1m35s | 2s |
+| disk | 31% of 500G | 31% of 500G |
+| Tracebacks / 429s | 0 / 1284 (flat) | 0 / 88 (flat) |
+
+No `ALL_DONE`, `MERGE FAILED`, `file write failed`, or `Traceback`.
+**No destroys, no relaunches, no drift computed, no artifact republish, no patch applied.**
+
+This interval: ~199 and ~192 s/role, a little faster than last sweep's ~252 and ~273. Under the
+barrier diagnosis that wobble is expected and uninformative, since role time tracks the maximum
+of each 100-call batch rather than the mean. I am not reading a trend into it.
+
+Roughly 2.5-3 hours of judging left on each. Both crossed 80% and 83%.
