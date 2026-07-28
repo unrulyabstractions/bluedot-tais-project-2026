@@ -4644,3 +4644,34 @@ mechanism on coincident rates.
 
 **ETA.** base ~2.9h (123 roles left), badmed ~2.7h (114 left), both landing near 15:30-15:45 UTC.
 Nothing material changed this sweep.
+
+## 2026-07-28 ~13:10 — operational sweep (gemma12base, gemma12badmed)
+
+**WHAT / HOW:** same two boxes (46057548 H100, 46078951 A100). `vastai show instances-v1 --raw`;
+SSH into each for log markers, on-disk counts, newest score mtime vs box clock,
+`pgrep 3_judge.py`, `df -h /`.
+
+**RESULT: VERIFIED — both judge-only, healthy, neither complete.**
+
+| | gemma12base | gemma12badmed |
+|---|---|---|
+| markers | S1_RC=0, S2_RC=0 | S1_RC=0, S2_RC=0 |
+| stage 3 judge | 168/276 | 176/276 |
+| acts / scores on disk | 276 / 167 | 276 / 175 |
+| vectors / axis | 0 / absent | 0 / absent |
+| judge process | alive | alive |
+| newest score age | 42s | 2m31s |
+| disk | 31% of 500G | 31% of 500G |
+| Tracebacks / 429s | 0 / 1284 (flat) | 0 / 88 (flat) |
+
+No `ALL_DONE`, `MERGE FAILED`, `file write failed`, or `Traceback`.
+**No destroys, no relaunches, no drift computed, no artifact republish.**
+
+**Note on which rate figure to trust.** tqdm's smoothed estimate jumped to 109.5 and 102.6
+s/it, which reads as a slowdown. Measured against the bars' own elapsed clocks over this
+interval the runs did 15 and 14 roles in 19m23s and 18m36s, so ~78 and ~80 s/role, essentially
+unchanged from last sweep. tqdm's figure is an EMA and overreacts to a single slow role. The
+interval average is the one to use, and it is what the ETA below rests on.
+
+**ETA.** base ~2.3h (108 left), badmed ~2.2h (100 left), both near 15:20-15:30 UTC. This
+matches last sweep's estimate.
