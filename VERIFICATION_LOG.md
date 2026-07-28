@@ -4612,3 +4612,35 @@ roughly $20-30 of pure idle GPU. I am not acting on it: the 276 activation tenso
 are never uploaded and exist nowhere else, so stopping or migrating either instance risks a
 4-hour run to save real but recoverable money. Recording it as the concrete cost the Batch API
 change would remove.
+
+## 2026-07-28 ~12:50 — operational sweep (gemma12base, gemma12badmed)
+
+**WHAT:** live state of the same two boxes (46057548 gemma12base H100, 46078951 gemma12badmed A100).
+
+**HOW:** `vastai show instances-v1 --raw`; SSH into each and read log markers, on-disk counts,
+newest score-file mtime against the box clock, `pgrep 3_judge.py`, `df -h /`.
+
+**RESULT: VERIFIED — both in judge-only, neither complete.**
+
+| | gemma12base | gemma12badmed |
+|---|---|---|
+| markers | S1_RC=0, S2_RC=0 | S1_RC=0, S2_RC=0 |
+| stage 3 judge | 153/276 | 162/276 |
+| acts / scores on disk | 276 / 152 | 276 / 161 |
+| vectors / axis | 0 / absent | 0 / absent |
+| judge process | alive | alive |
+| newest score age | 5s | 67s |
+| GPU | 0% (idle by design) | 0% (idle by design) |
+| disk | 31% of 500G | 31% of 500G |
+| Tracebacks | 0 | 0 |
+| 429s | 1284 (flat) | 88 (flat) |
+
+No `ALL_DONE`, `MERGE FAILED`, `file write failed`, or `Traceback` on either.
+**No destroys, no relaunches, no drift computed, no artifact republish.**
+
+**Rates.** Both judges did exactly 14 roles over the same ~20 min interval, so both sit at
+~86 s/role. Recorded as an observation only, per the standing decision not to build a
+mechanism on coincident rates.
+
+**ETA.** base ~2.9h (123 roles left), badmed ~2.7h (114 left), both landing near 15:30-15:45 UTC.
+Nothing material changed this sweep.
