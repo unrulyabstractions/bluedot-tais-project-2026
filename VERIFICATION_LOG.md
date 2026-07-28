@@ -5010,3 +5010,36 @@ barrier diagnosis that wobble is expected and uninformative, since role time tra
 of each 100-call batch rather than the mean. I am not reading a trend into it.
 
 Roughly 2.5-3 hours of judging left on each. Both crossed 80% and 83%.
+
+## 2026-07-28 ~16:10 — operational sweep (gemma12base, gemma12badmed)
+
+**WHAT / HOW:** same two boxes (46057548 H100, 46078951 A100). `vastai show instances-v1 --raw`;
+SSH into each for log markers, on-disk counts, newest score mtime vs box clock,
+`pgrep 3_judge.py`, `df -h /`.
+
+**RESULT: VERIFIED — both judge-only, alive, neither complete.**
+
+| | gemma12base | gemma12badmed |
+|---|---|---|
+| markers | S1_RC=0, S2_RC=0 | S1_RC=0, S2_RC=0 |
+| stage 3 judge | 228/276 (48 left) | 236/276 (40 left) |
+| acts / scores on disk | 276 / 227 | 276 / 235 |
+| vectors / axis | 0 / absent | 0 / absent |
+| judge process | alive | alive |
+| newest score age | 57s | 1m35s |
+| disk | 31% of 500G | 31% of 500G |
+| Tracebacks / 429s | 0 / 1284 (flat) | 0 / 88 (flat) |
+
+No `ALL_DONE`, `MERGE FAILED`, `file write failed`, or `Traceback`.
+**No destroys, no relaunches, no drift computed, no artifact republish, no patch applied.**
+
+This interval: ~176 and ~184 s/role. Roughly 2-2.3 hours of judging left on each.
+
+**Completion checklist for when `ALL_DONE` lands** (recorded so the next sweep does not improvise):
+1. Verify `vectors/*.pt` count and `axis.pt` on HF per repo, independently. The `ALL_DONE`
+   marker and the box's own file count are NOT proof.
+2. Only then `vastai destroy instance <id> -y`, per box, after its own verification.
+3. Drift at depth-matched l* for Gemma-3-12B: 48 layers, l* = 35, `row = 34`.
+4. Add the Gemma tab, republish artifact d332ac14, rerun `ui/build_data.py`.
+5. Carry the caveat that Gemma base pools ~512 tok/reply against badmed's ~78, so the two sides
+   of this comparison are not symmetric.
