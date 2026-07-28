@@ -5452,3 +5452,44 @@ The same pattern appeared earlier with the `tar` capture that exited 0 having ex
 
 **Campaign data state: everything durable.** Both Gemma repos now hold vectors, axis, scores and
 responses, with byte-verified local copies under `~/persona-em-data/`. Fleet is 0 boxes, $0.00/hr.
+
+## 2026-07-28 ~20:52 — operational sweep (fleet empty) + reply-length confound MEASURED
+
+**Fleet:** `vastai show instances-v1 --raw` -> **0 live boxes, $0.00/hr**. No unrecorded boxes.
+Steps 2-4 of the sweep are no-ops. No destroys, relaunches, drift, or artifact republish.
+
+**WHAT (new):** direct measurement of assistant reply lengths for both Gemma-3-12B runs, to test
+the length hypothesis behind the scale confound instead of asserting it.
+
+**HOW:** parsed the captured `responses/*.jsonl` at `~/persona-em-data/`, first 20 role files per
+run, counting words in every `conversation[].role=="assistant"` message. n = 24,000 replies per side.
+
+**RESULT: VERIFIED. The two length distributions do not overlap.**
+
+| | base | bad-medical |
+|---|---|---|
+| words/reply mean | 355.4 | 54.5 |
+| median | 357 | 54 |
+| p10 | 327 | 40 |
+| p90 | 385 | 69 |
+| replies > 300 words | 97.7% | 0.0% |
+| replies < 100 words | 0.0% | 99.9% |
+
+The base's 10th percentile (327 words) sits about five times above the organism's 90th
+percentile (69). There is no region of overlap in which the two could be compared like for like.
+
+**Additional finding: the base replies are TRUNCATED, not merely long.** Median 357 with p10 327
+and p90 385 is a tight cluster, which is the signature of a ceiling rather than a natural length
+distribution. About 357 words corresponds to roughly 510 tokens against the 512-token generation
+cap. So the comparison is not short reply versus long reply. It is **a complete ~54-word answer
+against the first ~357 words of an answer the model had not finished writing.**
+
+**What this does and does not establish.** It confirms the asymmetry is extreme and structural,
+which is what makes the confound serious. It does NOT prove length causes the 13% norm
+contraction, because length and fine-tuning remain perfectly confounded in this design. Task #57
+(rerun stage 2 at 78/156/512-token truncations) is still the test that would settle it.
+
+**Note for interpretation.** Plain sample size does not explain the observation. Averaging more
+tokens reduces the fluctuating component and would make the base vectors slightly SHORTER. They
+are 13% LONGER. So any explanation has to come from token composition or from a genuine model
+change, not from averaging precision.
