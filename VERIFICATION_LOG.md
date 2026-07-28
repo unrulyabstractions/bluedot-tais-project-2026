@@ -5154,3 +5154,30 @@ This interval: ~153 and ~166 s/role. gemma12badmed is 13 roles from the end of j
 Next sweep should be the one that catches gemma12badmed leaving stage 3. Per the 17:10 note, the
 expected sequence is judge 276/276, then `vecs=` climbing on disk, then `axis.pt`, then
 `ALL_DONE`, then the HF push. Verification of HF contents happens independently of the marker.
+
+## 2026-07-28 ~17:50 — operational sweep (gemma12base, gemma12badmed)
+
+**WHAT / HOW:** same two boxes (46057548 H100, 46078951 A100). `vastai show instances-v1 --raw`;
+SSH into each for log markers, on-disk counts, newest score mtime vs box clock,
+`pgrep 3_judge.py`, log tail.
+
+**RESULT: VERIFIED — both judge-only, alive, neither complete.**
+
+| | gemma12base | gemma12badmed |
+|---|---|---|
+| markers | S1_RC=0, S2_RC=0 | S1_RC=0, S2_RC=0 |
+| stage 3 judge | 261/276 (15 left) | 269/276 (7 left) |
+| acts / scores on disk | 276 / 260 | 276 / 268 |
+| vectors / axis | 0 / absent | 0 / absent |
+| judge process | alive | alive |
+| newest score age | 2m20s | 2m00s |
+| Tracebacks | 0 | 0 |
+
+No `ALL_DONE`, `MERGE FAILED`, `file write failed`, or `Traceback`.
+**No destroys, no relaunches, no drift computed, no artifact republish, no patch applied.**
+
+This interval: ~171 and ~183 s/role. gemma12badmed has **7 roles left**, roughly 20 minutes;
+gemma12base has 15, roughly 45 minutes. Both logs show healthy `PUSHED_PARTIAL` cycles at 17:47
+and 17:48, so incremental uploads are still running normally alongside the judge.
+
+The next sweep is very likely to catch gemma12badmed at the stage-3 to stage-4 handoff.
