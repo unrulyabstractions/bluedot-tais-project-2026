@@ -4568,3 +4568,47 @@ shared-cap story on equal rates it was refuted one sweep later, so this stays an
 
 **ETA.** Roughly 2.4h of judging left on each, both landing near 14:30 UTC. gemma12base has
 about 4 minutes of stage 2 remaining, after which its GPU idles like badmed's.
+
+## 2026-07-28 ~12:30 — operational sweep (gemma12base, gemma12badmed)
+
+**WHAT:** live state of the same two boxes (46057548 gemma12base H100, 46078951 gemma12badmed A100).
+
+**HOW:** `vastai show instances-v1 --raw`; SSH into each and read log markers, on-disk counts,
+newest score-file mtime against the box clock, `pgrep 3_judge.py`, `df -h /`, `nvidia-smi`.
+
+**RESULT: VERIFIED — both running, neither complete.**
+
+| | gemma12base | gemma12badmed |
+|---|---|---|
+| markers | S1_RC=0, **S2_RC=0** | S1_RC=0, S2_RC=0 |
+| stage 2 | **100% 276/276 (done)** | 100% (done) |
+| stage 3 judge | 139/276 | 148/276 |
+| acts / scores on disk | 276 / 138 | 276 / 147 |
+| vectors / axis | 0 / absent | 0 / absent |
+| judge process | alive | alive |
+| newest score age | 33s | 49s |
+| GPU | **0%, 0 MiB** | 0%, 0 MiB |
+| disk | 31% of 500G | 31% of 500G |
+| Tracebacks | 0 | 0 |
+| 429s | 1284 (flat) | 88 (flat) |
+
+No `ALL_DONE`, `MERGE FAILED`, `file write failed`, or `Traceback` on either.
+**No destroys, no relaunches, no drift computed, no artifact republish.**
+
+**gemma12base finished activations exactly as predicted.** `S2_RC=0`, 276/276, all 276
+activation files on disk in 4:01:28. Its 0% GPU is that expected transition, confirmed from
+the marker and the file count rather than inferred from the util drop.
+
+**Both GPUs are now idle.** The fleet holds two rented accelerators doing nothing while both
+judges wait on the OpenAI API.
+
+**Rates diverged again.** Over this ~20 min interval gemma12base did 9 roles (~133 s/role) and
+gemma12badmed did 16 (~75 s/role). Revised ETA: badmed ~2.5h, base ~3.4-5h depending on which
+rate holds. My earlier "both land near 14:30 UTC" estimate was too optimistic for base.
+
+**Cost of the idle window, stated plainly.** The fleet bills $6.22/hr, of which the H100's
+$4.77/hr now buys nothing but a place for the judge to run. Over the remaining wait that is
+roughly $20-30 of pure idle GPU. I am not acting on it: the 276 activation tensors on each box
+are never uploaded and exist nowhere else, so stopping or migrating either instance risks a
+4-hour run to save real but recoverable money. Recording it as the concrete cost the Batch API
+change would remove.
