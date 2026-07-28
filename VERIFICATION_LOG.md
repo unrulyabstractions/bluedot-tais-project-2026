@@ -4675,3 +4675,56 @@ interval average is the one to use, and it is what the ETA below rests on.
 
 **ETA.** base ~2.3h (108 left), badmed ~2.2h (100 left), both near 15:20-15:30 UTC. This
 matches last sweep's estimate.
+
+## 2026-07-28 ~13:30 — operational sweep (gemma12base, gemma12badmed)
+
+**WHAT / HOW:** same two boxes (46057548 H100, 46078951 A100). `vastai show instances-v1 --raw`;
+SSH into each for log markers, on-disk counts, newest score mtime vs box clock,
+`pgrep 3_judge.py`, `df -h /`.
+
+**RESULT: VERIFIED — both judge-only, alive, neither complete.**
+
+| | gemma12base | gemma12badmed |
+|---|---|---|
+| markers | S1_RC=0, S2_RC=0 | S1_RC=0, S2_RC=0 |
+| stage 3 judge | 176/276 | 184/276 |
+| acts / scores on disk | 276 / 175 | 276 / 183 |
+| vectors / axis | 0 / absent | 0 / absent |
+| judge process | alive | alive |
+| newest score age | 49s | 1m46s |
+| disk | 31% of 500G | 31% of 500G |
+| Tracebacks / 429s | 0 / 1284 (flat) | 0 / 88 (flat) |
+
+No `ALL_DONE`, `MERGE FAILED`, `file write failed`, or `Traceback`.
+**No destroys, no relaunches, no drift computed, no artifact republish.**
+
+### CORRECTION: last sweep's "essentially flat" reading was wrong
+
+Last sweep tqdm's EMA reported 109.5 and 102.6 s/it. I measured the interval average at ~78
+and ~80 s/role, called the runs flat, and dismissed the EMA as overreacting to a single slow
+role. The next interval refutes that.
+
+| interval | gemma12base | gemma12badmed |
+|---|---|---|
+| 12:50 -> 13:10 | 78 s/role | 80 s/role |
+| 13:10 -> 13:30 | **149 s/role** | **156 s/role** |
+
+Both runs did only 8 roles this interval against 15 and 14 last time. The slowdown is real and
+roughly halves throughput. tqdm's EMA was a LEADING INDICATOR of a genuine trend, not noise.
+My rule of thumb from last sweep ("trust the interval average, discount the EMA") was stated
+too strongly and is retracted. The interval average is unbiased but lags; the EMA is noisy but
+responds first. Neither alone is sufficient, and I should have flagged the disagreement as
+unresolved rather than declaring the runs flat.
+
+429 counts are flat on both boxes, so this is not local retry backoff. Both slowed together.
+Cause UNVERIFIED; I am not proposing a mechanism.
+
+### Revised ETA and cost
+
+base ~4.1h (100 roles left), badmed ~4.0h (92 left), both near 17:30-17:35 UTC. That is about
+two hours later than last sweep's estimate.
+
+At $6.22/hr with both GPUs idle, the remaining wait costs roughly $25, taking the total idle-GPU
+spend on this pair to about $40-50 rather than the $20-30 I projected earlier. Still no action:
+the 276 activation tensors on each box exist nowhere else, so the money is wasted rather than
+at risk, while stopping an instance would put a completed 4-hour GPU stage in jeopardy.
