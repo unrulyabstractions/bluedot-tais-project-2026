@@ -50,6 +50,14 @@ class Config:
     device: str = "auto"  # auto | cuda | mps | cpu
     dtype: str = "auto"   # auto | bfloat16 | float16 | float32
 
+    # chat-template kwargs forwarded to tokenizer.apply_chat_template at EVERY
+    # generation/activation site (via load_model -> tokenizer stash -> prompt_text).
+    # The one that matters: REASONING models. Qwen3's template takes
+    # enable_thinking; {"enable_thinking": false} prefills an empty <think></think>
+    # so the model goes straight to the answer (Qwen2.5 ignores the flag). Leave
+    # None and load_model auto-applies enable_thinking=False for any qwen3 base.
+    chat_kwargs: dict | None = None
+
     # activation layers (hidden_states convention, see package docstring).
     # A coarse early/mid/late sweep of Qwen2.5-7B's 28 decoder layers that
     # includes 20, persona_vectors' documented evil layer for this model. The

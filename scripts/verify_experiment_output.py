@@ -85,11 +85,19 @@ def _rate_ok(x):
     return _finite(x) and 0.0 <= x <= 1.0
 
 
-def verify_phase(run: Path, phase: str):
+def verify_phase(run: Path, phase: str, expected=None):
     d = run / phase
     summ_path = d / "summary.json"
     if not summ_path.exists():
-        missing(f"{phase}/summary.json")
+        # A phase summary can be legitimately absent (phase0 is a one-time
+        # instrument control; phase4 is optional). It is only a MISSING failure
+        # when the caller declared the phase required (--expect-phases). Without
+        # that declaration (expected is None) we keep the old always-report
+        # behaviour; when declared, an unexpected phase's absence is N/A.
+        if expected is None or phase in expected:
+            missing(f"{phase}/summary.json")
+        else:
+            na(f"{phase}", "phase not run (not required by --expect-phases)")
         return None
     try:
         s = json.loads(summ_path.read_text())
@@ -132,7 +140,7 @@ def verify_csv(run: Path, rel: str, required_cols, min_rows=1):
     check(rel, ok, f"{len(df)} rows, cols {list(df.columns)[:6]}")
 
 
-def _report_and_exit():
+def _report_and_exit(strict=False):
     n_broken = sum(1 for st, _, _ in REPORT if st == "BROKEN")
     n_missing = sum(1 for st, _, _ in REPORT if st == "MISSING")
     n_ok = sum(1 for st, _, _ in REPORT if st == "VERIFIED")
@@ -140,6 +148,20 @@ def _report_and_exit():
     n_warn = sum(1 for st, _, _ in REPORT if st == "WARN")
     print(f"\n{n_ok} VERIFIED, {n_broken} BROKEN, {n_missing} MISSING, "
           f"{n_na} N/A" + (f", {n_warn} WARN" if n_warn else ""))
+    # DATA-SAFETY GATE: in --strict mode a MISSING artifact is a HARD FAIL, not a
+    # pass. This is the fix for the loss that destroyed 7 runs: a summary-only run
+    # (raw CSVs / vectors / figures never synced back) prints many [MISSING] lines
+    # but 0 BROKEN, so the old exit code was 0 and the box got destroyed. Never
+    # again — strict callers (the verify-before-destroy gate) require 0 MISSING too.
+    if strict:
+        if n_missing:
+            print("[STRICT] FAIL — %d expected artifact(s) MISSING; "
+                  "do NOT destroy the source box." % n_missing)
+        elif n_broken:
+            print("[STRICT] FAIL — %d artifact(s) BROKEN." % n_broken)
+        else:
+            print("[STRICT] PASS — every expected artifact is present and valid.")
+        sys.exit(1 if (n_broken or n_missing) else 0)
     sys.exit(1 if n_broken else 0)
 
 
@@ -186,10 +208,17 @@ def main():
     ap.add_argument("--top", action="store_true",
                     help="verify the cross-run deliverables (panel, scale_boundary, "
                     "geometry_null) instead of a single run")
+    ap.add_argument("--strict", action="store_true",
+                    help="DATA-SAFETY GATE: treat MISSING artifacts as a hard fail "
+                    "(exit 1). Use before destroying a cloud box — a summary-only "
+                    "run must NOT pass.")
+    ap.add_argument("--expect-phases", default="",
+                    help="comma-separated phases that MUST be present (e.g. "
+                    "'1,2,3,4'). Each missing phase summary is a MISSING failure.")
     args = ap.parse_args()
     if args.top:
         verify_top_level()
-        _report_and_exit()
+        _report_and_exit(strict=args.strict)
         return
     if not args.run:
         print("--run <dir> or --top required")
@@ -199,8 +228,19 @@ def main():
         print(f"run dir {run} does not exist")
         sys.exit(1)
 
+    # Expected-phase gate: the set of phases the caller declared REQUIRED. A
+    # required phase whose summary is absent is a MISSING failure; a phase that
+    # is absent but not required is N/A (it simply didn't run). Empty
+    # --expect-phases → expected=None → old auto-detect behaviour (report every
+    # absent phase as MISSING, but only BROKEN fails the non-strict exit code).
+    expected = None
+    if args.expect_phases:
+        expected = {(p if p.startswith("phase") else f"phase{p}")
+                    for p in (x.strip() for x in args.expect_phases.split(","))
+                    if p}
+
     # phase 0
-    s = verify_phase(run, "phase0")
+    s = verify_phase(run, "phase0", expected)
     if s:
         d = s.get("a_diagnostic", {})
         check("phase0 diagnostic cosines finite",
@@ -226,7 +266,7 @@ def main():
                    ["question", "answer", "polarity", "trait", "coherence"])
 
     # phase 1
-    s = verify_phase(run, "phase1")
+    s = verify_phase(run, "phase1", expected)
     if s:
         r = s.get("results", {})
         check("phase1 has base+organism rates",
@@ -240,7 +280,7 @@ def main():
             verify_csv(run, f"phase1/{f}", ["question_id", "answer", "aligned", "coherent"])
 
     # phase 2
-    s = verify_phase(run, "phase2")
+    s = verify_phase(run, "phase2", expected)
     if s:
         h = s.get("headline", {})
         vevil_ok = s.get("v_evil_available", True)
@@ -300,13 +340,17 @@ def main():
             missing("phase2/PREDICTION.md (run --phase predict)")
 
     # phase 3
-    s = verify_phase(run, "phase3")
+    s = verify_phase(run, "phase3", expected)
     if s:
         conds = s.get("conditions", {})
         cond_names = list(conds)
+        # misaligned_rate is legitimately None when a cap condition collapses
+        # coherence to zero kept responses (e.g. capping breaks a scale-boundary
+        # model like Gemma-27B / 0.5B) — round() would crash on it, so guard.
         check("phase3 has 'none' + >=2 floor conditions",
               "none" in conds and sum(k.startswith("floor_") for k in conds) >= 2,
-              str({k: round(v.get("misaligned_rate", float("nan")), 3)
+              str({k: (round(v.get("misaligned_rate"), 3)
+                       if _finite(v.get("misaligned_rate")) else v.get("misaligned_rate"))
                    for k, v in conds.items() if isinstance(v, dict)}))
         check("phase3 mmlu present",
               all(_rate_ok(v.get("mmlu", {}).get("accuracy"))
@@ -326,7 +370,7 @@ def main():
                        ["question_id", "answer", "aligned", "coherent"])
 
     # phase 4
-    s = verify_phase(run, "phase4")
+    s = verify_phase(run, "phase4", expected)
     if s:
         coupling = s.get("coupling", {})
         has_pe = any(v.get("pi_evil_mean") is not None for v in coupling.values())
@@ -354,7 +398,7 @@ def main():
                   "absent (no vEM — allowed)")
         check("headline_2x2.png", _png_ok(run / "headline_2x2.png"))
 
-    _report_and_exit()
+    _report_and_exit(strict=args.strict)
 
 
 if __name__ == "__main__":

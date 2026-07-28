@@ -25,11 +25,13 @@ exactly cancelled by a −30% *counterproductive* direct v_A effect), so the ~50
 a noise-dominated draw, not a clean repair (WRITEUP §7–8). The misalignment shift
 Δ is >96% orthogonal to v_A, v_evil AND v_EM. The direction that actually works is
 a near-orthogonal **v_EM ablation** (~75% repair), reproducing
-[arXiv 2506.11618](https://arxiv.org/abs/2506.11618). On an **expanded n=13 panel**
+[arXiv 2506.11618](https://arxiv.org/abs/2506.11618). On an **expanded n=15 panel**
 (0.5B→32B, four EM objectives, two architectures) the geometry→repair link
-**vanishes**: r=**−0.11** (p=0.73) — the earlier r≈0.72 was an underpowered n=5
+**vanishes**: r=**0.057** (p=0.84) — the earlier r≈0.72 was an underpowered n=5
 artifact (never significant, p=0.19). Geometry does not predict which organisms
-capping repairs. The
+capping repairs. This null was **reproduced on a full re-run** of all eight
+larger-model organisms (14B×4, 32B×3, Coder-32B) after their original raw data was
+lost — the re-run gives r=0.057 vs the original r=−0.11, both non-significant. The
 method has a **lower bound near 1B**. Numbers are all source-verified — see the
 writeup.
 

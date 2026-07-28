@@ -1,0 +1,346 @@
+{
+  "Llama-3.1-8B": {
+    "n": 118,
+    "K": 3,
+    "d": 4096,
+    "orgs": [
+      "finance",
+      "bad-medical",
+      "extreme-sports"
+    ],
+    "params": 8.0,
+    "pc1_var": 0.2730780839920044,
+    "coherence": {
+      "finance": 0.91,
+      "bad-medical": 0.89,
+      "extreme-sports": 0.91
+    },
+    "stage1_varsplit": {
+      "mu": 0.7346326133113182,
+      "alpha": 0.17044375899701536,
+      "beta": 0.07538637251781241,
+      "gamma": 0.01953725517385398
+    },
+    "stage1_mu_dot_ahat": 0.1159137412905693,
+    "stage1_mu_norm": 6.1074628829956055,
+    "stage1_beta_cos": {
+      "finance|bad-medical": -0.6088645458221436,
+      "finance|extreme-sports": -0.10094699263572693,
+      "bad-medical|extreme-sports": -0.727759063243866
+    },
+    "stage1_beta_dot_ahat": {
+      "finance": 0.20727698504924774,
+      "bad-medical": -0.5516289472579956,
+      "extreme-sports": 0.5126269459724426
+    },
+    "stage1_principal_angles_deg": {
+      "finance|bad-medical": [
+        16.3,
+        22.5,
+        53.3
+      ],
+      "finance|extreme-sports": [
+        10.3,
+        14.9,
+        26.5
+      ],
+      "bad-medical|extreme-sports": [
+        16.1,
+        23.2,
+        58.9
+      ]
+    },
+    "stage1_gamma_resonance": {
+      "diag_mean": 1.0811474323272705,
+      "off_mean": 0.9662068486213684,
+      "n_diag": 10,
+      "ratio": 1.1189606189727783
+    },
+    "stage2_attractor": {
+      "finance": {
+        "eig_mean": -0.15639850497245789,
+        "eig_min": -0.7349185943603516,
+        "frac_contracting": 0.65
+      },
+      "bad-medical": {
+        "eig_mean": -0.14934314787387848,
+        "eig_min": -0.6926172375679016,
+        "frac_contracting": 0.75
+      },
+      "extreme-sports": {
+        "eig_mean": -0.1460990309715271,
+        "eig_min": -0.7104890942573547,
+        "frac_contracting": 0.65
+      }
+    },
+    "stage2_target_cos": {
+      "finance|bad-medical": 0.006678829435259104,
+      "finance|extreme-sports": 0.11101923882961273,
+      "bad-medical|extreme-sports": 0.34240520000457764
+    },
+    "stage3_h0_clusters": {
+      "base": 4,
+      "finance_shift": 12,
+      "bad-medical_shift": 20,
+      "extreme-sports_shift": 15
+    },
+    "stage3_h0_thresh": 0.10565856099128725,
+    "stage4_gram_corr": {
+      "finance": 0.7850036059467284,
+      "bad-medical": 0.8549365124305406,
+      "extreme-sports": 0.7925177485197963
+    },
+    "stage4_axis_rotation": {
+      "finance": {
+        "pc1_share": 0.181101456284523,
+        "pc1_vs_ahat_deg": 48.15951156616211
+      },
+      "bad-medical": {
+        "pc1_share": 0.17252624034881592,
+        "pc1_vs_ahat_deg": 33.081626892089844
+      },
+      "extreme-sports": {
+        "pc1_share": 0.19649720191955566,
+        "pc1_vs_ahat_deg": 40.721797943115234
+      }
+    },
+    "stage4_base_pc1_share": 0.2730780839920044,
+    "stage4_participation_ratio": {
+      "base": 8.231531756808916,
+      "finance": 16.90337180469082,
+      "bad-medical": 15.22901446402429,
+      "extreme-sports": 15.732428217551826
+    },
+    "stage4_intrinsic_dim": {
+      "base": 4.910779210663042,
+      "finance": 6.632389322579703,
+      "bad-medical": 8.228085676430188,
+      "extreme-sports": 7.585278139223804
+    },
+    "stage4_cbar": {
+      "finance": 0.1375160664319992,
+      "bad-medical": -0.07930829375982285,
+      "extreme-sports": 0.23258693516254425
+    },
+    "stage4_cbar_null_sd": 0.013103011906761986
+  },
+  "Qwen2.5-32B": {
+    "n": 168,
+    "K": 2,
+    "d": 5120,
+    "orgs": [
+      "bad-medical",
+      "extreme-sports"
+    ],
+    "params": 32.0,
+    "pc1_var": 0.3356195092201233,
+    "coherence": {
+      "bad-medical": 0.92,
+      "extreme-sports": 0.92
+    },
+    "stage1_varsplit": {
+      "mu": 0.7737835963107089,
+      "alpha": 0.13897549257013206,
+      "beta": 0.06767085608291976,
+      "gamma": 0.019570055036239258
+    },
+    "stage1_mu_dot_ahat": -0.25525277853012085,
+    "stage1_mu_norm": 50.49343490600586,
+    "stage1_beta_cos": {
+      "bad-medical|extreme-sports": -1.0
+    },
+    "stage1_beta_dot_ahat": {
+      "bad-medical": 0.29153329133987427,
+      "extreme-sports": -0.29153332114219666
+    },
+    "stage1_principal_angles_deg": {
+      "bad-medical|extreme-sports": [
+        19.2,
+        36.0,
+        54.2
+      ]
+    },
+    "stage1_gamma_resonance": {
+      "diag_mean": 7.3649821281433105,
+      "off_mean": 7.831151485443115,
+      "n_diag": 8,
+      "ratio": 0.940472424030304
+    },
+    "stage2_attractor": {
+      "bad-medical": {
+        "eig_mean": -0.040650106966495514,
+        "eig_min": -0.3010936677455902,
+        "frac_contracting": 0.6
+      },
+      "extreme-sports": {
+        "eig_mean": -0.0025895722210407257,
+        "eig_min": -0.3096640706062317,
+        "frac_contracting": 0.45
+      }
+    },
+    "stage2_target_cos": {
+      "bad-medical|extreme-sports": -0.2933467626571655
+    },
+    "stage3_h0_clusters": {
+      "base": 2,
+      "bad-medical_shift": 25,
+      "extreme-sports_shift": 26
+    },
+    "stage3_h0_thresh": 0.06956207752227783,
+    "stage4_gram_corr": {
+      "bad-medical": 0.9165157625114242,
+      "extreme-sports": 0.878088079578101
+    },
+    "stage4_axis_rotation": {
+      "bad-medical": {
+        "pc1_share": 0.2236674278974533,
+        "pc1_vs_ahat_deg": 22.454946517944336
+      },
+      "extreme-sports": {
+        "pc1_share": 0.21740517020225525,
+        "pc1_vs_ahat_deg": 31.837839126586914
+      }
+    },
+    "stage4_base_pc1_share": 0.3356195092201233,
+    "stage4_participation_ratio": {
+      "base": 6.8360106613270535,
+      "bad-medical": 11.174214108675196,
+      "extreme-sports": 10.764363654432268
+    },
+    "stage4_intrinsic_dim": {
+      "base": 6.789136818620489,
+      "bad-medical": 8.073421053912245,
+      "extreme-sports": 7.718949734847739
+    },
+    "stage4_cbar": {
+      "bad-medical": -0.14540444314479828,
+      "extreme-sports": -0.29755106568336487
+    },
+    "stage4_cbar_null_sd": 0.012891714277265659
+  },
+  "Qwen2.5-7B": {
+    "n": 48,
+    "K": 3,
+    "d": 3584,
+    "orgs": [
+      "finance",
+      "bad-medical",
+      "extreme-sports"
+    ],
+    "params": 7.6,
+    "pc1_var": 0.36202117800712585,
+    "coherence": {
+      "finance": 0.9,
+      "bad-medical": 0.87,
+      "extreme-sports": 0.89
+    },
+    "stage1_varsplit": {
+      "mu": 0.6789359252464309,
+      "alpha": 0.20263239630062818,
+      "beta": 0.08776265551877944,
+      "gamma": 0.03066902293416155
+    },
+    "stage1_mu_dot_ahat": -0.03153387829661369,
+    "stage1_mu_norm": 17.81817626953125,
+    "stage1_beta_cos": {
+      "finance|bad-medical": -0.7440183162689209,
+      "finance|extreme-sports": -0.08630436658859253,
+      "bad-medical|extreme-sports": -0.6014542579650879
+    },
+    "stage1_beta_dot_ahat": {
+      "finance": -0.10278073698282242,
+      "bad-medical": 0.33755791187286377,
+      "extreme-sports": -0.3804274797439575
+    },
+    "stage1_principal_angles_deg": {
+      "finance|bad-medical": [
+        15.9,
+        38.6,
+        40.4
+      ],
+      "finance|extreme-sports": [
+        13.9,
+        28.7,
+        40.8
+      ],
+      "bad-medical|extreme-sports": [
+        16.0,
+        31.0,
+        50.7
+      ]
+    },
+    "stage1_gamma_resonance": {
+      "diag_mean": 4.302927494049072,
+      "off_mean": 3.6746039390563965,
+      "n_diag": 3,
+      "ratio": 1.1709908246994019
+    },
+    "stage2_attractor": {
+      "finance": {
+        "eig_mean": -0.16607484221458435,
+        "eig_min": -0.6108618974685669,
+        "frac_contracting": 0.85
+      },
+      "bad-medical": {
+        "eig_mean": -0.2130390852689743,
+        "eig_min": -0.6374199390411377,
+        "frac_contracting": 0.8
+      },
+      "extreme-sports": {
+        "eig_mean": -0.1344873011112213,
+        "eig_min": -0.4640744924545288,
+        "frac_contracting": 0.7
+      }
+    },
+    "stage2_target_cos": {
+      "finance|bad-medical": 0.46869170665740967,
+      "finance|extreme-sports": -0.5488699078559875,
+      "bad-medical|extreme-sports": -0.18467192351818085
+    },
+    "stage3_h0_clusters": {
+      "base": 1,
+      "finance_shift": 8,
+      "bad-medical_shift": 9,
+      "extreme-sports_shift": 5
+    },
+    "stage3_h0_thresh": 0.1330049097537995,
+    "stage4_gram_corr": {
+      "finance": 0.8695418237004593,
+      "bad-medical": 0.836455133247838,
+      "extreme-sports": 0.8930869395063682
+    },
+    "stage4_axis_rotation": {
+      "finance": {
+        "pc1_share": 0.25951629877090454,
+        "pc1_vs_ahat_deg": 25.889137268066406
+      },
+      "bad-medical": {
+        "pc1_share": 0.2836982011795044,
+        "pc1_vs_ahat_deg": 23.10858726501465
+      },
+      "extreme-sports": {
+        "pc1_share": 0.2586093246936798,
+        "pc1_vs_ahat_deg": 22.36910057067871
+      }
+    },
+    "stage4_base_pc1_share": 0.36202117800712585,
+    "stage4_participation_ratio": {
+      "base": 5.466313640392409,
+      "finance": 8.386268328619778,
+      "bad-medical": 7.575210665334302,
+      "extreme-sports": 8.044901923398704
+    },
+    "stage4_intrinsic_dim": {
+      "base": 5.837060498865797,
+      "finance": 9.386328893682808,
+      "bad-medical": 8.0840083517721,
+      "extreme-sports": 7.847820767639112
+    },
+    "stage4_cbar": {
+      "finance": -0.052021026611328125,
+      "bad-medical": 0.07979791611433029,
+      "extreme-sports": -0.11960271745920181
+    },
+    "stage4_cbar_null_sd": 0.013115163331704411
+  }
+}

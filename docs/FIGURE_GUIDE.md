@@ -77,16 +77,19 @@ not through the perpendicular component.
 ### Step 6 — does the fine-tuning geometry predict capping repair?  `panel_expanded.png` (definitive)
 Each organism plotted as (|cos(Δ,v_A)|, repair% at strongest cap), with green/red
 quadrants for correct-vs-missed predictions and Pearson r on the figure. **The
-definitive panel has n=13 valid organisms** spanning 0.5B→32B, four EM objectives
+definitive panel has n=15 valid organisms** spanning 0.5B→32B, four EM objectives
 (bad-med / sports / finance / insecure-code), and two architectures (Qwen, Llama).
 Gray ◆ marks Qwen-0.5B — a scale boundary excluded from the fit (v_evil not
 elicitable; capping collapses coherence to 43, EM rises +77%). **Look for:** the
-points form a **trendless cloud** — the stats box reads **Pearson r = −0.11
-(n=13), permutation p = 0.73 (NOT significant)**, and if anything the most
-*perpendicular* points repair the *most* (14B-educational |cos|=0.024→59%). **Takeaway:**
+points form a **trendless cloud** — the stats box reads **Pearson r = 0.057
+(n=15), permutation p = 0.84 (NOT significant)**, statistically indistinguishable
+from zero (some strongly *perpendicular* organisms repair a lot, e.g. 14B-insecure
+|cos|=0.044→100%; some strongly *parallel* ones barely repair). **Takeaway:**
 the fine-tuning geometry **does NOT predict** which organisms capping repairs. An
 earlier n=5 panel showed a suggestive r≈0.72, but it was never significant (p=0.19)
 and **vanished as the panel grew** — a textbook underpowered small-sample artifact.
+This null was **reproduced on a full re-run** of all eight larger-model organisms
+(r=0.057 vs the original r=−0.11, both non-significant) after their raw data was lost.
 This is the definitive refutation of the retracted "geometry-diagnoses-repairability"
 claim. (Historical n=5 figure: `panel_repair_vs_geometry.png`.)
 
@@ -165,6 +168,6 @@ analysis — **do not cite its ratios.**
 assistant axis (2a); the misalignment shift is perpendicular to it (2b–2d); so we
 pre-register that capping will only partly repair (3); it does — partially, and
 beats a random control (4); the repair flows through an axis coupling (5); but
-across an expanded n=13 panel (0.5B→32B, four objectives, two architectures) the
-geometry→repair link **does NOT hold** (r=−0.11, NS) — the geometry is not a
+across an expanded n=15 panel (0.5B→32B, four objectives, two architectures) the
+geometry→repair link **does NOT hold** (r=0.057, NS; reproduced on re-run) — the geometry is not a
 diagnostic for repairability, only a monitor (6).

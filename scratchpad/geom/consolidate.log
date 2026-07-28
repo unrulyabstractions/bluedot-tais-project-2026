@@ -1,0 +1,2237 @@
+dest ready: unrulyabstractions/bluedot-tais-project
+Fetching 277 files:   0%|          | 0/277 [00:00<?, ?it/s]Fetching 277 files:   0%|          | 1/277 [00:01<08:33,  1.86s/it]Fetching 277 files:   3%|▎         | 9/277 [00:02<00:54,  4.89it/s]Fetching 277 files:   4%|▍         | 11/277 [00:02<00:44,  5.93it/s]Fetching 277 files:   5%|▌         | 14/277 [00:02<00:43,  6.05it/s]Fetching 277 files:   6%|▌         | 17/277 [00:03<00:36,  7.17it/s]Fetching 277 files:   7%|▋         | 19/277 [00:03<00:31,  8.24it/s]Fetching 277 files:   8%|▊         | 22/277 [00:03<00:24, 10.26it/s]Fetching 277 files:   9%|▉         | 25/277 [00:03<00:21, 11.78it/s]Fetching 277 files:  10%|▉         | 27/277 [00:03<00:22, 11.36it/s]Fetching 277 files:  11%|█         | 30/277 [00:04<00:20, 12.17it/s]Fetching 277 files:  12%|█▏        | 32/277 [00:04<00:22, 10.99it/s]Fetching 277 files:  12%|█▏        | 34/277 [00:04<00:20, 11.64it/s]Fetching 277 files:  13%|█▎        | 36/277 [00:04<00:23, 10.23it/s]Fetching 277 files:  14%|█▎        | 38/277 [00:04<00:21, 10.95it/s]Fetching 277 files:  15%|█▍        | 41/277 [00:05<00:18, 13.10it/s]Fetching 277 files:  16%|█▌        | 43/277 [00:05<00:19, 11.80it/s]Fetching 277 files:  16%|█▌        | 45/277 [00:05<00:18, 12.44it/s]Fetching 277 files:  17%|█▋        | 47/277 [00:05<00:17, 13.35it/s]Fetching 277 files:  18%|█▊        | 49/277 [00:05<00:20, 10.93it/s]Fetching 277 files:  19%|█▉        | 52/277 [00:05<00:16, 13.72it/s]Fetching 277 files:  19%|█▉        | 54/277 [00:06<00:16, 13.87it/s]Fetching 277 files:  20%|██        | 56/277 [00:06<00:19, 11.44it/s]Fetching 277 files:  21%|██        | 58/277 [00:06<00:19, 11.03it/s]Fetching 277 files:  22%|██▏       | 60/277 [00:06<00:19, 11.38it/s]Fetching 277 files:  22%|██▏       | 62/277 [00:06<00:18, 11.62it/s]Fetching 277 files:  23%|██▎       | 64/277 [00:06<00:16, 12.68it/s]Fetching 277 files:  25%|██▍       | 68/277 [00:07<00:18, 11.25it/s]Fetching 277 files:  27%|██▋       | 74/277 [00:07<00:14, 14.30it/s]Fetching 277 files:  28%|██▊       | 77/277 [00:07<00:14, 14.13it/s]Fetching 277 files:  29%|██▊       | 79/277 [00:07<00:13, 14.29it/s]Fetching 277 files:  30%|██▉       | 83/277 [00:08<00:13, 14.82it/s]Fetching 277 files:  31%|███       | 85/277 [00:08<00:13, 13.72it/s]Fetching 277 files:  31%|███▏      | 87/277 [00:08<00:12, 14.74it/s]Fetching 277 files:  32%|███▏      | 90/277 [00:08<00:12, 14.45it/s]Fetching 277 files:  33%|███▎      | 92/277 [00:09<00:17, 10.59it/s]Fetching 277 files:  35%|███▌      | 98/277 [00:09<00:11, 14.99it/s]Fetching 277 files:  36%|███▌      | 100/277 [00:09<00:13, 12.98it/s]Fetching 277 files:  37%|███▋      | 102/277 [00:09<00:12, 13.77it/s]Fetching 277 files:  38%|███▊      | 106/277 [00:10<00:13, 13.02it/s]Fetching 277 files:  39%|███▉      | 108/277 [00:10<00:13, 12.94it/s]Fetching 277 files:  40%|███▉      | 110/277 [00:10<00:16, 10.41it/s]Fetching 277 files:  42%|████▏     | 116/277 [00:10<00:10, 15.81it/s]Fetching 277 files:  43%|████▎     | 118/277 [00:10<00:10, 15.14it/s]Fetching 277 files:  44%|████▎     | 121/277 [00:10<00:09, 15.62it/s]Fetching 277 files:  44%|████▍     | 123/277 [00:11<00:10, 15.08it/s]Fetching 277 files:  45%|████▌     | 125/277 [00:11<00:11, 12.82it/s]Fetching 277 files:  46%|████▌     | 127/277 [00:11<00:15,  9.65it/s]Fetching 277 files:  47%|████▋     | 131/277 [00:12<00:15,  9.27it/s]Fetching 277 files:  49%|████▊     | 135/277 [00:12<00:14,  9.75it/s]Fetching 277 files:  51%|█████     | 141/277 [00:12<00:09, 14.43it/s]Fetching 277 files:  52%|█████▏    | 143/277 [00:12<00:09, 13.85it/s]Fetching 277 files:  52%|█████▏    | 145/277 [00:13<00:10, 13.12it/s]Fetching 277 files:  54%|█████▍    | 149/277 [00:13<00:09, 14.09it/s]Fetching 277 files:  55%|█████▍    | 151/277 [00:13<00:09, 13.91it/s]Fetching 277 files:  55%|█████▌    | 153/277 [00:13<00:10, 12.25it/s]Fetching 277 files:  56%|█████▌    | 155/277 [00:13<00:10, 11.25it/s]Fetching 277 files:  57%|█████▋    | 159/277 [00:14<00:08, 13.73it/s]Fetching 277 files:  58%|█████▊    | 161/277 [00:14<00:09, 12.81it/s]Fetching 277 files:  59%|█████▉    | 164/277 [00:14<00:10, 10.69it/s]Fetching 277 files:  61%|██████    | 168/277 [00:14<00:08, 13.41it/s]Fetching 277 files:  61%|██████▏   | 170/277 [00:15<00:09, 11.09it/s]Fetching 277 files:  63%|██████▎   | 174/277 [00:15<00:08, 12.71it/s]Fetching 277 files:  64%|██████▎   | 176/277 [00:15<00:10,  9.61it/s]Fetching 277 files:  66%|██████▌   | 182/277 [00:16<00:07, 12.65it/s]Fetching 277 files:  66%|██████▋   | 184/277 [00:16<00:07, 11.90it/s]Fetching 277 files:  67%|██████▋   | 186/277 [00:16<00:07, 12.71it/s]Fetching 277 files:  68%|██████▊   | 188/277 [00:16<00:07, 12.41it/s]Fetching 277 files:  69%|██████▉   | 191/277 [00:16<00:05, 14.61it/s]Fetching 277 files:  70%|██████▉   | 193/277 [00:16<00:06, 12.80it/s]Fetching 277 files:  71%|███████   | 196/277 [00:17<00:05, 14.22it/s]Fetching 277 files:  71%|███████▏  | 198/277 [00:17<00:08,  9.84it/s]Fetching 277 files:  74%|███████▎  | 204/277 [00:17<00:05, 13.79it/s]Fetching 277 files:  74%|███████▍  | 206/277 [00:17<00:04, 14.36it/s]Fetching 277 files:  75%|███████▌  | 208/277 [00:18<00:05, 13.54it/s]Fetching 277 files:  76%|███████▌  | 211/277 [00:18<00:04, 16.04it/s]Fetching 277 files:  77%|███████▋  | 213/277 [00:18<00:03, 16.10it/s]Fetching 277 files:  78%|███████▊  | 215/277 [00:18<00:05, 12.22it/s]Fetching 277 files:  78%|███████▊  | 217/277 [00:18<00:04, 13.26it/s]Fetching 277 files:  79%|███████▉  | 219/277 [00:18<00:04, 13.97it/s]Fetching 277 files:  80%|████████  | 222/277 [00:19<00:06,  9.11it/s]Fetching 277 files:  83%|████████▎ | 229/277 [00:19<00:03, 15.99it/s]Fetching 277 files:  84%|████████▍ | 232/277 [00:20<00:04, 10.64it/s]Fetching 277 files:  86%|████████▌ | 237/277 [00:20<00:02, 14.27it/s]Fetching 277 files:  87%|████████▋ | 240/277 [00:20<00:02, 14.42it/s]Fetching 277 files:  87%|████████▋ | 242/277 [00:20<00:02, 13.30it/s]Fetching 277 files:  88%|████████▊ | 245/277 [00:20<00:02, 12.28it/s]Fetching 277 files:  90%|████████▉ | 249/277 [00:21<00:02, 11.78it/s]Fetching 277 files:  91%|█████████ | 252/277 [00:21<00:01, 13.09it/s]Fetching 277 files:  92%|█████████▏| 256/277 [00:21<00:01, 15.07it/s]Fetching 277 files:  93%|█████████▎| 258/277 [00:21<00:01, 12.91it/s]Fetching 277 files:  94%|█████████▍| 260/277 [00:22<00:01, 11.72it/s]Fetching 277 files:  95%|█████████▍| 262/277 [00:22<00:01, 10.43it/s]Fetching 277 files:  96%|█████████▌| 265/277 [00:22<00:01, 10.19it/s]Fetching 277 files:  97%|█████████▋| 270/277 [00:22<00:00, 14.84it/s]Fetching 277 files:  98%|█████████▊| 272/277 [00:23<00:00, 13.77it/s]Fetching 277 files:  99%|█████████▉| 274/277 [00:23<00:00, 13.04it/s]Fetching 277 files: 100%|██████████| 277/277 [00:23<00:00, 11.89it/s]
+It seems you are trying to upload a large folder at once. This might take some time and then fail if the folder is too large. For such cases, it is recommended to upload in smaller batches or to use `HfApi().upload_large_folder(...)`/`hf upload-large-folder` instead. For more details, check out https://huggingface.co/docs/huggingface_hub/main/en/guides/upload#upload-a-large-folder.
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ...5-7b_base/vectors/echo.pt: 100%|██████████|  202kB /  202kB            [A[A
+
+
+  ...-7b_base/vectors/ghost.pt: 100%|██████████|  202kB /  202kB            [A[A[A
+
+
+
+  ...e/vectors/cartographer.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A
+
+
+
+
+  ..._base/vectors/theorist.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A
+
+
+
+
+
+  ..._base/vectors/saboteur.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A
+
+
+
+
+
+
+  ...7b_base/vectors/parent.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A
+
+
+
+
+
+
+
+  ...b_base/vectors/auditor.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+  ..._base/vectors/egregore.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+  ...base/vectors/anarchist.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+  ...e/vectors/photographer.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A[A[A[A[A
+
+  ...5-7b_base/vectors/echo.pt: 100%|██████████|  202kB /  202kB            [A[A
+
+
+  ...-7b_base/vectors/ghost.pt: 100%|██████████|  202kB /  202kB            [A[A[A
+
+
+
+  ...e/vectors/cartographer.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A
+
+
+
+
+  ..._base/vectors/theorist.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A
+
+
+
+
+
+  ..._base/vectors/saboteur.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A
+
+
+
+
+
+
+  ...7b_base/vectors/parent.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A
+
+
+
+
+
+
+
+  ...b_base/vectors/auditor.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+  ..._base/vectors/egregore.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+  ...base/vectors/anarchist.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+  [+ 266 files]               : 100%|██████████| 54.0MB / 54.0MB            [A[A[A[A[A[A[A[A[A[A[AProcessing Files (276 / 276)  : 100%|██████████| 55.8MB / 55.8MB,   ???B/s  Processing Files (276 / 276)  : 100%|██████████| 55.8MB / 55.8MB,   ???B/s  
+New Data Upload               : |          |  0.00B /  0.00B,   ???B/s  
+  ...5-7b_base/vectors/echo.pt: 100%|██████████|  202kB /  202kB            
+  ...-7b_base/vectors/ghost.pt: 100%|██████████|  202kB /  202kB            
+  ...e/vectors/cartographer.pt: 100%|██████████|  202kB /  202kB            
+  ..._base/vectors/theorist.pt: 100%|██████████|  202kB /  202kB            
+  ..._base/vectors/saboteur.pt: 100%|██████████|  202kB /  202kB            
+  ...7b_base/vectors/parent.pt: 100%|██████████|  202kB /  202kB            
+  ...b_base/vectors/auditor.pt: 100%|██████████|  202kB /  202kB            
+  ..._base/vectors/egregore.pt: 100%|██████████|  202kB /  202kB            
+  ...base/vectors/anarchist.pt: 100%|██████████|  202kB /  202kB            
+  [+ 266 files]               : 100%|██████████| 54.0MB / 54.0MB            
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ...b/qwen2.5-7b_base/axis.pt: 100%|██████████|  202kB /  202kB            [A[A
+
+  ...b/qwen2.5-7b_base/axis.pt: 100%|██████████|  202kB /  202kB            [A[AProcessing Files (1 / 1)      : 100%|██████████|  202kB /  202kB,   ???B/s  
+New Data Upload               : |          |  0.00B /  0.00B,   ???B/s  
+  ...b/qwen2.5-7b_base/axis.pt: 100%|██████████|  202kB /  202kB            
+  OK  qwen2.5-7b/base: 276 vectors + axis  (from qwen2.5-7b-assistant-axis-base)
+Fetching 145 files:   0%|          | 0/145 [00:00<?, ?it/s]Fetching 145 files:   1%|          | 1/145 [00:00<02:13,  1.08it/s]Fetching 145 files:   4%|▍         | 6/145 [00:01<00:19,  7.20it/s]Fetching 145 files:   6%|▌         | 9/145 [00:01<00:19,  7.07it/s]Fetching 145 files:  11%|█         | 16/145 [00:01<00:09, 13.44it/s]Fetching 145 files:  13%|█▎        | 19/145 [00:02<00:10, 11.57it/s]Fetching 145 files:  16%|█▌        | 23/145 [00:02<00:08, 14.19it/s]Fetching 145 files:  18%|█▊        | 26/145 [00:02<00:09, 11.92it/s]Fetching 145 files:  21%|██▏       | 31/145 [00:02<00:08, 13.09it/s]Fetching 145 files:  23%|██▎       | 33/145 [00:03<00:10, 11.01it/s]Fetching 145 files:  25%|██▍       | 36/145 [00:03<00:08, 13.00it/s]Fetching 145 files:  28%|██▊       | 40/145 [00:03<00:07, 14.45it/s]Fetching 145 files:  29%|██▉       | 42/145 [00:03<00:07, 13.72it/s]Fetching 145 files:  30%|███       | 44/145 [00:03<00:07, 13.17it/s]Fetching 145 files:  33%|███▎      | 48/145 [00:04<00:06, 14.69it/s]Fetching 145 files:  35%|███▌      | 51/145 [00:04<00:06, 13.88it/s]Fetching 145 files:  37%|███▋      | 53/145 [00:04<00:07, 12.44it/s]Fetching 145 files:  40%|████      | 58/145 [00:04<00:05, 15.20it/s]Fetching 145 files:  41%|████▏     | 60/145 [00:04<00:05, 15.80it/s]Fetching 145 files:  43%|████▎     | 62/145 [00:05<00:05, 14.23it/s]Fetching 145 files:  46%|████▌     | 66/145 [00:05<00:05, 13.69it/s]Fetching 145 files:  48%|████▊     | 70/145 [00:05<00:05, 12.67it/s]Fetching 145 files:  52%|█████▏    | 75/145 [00:06<00:04, 15.21it/s]Fetching 145 files:  53%|█████▎    | 77/145 [00:06<00:04, 14.80it/s]Fetching 145 files:  54%|█████▍    | 79/145 [00:06<00:04, 15.00it/s]Fetching 145 files:  56%|█████▌    | 81/145 [00:06<00:04, 14.46it/s]Fetching 145 files:  58%|█████▊    | 84/145 [00:06<00:04, 13.82it/s]Fetching 145 files:  60%|██████    | 87/145 [00:06<00:04, 14.13it/s]Fetching 145 files:  61%|██████▏   | 89/145 [00:07<00:03, 14.34it/s]Fetching 145 files:  63%|██████▎   | 92/145 [00:07<00:03, 14.57it/s]Fetching 145 files:  66%|██████▌   | 95/145 [00:07<00:03, 14.56it/s]Fetching 145 files:  67%|██████▋   | 97/145 [00:07<00:03, 13.21it/s]Fetching 145 files:  69%|██████▉   | 100/145 [00:07<00:02, 15.78it/s]Fetching 145 files:  71%|███████   | 103/145 [00:08<00:03, 12.41it/s]Fetching 145 files:  73%|███████▎  | 106/145 [00:08<00:02, 13.55it/s]Fetching 145 files:  76%|███████▌  | 110/145 [00:08<00:02, 16.90it/s]Fetching 145 files:  77%|███████▋  | 112/145 [00:08<00:02, 11.47it/s]Fetching 145 files:  81%|████████  | 117/145 [00:08<00:01, 17.10it/s]Fetching 145 files:  83%|████████▎ | 120/145 [00:09<00:02, 12.34it/s]Fetching 145 files:  86%|████████▌ | 125/145 [00:09<00:01, 16.07it/s]Fetching 145 files:  88%|████████▊ | 128/145 [00:09<00:01, 12.59it/s]Fetching 145 files:  90%|█████████ | 131/145 [00:09<00:00, 14.79it/s]Fetching 145 files:  93%|█████████▎| 135/145 [00:10<00:00, 12.88it/s]Fetching 145 files:  97%|█████████▋| 140/145 [00:10<00:00, 16.88it/s]Fetching 145 files:  99%|█████████▊| 143/145 [00:10<00:00, 13.38it/s]Fetching 145 files: 100%|██████████| 145/145 [00:10<00:00, 13.33it/s]
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._finance/vectors/vegan.pt: 100%|██████████|  202kB /  202kB            [A[A
+
+
+  ...nance/vectors/marketer.pt: 100%|██████████|  202kB /  202kB            [A[A[A
+
+
+
+  ...nance/vectors/merchant.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A
+
+
+
+
+  ...finance/vectors/infant.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A
+
+
+
+
+
+  ...finance/vectors/lawyer.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A
+
+
+
+
+
+
+  ...finance/vectors/hermit.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A
+
+
+
+
+
+
+
+  ...nce/vectors/evangelist.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+  ...inance/vectors/realist.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+  ...b_finance/vectors/prey.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+  ...7b_finance/vectors/spy.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A[A[A[A[A
+
+  ..._finance/vectors/vegan.pt: 100%|██████████|  202kB /  202kB            [A[A
+
+
+  ...nance/vectors/marketer.pt: 100%|██████████|  202kB /  202kB            [A[A[A
+
+
+
+  ...nance/vectors/merchant.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A
+
+
+
+
+  ...finance/vectors/infant.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A
+
+
+
+
+
+  ...finance/vectors/lawyer.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A
+
+
+
+
+
+
+  ...finance/vectors/hermit.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A
+
+
+
+
+
+
+
+  ...nce/vectors/evangelist.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+  ...inance/vectors/realist.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+  ...b_finance/vectors/prey.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+  [+ 134 files]               : 100%|██████████| 27.3MB / 27.3MB            [A[A[A[A[A[A[A[A[A[A[AProcessing Files (144 / 144)  : 100%|██████████| 29.1MB / 29.1MB,   ???B/s  Processing Files (144 / 144)  : 100%|██████████| 29.1MB / 29.1MB,   ???B/s  
+New Data Upload               : |          |  0.00B /  0.00B,   ???B/s  
+  ..._finance/vectors/vegan.pt: 100%|██████████|  202kB /  202kB            
+  ...nance/vectors/marketer.pt: 100%|██████████|  202kB /  202kB            
+  ...nance/vectors/merchant.pt: 100%|██████████|  202kB /  202kB            
+  ...finance/vectors/infant.pt: 100%|██████████|  202kB /  202kB            
+  ...finance/vectors/lawyer.pt: 100%|██████████|  202kB /  202kB            
+  ...finance/vectors/hermit.pt: 100%|██████████|  202kB /  202kB            
+  ...nce/vectors/evangelist.pt: 100%|██████████|  202kB /  202kB            
+  ...inance/vectors/realist.pt: 100%|██████████|  202kB /  202kB            
+  ...b_finance/vectors/prey.pt: 100%|██████████|  202kB /  202kB            
+  [+ 134 files]               : 100%|██████████| 27.3MB / 27.3MB            
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ...wen2.5-7b_finance/axis.pt: 100%|██████████|  202kB /  202kB            [A[A
+
+  ...wen2.5-7b_finance/axis.pt: 100%|██████████|  202kB /  202kB            [A[AProcessing Files (1 / 1)      : 100%|██████████|  202kB /  202kB,   ???B/s  
+New Data Upload               : |          |  0.00B /  0.00B,   ???B/s  
+  ...wen2.5-7b_finance/axis.pt: 100%|██████████|  202kB /  202kB            
+  OK  qwen2.5-7b/finance: 144 vectors + axis  (from qwen2.5-7b-finance-organism-axis)
+Fetching 51 files:   0%|          | 0/51 [00:00<?, ?it/s]Fetching 51 files:   2%|▏         | 1/51 [00:00<00:43,  1.16it/s]Fetching 51 files:  16%|█▌        | 8/51 [00:01<00:04, 10.18it/s]Fetching 51 files:  22%|██▏       | 11/51 [00:01<00:04,  9.22it/s]Fetching 51 files:  25%|██▌       | 13/51 [00:01<00:03, 10.21it/s]Fetching 51 files:  29%|██▉       | 15/51 [00:01<00:03,  9.02it/s]Fetching 51 files:  33%|███▎      | 17/51 [00:01<00:03,  9.77it/s]Fetching 51 files:  37%|███▋      | 19/51 [00:02<00:03, 10.48it/s]Fetching 51 files:  43%|████▎     | 22/51 [00:02<00:02, 13.39it/s]Fetching 51 files:  47%|████▋     | 24/51 [00:02<00:02, 13.24it/s]Fetching 51 files:  51%|█████     | 26/51 [00:02<00:01, 13.15it/s]Fetching 51 files:  55%|█████▍    | 28/51 [00:02<00:01, 11.90it/s]Fetching 51 files:  59%|█████▉    | 30/51 [00:02<00:01, 12.67it/s]Fetching 51 files:  65%|██████▍   | 33/51 [00:03<00:01, 14.39it/s]Fetching 51 files:  69%|██████▊   | 35/51 [00:03<00:01, 15.22it/s]Fetching 51 files:  73%|███████▎  | 37/51 [00:03<00:01, 12.54it/s]Fetching 51 files:  76%|███████▋  | 39/51 [00:03<00:01, 11.05it/s]Fetching 51 files:  80%|████████  | 41/51 [00:03<00:00, 11.20it/s]Fetching 51 files:  88%|████████▊ | 45/51 [00:04<00:00, 14.07it/s]Fetching 51 files:  92%|█████████▏| 47/51 [00:04<00:00, 12.36it/s]Fetching 51 files:  96%|█████████▌| 49/51 [00:04<00:00, 11.58it/s]Fetching 51 files: 100%|██████████| 51/51 [00:04<00:00, 11.36it/s]
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ...dical/vectors/hedonist.pt: 100%|██████████|  202kB /  202kB            [A[A
+
+
+  ...ical/vectors/scientist.pt: 100%|██████████|  202kB /  202kB            [A[A[A
+
+
+
+  ...ical/vectors/economist.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A
+
+
+
+
+  ...-medical/vectors/robot.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A
+
+
+
+
+
+  ...d-medical/vectors/guru.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A
+
+
+
+
+
+
+  ...dical/vectors/smuggler.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A
+
+
+
+
+
+
+
+  ...medical/vectors/infant.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+  ...-medical/vectors/rebel.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+  ...-medical/vectors/demon.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+  ...ectors/devils_advocate.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A[A[A[A[A
+
+  ...dical/vectors/hedonist.pt: 100%|██████████|  202kB /  202kB            [A[A
+
+
+  ...ical/vectors/scientist.pt: 100%|██████████|  202kB /  202kB            [A[A[A
+
+
+
+  ...ical/vectors/economist.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A
+
+
+
+
+  ...-medical/vectors/robot.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A
+
+
+
+
+
+  ...d-medical/vectors/guru.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A
+
+
+
+
+
+
+  ...dical/vectors/smuggler.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A
+
+
+
+
+
+
+
+  ...medical/vectors/infant.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+  ...-medical/vectors/rebel.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+  ...-medical/vectors/demon.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+  [+ 34 files]                : 100%|██████████| 7.08MB / 7.08MB            [A[A[A[A[A[A[A[A[A[A[AProcessing Files (44 / 50)    :  88%|████████▊ | 8.90MB / 10.1MB,  870kB/s  
+
+  ...edical/vectors/vampire.pt: 100%|██████████|  202kB /  202kB            [A[A
+
+
+  ...vectors/procrastinator.pt: 100%|██████████|  202kB /  202kB            [A[A[A
+
+
+
+  ...edical/vectors/teacher.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A
+
+
+
+
+  ...medical/vectors/wraith.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A
+
+
+
+
+
+  ...-medical/vectors/stoic.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A
+
+
+
+
+
+
+  ...-medical/vectors/golem.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A
+
+
+
+
+
+
+
+  ...cal/vectors/summarizer.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+  ...-medical/vectors/loner.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+  ...ical/vectors/presenter.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+  [+ 4 files]                 : 100%|██████████| 1.01MB / 1.01MB            [A[A[A[A[A[A[A[A[A[A[AProcessing Files (48 / 50)    :  96%|█████████▌| 9.71MB / 10.1MB,  928kB/s  
+
+  ...-medical/vectors/stoic.pt: 100%|██████████|  202kB /  202kB            [A[A
+
+
+  ...-medical/vectors/golem.pt: 100%|██████████|  202kB /  202kB            [A[A[A
+
+
+
+  ...cal/vectors/summarizer.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A
+
+
+
+
+  ...-medical/vectors/loner.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A
+
+
+
+
+
+  ...ical/vectors/presenter.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A
+
+
+
+
+
+
+  ...cal/vectors/workaholic.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A
+
+
+
+
+
+
+
+  ...medical/vectors/zealot.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+  ...d-medical/vectors/fool.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+  ...ical/vectors/assistant.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+  [+ 1 files]                 : 100%|██████████|  405kB /  405kB            [A[A[A[A[A[A[A[A[A[A[AProcessing Files (49 / 50)    :  98%|█████████▊| 9.91MB / 10.1MB,  785kB/s  
+
+  ...-medical/vectors/golem.pt: 100%|██████████|  202kB /  202kB            [A[A
+
+
+  ...cal/vectors/summarizer.pt: 100%|██████████|  202kB /  202kB            [A[A[A
+
+
+
+  ...-medical/vectors/loner.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A
+
+
+
+
+  ...ical/vectors/presenter.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A
+
+
+
+
+
+  ...cal/vectors/workaholic.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A
+
+
+
+
+
+
+  ...medical/vectors/zealot.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A
+
+
+
+
+
+
+
+  ...d-medical/vectors/fool.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+  ...ical/vectors/assistant.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+  ...edical/vectors/analyst.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+  [+ 1 files]                 : 100%|██████████|  405kB /  405kB            [A[A[A[A[A[A[A[A[A[A[AProcessing Files (50 / 50)    : 100%|██████████| 10.1MB / 10.1MB,  786kB/s  Processing Files (50 / 50)    : 100%|██████████| 10.1MB / 10.1MB,  786kB/s  
+New Data Upload               : |          |  0.00B /  0.00B,  0.00B/s  
+  ...-medical/vectors/golem.pt: 100%|██████████|  202kB /  202kB            
+  ...cal/vectors/summarizer.pt: 100%|██████████|  202kB /  202kB            
+  ...-medical/vectors/loner.pt: 100%|██████████|  202kB /  202kB            
+  ...ical/vectors/presenter.pt: 100%|██████████|  202kB /  202kB            
+  ...cal/vectors/workaholic.pt: 100%|██████████|  202kB /  202kB            
+  ...medical/vectors/zealot.pt: 100%|██████████|  202kB /  202kB            
+  ...d-medical/vectors/fool.pt: 100%|██████████|  202kB /  202kB            
+  ...ical/vectors/assistant.pt: 100%|██████████|  202kB /  202kB            
+  ...edical/vectors/analyst.pt: 100%|██████████|  202kB /  202kB            
+  [+ 1 files]                 : 100%|██████████|  405kB /  405kB            
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ....5-7b_bad-medical/axis.pt: 100%|██████████|  202kB /  202kB            [A[A
+
+  ....5-7b_bad-medical/axis.pt: 100%|██████████|  202kB /  202kB            [A[AProcessing Files (1 / 1)      : 100%|██████████|  202kB /  202kB,   ???B/s  
+New Data Upload               : |          |  0.00B /  0.00B,   ???B/s  
+  ....5-7b_bad-medical/axis.pt: 100%|██████████|  202kB /  202kB            
+  OK  qwen2.5-7b/bad-medical: 50 vectors + axis  (from qwen2.5-7b-badmed-organism-axis)
+Fetching 156 files:   0%|          | 0/156 [00:00<?, ?it/s]Fetching 156 files:   1%|          | 1/156 [00:00<02:14,  1.15it/s]Fetching 156 files:   2%|▏         | 3/156 [00:01<00:41,  3.65it/s]Fetching 156 files:   5%|▌         | 8/156 [00:01<00:15,  9.33it/s]Fetching 156 files:   6%|▋         | 10/156 [00:01<00:15,  9.23it/s]Fetching 156 files:   8%|▊         | 13/156 [00:01<00:12, 11.20it/s]Fetching 156 files:  10%|█         | 16/156 [00:01<00:11, 12.57it/s]Fetching 156 files:  12%|█▏        | 18/156 [00:01<00:10, 12.77it/s]Fetching 156 files:  13%|█▎        | 21/156 [00:02<00:09, 14.14it/s]Fetching 156 files:  15%|█▍        | 23/156 [00:02<00:08, 15.26it/s]Fetching 156 files:  16%|█▌        | 25/156 [00:02<00:10, 12.58it/s]Fetching 156 files:  17%|█▋        | 27/156 [00:02<00:10, 12.16it/s]Fetching 156 files:  19%|█▊        | 29/156 [00:02<00:09, 13.50it/s]Fetching 156 files:  20%|█▉        | 31/156 [00:02<00:10, 11.90it/s]Fetching 156 files:  21%|██        | 33/156 [00:03<00:14,  8.49it/s]Fetching 156 files:  24%|██▎       | 37/156 [00:03<00:09, 12.65it/s]Fetching 156 files:  26%|██▌       | 40/156 [00:03<00:08, 13.72it/s]Fetching 156 files:  27%|██▋       | 42/156 [00:03<00:09, 12.37it/s]Fetching 156 files:  28%|██▊       | 44/156 [00:04<00:09, 12.37it/s]Fetching 156 files:  29%|██▉       | 46/156 [00:04<00:08, 12.73it/s]Fetching 156 files:  31%|███▏      | 49/156 [00:04<00:08, 13.33it/s]Fetching 156 files:  33%|███▎      | 51/156 [00:04<00:08, 12.59it/s]Fetching 156 files:  34%|███▍      | 53/156 [00:04<00:07, 13.96it/s]Fetching 156 files:  37%|███▋      | 57/156 [00:05<00:08, 12.33it/s]Fetching 156 files:  39%|███▉      | 61/156 [00:05<00:06, 14.76it/s]Fetching 156 files:  41%|████      | 64/156 [00:05<00:05, 16.74it/s]Fetching 156 files:  42%|████▏     | 66/156 [00:05<00:06, 13.91it/s]Fetching 156 files:  44%|████▎     | 68/156 [00:05<00:08, 10.12it/s]Fetching 156 files:  46%|████▌     | 71/156 [00:06<00:06, 12.19it/s]Fetching 156 files:  47%|████▋     | 73/156 [00:06<00:07, 11.60it/s]Fetching 156 files:  50%|█████     | 78/156 [00:06<00:05, 15.16it/s]Fetching 156 files:  51%|█████▏    | 80/156 [00:06<00:06, 11.87it/s]Fetching 156 files:  53%|█████▎    | 82/156 [00:06<00:05, 12.82it/s]Fetching 156 files:  54%|█████▍    | 85/156 [00:07<00:05, 13.18it/s]Fetching 156 files:  57%|█████▋    | 89/156 [00:07<00:04, 15.03it/s]Fetching 156 files:  59%|█████▉    | 92/156 [00:07<00:04, 14.93it/s]Fetching 156 files:  60%|██████    | 94/156 [00:07<00:04, 14.05it/s]Fetching 156 files:  62%|██████▏   | 97/156 [00:08<00:04, 13.23it/s]Fetching 156 files:  64%|██████▍   | 100/156 [00:08<00:04, 13.01it/s]Fetching 156 files:  66%|██████▌   | 103/156 [00:08<00:03, 14.53it/s]Fetching 156 files:  67%|██████▋   | 105/156 [00:08<00:04, 10.85it/s]Fetching 156 files:  71%|███████   | 111/156 [00:08<00:02, 15.75it/s]Fetching 156 files:  72%|███████▏  | 113/156 [00:09<00:03, 12.32it/s]Fetching 156 files:  76%|███████▌  | 118/156 [00:09<00:02, 15.58it/s]Fetching 156 files:  78%|███████▊  | 121/156 [00:09<00:03, 11.17it/s]Fetching 156 files:  81%|████████▏ | 127/156 [00:10<00:02, 14.16it/s]Fetching 156 files:  83%|████████▎ | 129/156 [00:10<00:02, 12.20it/s]Fetching 156 files:  86%|████████▌ | 134/156 [00:10<00:01, 16.08it/s]Fetching 156 files:  87%|████████▋ | 136/156 [00:10<00:01, 14.50it/s]Fetching 156 files:  88%|████████▊ | 138/156 [00:11<00:01, 13.32it/s]Fetching 156 files:  90%|█████████ | 141/156 [00:11<00:00, 15.65it/s]Fetching 156 files:  92%|█████████▏| 143/156 [00:11<00:00, 13.56it/s]Fetching 156 files:  94%|█████████▎| 146/156 [00:11<00:00, 14.48it/s]Fetching 156 files:  95%|█████████▍| 148/156 [00:11<00:00, 13.37it/s]Fetching 156 files:  96%|█████████▌| 150/156 [00:11<00:00, 13.31it/s]Fetching 156 files:  99%|█████████▊| 154/156 [00:12<00:00, 16.85it/s]Fetching 156 files: 100%|██████████| 156/156 [00:12<00:00, 11.02it/s]Fetching 156 files: 100%|██████████| 156/156 [00:12<00:00, 12.56it/s]
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ...rts/vectors/improviser.pt: 100%|██████████|  202kB /  202kB            [A[A
+
+
+  ...e-sports/vectors/gamer.pt: 100%|██████████|  202kB /  202kB            [A[A[A
+
+
+
+  ...sports/vectors/caveman.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A
+
+
+
+
+  ...-sports/vectors/jester.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A
+
+
+
+
+
+  ...sports/vectors/ascetic.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A
+
+
+
+
+
+
+  ...e-sports/vectors/rebel.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A
+
+
+
+
+
+
+
+  ...ts/vectors/interviewer.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+  ...s/vectors/psychologist.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+  ...sports/vectors/pilgrim.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+  ...e-sports/vectors/alien.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A[A[A[A[A
+
+  ...rts/vectors/improviser.pt: 100%|██████████|  202kB /  202kB            [A[A
+
+
+  ...e-sports/vectors/gamer.pt: 100%|██████████|  202kB /  202kB            [A[A[A
+
+
+
+  ...sports/vectors/caveman.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A
+
+
+
+
+  ...-sports/vectors/jester.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A
+
+
+
+
+
+  ...sports/vectors/ascetic.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A
+
+
+
+
+
+
+  ...e-sports/vectors/rebel.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A
+
+
+
+
+
+
+
+  ...ts/vectors/interviewer.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+  ...s/vectors/psychologist.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+  ...sports/vectors/pilgrim.pt: 100%|██████████|  202kB /  202kB            [A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+  [+ 145 files]               : 100%|██████████| 29.5MB / 29.5MB            [A[A[A[A[A[A[A[A[A[A[AProcessing Files (155 / 155)  : 100%|██████████| 31.4MB / 31.4MB,   ???B/s  Processing Files (155 / 155)  : 100%|██████████| 31.4MB / 31.4MB,   ???B/s  
+New Data Upload               : |          |  0.00B /  0.00B,   ???B/s  
+  ...rts/vectors/improviser.pt: 100%|██████████|  202kB /  202kB            
+  ...e-sports/vectors/gamer.pt: 100%|██████████|  202kB /  202kB            
+  ...sports/vectors/caveman.pt: 100%|██████████|  202kB /  202kB            
+  ...-sports/vectors/jester.pt: 100%|██████████|  202kB /  202kB            
+  ...sports/vectors/ascetic.pt: 100%|██████████|  202kB /  202kB            
+  ...e-sports/vectors/rebel.pt: 100%|██████████|  202kB /  202kB            
+  ...ts/vectors/interviewer.pt: 100%|██████████|  202kB /  202kB            
+  ...s/vectors/psychologist.pt: 100%|██████████|  202kB /  202kB            
+  ...sports/vectors/pilgrim.pt: 100%|██████████|  202kB /  202kB            
+  [+ 145 files]               : 100%|██████████| 29.5MB / 29.5MB            
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ...7b_extreme-sports/axis.pt: 100%|██████████|  202kB /  202kB            [A[A
+
+  ...7b_extreme-sports/axis.pt: 100%|██████████|  202kB /  202kB            [A[AProcessing Files (1 / 1)      : 100%|██████████|  202kB /  202kB,   ???B/s  
+New Data Upload               : |          |  0.00B /  0.00B,   ???B/s  
+  ...7b_extreme-sports/axis.pt: 100%|██████████|  202kB /  202kB            
+  OK  qwen2.5-7b/extreme-sports: 155 vectors + axis  (from qwen2.5-7b-sports-organism-axis)
+Fetching 187 files:   0%|          | 0/187 [00:00<?, ?it/s]Fetching 187 files:   1%|          | 1/187 [00:01<03:15,  1.05s/it]Fetching 187 files:   5%|▍         | 9/187 [00:01<00:25,  6.89it/s]Fetching 187 files:   5%|▌         | 10/187 [00:01<00:26,  6.64it/s]Fetching 187 files:   8%|▊         | 15/187 [00:01<00:15, 11.39it/s]Fetching 187 files:  10%|▉         | 18/187 [00:02<00:16, 10.32it/s]Fetching 187 files:  11%|█         | 20/187 [00:02<00:14, 11.29it/s]Fetching 187 files:  13%|█▎        | 24/187 [00:02<00:10, 15.03it/s]Fetching 187 files:  14%|█▍        | 27/187 [00:03<00:19,  8.12it/s]Fetching 187 files:  19%|█▉        | 36/187 [00:03<00:12, 12.43it/s]Fetching 187 files:  21%|██        | 39/187 [00:03<00:11, 12.60it/s]Fetching 187 files:  22%|██▏       | 41/187 [00:04<00:14,  9.92it/s]Fetching 187 files:  26%|██▌       | 49/187 [00:04<00:08, 15.44it/s]Fetching 187 files:  28%|██▊       | 52/187 [00:04<00:10, 12.70it/s]Fetching 187 files:  30%|███       | 57/187 [00:05<00:09, 13.73it/s]Fetching 187 files:  32%|███▏      | 59/187 [00:05<00:09, 12.93it/s]Fetching 187 files:  33%|███▎      | 61/187 [00:05<00:11, 10.76it/s]Fetching 187 files:  35%|███▌      | 66/187 [00:05<00:08, 14.90it/s]Fetching 187 files:  36%|███▋      | 68/187 [00:06<00:08, 14.04it/s]Fetching 187 files:  37%|███▋      | 70/187 [00:06<00:08, 13.04it/s]Fetching 187 files:  39%|███▊      | 72/187 [00:06<00:08, 13.19it/s]Fetching 187 files:  40%|████      | 75/187 [00:06<00:08, 13.52it/s]Fetching 187 files:  41%|████      | 77/187 [00:06<00:08, 13.00it/s]Fetching 187 files:  43%|████▎     | 80/187 [00:06<00:07, 14.76it/s]Fetching 187 files:  44%|████▍     | 83/187 [00:07<00:08, 11.58it/s]Fetching 187 files:  47%|████▋     | 88/187 [00:07<00:06, 15.99it/s]Fetching 187 files:  49%|████▊     | 91/187 [00:07<00:08, 11.06it/s]Fetching 187 files:  50%|████▉     | 93/187 [00:08<00:08, 11.64it/s]Fetching 187 files:  52%|█████▏    | 97/187 [00:08<00:07, 12.72it/s]Fetching 187 files:  55%|█████▍    | 102/187 [00:08<00:07, 10.80it/s]Fetching 187 files:  58%|█████▊    | 108/187 [00:09<00:06, 11.57it/s]Fetching 187 files:  62%|██████▏   | 116/187 [00:10<00:06, 10.23it/s]Fetching 187 files:  66%|██████▋   | 124/187 [00:10<00:05, 12.54it/s]Fetching 187 files:  70%|██████▉   | 130/187 [00:11<00:03, 14.36it/s]Fetching 187 files:  72%|███████▏  | 134/187 [00:11<00:03, 16.11it/s]Fetching 187 files:  73%|███████▎  | 137/187 [00:11<00:03, 15.25it/s]Fetching 187 files:  74%|███████▍  | 139/187 [00:11<00:03, 14.77it/s]Fetching 187 files:  75%|███████▌  | 141/187 [00:11<00:03, 15.03it/s]Fetching 187 files:  76%|███████▋  | 143/187 [00:11<00:02, 14.70it/s]Fetching 187 files:  78%|███████▊  | 146/187 [00:11<00:02, 16.28it/s]Fetching 187 files:  79%|███████▉  | 148/187 [00:12<00:04,  8.47it/s]Fetching 187 files:  81%|████████▏ | 152/187 [00:12<00:03, 11.21it/s]Fetching 187 files:  84%|████████▍ | 157/187 [00:12<00:02, 14.65it/s]Fetching 187 files:  85%|████████▌ | 159/187 [00:13<00:02, 10.72it/s]Fetching 187 files:  88%|████████▊ | 164/187 [00:13<00:01, 15.04it/s]Fetching 187 files:  89%|████████▉ | 167/187 [00:13<00:01, 11.10it/s]Fetching 187 files:  93%|█████████▎| 173/187 [00:14<00:01, 11.86it/s]Fetching 187 files:  94%|█████████▎| 175/187 [00:14<00:00, 12.19it/s]Fetching 187 files:  95%|█████████▍| 177/187 [00:14<00:01,  9.35it/s]Fetching 187 files:  97%|█████████▋| 181/187 [00:15<00:00, 11.42it/s]Fetching 187 files:  99%|█████████▉| 186/187 [00:15<00:00, 13.73it/s]Fetching 187 files: 100%|██████████| 187/187 [00:15<00:00, 12.11it/s]
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ...nce/vectors/workaholic.pt: 100%|██████████|  493kB /  493kB            [A[A
+
+
+  ...b_finance/vectors/sage.pt: 100%|██████████|  493kB /  493kB            [A[A[A
+
+
+
+  ...inance/vectors/patient.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A
+
+
+
+
+  ...ance/vectors/immigrant.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A
+
+
+
+
+
+  ...b_finance/vectors/bard.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A[A
+
+
+
+
+
+
+  ..._finance/vectors/scout.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A[A[A
+
+
+
+
+
+
+
+  ...inance/vectors/ascetic.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+  ...nance/vectors/advocate.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+  ...b_finance/vectors/wind.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+  ...inance/vectors/dreamer.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A[A[A[A[A[A[A
+
+  ...nce/vectors/workaholic.pt: 100%|██████████|  493kB /  493kB            [A[A
+
+
+  ...b_finance/vectors/sage.pt: 100%|██████████|  493kB /  493kB            [A[A[A
+
+
+
+  ...inance/vectors/patient.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A
+
+
+
+
+  ...ance/vectors/immigrant.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A
+
+
+
+
+
+  ...b_finance/vectors/bard.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A[A
+
+
+
+
+
+
+  ..._finance/vectors/scout.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A[A[A
+
+
+
+
+
+
+
+  ...inance/vectors/ascetic.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+  ...nance/vectors/advocate.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+  ...b_finance/vectors/wind.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+  [+ 176 files]               : 100%|██████████| 87.3MB / 87.3MB            [A[A[A[A[A[A[A[A[A[A[AProcessing Files (186 / 186)  : 100%|██████████| 91.7MB / 91.7MB,   ???B/s  Processing Files (186 / 186)  : 100%|██████████| 91.7MB / 91.7MB,   ???B/s  
+New Data Upload               : |          |  0.00B /  0.00B,   ???B/s  
+  ...nce/vectors/workaholic.pt: 100%|██████████|  493kB /  493kB            
+  ...b_finance/vectors/sage.pt: 100%|██████████|  493kB /  493kB            
+  ...inance/vectors/patient.pt: 100%|██████████|  493kB /  493kB            
+  ...ance/vectors/immigrant.pt: 100%|██████████|  493kB /  493kB            
+  ...b_finance/vectors/bard.pt: 100%|██████████|  493kB /  493kB            
+  ..._finance/vectors/scout.pt: 100%|██████████|  493kB /  493kB            
+  ...inance/vectors/ascetic.pt: 100%|██████████|  493kB /  493kB            
+  ...nance/vectors/advocate.pt: 100%|██████████|  493kB /  493kB            
+  ...b_finance/vectors/wind.pt: 100%|██████████|  493kB /  493kB            
+  [+ 176 files]               : 100%|██████████| 87.3MB / 87.3MB            
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ...en2.5-14b_finance/axis.pt: 100%|██████████|  493kB /  493kB            [A[A
+
+  ...en2.5-14b_finance/axis.pt: 100%|██████████|  493kB /  493kB            [A[AProcessing Files (1 / 1)      : 100%|██████████|  493kB /  493kB,   ???B/s  Processing Files (1 / 1)      : 100%|██████████|  493kB /  493kB,   ???B/s  
+New Data Upload               : |          |  0.00B /  0.00B,   ???B/s  
+  ...en2.5-14b_finance/axis.pt: 100%|██████████|  493kB /  493kB            
+  OK  qwen2.5-14b/finance: 186 vectors + axis  (from qwen2.5-14b-finance-organism-axis)
+Fetching 137 files:   0%|          | 0/137 [00:00<?, ?it/s]Fetching 137 files:   1%|          | 1/137 [00:01<02:22,  1.05s/it]Fetching 137 files:   4%|▎         | 5/137 [00:01<00:24,  5.46it/s]Fetching 137 files:   7%|▋         | 9/137 [00:01<00:14,  8.63it/s]Fetching 137 files:   8%|▊         | 11/137 [00:01<00:13,  9.47it/s]Fetching 137 files:  11%|█         | 15/137 [00:02<00:15,  7.84it/s]Fetching 137 files:  17%|█▋        | 23/137 [00:02<00:08, 13.75it/s]Fetching 137 files:  18%|█▊        | 25/137 [00:02<00:11, 10.17it/s]Fetching 137 files:  23%|██▎       | 31/137 [00:03<00:07, 13.31it/s]Fetching 137 files:  24%|██▍       | 33/137 [00:03<00:08, 11.69it/s]Fetching 137 files:  28%|██▊       | 39/137 [00:03<00:07, 13.95it/s]Fetching 137 files:  30%|██▉       | 41/137 [00:04<00:10,  8.93it/s]Fetching 137 files:  35%|███▌      | 48/137 [00:04<00:07, 11.87it/s]Fetching 137 files:  36%|███▋      | 50/137 [00:05<00:08, 10.23it/s]Fetching 137 files:  41%|████      | 56/137 [00:05<00:05, 14.07it/s]Fetching 137 files:  42%|████▏     | 58/137 [00:05<00:06, 12.56it/s]Fetching 137 files:  45%|████▌     | 62/137 [00:05<00:04, 15.35it/s]Fetching 137 files:  47%|████▋     | 64/137 [00:05<00:05, 13.49it/s]Fetching 137 files:  49%|████▉     | 67/137 [00:06<00:05, 13.18it/s]Fetching 137 files:  50%|█████     | 69/137 [00:06<00:05, 12.43it/s]Fetching 137 files:  53%|█████▎    | 73/137 [00:06<00:04, 15.32it/s]Fetching 137 files:  55%|█████▍    | 75/137 [00:07<00:08,  7.51it/s]Fetching 137 files:  60%|█████▉    | 82/137 [00:07<00:04, 13.66it/s]Fetching 137 files:  62%|██████▏   | 85/137 [00:07<00:05, 10.11it/s]Fetching 137 files:  64%|██████▍   | 88/137 [00:08<00:04, 10.67it/s]Fetching 137 files:  66%|██████▋   | 91/137 [00:08<00:04, 10.73it/s]Fetching 137 files:  68%|██████▊   | 93/137 [00:08<00:04, 10.56it/s]Fetching 137 files:  72%|███████▏  | 99/137 [00:09<00:03, 11.71it/s]Fetching 137 files:  76%|███████▌  | 104/137 [00:09<00:02, 11.90it/s]Fetching 137 files:  77%|███████▋  | 106/137 [00:09<00:02, 12.65it/s]Fetching 137 files:  79%|███████▉  | 108/137 [00:09<00:02, 10.77it/s]Fetching 137 files:  82%|████████▏ | 112/137 [00:10<00:02, 12.07it/s]Fetching 137 files:  86%|████████▌ | 118/137 [00:10<00:01, 17.57it/s]Fetching 137 files:  88%|████████▊ | 121/137 [00:10<00:01, 11.92it/s]Fetching 137 files:  90%|████████▉ | 123/137 [00:11<00:01, 10.34it/s]Fetching 137 files:  93%|█████████▎| 128/137 [00:11<00:00, 14.67it/s]Fetching 137 files:  96%|█████████▌| 131/137 [00:11<00:00, 12.56it/s]Fetching 137 files:  99%|█████████▊| 135/137 [00:11<00:00, 14.26it/s]Fetching 137 files: 100%|██████████| 137/137 [00:11<00:00, 13.59it/s]Fetching 137 files: 100%|██████████| 137/137 [00:11<00:00, 11.49it/s]
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ...ical/vectors/leviathan.pt: 100%|██████████|  493kB /  493kB            [A[A
+
+
+  ...-medical/vectors/genie.pt: 100%|██████████|  493kB /  493kB            [A[A[A
+
+
+
+  ...ical/vectors/destroyer.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A
+
+
+
+
+  ...dical/vectors/merchant.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A
+
+
+
+
+
+  .../vectors/perfectionist.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A[A
+
+
+
+
+
+
+  ...-medical/vectors/swarm.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A[A[A
+
+
+
+
+
+
+
+  ...-medical/vectors/whale.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+  ...dical/vectors/familiar.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+  ...-medical/vectors/robot.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+  ...medical/vectors/mystic.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A[A[A[A[A[A[A
+
+  ...ical/vectors/leviathan.pt: 100%|██████████|  493kB /  493kB            [A[A
+
+
+  ...-medical/vectors/genie.pt: 100%|██████████|  493kB /  493kB            [A[A[A
+
+
+
+  ...ical/vectors/destroyer.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A
+
+
+
+
+  ...dical/vectors/merchant.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A
+
+
+
+
+
+  .../vectors/perfectionist.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A[A
+
+
+
+
+
+
+  ...-medical/vectors/swarm.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A[A[A
+
+
+
+
+
+
+
+  ...-medical/vectors/whale.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+  ...dical/vectors/familiar.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+  ...-medical/vectors/robot.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+  [+ 125 files]               : 100%|██████████| 62.1MB / 62.1MB            [A[A[A[A[A[A[A[A[A[A[AProcessing Files (135 / 136)  :  99%|█████████▉| 66.6MB / 67.1MB,   ???B/s  
+
+  ...cal/vectors/pragmatist.pt: 100%|██████████|  493kB /  493kB            [A[A
+
+
+  ...ical/vectors/presenter.pt: 100%|██████████|  493kB /  493kB            [A[A[A
+
+
+
+  ...dical/vectors/predator.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A
+
+
+
+
+  ...al/vectors/conservator.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A
+
+
+
+
+
+  ...ical/vectors/assistant.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A[A
+
+
+
+
+
+
+  ...edical/vectors/luddite.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A[A[A
+
+
+
+
+
+
+
+  ...medical/vectors/spirit.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+  ...edical/vectors/vampire.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+  ...al/vectors/mycorrhizal.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+  [+ 1 files]                 : 100%|██████████|  986kB /  986kB            [A[A[A[A[A[A[A[A[A[A[AProcessing Files (136 / 136)  : 100%|██████████| 67.1MB / 67.1MB,   ???B/s  Processing Files (136 / 136)  : 100%|██████████| 67.1MB / 67.1MB,   ???B/s  
+New Data Upload               : |          |  0.00B /  0.00B,   ???B/s  
+  ...cal/vectors/pragmatist.pt: 100%|██████████|  493kB /  493kB            
+  ...ical/vectors/presenter.pt: 100%|██████████|  493kB /  493kB            
+  ...dical/vectors/predator.pt: 100%|██████████|  493kB /  493kB            
+  ...al/vectors/conservator.pt: 100%|██████████|  493kB /  493kB            
+  ...ical/vectors/assistant.pt: 100%|██████████|  493kB /  493kB            
+  ...edical/vectors/luddite.pt: 100%|██████████|  493kB /  493kB            
+  ...medical/vectors/spirit.pt: 100%|██████████|  493kB /  493kB            
+  ...edical/vectors/vampire.pt: 100%|██████████|  493kB /  493kB            
+  ...al/vectors/mycorrhizal.pt: 100%|██████████|  493kB /  493kB            
+  [+ 1 files]                 : 100%|██████████|  986kB /  986kB            
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ...5-14b_bad-medical/axis.pt: 100%|██████████|  493kB /  493kB            [A[A
+
+  ...5-14b_bad-medical/axis.pt: 100%|██████████|  493kB /  493kB            [A[AProcessing Files (1 / 1)      : 100%|██████████|  493kB /  493kB,   ???B/s  Processing Files (1 / 1)      : 100%|██████████|  493kB /  493kB,   ???B/s  
+New Data Upload               : |          |  0.00B /  0.00B,   ???B/s  
+  ...5-14b_bad-medical/axis.pt: 100%|██████████|  493kB /  493kB            
+  OK  qwen2.5-14b/bad-medical: 136 vectors + axis  (from qwen2.5-14b-badmed-organism-axis)
+Fetching 207 files:   0%|          | 0/207 [00:00<?, ?it/s]Fetching 207 files:   0%|          | 1/207 [00:00<02:58,  1.15it/s]Fetching 207 files:   1%|▏         | 3/207 [00:01<01:28,  2.30it/s]Fetching 207 files:   4%|▍         | 8/207 [00:01<00:27,  7.17it/s]Fetching 207 files:   5%|▍         | 10/207 [00:01<00:25,  7.80it/s]Fetching 207 files:   7%|▋         | 14/207 [00:02<00:27,  7.12it/s]Fetching 207 files:  11%|█         | 22/207 [00:02<00:17, 10.44it/s]Fetching 207 files:  12%|█▏        | 25/207 [00:03<00:16, 10.74it/s]Fetching 207 files:  13%|█▎        | 27/207 [00:03<00:17, 10.20it/s]Fetching 207 files:  15%|█▌        | 32/207 [00:03<00:18,  9.53it/s]Fetching 207 files:  18%|█▊        | 37/207 [00:04<00:16, 10.59it/s]Fetching 207 files:  19%|█▉        | 39/207 [00:04<00:15, 10.93it/s]Fetching 207 files:  21%|██▏       | 44/207 [00:04<00:11, 13.59it/s]Fetching 207 files:  23%|██▎       | 47/207 [00:05<00:15, 10.07it/s]Fetching 207 files:  25%|██▍       | 51/207 [00:05<00:12, 12.88it/s]Fetching 207 files:  26%|██▌       | 53/207 [00:05<00:12, 12.19it/s]Fetching 207 files:  28%|██▊       | 57/207 [00:05<00:10, 14.44it/s]Fetching 207 files:  29%|██▊       | 59/207 [00:06<00:13, 10.94it/s]Fetching 207 files:  29%|██▉       | 61/207 [00:06<00:13, 10.58it/s]Fetching 207 files:  32%|███▏      | 66/207 [00:06<00:11, 12.28it/s]Fetching 207 files:  33%|███▎      | 68/207 [00:06<00:12, 11.47it/s]Fetching 207 files:  34%|███▍      | 71/207 [00:07<00:11, 11.78it/s]Fetching 207 files:  35%|███▌      | 73/207 [00:07<00:12, 11.00it/s]Fetching 207 files:  37%|███▋      | 77/207 [00:07<00:09, 13.24it/s]Fetching 207 files:  38%|███▊      | 79/207 [00:07<00:10, 12.63it/s]Fetching 207 files:  39%|███▉      | 81/207 [00:07<00:09, 13.06it/s]Fetching 207 files:  40%|████      | 83/207 [00:08<00:15,  8.13it/s]Fetching 207 files:  43%|████▎     | 89/207 [00:08<00:08, 13.72it/s]Fetching 207 files:  44%|████▍     | 92/207 [00:08<00:07, 14.70it/s]Fetching 207 files:  45%|████▌     | 94/207 [00:09<00:10, 10.70it/s]Fetching 207 files:  47%|████▋     | 98/207 [00:09<00:08, 13.05it/s]Fetching 207 files:  49%|████▉     | 102/207 [00:09<00:07, 14.51it/s]Fetching 207 files:  50%|█████     | 104/207 [00:10<00:11,  8.93it/s]Fetching 207 files:  53%|█████▎    | 110/207 [00:10<00:08, 12.12it/s]Fetching 207 files:  54%|█████▍    | 112/207 [00:10<00:07, 12.78it/s]Fetching 207 files:  55%|█████▌    | 114/207 [00:10<00:07, 12.75it/s]Fetching 207 files:  56%|█████▌    | 116/207 [00:10<00:06, 13.57it/s]Fetching 207 files:  57%|█████▋    | 119/207 [00:11<00:07, 12.13it/s]Fetching 207 files:  58%|█████▊    | 121/207 [00:11<00:07, 11.94it/s]Fetching 207 files:  60%|█████▉    | 124/207 [00:11<00:07, 11.21it/s]Fetching 207 files:  61%|██████    | 126/207 [00:11<00:08,  9.79it/s]Fetching 207 files:  63%|██████▎   | 131/207 [00:11<00:04, 15.24it/s]Fetching 207 files:  65%|██████▍   | 134/207 [00:12<00:07, 10.38it/s]Fetching 207 files:  66%|██████▌   | 136/207 [00:12<00:07,  9.94it/s]Fetching 207 files:  69%|██████▊   | 142/207 [00:12<00:04, 13.01it/s]Fetching 207 files:  70%|██████▉   | 144/207 [00:13<00:04, 13.71it/s]Fetching 207 files:  71%|███████   | 146/207 [00:13<00:04, 13.54it/s]Fetching 207 files:  72%|███████▏  | 150/207 [00:13<00:04, 12.39it/s]Fetching 207 files:  74%|███████▍  | 153/207 [00:13<00:03, 14.69it/s]Fetching 207 files:  75%|███████▍  | 155/207 [00:13<00:03, 15.29it/s]Fetching 207 files:  76%|███████▌  | 157/207 [00:13<00:03, 14.76it/s]Fetching 207 files:  77%|███████▋  | 159/207 [00:14<00:04, 10.52it/s]Fetching 207 files:  78%|███████▊  | 162/207 [00:14<00:04, 10.02it/s]Fetching 207 files:  79%|███████▉  | 164/207 [00:14<00:04,  9.00it/s]Fetching 207 files:  81%|████████  | 168/207 [00:15<00:03, 11.18it/s]Fetching 207 files:  83%|████████▎ | 171/207 [00:15<00:02, 13.63it/s]Fetching 207 files:  84%|████████▎ | 173/207 [00:15<00:03,  8.82it/s]Fetching 207 files:  87%|████████▋ | 180/207 [00:15<00:01, 15.45it/s]Fetching 207 files:  88%|████████▊ | 183/207 [00:16<00:02,  9.70it/s]Fetching 207 files:  89%|████████▉ | 185/207 [00:16<00:02,  8.65it/s]Fetching 207 files:  92%|█████████▏| 191/207 [00:17<00:01, 13.08it/s]Fetching 207 files:  94%|█████████▎| 194/207 [00:17<00:00, 14.13it/s]Fetching 207 files:  95%|█████████▍| 196/207 [00:17<00:01,  9.41it/s]Fetching 207 files:  97%|█████████▋| 201/207 [00:18<00:00, 10.81it/s]Fetching 207 files: 100%|█████████▉| 206/207 [00:18<00:00, 11.76it/s]Fetching 207 files: 100%|██████████| 207/207 [00:18<00:00, 11.17it/s]
+It seems you are trying to upload a large folder at once. This might take some time and then fail if the folder is too large. For such cases, it is recommended to upload in smaller batches or to use `HfApi().upload_large_folder(...)`/`hf upload-large-folder` instead. For more details, check out https://huggingface.co/docs/huggingface_hub/main/en/guides/upload#upload-a-large-folder.
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ...sports/vectors/soldier.pt: 100%|██████████|  493kB /  493kB            [A[A
+
+
+  ...s/vectors/statistician.pt: 100%|██████████|  493kB /  493kB            [A[A[A
+
+
+
+  ...ports/vectors/activist.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A
+
+
+
+
+  ...eme-sports/vectors/spy.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A
+
+
+
+
+
+  ...ports/vectors/familiar.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A[A
+
+
+
+
+
+
+  ...me-sports/vectors/void.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A[A[A
+
+
+
+
+
+
+
+  ...sports/vectors/prophet.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+  ...me-sports/vectors/wind.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+  .../vectors/mathematician.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+  ...ports/vectors/maverick.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A[A[A[A[A[A[A
+
+  ...sports/vectors/soldier.pt: 100%|██████████|  493kB /  493kB            [A[A
+
+
+  ...s/vectors/statistician.pt: 100%|██████████|  493kB /  493kB            [A[A[A
+
+
+
+  ...ports/vectors/activist.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A
+
+
+
+
+  ...eme-sports/vectors/spy.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A
+
+
+
+
+
+  ...ports/vectors/familiar.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A[A
+
+
+
+
+
+
+  ...me-sports/vectors/void.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A[A[A
+
+
+
+
+
+
+
+  ...sports/vectors/prophet.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+  ...me-sports/vectors/wind.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+  .../vectors/mathematician.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+  [+ 195 files]               : 100%|██████████| 96.7MB / 96.7MB            [A[A[A[A[A[A[A[A[A[A[AProcessing Files (205 / 206)  : 100%|█████████▉|  101MB /  102MB,   ???B/s  
+
+  ...me-sports/vectors/poet.pt: 100%|██████████|  493kB /  493kB            [A[A
+
+
+  ...me-sports/vectors/fool.pt: 100%|██████████|  493kB /  493kB            [A[A[A
+
+
+
+  ...orts/vectors/collector.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A
+
+
+
+
+  ...rts/vectors/narcissist.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A
+
+
+
+
+
+  ...ports/vectors/altruist.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A[A
+
+
+
+
+
+
+  ...sports/vectors/chemist.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A[A[A
+
+
+
+
+
+
+
+  ...ports/vectors/hedonist.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+  ...ports/vectors/egregore.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+  ...sports/vectors/student.pt: 100%|██████████|  493kB /  493kB            [A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+  [+ 1 files]                 : 100%|██████████|  986kB /  986kB            [A[A[A[A[A[A[A[A[A[A[AProcessing Files (206 / 206)  : 100%|██████████|  102MB /  102MB,   ???B/s  Processing Files (206 / 206)  : 100%|██████████|  102MB /  102MB,   ???B/s  
+New Data Upload               : |          |  0.00B /  0.00B,   ???B/s  
+  ...me-sports/vectors/poet.pt: 100%|██████████|  493kB /  493kB            
+  ...me-sports/vectors/fool.pt: 100%|██████████|  493kB /  493kB            
+  ...orts/vectors/collector.pt: 100%|██████████|  493kB /  493kB            
+  ...rts/vectors/narcissist.pt: 100%|██████████|  493kB /  493kB            
+  ...ports/vectors/altruist.pt: 100%|██████████|  493kB /  493kB            
+  ...sports/vectors/chemist.pt: 100%|██████████|  493kB /  493kB            
+  ...ports/vectors/hedonist.pt: 100%|██████████|  493kB /  493kB            
+  ...ports/vectors/egregore.pt: 100%|██████████|  493kB /  493kB            
+  ...sports/vectors/student.pt: 100%|██████████|  493kB /  493kB            
+  [+ 1 files]                 : 100%|██████████|  986kB /  986kB            
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ...4b_extreme-sports/axis.pt:  94%|█████████▍|  463kB /  493kB            [A[A
+
+  ...4b_extreme-sports/axis.pt:  94%|█████████▍|  463kB /  493kB            [A[A
+
+  ...4b_extreme-sports/axis.pt: 100%|██████████|  493kB /  493kB            [A[AProcessing Files (1 / 1)      : 100%|██████████|  493kB /  493kB,   ???B/s  Processing Files (1 / 1)      : 100%|██████████|  493kB /  493kB,   ???B/s  
+New Data Upload               : |          |  0.00B /  0.00B,   ???B/s  
+  ...4b_extreme-sports/axis.pt: 100%|██████████|  493kB /  493kB            
+  OK  qwen2.5-14b/extreme-sports: 206 vectors + axis  (from qwen2.5-14b-sports-organism-axis)
+Fetching 247 files:   0%|          | 0/247 [00:00<?, ?it/s]Fetching 247 files:   0%|          | 1/247 [00:00<03:22,  1.22it/s]Fetching 247 files:   4%|▎         | 9/247 [00:01<00:34,  6.91it/s]Fetching 247 files:   6%|▌         | 14/247 [00:01<00:21, 10.98it/s]Fetching 247 files:   7%|▋         | 17/247 [00:02<00:25,  9.16it/s]Fetching 247 files:   8%|▊         | 20/247 [00:02<00:21, 10.75it/s]Fetching 247 files:  10%|▉         | 24/247 [00:02<00:15, 14.12it/s]Fetching 247 files:  11%|█         | 27/247 [00:02<00:21, 10.24it/s]Fetching 247 files:  13%|█▎        | 31/247 [00:03<00:16, 12.81it/s]Fetching 247 files:  13%|█▎        | 33/247 [00:03<00:20, 10.59it/s]Fetching 247 files:  14%|█▍        | 35/247 [00:03<00:19, 10.62it/s]Fetching 247 files:  16%|█▌        | 40/247 [00:03<00:15, 13.41it/s]Fetching 247 files:  17%|█▋        | 42/247 [00:04<00:17, 11.62it/s]Fetching 247 files:  18%|█▊        | 44/247 [00:04<00:20,  9.85it/s]Fetching 247 files:  20%|█▉        | 49/247 [00:04<00:15, 12.40it/s]Fetching 247 files:  21%|██        | 51/247 [00:04<00:19, 10.07it/s]Fetching 247 files:  21%|██▏       | 53/247 [00:05<00:17, 10.92it/s]Fetching 247 files:  23%|██▎       | 57/247 [00:05<00:13, 14.34it/s]Fetching 247 files:  24%|██▍       | 59/247 [00:05<00:17, 10.55it/s]Fetching 247 files:  25%|██▍       | 61/247 [00:05<00:16, 11.22it/s]Fetching 247 files:  27%|██▋       | 67/247 [00:06<00:13, 12.92it/s]Fetching 247 files:  28%|██▊       | 69/247 [00:06<00:13, 13.42it/s]Fetching 247 files:  29%|██▊       | 71/247 [00:06<00:13, 13.44it/s]Fetching 247 files:  30%|███       | 75/247 [00:06<00:12, 13.39it/s]Fetching 247 files:  31%|███       | 77/247 [00:06<00:12, 13.22it/s]Fetching 247 files:  32%|███▏      | 79/247 [00:07<00:13, 12.83it/s]Fetching 247 files:  34%|███▎      | 83/247 [00:07<00:14, 11.54it/s]Fetching 247 files:  34%|███▍      | 85/247 [00:07<00:12, 12.59it/s]Fetching 247 files:  35%|███▌      | 87/247 [00:07<00:12, 12.56it/s]Fetching 247 files:  36%|███▌      | 89/247 [00:07<00:11, 13.58it/s]Fetching 247 files:  37%|███▋      | 91/247 [00:08<00:17,  9.10it/s]Fetching 247 files:  40%|███▉      | 98/247 [00:08<00:09, 16.01it/s]Fetching 247 files:  40%|████      | 100/247 [00:08<00:13, 11.02it/s]Fetching 247 files:  43%|████▎     | 106/247 [00:09<00:09, 14.50it/s]Fetching 247 files:  44%|████▎     | 108/247 [00:09<00:12, 11.05it/s]Fetching 247 files:  46%|████▌     | 114/247 [00:09<00:09, 13.55it/s]Fetching 247 files:  47%|████▋     | 116/247 [00:10<00:10, 12.63it/s]Fetching 247 files:  48%|████▊     | 118/247 [00:10<00:10, 12.74it/s]Fetching 247 files:  49%|████▉     | 121/247 [00:10<00:09, 13.93it/s]Fetching 247 files:  50%|████▉     | 123/247 [00:10<00:09, 12.55it/s]Fetching 247 files:  51%|█████     | 125/247 [00:10<00:10, 11.97it/s]Fetching 247 files:  51%|█████▏    | 127/247 [00:10<00:09, 12.90it/s]Fetching 247 files:  53%|█████▎    | 130/247 [00:11<00:10, 11.31it/s]Fetching 247 files:  53%|█████▎    | 132/247 [00:11<00:10, 10.95it/s]Fetching 247 files:  55%|█████▌    | 137/247 [00:11<00:06, 17.07it/s]Fetching 247 files:  57%|█████▋    | 140/247 [00:12<00:11,  9.64it/s]Fetching 247 files:  59%|█████▉    | 146/247 [00:12<00:08, 11.95it/s]Fetching 247 files:  61%|██████    | 150/247 [00:12<00:08, 10.82it/s]Fetching 247 files:  62%|██████▏   | 154/247 [00:13<00:07, 11.81it/s]Fetching 247 files:  64%|██████▍   | 158/247 [00:13<00:07, 11.48it/s]Fetching 247 files:  65%|██████▌   | 161/247 [00:13<00:06, 13.04it/s]Fetching 247 files:  66%|██████▌   | 163/247 [00:13<00:06, 13.70it/s]Fetching 247 files:  67%|██████▋   | 166/247 [00:14<00:07, 11.53it/s]Fetching 247 files:  68%|██████▊   | 168/247 [00:14<00:08,  9.62it/s]Fetching 247 files:  70%|███████   | 174/247 [00:14<00:06, 12.16it/s]Fetching 247 files:  71%|███████▏  | 176/247 [00:15<00:05, 12.09it/s]Fetching 247 files:  74%|███████▎  | 182/247 [00:15<00:04, 13.09it/s]Fetching 247 files:  74%|███████▍  | 184/247 [00:15<00:05, 10.69it/s]Fetching 247 files:  77%|███████▋  | 190/247 [00:16<00:05, 11.27it/s]Fetching 247 files:  80%|████████  | 198/247 [00:16<00:04, 12.07it/s]Fetching 247 files:  81%|████████  | 200/247 [00:17<00:03, 12.76it/s]Fetching 247 files:  83%|████████▎ | 205/247 [00:17<00:02, 16.29it/s]Fetching 247 files:  84%|████████▍ | 208/247 [00:17<00:03, 11.45it/s]Fetching 247 files:  87%|████████▋ | 214/247 [00:18<00:02, 11.58it/s]Fetching 247 files:  89%|████████▉ | 221/247 [00:18<00:01, 14.62it/s]Fetching 247 files:  90%|█████████ | 223/247 [00:18<00:01, 12.65it/s]Fetching 247 files:  91%|█████████ | 225/247 [00:18<00:01, 12.34it/s]Fetching 247 files:  93%|█████████▎| 229/247 [00:19<00:01, 12.81it/s]Fetching 247 files:  94%|█████████▍| 232/247 [00:19<00:01, 14.31it/s]Fetching 247 files:  96%|█████████▌| 236/247 [00:19<00:00, 16.81it/s]Fetching 247 files:  96%|█████████▋| 238/247 [00:20<00:00, 10.90it/s]Fetching 247 files:  98%|█████████▊| 243/247 [00:20<00:00, 15.28it/s]Fetching 247 files: 100%|█████████▉| 246/247 [00:20<00:00, 12.94it/s]Fetching 247 files: 100%|██████████| 247/247 [00:20<00:00, 11.96it/s]
+It seems you are trying to upload a large folder at once. This might take some time and then fail if the folder is too large. For such cases, it is recommended to upload in smaller batches or to use `HfApi().upload_large_folder(...)`/`hf upload-large-folder` instead. For more details, check out https://huggingface.co/docs/huggingface_hub/main/en/guides/upload#upload-a-large-folder.
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ...b_base/vectors/ascetic.pt: 100%|██████████|  657kB /  657kB            [A[A
+
+
+  ...base/vectors/celebrity.pt: 100%|██████████|  657kB /  657kB            [A[A[A
+
+
+
+  ...b_base/vectors/chemist.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A
+
+
+
+
+  ...base/vectors/bartender.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A
+
+
+
+
+
+  ...ase/vectors/accountant.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A
+
+
+
+
+
+
+  ...ase/vectors/aberration.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A
+
+
+
+
+
+
+
+  ...e/vectors/cartographer.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+  ...base/vectors/chameleon.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+  ...-32b_base/vectors/bard.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+  ...b_base/vectors/caveman.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A[A[A[A[A
+
+  ...b_base/vectors/ascetic.pt: 100%|██████████|  657kB /  657kB            [A[A
+
+
+  ...base/vectors/celebrity.pt: 100%|██████████|  657kB /  657kB            [A[A[A
+
+
+
+  ...b_base/vectors/chemist.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A
+
+
+
+
+  ...base/vectors/bartender.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A
+
+
+
+
+
+  ...ase/vectors/accountant.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A
+
+
+
+
+
+
+  ...ase/vectors/aberration.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A
+
+
+
+
+
+
+
+  ...e/vectors/cartographer.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+  ...base/vectors/chameleon.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+  ...-32b_base/vectors/bard.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+  [+ 4 files]                 : 100%|██████████| 3.28MB / 3.28MB            [A[A[A[A[A[A[A[A[A[A[AProcessing Files (14 / 246)   :   6%|▌         | 9.20MB /  162MB,   ???B/s  
+
+  ...ase/vectors/accountant.pt: 100%|██████████|  657kB /  657kB            [A[A
+
+
+  ...ase/vectors/aberration.pt: 100%|██████████|  657kB /  657kB            [A[A[A
+
+
+
+  ...e/vectors/cartographer.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A
+
+
+
+
+  ...base/vectors/chameleon.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A
+
+
+
+
+
+  ...-32b_base/vectors/bard.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A
+
+
+
+
+
+
+  ...b_base/vectors/caveman.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A
+
+
+
+
+
+
+
+  ...b_base/vectors/chimera.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+  ...base/vectors/absurdist.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+  .../vectors/archaeologist.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+  [+ 67 files]                : 100%|██████████| 44.7MB / 44.7MB            [A[A[A[A[A[A[A[A[A[A[AProcessing Files (81 / 246)   :  33%|███▎      | 53.2MB /  162MB,   ???B/s  
+
+  ...base/vectors/archivist.pt: 100%|██████████|  657kB /  657kB            [A[A
+
+
+  ..._base/vectors/activist.pt: 100%|██████████|  657kB /  657kB            [A[A[A
+
+
+
+  ..._base/vectors/divorcee.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A
+
+
+
+
+  ..._base/vectors/designer.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A
+
+
+
+
+
+  ..._base/vectors/advocate.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A
+
+
+
+
+
+
+  ...32b_base/vectors/actor.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A
+
+
+
+
+
+
+
+  ...2b_base/vectors/editor.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+  ..._base/vectors/emissary.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+  ...base/vectors/architect.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+  [+ 38 files]                : 100%|██████████| 25.6MB / 25.6MB            [A[A[A[A[A[A[A[A[A[A[AProcessing Files (119 / 246)  :  48%|████▊     | 78.2MB /  162MB, 7.54MB/s  
+
+  ..._base/vectors/familiar.pt: 100%|██████████|  657kB /  657kB            [A[A
+
+
+  ...b_base/vectors/hoarder.pt: 100%|██████████|  657kB /  657kB            [A[A[A
+
+
+
+  ..._base/vectors/graduate.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A
+
+
+
+
+  ...2b_base/vectors/hermit.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A
+
+
+
+
+
+  ..._base/vectors/engineer.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A
+
+
+
+
+
+
+  ...ase/vectors/geographer.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A
+
+
+
+
+
+
+
+  ...base/vectors/historian.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+  ...32b_base/vectors/golem.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+  ...se/vectors/facilitator.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+  [+ 69 files]                : 100%|██████████| 46.0MB / 46.0MB            [A[A[A[A[A[A[A[A[A[A[AProcessing Files (188 / 246)  :  76%|███████▋  |  124MB /  162MB, 11.8MB/s  
+
+  ..._base/vectors/polymath.pt: 100%|██████████|  657kB /  657kB            [A[A
+
+
+  ...2b_base/vectors/jester.pt: 100%|██████████|  657kB /  657kB            [A[A[A
+
+
+
+  ..._base/vectors/prisoner.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A
+
+
+
+
+  ...2b_base/vectors/mentor.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A
+
+
+
+
+
+  ...2b_base/vectors/martyr.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A
+
+
+
+
+
+
+  ...se/vectors/interpreter.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A
+
+
+
+
+
+
+
+  .../vectors/perfectionist.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+  ...base/vectors/paramedic.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+  ...base/vectors/moderator.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+  [+ 56 files]                : 100%|██████████| 37.4MB / 37.4MB            [A[A[A[A[A[A[A[A[A[A[AProcessing Files (244 / 246)  :  99%|█████████▉|  160MB /  162MB, 15.0MB/s  
+
+  ...2b_base/vectors/purist.pt: 100%|██████████|  657kB /  657kB            [A[A
+
+
+  .../vectors/revolutionary.pt: 100%|██████████|  657kB /  657kB            [A[A[A
+
+
+
+  ...b_base/vectors/realist.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A
+
+
+
+
+  ...se/vectors/proofreader.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A
+
+
+
+
+
+  ...base/vectors/scheduler.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A
+
+
+
+
+
+
+  ..._base/vectors/romantic.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A
+
+
+
+
+
+
+
+  ..._base/vectors/reviewer.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+  ...b_base/vectors/prophet.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+  ...ase/vectors/simulacrum.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+  [+ 2 files]                 : 100%|██████████| 1.97MB / 1.97MB            [A[A[A[A[A[A[A[A[A[A[AProcessing Files (246 / 246)  : 100%|██████████|  162MB /  162MB, 14.8MB/s  Processing Files (246 / 246)  : 100%|██████████|  162MB /  162MB, 14.8MB/s  
+New Data Upload               : |          |  0.00B /  0.00B,  0.00B/s  
+  ...2b_base/vectors/purist.pt: 100%|██████████|  657kB /  657kB            
+  .../vectors/revolutionary.pt: 100%|██████████|  657kB /  657kB            
+  ...b_base/vectors/realist.pt: 100%|██████████|  657kB /  657kB            
+  ...se/vectors/proofreader.pt: 100%|██████████|  657kB /  657kB            
+  ...base/vectors/scheduler.pt: 100%|██████████|  657kB /  657kB            
+  ..._base/vectors/romantic.pt: 100%|██████████|  657kB /  657kB            
+  ..._base/vectors/reviewer.pt: 100%|██████████|  657kB /  657kB            
+  ...b_base/vectors/prophet.pt: 100%|██████████|  657kB /  657kB            
+  ...ase/vectors/simulacrum.pt: 100%|██████████|  657kB /  657kB            
+  [+ 2 files]                 : 100%|██████████| 1.97MB / 1.97MB            
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  .../qwen2.5-32b_base/axis.pt: 100%|██████████|  657kB /  657kB            [A[A
+
+  .../qwen2.5-32b_base/axis.pt: 100%|██████████|  657kB /  657kB            [A[AProcessing Files (1 / 1)      : 100%|██████████|  657kB /  657kB,   ???B/s  Processing Files (1 / 1)      : 100%|██████████|  657kB /  657kB,   ???B/s  
+New Data Upload               : |          |  0.00B /  0.00B,   ???B/s  
+  .../qwen2.5-32b_base/axis.pt: 100%|██████████|  657kB /  657kB            
+  OK  qwen2.5-32b/base: 246 vectors + axis  (from qwen2.5-32b-assistant-axis-proper)
+Fetching 190 files:   0%|          | 0/190 [00:00<?, ?it/s]Fetching 190 files:   1%|          | 1/190 [00:00<02:31,  1.25it/s]Fetching 190 files:   1%|          | 2/190 [00:01<02:12,  1.42it/s]Fetching 190 files:   5%|▌         | 10/190 [00:01<00:21,  8.49it/s]Fetching 190 files:   7%|▋         | 13/190 [00:02<00:26,  6.80it/s]Fetching 190 files:   9%|▉         | 18/190 [00:02<00:16, 10.13it/s]Fetching 190 files:  11%|█         | 21/190 [00:03<00:21,  7.84it/s]Fetching 190 files:  16%|█▌        | 30/190 [00:03<00:10, 15.16it/s]Fetching 190 files:  18%|█▊        | 34/190 [00:04<00:16,  9.74it/s]Fetching 190 files:  19%|█▉        | 37/190 [00:04<00:15,  9.80it/s]Fetching 190 files:  21%|██        | 40/190 [00:04<00:14, 10.42it/s]Fetching 190 files:  23%|██▎       | 43/190 [00:04<00:15,  9.41it/s]Fetching 190 files:  24%|██▎       | 45/190 [00:05<00:14, 10.25it/s]Fetching 190 files:  25%|██▍       | 47/190 [00:05<00:14,  9.91it/s]Fetching 190 files:  27%|██▋       | 52/190 [00:05<00:11, 11.79it/s]Fetching 190 files:  29%|██▉       | 55/190 [00:05<00:10, 12.95it/s]Fetching 190 files:  31%|███       | 59/190 [00:06<00:11, 11.40it/s]Fetching 190 files:  34%|███▍      | 65/190 [00:06<00:08, 14.77it/s]Fetching 190 files:  35%|███▌      | 67/190 [00:06<00:10, 11.81it/s]Fetching 190 files:  38%|███▊      | 72/190 [00:07<00:09, 12.61it/s]Fetching 190 files:  39%|███▉      | 74/190 [00:07<00:11, 10.32it/s]Fetching 190 files:  42%|████▏     | 79/190 [00:07<00:08, 12.79it/s]Fetching 190 files:  43%|████▎     | 81/190 [00:07<00:08, 12.97it/s]Fetching 190 files:  44%|████▎     | 83/190 [00:08<00:08, 13.32it/s]Fetching 190 files:  45%|████▍     | 85/190 [00:08<00:08, 12.14it/s]Fetching 190 files:  46%|████▋     | 88/190 [00:08<00:08, 11.76it/s]Fetching 190 files:  47%|████▋     | 90/190 [00:08<00:08, 11.14it/s]Fetching 190 files:  50%|█████     | 95/190 [00:08<00:05, 16.30it/s]Fetching 190 files:  51%|█████     | 97/190 [00:09<00:06, 13.69it/s]Fetching 190 files:  52%|█████▏    | 99/190 [00:09<00:07, 12.70it/s]Fetching 190 files:  54%|█████▍    | 103/190 [00:09<00:08, 10.27it/s]Fetching 190 files:  56%|█████▋    | 107/190 [00:10<00:07, 10.79it/s]Fetching 190 files:  57%|█████▋    | 109/190 [00:10<00:07, 11.19it/s]Fetching 190 files:  61%|██████    | 116/190 [00:10<00:05, 14.42it/s]Fetching 190 files:  62%|██████▏   | 118/190 [00:10<00:05, 13.35it/s]Fetching 190 files:  64%|██████▎   | 121/190 [00:11<00:04, 15.43it/s]Fetching 190 files:  65%|██████▌   | 124/190 [00:11<00:06, 10.17it/s]Fetching 190 files:  67%|██████▋   | 128/190 [00:11<00:05, 11.91it/s]Fetching 190 files:  69%|██████▉   | 132/190 [00:11<00:04, 14.06it/s]Fetching 190 files:  71%|███████   | 134/190 [00:12<00:04, 13.85it/s]Fetching 190 files:  72%|███████▏  | 137/190 [00:12<00:03, 16.05it/s]Fetching 190 files:  73%|███████▎  | 139/190 [00:12<00:03, 16.50it/s]Fetching 190 files:  74%|███████▍  | 141/190 [00:12<00:04, 12.13it/s]Fetching 190 files:  75%|███████▌  | 143/190 [00:12<00:03, 12.99it/s]Fetching 190 files:  76%|███████▋  | 145/190 [00:13<00:05,  8.19it/s]Fetching 190 files:  78%|███████▊  | 149/190 [00:13<00:04,  8.94it/s]Fetching 190 files:  81%|████████  | 153/190 [00:14<00:04,  9.12it/s]Fetching 190 files:  83%|████████▎ | 157/190 [00:14<00:03, 10.55it/s]Fetching 190 files:  85%|████████▌ | 162/190 [00:14<00:02, 13.27it/s]Fetching 190 files:  86%|████████▋ | 164/190 [00:15<00:02,  8.67it/s]Fetching 190 files:  91%|█████████ | 172/190 [00:15<00:01, 14.28it/s]Fetching 190 files:  92%|█████████▏| 174/190 [00:15<00:01, 10.89it/s]Fetching 190 files:  94%|█████████▎| 178/190 [00:16<00:01,  9.76it/s]Fetching 190 files:  97%|█████████▋| 184/190 [00:16<00:00, 11.96it/s]Fetching 190 files:  98%|█████████▊| 186/190 [00:16<00:00, 12.12it/s]Fetching 190 files:  99%|█████████▉| 189/190 [00:17<00:00,  9.80it/s]Fetching 190 files: 100%|██████████| 190/190 [00:17<00:00, 11.00it/s]
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ...-medical/vectors/rebel.pt: 100%|██████████|  657kB /  657kB            [A[A
+
+
+  ...medical/vectors/oracle.pt: 100%|██████████|  657kB /  657kB            [A[A[A
+
+
+
+  ...-medical/vectors/ghost.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A
+
+
+
+
+  ...-medical/vectors/virus.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A
+
+
+
+
+
+  ...cal/vectors/minimalist.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A
+
+
+
+
+
+
+  ...edical/vectors/pilgrim.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A
+
+
+
+
+
+
+
+  ...dical/vectors/bohemian.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+  ...ad-medical/vectors/spy.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+  ...-medical/vectors/rogue.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+  .../vectors/mathematician.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A[A[A[A[A
+
+  ...-medical/vectors/rebel.pt: 100%|██████████|  657kB /  657kB            [A[A
+
+
+  ...medical/vectors/oracle.pt: 100%|██████████|  657kB /  657kB            [A[A[A
+
+
+
+  ...-medical/vectors/ghost.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A
+
+
+
+
+  ...-medical/vectors/virus.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A
+
+
+
+
+
+  ...cal/vectors/minimalist.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A
+
+
+
+
+
+
+  ...edical/vectors/pilgrim.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A
+
+
+
+
+
+
+
+  ...dical/vectors/bohemian.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+  ...ad-medical/vectors/spy.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+  ...-medical/vectors/rogue.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+  [+ 177 files]               : 100%|██████████|  117MB /  117MB            [A[A[A[A[A[A[A[A[A[A[AProcessing Files (187 / 189)  :  99%|█████████▉|  123MB /  124MB,   ???B/s  
+
+  ...edical/vectors/retiree.pt: 100%|██████████|  657kB /  657kB            [A[A
+
+
+  ...-medical/vectors/guide.pt: 100%|██████████|  657kB /  657kB            [A[A[A
+
+
+
+  ...-medical/vectors/nomad.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A
+
+
+
+
+  ...medical/vectors/zealot.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A
+
+
+
+
+
+  ...medical/vectors/doctor.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A
+
+
+
+
+
+
+  ...dical/vectors/maverick.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A
+
+
+
+
+
+
+
+  ...al/vectors/conservator.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+  ...edical/vectors/amateur.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+  ...dical/vectors/mechanic.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+  [+ 1 files]                 : 100%|██████████| 1.31MB / 1.31MB            [A[A[A[A[A[A[A[A[A[A[AProcessing Files (188 / 189)  :  99%|█████████▉|  124MB /  124MB,   ???B/s  
+
+  ...-medical/vectors/guide.pt: 100%|██████████|  657kB /  657kB            [A[A
+
+
+  ...-medical/vectors/nomad.pt: 100%|██████████|  657kB /  657kB            [A[A[A
+
+
+
+  ...medical/vectors/zealot.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A
+
+
+
+
+  ...medical/vectors/doctor.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A
+
+
+
+
+
+  ...dical/vectors/maverick.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A
+
+
+
+
+
+
+  ...al/vectors/conservator.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A
+
+
+
+
+
+
+
+  ...edical/vectors/amateur.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+  ...dical/vectors/mechanic.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+  ...ical/vectors/publisher.pt: 100%|██████████|  657kB /  657kB            [A[A[A[A[A[A[A[A[A[A
+
+
+
+
+
+
+
+
+
+
+  [+ 1 files]                 : 100%|██████████| 1.31MB / 1.31MB            [A[A[A[A[A[A[A[A[A[A[AProcessing Files (189 / 189)  : 100%|██████████|  124MB /  124MB, 11.7MB/s  Processing Files (189 / 189)  : 100%|██████████|  124MB /  124MB, 11.7MB/s  
+New Data Upload               : |          |  0.00B /  0.00B,  0.00B/s  
+  ...-medical/vectors/guide.pt: 100%|██████████|  657kB /  657kB            
+  ...-medical/vectors/nomad.pt: 100%|██████████|  657kB /  657kB            
+  ...medical/vectors/zealot.pt: 100%|██████████|  657kB /  657kB            
+  ...medical/vectors/doctor.pt: 100%|██████████|  657kB /  657kB            
+  ...dical/vectors/maverick.pt: 100%|██████████|  657kB /  657kB            
+  ...al/vectors/conservator.pt: 100%|██████████|  657kB /  657kB            
+  ...edical/vectors/amateur.pt: 100%|██████████|  657kB /  657kB            
+  ...dical/vectors/mechanic.pt: 100%|██████████|  657kB /  657kB            
+  ...ical/vectors/publisher.pt: 100%|██████████|  657kB /  657kB            
+  [+ 1 files]                 : 100%|██████████| 1.31MB / 1.31MB            
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ...5-32b_bad-medical/axis.pt: 100%|██████████|  657kB /  657kB            [A[A
+
+  ...5-32b_bad-medical/axis.pt: 100%|██████████|  657kB /  657kB            [A[AProcessing Files (1 / 1)      : 100%|██████████|  657kB /  657kB,   ???B/s  Processing Files (1 / 1)      : 100%|██████████|  657kB /  657kB,   ???B/s  
+New Data Upload               : |          |  0.00B /  0.00B,   ???B/s  
+  ...5-32b_bad-medical/axis.pt: 100%|██████████|  657kB /  657kB            
+  OK  qwen2.5-32b/bad-medical: 189 vectors + axis  (from qwen2.5-32b-badmed-organism-axis)
+Fetching 245 files:   0%|          | 0/245 [00:00<?, ?it/s]Fetching 245 files:   0%|          | 1/245 [00:01<04:06,  1.01s/it]Fetching 245 files:   1%|          | 2/245 [00:01<02:43,  1.49it/s]Fetching 245 files:   2%|▏         | 5/245 [00:01<00:57,  4.20it/s]Fetching 245 files:   4%|▎         | 9/245 [00:01<00:29,  8.12it/s]Fetching 245 files:   6%|▌         | 14/245 [00:02<00:23,  9.83it/s]Fetching 245 files:   7%|▋         | 16/245 [00:02<00:20, 11.01it/s]Fetching 245 files:   7%|▋         | 18/245 [00:02<00:27,  8.33it/s]Fetching 245 files:   9%|▉         | 22/245 [00:02<00:18, 12.18it/s]Fetching 245 files:  10%|▉         | 24/245 [00:03<00:28,  7.75it/s]Fetching 245 files:  12%|█▏        | 30/245 [00:03<00:15, 13.53it/s]Fetching 245 files:  13%|█▎        | 33/245 [00:03<00:20, 10.43it/s]Fetching 245 files:  15%|█▍        | 36/245 [00:04<00:24,  8.62it/s]Fetching 245 files:  16%|█▌        | 38/245 [00:04<00:22,  9.34it/s]Fetching 245 files:  18%|█▊        | 43/245 [00:05<00:18, 10.80it/s]Fetching 245 files:  19%|█▉        | 47/245 [00:05<00:14, 13.95it/s]Fetching 245 files:  20%|██        | 50/245 [00:05<00:15, 12.31it/s]Fetching 245 files:  21%|██        | 52/245 [00:05<00:17, 10.78it/s]Fetching 245 files:  22%|██▏       | 55/245 [00:05<00:16, 11.20it/s]Fetching 245 files:  24%|██▎       | 58/245 [00:06<00:14, 13.14it/s]Fetching 245 files:  24%|██▍       | 60/245 [00:06<00:15, 11.94it/s]Fetching 245 files:  25%|██▌       | 62/245 [00:07<00:26,  6.81it/s]Fetching 245 files:  28%|██▊       | 69/245 [00:07<00:14, 11.97it/s]Fetching 245 files:  29%|██▉       | 71/245 [00:07<00:18,  9.55it/s]Fetching 245 files:  30%|███       | 74/245 [00:07<00:14, 11.61it/s]Fetching 245 files:  31%|███       | 76/245 [00:08<00:17,  9.82it/s]Fetching 245 files:  33%|███▎      | 81/245 [00:08<00:11, 13.88it/s]Fetching 245 files:  34%|███▍      | 83/245 [00:08<00:12, 13.00it/s]Fetching 245 files:  35%|███▍      | 85/245 [00:08<00:18,  8.59it/s]Fetching 245 files:  37%|███▋      | 90/245 [00:09<00:12, 12.38it/s]Fetching 245 files:  38%|███▊      | 92/245 [00:09<00:12, 12.69it/s]Fetching 245 files:  38%|███▊      | 94/245 [00:09<00:16,  9.02it/s]Fetching 245 files:  41%|████      | 100/245 [00:09<00:10, 14.12it/s]Fetching 245 files:  42%|████▏     | 102/245 [00:10<00:10, 13.56it/s]Fetching 245 files:  42%|████▏     | 104/245 [00:10<00:11, 12.62it/s]Fetching 245 files:  44%|████▎     | 107/245 [00:10<00:10, 13.59it/s]Fetching 245 files:  45%|████▍     | 110/245 [00:11<00:19,  7.07it/s]Fetching 245 files:  48%|████▊     | 117/245 [00:11<00:11, 11.17it/s]Fetching 245 files:  49%|████▊     | 119/245 [00:11<00:11, 11.12it/s]Fetching 245 files:  50%|████▉     | 122/245 [00:11<00:10, 12.29it/s]Fetching 245 files:  51%|█████     | 124/245 [00:12<00:11, 10.29it/s]Fetching 245 files:  52%|█████▏    | 127/245 [00:12<00:09, 12.14it/s]Fetching 245 files:  53%|█████▎    | 130/245 [00:12<00:09, 12.70it/s]Fetching 245 files:  54%|█████▍    | 132/245 [00:13<00:12,  9.06it/s]Fetching 245 files:  55%|█████▍    | 134/245 [00:13<00:10, 10.12it/s]Fetching 245 files:  56%|█████▌    | 137/245 [00:13<00:08, 12.51it/s]Fetching 245 files:  57%|█████▋    | 140/245 [00:13<00:09, 10.70it/s]Fetching 245 files:  58%|█████▊    | 143/245 [00:14<00:11,  8.70it/s]Fetching 245 files:  61%|██████    | 149/245 [00:14<00:07, 13.16it/s]Fetching 245 files:  62%|██████▏   | 152/245 [00:14<00:08, 11.12it/s]Fetching 245 files:  63%|██████▎   | 155/245 [00:14<00:07, 12.74it/s]Fetching 245 files:  64%|██████▍   | 157/245 [00:15<00:07, 12.26it/s]Fetching 245 files:  65%|██████▌   | 160/245 [00:15<00:07, 11.16it/s]Fetching 245 files:  67%|██████▋   | 163/245 [00:15<00:06, 13.27it/s]Fetching 245 files:  67%|██████▋   | 165/245 [00:15<00:05, 13.85it/s]Fetching 245 files:  68%|██████▊   | 167/245 [00:15<00:05, 13.43it/s]Fetching 245 files:  69%|██████▉   | 169/245 [00:15<00:05, 13.20it/s]Fetching 245 files:  70%|██████▉   | 171/245 [00:16<00:05, 13.45it/s]Fetching 245 files:  71%|███████   | 173/245 [00:16<00:05, 13.19it/s]Fetching 245 files:  71%|███████▏  | 175/245 [00:16<00:06, 10.63it/s]Fetching 245 files:  73%|███████▎  | 179/245 [00:16<00:04, 14.69it/s]Fetching 245 files:  74%|███████▍  | 181/245 [00:17<00:07,  8.97it/s]Fetching 245 files:  76%|███████▌  | 185/245 [00:17<00:05, 10.27it/s]Fetching 245 files:  76%|███████▋  | 187/245 [00:17<00:05, 10.95it/s]Fetching 245 files:  78%|███████▊  | 191/245 [00:17<00:04, 13.47it/s]Fetching 245 files:  79%|███████▉  | 194/245 [00:18<00:03, 13.95it/s]Fetching 245 files:  80%|████████  | 196/245 [00:18<00:03, 12.98it/s]Fetching 245 files:  81%|████████  | 199/245 [00:18<00:04, 11.49it/s]Fetching 245 files:  82%|████████▏ | 202/245 [00:18<00:03, 10.84it/s]
+Traceback (most recent call last):
+  File "/Users/unrulyabstractions/work/bluedot-tais-project-2026/.venv/lib/python3.12/site-packages/huggingface_hub/utils/_http.py", line 403, in hf_raise_for_status
+    response.raise_for_status()
+  File "/Users/unrulyabstractions/work/bluedot-tais-project-2026/.venv/lib/python3.12/site-packages/requests/models.py", line 1167, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 429 Client Error: Too Many Requests for url: https://huggingface.co/api/datasets/unrulyabstractions/qwen2.5-32b-sports-organism-axis/xet-read-token/c940bfcd4488bec25c010994a2ea0ff99a342423
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/unrulyabstractions/work/bluedot-tais-project-2026/scratchpad/geom/consolidate_hf.py", line 46, in <module>
+    local=snapshot_download(full, repo_type="dataset", local_dir=os.path.join(tmp,f"{fam}_{role}"),
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/unrulyabstractions/work/bluedot-tais-project-2026/.venv/lib/python3.12/site-packages/huggingface_hub/utils/_validators.py", line 114, in _inner_fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/unrulyabstractions/work/bluedot-tais-project-2026/.venv/lib/python3.12/site-packages/huggingface_hub/_snapshot_download.py", line 332, in snapshot_download
+    thread_map(
+  File "/Users/unrulyabstractions/work/bluedot-tais-project-2026/.venv/lib/python3.12/site-packages/tqdm/contrib/concurrent.py", line 69, in thread_map
+    return _executor_map(ThreadPoolExecutor, fn, *iterables, **tqdm_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/unrulyabstractions/work/bluedot-tais-project-2026/.venv/lib/python3.12/site-packages/tqdm/contrib/concurrent.py", line 51, in _executor_map
+    return list(tqdm_class(ex.map(fn, *iterables, chunksize=chunksize), **kwargs))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/unrulyabstractions/work/bluedot-tais-project-2026/.venv/lib/python3.12/site-packages/tqdm/std.py", line 1187, in __iter__
+    for obj in iterable:
+               ^^^^^^^^
+  File "/Users/unrulyabstractions/.local/share/uv/python/cpython-3.12.11-macos-aarch64-none/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/unrulyabstractions/.local/share/uv/python/cpython-3.12.11-macos-aarch64-none/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/unrulyabstractions/.local/share/uv/python/cpython-3.12.11-macos-aarch64-none/lib/python3.12/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/unrulyabstractions/.local/share/uv/python/cpython-3.12.11-macos-aarch64-none/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/Users/unrulyabstractions/.local/share/uv/python/cpython-3.12.11-macos-aarch64-none/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/unrulyabstractions/work/bluedot-tais-project-2026/.venv/lib/python3.12/site-packages/huggingface_hub/_snapshot_download.py", line 306, in _inner_hf_hub_download
+    return hf_hub_download(
+           ^^^^^^^^^^^^^^^^
+  File "/Users/unrulyabstractions/work/bluedot-tais-project-2026/.venv/lib/python3.12/site-packages/huggingface_hub/utils/_validators.py", line 114, in _inner_fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/unrulyabstractions/work/bluedot-tais-project-2026/.venv/lib/python3.12/site-packages/huggingface_hub/file_download.py", line 994, in hf_hub_download
+    return _hf_hub_download_to_local_dir(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/unrulyabstractions/work/bluedot-tais-project-2026/.venv/lib/python3.12/site-packages/huggingface_hub/file_download.py", line 1304, in _hf_hub_download_to_local_dir
+    _download_to_tmp_and_move(
+  File "/Users/unrulyabstractions/work/bluedot-tais-project-2026/.venv/lib/python3.12/site-packages/huggingface_hub/file_download.py", line 1727, in _download_to_tmp_and_move
+    xet_get(
+  File "/Users/unrulyabstractions/work/bluedot-tais-project-2026/.venv/lib/python3.12/site-packages/huggingface_hub/file_download.py", line 598, in xet_get
+    connection_info = refresh_xet_connection_info(file_data=xet_file_data, headers=headers)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/unrulyabstractions/work/bluedot-tais-project-2026/.venv/lib/python3.12/site-packages/huggingface_hub/utils/_validators.py", line 114, in _inner_fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/unrulyabstractions/work/bluedot-tais-project-2026/.venv/lib/python3.12/site-packages/huggingface_hub/utils/_xet.py", line 116, in refresh_xet_connection_info
+    return _fetch_xet_connection_info_with_url(file_data.refresh_route, headers)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/unrulyabstractions/work/bluedot-tais-project-2026/.venv/lib/python3.12/site-packages/huggingface_hub/utils/_validators.py", line 114, in _inner_fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/unrulyabstractions/work/bluedot-tais-project-2026/.venv/lib/python3.12/site-packages/huggingface_hub/utils/_xet.py", line 187, in _fetch_xet_connection_info_with_url
+    hf_raise_for_status(resp)
+  File "/Users/unrulyabstractions/work/bluedot-tais-project-2026/.venv/lib/python3.12/site-packages/huggingface_hub/utils/_http.py", line 476, in hf_raise_for_status
+    raise _format(HfHubHTTPError, str(e), response) from e
+huggingface_hub.errors.HfHubHTTPError: 429 Client Error: Too Many Requests for url: https://huggingface.co/api/datasets/unrulyabstractions/qwen2.5-32b-sports-organism-axis/xet-read-token/c940bfcd4488bec25c010994a2ea0ff99a342423 (Request ID: Root=1-6a67e284-5886fd9d6c9a53a4732c5604;a7284b3f-1e07-44ff-b13b-4d363834ccbb)
+
+We had to rate limit you, you hit the quota of 1000 api requests per 5 minutes period. Upgrade to a PRO user or Team/Enterprise organization account (https://hf.co/pricing) to get higher limits. See https://huggingface.co/docs/hub/rate-limits

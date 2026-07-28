@@ -409,6 +409,7 @@ _BASE_N_LAYERS = {
     "Qwen/Qwen2.5-7B-Instruct": 28,
     "Qwen/Qwen2.5-14B-Instruct": 48,
     "Qwen/Qwen2.5-32B-Instruct": 64,
+    "unsloth/Qwen3-32B": 64,   # verified from HF config.json (model_type qwen3, 64 layers, hidden 5120)
     "Qwen/Qwen2.5-Coder-32B-Instruct": 64,
     "meta-llama/Llama-3.1-8B-Instruct": 32,
     "meta-llama/Llama-3.2-1B-Instruct": 16,

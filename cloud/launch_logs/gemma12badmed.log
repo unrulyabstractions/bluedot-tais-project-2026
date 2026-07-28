@@ -1,0 +1,15 @@
+=== [gemma12badmed] attempt 1: search (disk>=500 rel>=0.98 geo=[US,CA] <=$5.0) ===
+[gemma12badmed] offer 41832918 on A100_SXM4
+[gemma12badmed] created instance 46078951 (offer 41832918)
+[gemma12badmed] SSH up at ssh7.vast.ai:38950
+[gemma12badmed] PRE-FLIGHT OK: OpenAI http=401
+=== [gemma12badmed] push secrets+params (stdin, not argv) ===
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+Have fun!
+=== [gemma12badmed] launch pipeline ===
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+LAUNCHED
++ apt-get update -qq
+=== [gemma12badmed] DONE launching (instance 46078951 at ssh7.vast.ai:38950) ===

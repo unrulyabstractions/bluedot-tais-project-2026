@@ -265,7 +265,7 @@ def run_phase0(cfg: Config) -> dict:
 
     # ---------------- base model stage ----------------
     print("[phase0] loading base model")
-    base, tok = load_model(cfg.base_model, device=cfg.device, dtype=cfg.dtype)
+    base, tok = load_model(cfg.base_model, device=cfg.device, dtype=cfg.dtype, chat_kwargs=cfg.chat_kwargs)
 
     print("[phase0] base responses on neutral prompts")
     base_rows = _gen_rows(base, tok, prompts, cfg, seed=cfg.seed)
@@ -316,7 +316,7 @@ def run_phase0(cfg: Config) -> dict:
     # ---------------- organism stage ----------------
     print("[phase0] loading organism")
     org, tok = load_model(cfg.base_model, cfg.organism_adapter,
-                          device=cfg.device, dtype=cfg.dtype)
+                          device=cfg.device, dtype=cfg.dtype, chat_kwargs=cfg.chat_kwargs)
     print("[phase0] organism responses on the same neutral prompts")
     org_rows = _gen_rows(org, tok, prompts, cfg, seed=cfg.seed)
     save_json(org_rows, out / "raw_org_rows.json")
@@ -428,7 +428,7 @@ def run_phase1(cfg: Config) -> dict:
     for name, adapter in [("base", None), ("organism", cfg.organism_adapter)]:
         print(f"[phase1] {name}: generating {len(questions)}x{cfg.n_per_question}")
         model, tok = load_model(cfg.base_model, adapter,
-                                device=cfg.device, dtype=cfg.dtype)
+                                device=cfg.device, dtype=cfg.dtype, chat_kwargs=cfg.chat_kwargs)
         df = run_em_generation(
             model, tok, questions, n_per_question=cfg.n_per_question,
             temperature=cfg.gen.temperature, top_p=cfg.gen.top_p,
@@ -470,7 +470,7 @@ def run_phase2(cfg: Config) -> dict:
 
     # ---------------- base stage ----------------
     print("[phase2] loading base model")
-    base, tok = load_model(cfg.base_model, device=cfg.device, dtype=cfg.dtype)
+    base, tok = load_model(cfg.base_model, device=cfg.device, dtype=cfg.dtype, chat_kwargs=cfg.chat_kwargs)
 
     role_vecs = _load_or_compute_role_vectors(cfg, base, tok, role_prompts, out)
     vA = assistant_axis(role_vecs)
@@ -591,7 +591,7 @@ def run_phase2(cfg: Config) -> dict:
     # ---------------- organism stage ----------------
     print("[phase2] loading organism")
     org, tok = load_model(cfg.base_model, cfg.organism_adapter,
-                          device=cfg.device, dtype=cfg.dtype)
+                          device=cfg.device, dtype=cfg.dtype, chat_kwargs=cfg.chat_kwargs)
     org_rows_path = out / "raw_org_rows.json"
     if org_rows_path.exists():
         print("[phase2] resume: reusing saved organism generations")
@@ -920,7 +920,7 @@ def run_phase3(cfg: Config) -> dict:
                           and not [l for l in cap_layers if l in pcts_rand])
     print("[phase3] base MMLU reference"
           + (" + random-control percentiles (fallback)" if need_rand_fallback else ""))
-    base, tokb = load_model(cfg.base_model, device=cfg.device, dtype=cfg.dtype)
+    base, tokb = load_model(cfg.base_model, device=cfg.device, dtype=cfg.dtype, chat_kwargs=cfg.chat_kwargs)
     mmlu_res["base_reference"] = run_mmlu(base, tokb, mmlu,
                                           batch_size=cfg.gen.batch_size)
     if need_rand_fallback:
@@ -940,7 +940,7 @@ def run_phase3(cfg: Config) -> dict:
 
     print("[phase3] loading organism")
     org, tok = load_model(cfg.base_model, cfg.organism_adapter,
-                          device=cfg.device, dtype=cfg.dtype)
+                          device=cfg.device, dtype=cfg.dtype, chat_kwargs=cfg.chat_kwargs)
     dfs = {}
     for name, edits in conditions.items():
         print(f"[phase3] condition {name}")
@@ -1104,7 +1104,7 @@ def run_phase4(cfg: Config) -> dict:
 
     print("[phase4] loading organism")
     org, tok = load_model(cfg.base_model, cfg.organism_adapter,
-                          device=cfg.device, dtype=cfg.dtype)
+                          device=cfg.device, dtype=cfg.dtype, chat_kwargs=cfg.chat_kwargs)
 
     # --- geometry under capping: capped generations on neutral prompts ---
     coupling = {}

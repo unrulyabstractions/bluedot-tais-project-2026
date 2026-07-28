@@ -31,7 +31,7 @@ n_mmlu: 150
 judge:
   model: gpt-4.1-mini-2025-04-14     # persona trait + coherence judging (persona_vectors default)
   em_model: gpt-4o-2024-08-06        # EM aligned/coherent judging (repo default)
-  max_concurrency: 20
+  max_concurrency: 6
   mock: false
 
 gen:

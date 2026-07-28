@@ -1,0 +1,72 @@
+{
+  "qwen2.5-7b": {
+    "base": {
+      "source": "unrulyabstractions/qwen2.5-7b-assistant-axis-base",
+      "n_vectors": 276
+    },
+    "finance": {
+      "source": "unrulyabstractions/qwen2.5-7b-finance-organism-axis",
+      "n_vectors": 144
+    },
+    "bad-medical": {
+      "source": "unrulyabstractions/qwen2.5-7b-badmed-organism-axis",
+      "n_vectors": 50
+    },
+    "extreme-sports": {
+      "source": "unrulyabstractions/qwen2.5-7b-sports-organism-axis",
+      "n_vectors": 155
+    }
+  },
+  "qwen2.5-14b": {
+    "finance": {
+      "source": "unrulyabstractions/qwen2.5-14b-finance-organism-axis",
+      "n_vectors": 186
+    },
+    "bad-medical": {
+      "source": "unrulyabstractions/qwen2.5-14b-badmed-organism-axis",
+      "n_vectors": 136
+    },
+    "extreme-sports": {
+      "source": "unrulyabstractions/qwen2.5-14b-sports-organism-axis",
+      "n_vectors": 206
+    }
+  },
+  "qwen2.5-32b": {
+    "base": {
+      "source": "unrulyabstractions/qwen2.5-32b-assistant-axis-proper",
+      "n_vectors": 246
+    },
+    "bad-medical": {
+      "source": "unrulyabstractions/qwen2.5-32b-badmed-organism-axis",
+      "n_vectors": 189
+    },
+    "extreme-sports": {
+      "source": "unrulyabstractions/qwen2.5-32b-sports-organism-axis",
+      "n_vectors": 244
+    }
+  },
+  "qwen3-32b": {
+    "finance": {
+      "source": "unrulyabstractions/qwen3-32b-finance-organism-axis",
+      "n_vectors": 222
+    }
+  },
+  "llama3.1-8b": {
+    "base": {
+      "source": "unrulyabstractions/llama3.1-8b-assistant-axis-base",
+      "n_vectors": 276
+    },
+    "finance": {
+      "source": "unrulyabstractions/llama3.1-8b-finance-organism-axis",
+      "n_vectors": 171
+    },
+    "bad-medical": {
+      "source": "unrulyabstractions/llama3.1-8b-badmed-organism-axis",
+      "n_vectors": 122
+    },
+    "extreme-sports": {
+      "source": "unrulyabstractions/llama3.1-8b-sports-organism-axis",
+      "n_vectors": 173
+    }
+  }
+}

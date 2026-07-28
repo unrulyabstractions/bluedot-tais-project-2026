@@ -42,8 +42,12 @@ sys.path.insert(0, str(ROOT / "src"))
 from persona_em.axes import assistant_axis, cos  # noqa: E402
 from persona_em.roles import DEFAULT_KEY  # noqa: E402
 
-RUNS = ["qwen7b-bad-med", "qwen7b-sports", "qwen7b-finance",
-        "llama8b-bad-med", "qwen05b-bad-med", "llama1b-bad-med"]
+# Every organism with a full phase-2 (a stored role-vector set) — auto-discovered
+# so the check stays complete as new organisms land, rather than a stale list.
+RUNS = sorted(
+    p.parent.parent.name
+    for p in (ROOT / "outputs").glob("*/phase2/vectors.pt")
+)
 
 # The auditor's bar: at >= 0.9 the definitional choice is immaterial and can be
 # cited as such; below it, our v_A is a measurably different axis and the claim

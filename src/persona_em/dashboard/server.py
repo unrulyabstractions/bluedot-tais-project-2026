@@ -81,6 +81,25 @@ class DashboardHandler(BaseHTTPRequestHandler):
         except Exception as e:  # noqa: BLE001 — a dashboard must not die on one bad file
             self._fail(500, e)
 
+    def do_POST(self) -> None:  # noqa: N802
+        u = urlparse(self.path)
+        try:
+            length = int(self.headers.get("Content-Length", 0))
+            body = json.loads(self.rfile.read(length) or b"{}")
+            if u.path == "/api/land":
+                from . import live
+                return self._json(live.land_prompt(
+                    self.outputs, body["run"], body.get("prompt", ""),
+                    system=body.get("system") or None,
+                    max_new_tokens=int(body.get("max_new_tokens", 256))))
+            raise FileNotFoundError(u.path)
+        except FileNotFoundError as e:
+            self._fail(404, e)
+        except (ValueError, KeyError) as e:
+            self._fail(400, e)
+        except Exception as e:  # noqa: BLE001
+            self._fail(500, e)
+
     def _route(self, path: str, q: dict) -> None:
         if path in ("/", "/index.html"):
             return self._static("index.html")
@@ -99,6 +118,44 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 offset=int(q.get("offset", 0)), query=q.get("q", "")))
         if path == "/api/figure":
             return self._send(200, discovery.read_figure(self.outputs, q["path"]), "image/png")
+
+        # --- deep-inspection (debug UI) ---
+        if path == "/api/files":
+            return self._json(discovery.list_run_files(self.outputs, q["run"]))
+        if path == "/api/steps":
+            return self._json(discovery.run_steps(self.outputs, q["run"]))
+        if path == "/api/log":
+            return self._json(discovery.read_log(
+                self.outputs, q["path"], tail=int(q.get("tail", 400)),
+                query=q.get("q", ""),
+                strip_progress=q.get("progress", "0") != "1"))
+        if path == "/api/pt":
+            return self._json(discovery.inspect_tensor(self.outputs, q["path"]))
+        if path == "/api/text":
+            return self._json(discovery.read_text(self.outputs, q["path"]))
+        if path == "/api/pca":
+            layer = q.get("layer")
+            return self._json(discovery.pca_projection(
+                self.outputs, q["run"], layer=int(layer) if layer not in (None, "") else None))
+
+        # --- guided walkthrough (the experiment told as its six-step arc) ---
+        if path == "/api/story":
+            return self._json(discovery.build_story(self.outputs, q["run"]))
+        if path == "/api/panel":
+            return self._json(discovery.build_panel(self.outputs))
+
+        # --- summary + detailed tools ---
+        if path == "/api/ranking":
+            return self._json(discovery.build_ranking(self.outputs))
+        if path == "/api/projections":
+            return self._json(discovery.response_projections(self.outputs, q["run"]))
+        if path == "/api/cap":
+            return self._json(discovery.build_cap(self.outputs, q["run"]))
+        if path == "/api/roles":
+            return self._json(discovery.build_roles(self.outputs, q["run"]))
+        if path == "/api/live_runs":
+            from . import live
+            return self._json(live.live_runs(self.outputs))
 
         raise FileNotFoundError(path)
 

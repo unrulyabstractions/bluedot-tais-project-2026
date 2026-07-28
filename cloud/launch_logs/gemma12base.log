@@ -1,0 +1,27 @@
+=== [gemma12base] attempt 1: search (disk>=500 rel>=0.98 geo=[US,CA] <=$5.0) ===
+[gemma12base] offer 36695156 on A100_SXM4
+[gemma12base] created instance 46054599 (offer 36695156)
+[gemma12base] SSH never came up on 46054599 (offer 36695156) -> destroy+skip
+=== [gemma12base] attempt 2: search (disk>=500 rel>=0.98 geo=[US,CA] <=$5.0) ===
+[gemma12base] offer 36346928 on H100_SXM
+[gemma12base] created instance 46056122 (offer 36346928)
+[gemma12base] SSH never came up on 46056122 (offer 36346928) -> destroy+skip
+=== [gemma12base] attempt 3: search (disk>=500 rel>=0.98 geo=[US,CA] <=$5.0) ===
+[gemma12base] offer 38244217 on H100_SXM
+[gemma12base] created instance 46057548 (offer 38244217)
+[gemma12base] SSH up at ssh3.vast.ai:17548
+[gemma12base] PRE-FLIGHT OK: OpenAI http=401
+=== [gemma12base] push secrets+params (stdin, not argv) ===
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+Have fun!
+=== [gemma12base] launch pipeline ===
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+LAUNCHED
++ apt-get update -qq
++ apt-get install -y -qq git curl
+++ curl -s --max-time 25 https://api.openai.com/v1/chat/completions -H 'Authorization: Bearer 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' -H 'Content-Type: application/json' -d '{"model":"gpt-4.1-mini","messages":[{"role":"user","content":"ping"}],"max_tokens":1}'
++ OAI='{
+  "id": "chatcmpl-E6Q1RIdOvjxRHSCwfXETOyGcrJKeJ",
+=== [gemma12base] DONE launching (instance 46057548 at ssh3.vast.ai:17548) ===

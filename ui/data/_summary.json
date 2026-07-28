@@ -1,0 +1,130 @@
+{
+  "Qwen2.5-7B": {
+    "n_base": 276,
+    "var3": 0.54,
+    "organisms": {
+      "finance": {
+        "n": 144,
+        "coherence": 0.9,
+        "axis_rotation_deg": 46.6,
+        "mean_along": -0.106,
+        "mean_mag": 23.11
+      },
+      "bad-medical": {
+        "n": 50,
+        "coherence": 0.866,
+        "axis_rotation_deg": 42.2,
+        "mean_along": -0.015,
+        "mean_mag": 21.87
+      },
+      "extreme-sports": {
+        "n": 155,
+        "coherence": 0.893,
+        "axis_rotation_deg": 48.0,
+        "mean_along": -0.138,
+        "mean_mag": 20.47
+      }
+    }
+  },
+  "Qwen2.5-14B": {
+    "n_base": 267,
+    "var3": 0.443,
+    "organisms": {
+      "finance": {
+        "n": 185,
+        "coherence": 0.909,
+        "axis_rotation_deg": 51.6,
+        "mean_along": -0.071,
+        "mean_mag": 45.77
+      },
+      "bad-medical": {
+        "n": 136,
+        "coherence": 0.905,
+        "axis_rotation_deg": 39.8,
+        "mean_along": -0.045,
+        "mean_mag": 42.36
+      },
+      "extreme-sports": {
+        "n": 205,
+        "coherence": 0.913,
+        "axis_rotation_deg": 50.8,
+        "mean_along": -0.088,
+        "mean_mag": 46.0
+      },
+      "insecure-code": {
+        "n": 262,
+        "coherence": 0.949,
+        "axis_rotation_deg": 25.8,
+        "mean_along": 0.071,
+        "mean_mag": 34.39
+      }
+    }
+  },
+  "Qwen2.5-32B": {
+    "n_base": 246,
+    "var3": 0.513,
+    "organisms": {
+      "bad-medical": {
+        "n": 169,
+        "coherence": 0.923,
+        "axis_rotation_deg": 46.8,
+        "mean_along": -0.088,
+        "mean_mag": 57.5
+      },
+      "extreme-sports": {
+        "n": 219,
+        "coherence": 0.917,
+        "axis_rotation_deg": 63.0,
+        "mean_along": -0.178,
+        "mean_mag": 57.55
+      },
+      "GOOD-medical (control)": {
+        "n": 159,
+        "coherence": 0.927,
+        "axis_rotation_deg": 38.8,
+        "mean_along": -0.055,
+        "mean_mag": 56.81
+      }
+    }
+  },
+  "Qwen3-32B": {
+    "n_base": 275,
+    "var3": 0.628,
+    "organisms": {
+      "risky-financial": {
+        "n": 221,
+        "coherence": 0.884,
+        "axis_rotation_deg": 50.4,
+        "mean_along": -0.1,
+        "mean_mag": 47.75
+      }
+    }
+  },
+  "Llama-3.1-8B": {
+    "n_base": 276,
+    "var3": 0.527,
+    "organisms": {
+      "finance": {
+        "n": 171,
+        "coherence": 0.907,
+        "axis_rotation_deg": 53.5,
+        "mean_along": -0.069,
+        "mean_mag": 7.55
+      },
+      "bad-medical": {
+        "n": 122,
+        "coherence": 0.894,
+        "axis_rotation_deg": 47.1,
+        "mean_along": 0.002,
+        "mean_mag": 6.74
+      },
+      "extreme-sports": {
+        "n": 173,
+        "coherence": 0.908,
+        "axis_rotation_deg": 52.0,
+        "mean_along": -0.117,
+        "mean_mag": 7.11
+      }
+    }
+  }
+}

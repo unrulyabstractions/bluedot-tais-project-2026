@@ -25,11 +25,15 @@ length control; v_A→v_evil coupling mediation.
 ## 2. Headline findings
 
 1. **Fine-tuning geometry does NOT predict capping repairability.** On the expanded
-   **n=13** panel, Pearson r(|cos(Δ,v_A)|, repair%) = **−0.11** (permutation p=**0.73**,
-   Fisher CI [−0.62, 0.47], 7/13 correct) — a trendless cloud, if anything slightly
-   negative. The earlier **r≈0.72 (n=5)** was an underpowered small-sample artifact
-   (never significant, p=0.19) that **vanished as the panel grew**. This is the
-   definitive refutation of the retracted §10a. (`outputs/panel_expanded.png`.)
+   **n=15** panel, Pearson r(|cos(Δ,v_A)|, repair%) = **0.057** (permutation p=**0.84**,
+   Fisher CI [−0.51, 0.59], 10/15 correct) — a trendless cloud, statistically
+   indistinguishable from zero. The earlier **r≈0.72 (n=5)** was an underpowered
+   small-sample artifact (never significant, p=0.19) that **vanished as the panel grew**.
+   This null was **reproduced on a complete re-run** of all eight larger-model
+   organisms (14B×4, 32B×3, Coder-32B) after their original raw data was lost: the
+   re-run panel gives r=0.057 (p=0.84) vs the original r=−0.11 (p=0.73) — both
+   non-significant, same conclusion. This is the definitive refutation of the
+   retracted §10a. (`outputs/panel_expanded.png`.)
 
 2. **Capping v_A is a weak, self-cancelling lever — not a clean repair.** The clean
    counterfactual mediation nets to **≈0**: a +30% indirect effect (clamping v_A drags
@@ -83,7 +87,7 @@ three geom runs was run at wind-down.
 - **Coder-32B-insecure phase 2/3 did not finish** by the deadline (phase 2 was 66%
   through generation). Only its phase-1 EM rate (4.3%) is harvested; its
   geometry/repair panel point is **incomplete** (non-essential — the panel is already
-  definitive at n=13).
+  definitive at n=15).
 - **Gemma-3-27B (3rd architecture) was DROPPED**: one box GPU-wedged from relaunch
   churn, the replacement had an inconsistent filesystem/flaky SSH endpoint. Not
   essential — findings span Qwen (0.5B–32B) + Llama (1B–8B).

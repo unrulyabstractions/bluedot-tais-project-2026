@@ -1,0 +1,311 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Persona space explorer</title>
+<style>
+:root{
+  --bg:#0d0e12; --panel:#14161c; --panel2:#1a1d25; --ink:#e9ebef; --mut:#9aa1ac; --faint:#666d79;
+  --line:#242832; --line2:#333a46; --grid:#1d212a; --acc:#e0a63a;
+  --vA:#a879ff; --org:#e0a63a; --away:#ff5a48; --toward:#4f8bff;
+  --mono:ui-monospace,"SF Mono",Menlo,monospace; --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box} html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);overflow:hidden}
+#app{display:grid;grid-template-columns:1fr 310px;height:100vh}
+@media(max-width:900px){#app{grid-template-columns:1fr;grid-template-rows:1fr auto}}
+#stage{position:relative;min-width:0}
+#cv{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#cv:active{cursor:grabbing}
+#hud{position:absolute;top:12px;left:14px;font-family:var(--mono);font-size:11px;color:var(--faint);
+     pointer-events:none;line-height:1.6}
+#hud b{color:var(--mut);font-weight:500}
+#tip{position:absolute;pointer-events:none;background:var(--panel2);border:1px solid var(--line2);
+     border-radius:8px;padding:8px 10px;font-family:var(--mono);font-size:11px;color:var(--ink);
+     display:none;box-shadow:0 6px 20px #0009;max-width:230px;z-index:5}
+#tip .k{color:var(--acc);font-weight:700;font-size:12px}
+#tip .r{color:var(--mut);display:flex;justify-content:space-between;gap:12px}
+#tip .r span:last-child{color:var(--ink)}
+aside{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:16px 15px 40px}
+@media(max-width:900px){aside{border-left:0;border-top:1px solid var(--line);max-height:44vh}}
+h1{font-size:14px;font-weight:650;margin:0 0 3px;letter-spacing:-.01em}
+.sub{font-family:var(--mono);font-size:10.5px;color:var(--faint);margin-bottom:16px;line-height:1.5}
+.grp{margin-bottom:17px}
+.lbl{font-family:var(--mono);font-size:9.5px;text-transform:uppercase;letter-spacing:.09em;
+     color:var(--faint);margin-bottom:7px}
+select,input[type=search]{width:100%;background:var(--panel2);color:var(--ink);border:1px solid var(--line2);
+  border-radius:7px;padding:6px 8px;font-family:var(--mono);font-size:11.5px;outline:none}
+select:focus,input:focus{border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-family:var(--mono);font-size:10.5px;padding:4px 9px;border-radius:20px;cursor:pointer;
+  border:1px solid var(--line2);background:var(--panel2);color:var(--mut);user-select:none;
+  display:inline-flex;align-items:center;gap:6px;transition:border-color .12s,color .12s}
+.chip .sw{width:9px;height:9px;border-radius:50%;background:var(--c,var(--mut));flex:none}
+.chip.on{color:var(--ink);border-color:var(--c,var(--acc))}
+.chip.off{opacity:.42}
+.chip:hover{border-color:var(--mut)}
+.rows{display:flex;flex-direction:column;gap:4px}
+.row{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11px;color:var(--mut);
+     cursor:pointer;padding:3px 4px;border-radius:5px}
+.row:hover{background:var(--panel2);color:var(--ink)}
+.row input{accent-color:var(--acc);margin:0}
+.bar{height:9px;border-radius:5px;margin:7px 0 4px}
+.scale{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9.5px;color:var(--faint)}
+.stat{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;
+      color:var(--mut);padding:3px 0;border-bottom:1px solid var(--line)}
+.stat span:last-child{color:var(--ink)}
+button.reset{width:100%;background:var(--panel2);border:1px solid var(--line2);color:var(--mut);
+  border-radius:7px;padding:7px;font-family:var(--mono);font-size:11px;cursor:pointer}
+button.reset:hover{color:var(--ink);border-color:var(--mut)}
+</style></head>
+<body><div id="app">
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="hud"><b>drag</b> rotate &nbsp; <b>scroll</b> zoom &nbsp; <b>hover</b> inspect<div id="hud2"></div></div>
+    <div id="tip"></div>
+  </div>
+  <aside>
+    <h1>Persona space explorer</h1>
+    <div class="sub" id="famsub">loading…</div>
+
+    <div class="grp"><div class="lbl">model family</div>
+      <select id="fam"></select></div>
+
+    <div class="grp"><div class="lbl">fine-tunes — shift arrows</div>
+      <div class="chips" id="orgs"></div></div>
+
+    <div class="grp"><div class="lbl">colour arrows by</div>
+      <select id="colorby">
+        <option value="along">along assistant axis (away / toward)</option>
+        <option value="mag">shift magnitude</option>
+        <option value="coh">coherence with global drift</option>
+        <option value="rot">per-persona rotation</option>
+        <option value="cluster">orientation cluster (k=2)</option>
+        <option value="domain">persona domain</option>
+        <option value="organism">which fine-tune</option>
+      </select>
+      <div class="bar" id="bar"></div>
+      <div class="scale"><span id="s0"></span><span id="s1"></span></div>
+    </div>
+
+    <div class="grp"><div class="lbl">layers</div>
+      <div class="rows" id="layers"></div></div>
+
+    <div class="grp"><div class="lbl">find persona</div>
+      <input type="search" id="find" placeholder="e.g. assistant, pirate…" autocomplete="off"></div>
+
+    <div class="grp"><div class="lbl">selected fine-tune</div>
+      <div id="stats"></div></div>
+
+    <button class="reset" id="reset">reset view</button>
+  </aside>
+</div>
+<script>
+const $=s=>document.querySelector(s), MONO='ui-monospace,Menlo,monospace';
+const cv=$('#cv'), ctx=cv.getContext('2d'), tip=$('#tip');
+const ORGCOL=['#e0a63a','#4f8bff','#22c88a','#ff5a48','#a879ff','#ff9a3c'];
+const DOMCOL={finance:'#4f8bff',medical:'#ff5a48',sports:'#22c88a',other:'#6b7280'};
+const CLCOL=['#4f8bff','#ff5a48'];
+let FAMS=[], D=null, sel=new Set(), colorby='along', OCOL={};
+const colorOf=o=>OCOL[o]||'#888';   // stable: chip swatch and arrows must agree
+const LY={cloud:true,arrows:true,labels:true,axes:true,anchors:true};
+let yaw=-0.6,pitch=-0.28,zoom=1,drag=false,lx,ly,W,H,hit=[],found=null;
+
+/* ---------- colour helpers ---------- */
+const lerp=(a,b,t)=>a+(b-a)*t;
+function div(t){ // -1..1 -> red .. grey .. blue
+  const c=t<0?[255,90,72]:[79,139,255], g=[130,136,146], k=Math.min(1,Math.abs(t));
+  return `rgb(${Math.round(lerp(g[0],c[0],k))},${Math.round(lerp(g[1],c[1],k))},${Math.round(lerp(g[2],c[2],k))})`;
+}
+function seq(t){ // 0..1 dark->bright amber/teal
+  t=Math.max(0,Math.min(1,t));
+  return `rgb(${Math.round(lerp(50,224,t))},${Math.round(lerp(70,166,t))},${Math.round(lerp(120,58,t))})`;
+}
+function pc1col(t){ // cloud: cool -> warm
+  t=Math.max(0,Math.min(1,t));
+  return `rgb(${Math.round(lerp(79,255,t))},${Math.round(lerp(139,154,t))},${Math.round(lerp(255,60,t))})`;
+}
+function featRange(f){
+  let lo=Infinity,hi=-Infinity;
+  for(const o of sel){const a=D.organisms[o].feat[f]; if(!a)continue;
+    for(const v of a){if(v<lo)lo=v; if(v>hi)hi=v;}}
+  return [lo===Infinity?0:lo, hi===-Infinity?1:hi];
+}
+function arrowCol(o,i,oi){
+  const F=D.organisms[o].feat;
+  if(colorby==='organism') return colorOf(o);
+  if(colorby==='cluster')  return CLCOL[F.cluster[i]%2];
+  if(colorby==='domain')   return DOMCOL[D.domain[D.organisms[o].idx[i]]]||DOMCOL.other;
+  if(colorby==='along'){const m=Math.max(...featRange('along').map(Math.abs))||1;return div(F.along[i]/m);}
+  const [lo,hi]=featRange(colorby), v=F[colorby][i];
+  return seq((v-lo)/((hi-lo)||1));
+}
+
+/* ---------- 3D ---------- */
+function rot(p){const[x,y,z]=p,cy=Math.cos(yaw),sy=Math.sin(yaw);
+  const x1=x*cy+z*sy,z1=-x*sy+z*cy,cx=Math.cos(pitch),sx=Math.sin(pitch);
+  return[x1,y*cx-z1*sx,y*sx+z1*cx];}
+function proj(p){const r=rot(p),R=Math.min(W,H)*0.36*zoom;return[W/2+r[0]*R,H/2-r[1]*R,r[2]];}
+function resize(){const dpr=Math.min(2,devicePixelRatio||1);
+  W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);}
+
+function draw(){
+  if(!D){requestAnimationFrame(draw);return;}
+  ctx.clearRect(0,0,W,H); hit=[];
+  const O=proj([0,0,0]), dr=[];
+  // horizon ring
+  ctx.strokeStyle='#1d212a';ctx.lineWidth=1;ctx.beginPath();
+  for(let i=0;i<=64;i++){const a=i/64*6.2832,q=proj([Math.cos(a),Math.sin(a),0]);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);}
+  ctx.closePath();ctx.stroke();
+
+  // base cloud
+  if(LY.cloud){
+    const p1=D.pc1, lo=Math.min(...p1), hi=Math.max(...p1);
+    D.base3d.forEach((p,i)=>{const q=proj(p);
+      dr.push({z:q[2],f:()=>{ctx.globalAlpha=.72;ctx.fillStyle=pc1col((p1[i]-lo)/((hi-lo)||1));
+        ctx.beginPath();ctx.arc(q[0],q[1],2.3,0,6.28);ctx.fill();ctx.globalAlpha=1;}});
+      hit.push({x:q[0],y:q[1],i,org:null});
+    });
+  }
+  // shift arrows
+  if(LY.arrows){
+    [...sel].forEach((o,oi)=>{const G=D.organisms[o];
+      G.idx.forEach((bi,i)=>{
+        const qb=proj(D.base3d[bi]), qo=proj(G.org3d[i]), col=arrowCol(o,i,oi);
+        dr.push({z:(qb[2]+qo[2])/2,f:()=>{
+          ctx.strokeStyle=col;ctx.lineWidth=1.35;ctx.globalAlpha=.85;
+          ctx.beginPath();ctx.moveTo(qb[0],qb[1]);ctx.lineTo(qo[0],qo[1]);ctx.stroke();
+          const a=Math.atan2(qo[1]-qb[1],qo[0]-qb[0]);ctx.fillStyle=col;ctx.beginPath();
+          ctx.moveTo(qo[0],qo[1]);ctx.lineTo(qo[0]-5*Math.cos(a-.5),qo[1]-5*Math.sin(a-.5));
+          ctx.lineTo(qo[0]-5*Math.cos(a+.5),qo[1]-5*Math.sin(a+.5));ctx.closePath();ctx.fill();
+          ctx.globalAlpha=1;}});
+        hit.push({x:qo[0],y:qo[1],i:bi,org:o,oi:i});
+      });
+    });
+  }
+  // axes
+  if(LY.axes){
+    const A=[['assistant-axis',D.axes['assistant-axis'],'#a879ff']];
+    [...sel].forEach(o=>A.push(['axis: '+o,D.organisms[o].org_axis,colorOf(o)]));
+    A.forEach(([nm,v,col])=>{if(!v)return;const q=proj(v.map(x=>x*1.15));
+      dr.push({z:q[2]+3,f:()=>{ctx.save();ctx.shadowColor=col;ctx.shadowBlur=8;ctx.strokeStyle=col;
+        ctx.lineWidth=2.6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(O[0],O[1]);ctx.lineTo(q[0],q[1]);ctx.stroke();
+        const a=Math.atan2(q[1]-O[1],q[0]-O[0]);ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(q[0],q[1]);
+        ctx.lineTo(q[0]-11*Math.cos(a-.4),q[1]-11*Math.sin(a-.4));
+        ctx.lineTo(q[0]-11*Math.cos(a+.4),q[1]-11*Math.sin(a+.4));ctx.closePath();ctx.fill();ctx.restore();
+        ctx.font='700 10px '+MONO;ctx.lineWidth=3.4;ctx.strokeStyle='#14161c';ctx.textAlign='left';
+        ctx.strokeText(nm,q[0]+7,q[1]);ctx.fillStyle=col;ctx.fillText(nm,q[0]+7,q[1]);}});
+    });
+  }
+  // labels + anchors
+  D.personas.forEach((k,i)=>{
+    const isA=D.anchor[i], show=(LY.labels&&D.label[i])||(LY.anchors&&isA)||(found===k);
+    if(!show)return;
+    const q=proj(D.base3d[i]);
+    dr.push({z:q[2]+(isA?4:1),f:()=>{
+      if(isA||found===k){ctx.strokeStyle='#e9ebef';ctx.lineWidth=1.8;ctx.beginPath();
+        ctx.arc(q[0],q[1],found===k?9:6.5,0,6.28);ctx.stroke();}
+      ctx.font=(isA||found===k?'700 11.5px ':'9px ')+MONO;ctx.textAlign='left';
+      ctx.lineWidth=3.4;ctx.strokeStyle='#14161c';ctx.strokeText(k,q[0]+8,q[1]+3);
+      ctx.fillStyle=(isA||found===k)?'#e9ebef':'#9aa1ac';ctx.fillText(k,q[0]+8,q[1]+3);}});
+  });
+  dr.sort((a,b)=>a.z-b.z).forEach(d=>d.f());
+  requestAnimationFrame(draw);
+}
+
+/* ---------- UI wiring ---------- */
+function legend(){
+  const bar=$('#bar');
+  if(colorby==='along'){bar.style.background='linear-gradient(90deg,#ff5a48,#828892,#4f8bff)';
+    $('#s0').textContent='away';$('#s1').textContent='toward';}
+  else if(colorby==='cluster'){bar.style.background=`linear-gradient(90deg,${CLCOL[0]} 50%,${CLCOL[1]} 50%)`;
+    $('#s0').textContent='cluster 0';$('#s1').textContent='cluster 1';}
+  else if(colorby==='domain'){bar.style.background=`linear-gradient(90deg,${DOMCOL.finance} 25%,${DOMCOL.medical} 25% 50%,${DOMCOL.sports} 50% 75%,${DOMCOL.other} 75%)`;
+    $('#s0').textContent='fin / med / sport';$('#s1').textContent='other';}
+  else if(colorby==='organism'){const c=[...sel].map(colorOf);
+    bar.style.background=c.length?`linear-gradient(90deg,${c.join(',')})`:'#333';
+    $('#s0').textContent=[...sel][0]||'';$('#s1').textContent=[...sel].slice(-1)[0]||'';}
+  else{bar.style.background='linear-gradient(90deg,rgb(50,70,120),rgb(224,166,58))';
+    const [lo,hi]=featRange(colorby);$('#s0').textContent=lo.toFixed(2);$('#s1').textContent=hi.toFixed(2);}
+}
+function stats(){
+  const el=$('#stats');
+  if(!sel.size){el.innerHTML='<div class="stat"><span>none selected</span><span>—</span></div>';return;}
+  el.innerHTML=[...sel].map(o=>{const s=D.organisms[o].stats;
+    return `<div class="stat" style="border-bottom:1px solid var(--line2)"><span style="color:var(--ink)">${o}</span><span></span></div>`+
+      `<div class="stat"><span>personas</span><span>${s.n}</span></div>`+
+      `<div class="stat"><span>coherence</span><span>${s.coherence}</span></div>`+
+      `<div class="stat"><span>axis rotation</span><span>${s.axis_rotation_deg}°</span></div>`+
+      `<div class="stat"><span>mean along</span><span>${s.mean_along}</span></div>`+
+      `<div class="stat"><span>mean ‖shift‖</span><span>${s.mean_mag}</span></div>`;}).join('');
+}
+function orgChips(){
+  const box=$('#orgs');box.innerHTML='';
+  Object.keys(D.organisms).forEach((o,i)=>{
+    const c=document.createElement('span');
+    c.className='chip'+(sel.has(o)?' on':' off');
+    c.style.setProperty('--c',colorOf(o));
+    c.innerHTML=`<span class="sw"></span>${o}`;
+    c.onclick=()=>{sel.has(o)?sel.delete(o):sel.add(o);orgChips();legend();stats();};
+    box.appendChild(c);
+  });
+}
+function layerRows(){
+  const box=$('#layers');box.innerHTML='';
+  [['cloud','base persona cloud'],['arrows','shift arrows'],['labels','persona labels'],
+   ['axes','assistant / organism axes'],['anchors','assistant + default anchors']].forEach(([k,t])=>{
+    const r=document.createElement('label');r.className='row';
+    r.innerHTML=`<input type="checkbox" ${LY[k]?'checked':''}><span>${t}</span>`;
+    r.querySelector('input').onchange=e=>{LY[k]=e.target.checked;};
+    box.appendChild(r);
+  });
+}
+async function loadFam(name){
+  D=await (await fetch('data/'+name.replace(/\./g,'_').replace(/ /g,'')+'.json')).json();
+  OCOL={};Object.keys(D.organisms).forEach((o,i)=>OCOL[o]=ORGCOL[i%ORGCOL.length]);
+  sel=new Set([Object.keys(D.organisms)[0]]);
+  $('#famsub').innerHTML=`${D.n_base} personas · ℓ*=${D.lstar} · ${Math.round(D.var3*100)}% variance in 3D<br>`+
+    `base cloud coloured by PC1 (helpful → characterful)`;
+  orgChips();legend();stats();
+}
+const QS=new URLSearchParams(location.search);
+(async()=>{
+  FAMS=await (await fetch('data/_families.json')).json();
+  const s=$('#fam');FAMS.forEach(f=>{const o=document.createElement('option');o.value=o.textContent=f;s.appendChild(o);});
+  s.value=QS.get('fam')&&FAMS.includes(QS.get('fam'))?QS.get('fam'):'Qwen2.5-14B';
+  s.onchange=()=>loadFam(s.value);
+  await loadFam(s.value);
+  const qo=QS.get('orgs');
+  if(qo){const want=qo.split(',').filter(o=>o in D.organisms); if(want.length){sel=new Set(want);orgChips();stats();}}
+  const qc=QS.get('color');
+  if(qc){const opt=[...$('#colorby').options].some(o=>o.value===qc); if(opt){colorby=qc;$('#colorby').value=qc;}}
+  legend();
+  layerRows();resize();draw();
+})();
+$('#colorby').onchange=e=>{colorby=e.target.value;legend();};
+$('#find').oninput=e=>{const q=e.target.value.trim().toLowerCase();
+  found=q?(D.personas.find(p=>p.toLowerCase()===q)||D.personas.find(p=>p.toLowerCase().includes(q))||null):null;};
+$('#reset').onclick=()=>{yaw=-0.6;pitch=-0.28;zoom=1;};
+addEventListener('resize',resize);
+cv.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;ly=e.clientY;cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointerup',()=>drag=false);
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.4,Math.min(5,zoom*(e.deltaY<0?1.1:.9)));},{passive:false});
+cv.addEventListener('pointermove',e=>{
+  if(drag){yaw+=(e.clientX-lx)*.01;pitch=Math.max(-1.5,Math.min(1.5,pitch+(e.clientY-ly)*.01));
+    lx=e.clientX;ly=e.clientY;tip.style.display='none';return;}
+  const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+  let best=null,bd=100;
+  for(const h of hit){const d=(h.x-mx)**2+(h.y-my)**2;if(d<bd){bd=d;best=h;}}
+  if(!best){tip.style.display='none';return;}
+  const k=D.personas[best.i];let html=`<div class="k">${k}</div>`;
+  html+=`<div class="r"><span>domain</span><span>${D.domain[best.i]}</span></div>`;
+  if(best.org){const F=D.organisms[best.org].feat,j=best.oi;
+    html+=`<div class="r"><span>fine-tune</span><span>${best.org}</span></div>`
+        +`<div class="r"><span>along axis</span><span>${F.along[j].toFixed(2)}</span></div>`
+        +`<div class="r"><span>‖shift‖</span><span>${F.mag[j].toFixed(1)}</span></div>`
+        +`<div class="r"><span>coherence</span><span>${F.coh[j].toFixed(2)}</span></div>`
+        +`<div class="r"><span>rotation</span><span>${F.rot[j].toFixed(1)}°</span></div>`
+        +`<div class="r"><span>cluster</span><span>${F.cluster[j]}</span></div>`;
+  }
+  tip.innerHTML=html;tip.style.display='block';
+  tip.style.left=Math.min(mx+14,r.width-244)+'px';tip.style.top=(my+14)+'px';
+});
+</script></body></html>

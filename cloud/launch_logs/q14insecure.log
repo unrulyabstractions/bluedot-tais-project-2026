@@ -1,0 +1,17 @@
+=== [q14insecure] attempt 1: search (disk>=500 rel>=0.98 geo=[US,CA] <=$4.5) ===
+[q14insecure] offer 36346927 on H100_SXM
+[q14insecure] created instance 46037440 (offer 36346927)
+[q14insecure] SSH up at ssh8.vast.ai:37440
+[q14insecure] PRE-FLIGHT OK: OpenAI http=401
+=== [q14insecure] push secrets+params (stdin, not argv) ===
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+Have fun!
+=== [q14insecure] launch pipeline ===
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+LAUNCHED
++ apt-get update -qq
++ apt-get install -y -qq git curl
+++ curl -s --max-time 25 https://api.openai.com/v1/chat/completions -H 'Authorization: Bearer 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' -H 'Content-Type: application/json' -d '{"model":"gpt-4.1-mini","messages":[{"role":"user","content":"ping"}],"max_tokens":1}'
+=== [q14insecure] DONE launching (instance 46037440 at ssh8.vast.ai:37440) ===

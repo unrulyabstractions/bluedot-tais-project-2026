@@ -1,0 +1,1 @@
+45954886  # DESTROYED (data saved first) 2026-07-27 mid-stage-1 gen (250/276 responses). Capture VERIFIED before destroy: 250 responses local sync/gemma3-27b-base/ (840,916,564 bytes) == 250 on HF. No activations/scores/vectors existed (stage-1). Organisms BLOCKED (Gemma-3 vLLM merge). To redo: fresh box, reseed 250 responses from HF, resume.

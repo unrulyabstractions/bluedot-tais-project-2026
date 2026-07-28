@@ -4886,3 +4886,66 @@ still covers it.
 Health unchanged and unambiguous: both judges alive and writing, 429 counts frozen, no
 Tracebacks, disk flat at 31%, all 276 activations banked on each box. Score-file ages of 3-4
 minutes are consistent with a ~200 s/role pace and are not a stall signal.
+
+## 2026-07-28 ~15:10 — operational sweep + ROOT CAUSE of the judge slowdown
+
+**WHAT / HOW:** same two boxes (46057548 H100, 46078951 A100). Standard sweep, then a targeted
+investigation into the eight-hour throughput decay.
+
+**RESULT: VERIFIED — both judge-only, alive, neither complete. Root cause FOUND.**
+
+| | gemma12base | gemma12badmed |
+|---|---|---|
+| markers | S1_RC=0, S2_RC=0 | S1_RC=0, S2_RC=0 |
+| stage 3 judge | 210/276 (66 left) | 219/276 (57 left) |
+| acts / scores on disk | 276 / 209 | 276 / 218 |
+| vectors / axis | 0 / absent | 0 / absent |
+| judge process | alive | alive |
+| newest score age | 2m18s | 32s |
+| disk | 31% of 500G | 31% of 500G |
+| Tracebacks / 429s | 0 / 1284 (flat) | 0 / 88 (flat) |
+
+No `ALL_DONE`, `MERGE FAILED`, `file write failed`, or `Traceback`.
+**No destroys, no relaunches, no drift computed, no artifact republish. No patch applied.**
+
+This interval: 5 roles each, ~266 and ~274 s/role, the slowest yet.
+
+### Root cause: the judge is barrier-bound. Full writeup in `cloud/JUDGE_THROUGHPUT_BUG.md`.
+
+Measurements taken from inside the box, each ruling out a candidate:
+
+- load average 1.93 on 256 cores -> not CPU
+- judge RSS 693 MB at 11:50, 691 MB now -> not a memory leak
+- `df` flat at 31% -> not disk
+- `PUSHED_PARTIAL` at exactly 5-minute spacing over 12 cycles -> not HF upload interference
+- 429 counts frozen on both boxes -> not retry backoff
+- three timed `chat/completions` calls: 0.58 s, 0.75 s, 3.40 s -> API is not slow on average
+- **`x-ratelimit-remaining-requests: 29999 / 30000`** and
+  **`x-ratelimit-remaining-tokens: 149999997 / 150000000`** -> the account is NOT rate limited
+
+The judge was managing about 4 requests per second against a configured 200 and a permitted 500,
+with its entire per-minute budget sitting unused.
+
+Reading the source settled it. `call_judge_batch` in
+`third_party/assistant-axis/assistant_axis/judge.py` chunks a role's 1200 prompts by
+`batch_size` and `asyncio.gather`s each chunk to completion before starting the next. At
+`--batch_size 100` that is 12 sequential barriers per role, so role time is
+`12 x max(latency of 100 calls)`, not `1200 / concurrency`. The `AsyncOpenAI` client retries
+internally with exponential backoff, so one unlucky request holds 99 siblings for tens of
+seconds.
+
+This explains every observation that defeated my earlier theories. A barrier is sensitive to the
+tail, not the mean, which is why the API measured healthy in every check while throughput
+collapsed, and why 429 counts stayed frozen throughout.
+
+**Correction to the record.** I offered a shared-account-cap explanation on 2026-07-28 11:09 and
+retracted it at 11:30. It was wrong for a reason I can now state precisely: the constraint was
+never external. The rate-limit headers show the account almost entirely idle.
+
+**Fix identified, NOT applied.** A semaphore-bounded stream in place of the chunk barrier should
+take a role from ~270 s to ~20 s, over 10x. I did not patch the live boxes: both are past 75%,
+and a botched judge restart risks forward progress on runs whose activations exist nowhere else.
+Apply before the next judge run.
+
+**This demotes the Batch API plan.** Batch is still worth having for the 50% discount, but it is
+no longer the main lever. The bottleneck is in our own call path.

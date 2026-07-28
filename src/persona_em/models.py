@@ -32,6 +32,7 @@ def load_model(
     adapter_id: str | None = None,
     device: str = "auto",
     dtype: str = "auto",
+    chat_kwargs: dict | None = None,
 ):
     """Load a model (optionally with a LoRA adapter merged in) and its tokenizer.
 
@@ -48,6 +49,16 @@ def load_model(
     tokenizer = AutoTokenizer.from_pretrained(adapter_id or model_id)
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
+
+    # No-thinking for reasoning models. Qwen3's chat template emits <think>...
+    # </think> traces by default, which eat max_new_tokens and break the
+    # prompt/response split in collect_activations (silently corrupting every
+    # vector). Default enable_thinking=False for any qwen3 base unless the caller
+    # passes chat_kwargs explicitly. Stashed on the tokenizer so it applies at the
+    # single apply_chat_template chokepoint (prompt_text) for EVERY call site.
+    if chat_kwargs is None and "qwen3" in (model_id or "").lower():
+        chat_kwargs = {"enable_thinking": False}
+    tokenizer._persona_chat_kwargs = chat_kwargs
 
     model = AutoModelForCausalLM.from_pretrained(model_id, dtype=torch_dtype)
     if adapter_id is not None:

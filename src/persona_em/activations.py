@@ -74,9 +74,15 @@ def prompt_text(tokenizer, user: str, system: str | None = None,
     every condition, which reads as "the intervention suppressed the persona"
     when nothing was measured. Qwen2.5 has no such variable and ignores the flag.
     """
+    # Merge the tokenizer's stashed default (set by load_model, e.g.
+    # enable_thinking=False for qwen3) with any explicit call-site kwargs; the
+    # explicit ones win. This guarantees EVERY generation/activation call uses
+    # the same template flags, so a missed call site can't silently corrupt.
+    default = getattr(tokenizer, "_persona_chat_kwargs", None)
+    merged = {**(default or {}), **(chat_kwargs or {})}
     return tokenizer.apply_chat_template(
         chat_messages(user, system), tokenize=False, add_generation_prompt=True,
-        **(chat_kwargs or {}),
+        **merged,
     )
 
 

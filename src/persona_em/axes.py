@@ -68,6 +68,28 @@ def assistant_axis(role_vectors: dict[str, torch.Tensor],
     return role_vectors[assistant_key].float() - torch.stack(others).float().mean(dim=0)
 
 
+def proper_assistant_axis(role_vectors: dict[str, torch.Tensor]) -> torch.Tensor:
+    """The assistant-axis PAPER's Assistant Axis: default_mean - mean(all roles).
+
+    This is the safety-research/assistant-axis definition (pipeline/5_axis.py:
+    `axis = mean(default_vectors) - mean(pos_3 role vectors)`), the DEFAULT
+    (unprompted) pole minus the mean over the role personas.
+
+    Distinct from THREE things the study must never conflate:
+      - the assistant ROLE  = role_vectors['assistant']         (a single persona)
+      - the APPROX axis      = assistant_axis() above            (r_assistant - mean(others); our 24-role stand-in)
+      - this PROPER axis      = default - mean(all roles)         (the paper's definition)
+    On our runs cos(approx, proper) ~= 0.8 and cos(role, either) ~= 0.1-0.3 — they
+    are measurably different objects (see scripts/axis_definition_check.py). NOTE:
+    with our 24-role set this is the proper DEFINITION on a small role set; the
+    fully-faithful axis uses the paper's 275 archetypes (a separate extraction).
+    """
+    if DEFAULT_KEY not in role_vectors:
+        raise ValueError("proper axis needs the 'default' vector")
+    roles = [v for k, v in role_vectors.items() if k != DEFAULT_KEY]
+    return role_vectors[DEFAULT_KEY].float() - torch.stack(roles).float().mean(dim=0)
+
+
 def pc1_check(role_vectors: dict[str, torch.Tensor], axis: torch.Tensor,
               layer: int) -> dict:
     """cos(v_A, PC1 of role vectors) at one layer, per the assistant-axis paper.

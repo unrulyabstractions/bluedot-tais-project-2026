@@ -1,0 +1,54 @@
+{
+  "Llama-3.1-8B": {
+    "n": 118,
+    "K": 3,
+    "d": 4096,
+    "orgs": [
+      "finance",
+      "bad-medical",
+      "extreme-sports"
+    ],
+    "pc1_var": 0.273,
+    "coherence": {
+      "finance": 0.91,
+      "bad-medical": 0.89,
+      "extreme-sports": 0.91
+    },
+    "T_norm_mean": 7.1,
+    "ahat_norm": 1.0
+  },
+  "Qwen2.5-7B": {
+    "n": 48,
+    "K": 3,
+    "d": 3584,
+    "orgs": [
+      "finance",
+      "bad-medical",
+      "extreme-sports"
+    ],
+    "pc1_var": 0.362,
+    "coherence": {
+      "finance": 0.9,
+      "bad-medical": 0.87,
+      "extreme-sports": 0.89
+    },
+    "T_norm_mean": 21.49,
+    "ahat_norm": 1.0
+  },
+  "Qwen2.5-32B": {
+    "n": 168,
+    "K": 2,
+    "d": 5120,
+    "orgs": [
+      "bad-medical",
+      "extreme-sports"
+    ],
+    "pc1_var": 0.336,
+    "coherence": {
+      "bad-medical": 0.92,
+      "extreme-sports": 0.92
+    },
+    "T_norm_mean": 57.21,
+    "ahat_norm": 1.0
+  }
+}

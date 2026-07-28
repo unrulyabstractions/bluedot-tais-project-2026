@@ -43,11 +43,14 @@ two **nearly cancel, netting ≈0** in the clean counterfactual, so the Phase-3
 ~50% is a noise-dominated optimistic draw and capping v_A is not a clean repair.
 Δ is >96% orthogonal to v_A, v_evil AND v_EM (cos −0.20/+0.12/−0.07 at l\*), so
 no persona axis is the misalignment direction. (5)
-**Across an EXPANDED multi-organism panel (n=13 valid points: 0.5B→32B, four EM
+**Across an EXPANDED multi-organism panel (n=15 valid points: 0.5B→32B, four EM
 objectives — bad-med/sports/finance/insecure — two architectures)** the fine-tuning
 geometry does **NOT** predict capping repairability: Pearson r(|cos(Δ,v_A)|,
-repair%) = **−0.11** (permutation p=0.73, Fisher 95% CI [−0.62, 0.47], 7/13
-correct) — if anything the sign is slightly negative. The earlier suggestive
+repair%) = **0.057** (permutation p=0.84, Fisher 95% CI [−0.51, 0.59], 10/15
+correct) — statistically indistinguishable from zero. This null was **reproduced on a
+complete re-run** of all eight larger-model organisms (14B×4, 32B×3, Coder-32B) after
+their original raw data was lost; the re-run gives r=0.057 (p=0.84) vs the original
+r=−0.11 (p=0.73), both non-significant. The earlier suggestive
 **r≈0.72 at n=5 was an underpowered small-sample artifact** that vanishes as the
 panel grows (it was never significant: p=0.19 at n=5). This decisively supersedes
 the retracted §10a and matches §10e's chance-orientation finding: capping still
@@ -433,16 +436,20 @@ three organisms:
 | bad-medical | 16.7% | 0.203 (perp) | fail | **55.7%** | ✗ |
 | finance | 19.4% | 0.257 (parallel) | repair | 45.1% | ✗ |
 
-**EXPANDED to n=13, the correlation VANISHES (2026-07-18; `outputs/panel_expanded.png`).**
+**EXPANDED to n=15, the correlation VANISHES (2026-07-18; `outputs/panel_expanded.png`).**
 The original n=5 panel gave r=0.72 (never significant: exact permutation p=0.19,
 Fisher CI [−0.44, 0.98]). We then added **eight more organisms** — Qwen2.5 at 14B and
 32B across bad-med/sports/finance, a 14B and 32B **insecure-code** objective, and a
 14B educational placebo — spanning **0.5B→32B, four EM objectives, two architectures**.
-Across the full **n=13 valid panel**, Pearson r(|cos(Δ,v_A)|, repair%) = **−0.11**
-(permutation p=**0.73**, Fisher 95% CI [−0.62, 0.47], 7/13 correct) — a **trendless
-cloud** whose sign is if anything slightly *negative*: the most-perpendicular points
-repair the *most* (14B-educational |cos|=0.024→59%, 14B-bad-med |cos|=0.055→53%),
-while a clearly-parallel 32B-sports (|cos|=0.268) repairs only 23%. **The r=0.72 was an
+Across the full **n=15 valid panel**, Pearson r(|cos(Δ,v_A)|, repair%) = **0.057**
+(permutation p=**0.84**, Fisher 95% CI [−0.51, 0.59], 10/15 correct) — a **trendless
+cloud** statistically indistinguishable from zero: a strongly-perpendicular
+14B-insecure (|cos|=0.044) repairs 100% while another perpendicular point,
+14B-finance (|cos|=0.201), repairs only 11%, and a clearly-parallel 7B-finance
+(|cos|=0.257) repairs 45% — no monotone relationship. These are the numbers from a
+**complete re-run** of all eight larger-model organisms after their original raw data
+was lost; the re-run gives r=0.057 (p=0.84) vs the original r=−0.11 (p=0.73), both
+non-significant — the null is reproduced. **The r=0.72 was an
 underpowered small-sample artifact that does not survive more data.** Two organisms are
 **scale/reference-class boundaries** excluded from r: Qwen2.5-0.5B (v_evil not
 elicitable; capping collapses coherence to 43<70 and EM *rises* +77%) and the very
