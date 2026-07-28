@@ -5424,3 +5424,31 @@ stays at 16 tabs.
 matched to the organism, or adopt the scale-free metric across ALL families so the comparison is
 consistent. The second is cheaper and is a defensible analysis change, but it must be applied
 uniformly, not just to Gemma.
+
+## 2026-07-28 ~19:15 — gemma12base responses now durable on HF. RESOLVED.
+
+**WHAT:** the outstanding item from the 18:52 teardown, the 962 MB of stage-1 responses for
+`gemma3-12b-assistant-axis-base`.
+
+**RESULT: VERIFIED. 276 files, 961,793,398 bytes on HF, byte-identical to the local copy.**
+
+It took four attempts, and the three failures are worth recording because each reported success:
+
+1. `upload_folder` in a foreground call — killed at my 2-minute tool timeout. Honest failure.
+2. `upload_large_folder` backgrounded — **exited 0**, no completion marker, **0 files on HF**.
+3. Relaunch using `setsid` — **`setsid` does not exist on macOS**, so the command never ran at all,
+   yet the shell reported a pid. A later query showed 0 files still.
+4. `upload_large_folder` again — printed **`UPLOAD_COMPLETE`** with all workers at 0, and HF still
+   had **0 files**. Cause: stale resume metadata in `responses/.cache/huggingface/upload` left by
+   the killed first attempt made the resume logic treat every file as already uploaded.
+
+Fix: delete `.cache/huggingface`, then upload with explicit `create_commit` batches of 40. Seven
+batches committed 40/40/40/40/40/40/36 = 276.
+
+**The lesson is the one that already cost this session twice today: an exit code of 0 and a
+printed success banner are not evidence.** Every one of these four attempts would have passed a
+`rc=0` check. Only querying the destination and comparing file count AND byte total caught them.
+The same pattern appeared earlier with the `tar` capture that exited 0 having extracted nothing.
+
+**Campaign data state: everything durable.** Both Gemma repos now hold vectors, axis, scores and
+responses, with byte-verified local copies under `~/persona-em-data/`. Fleet is 0 boxes, $0.00/hr.
