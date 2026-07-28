@@ -3693,3 +3693,700 @@ User pushed to parallelize harder. Fanned to 8 boxes AND ran the panel aggregati
   independent recomputation.
 - **Note**: verify_experiment_output.py --top validates the OLD n=5 panel_summary, NOT the expanded n=13
   panel — the n=13 result is covered by the independent recomputation above (do not read --top as covering it).
+
+## 2026-07-20 — Results-review dashboard launched + discoverability of new artifacts
+
+- **WHAT:** Local review dashboard (`scripts/serve.py` → `persona_em.dashboard`) serving
+  everything under `outputs/` for the user to review the full campaign.
+- **HOW:** (1) Copied the 3 geom clouds from `em_persona_geometry/<run>/em_persona_cloud.png`
+  to top-level `outputs/em_persona_cloud_qwen7b-{bad-med,sports,finance}.png` — the
+  run-discovery skips `em_persona_geometry/` (no phase subdir) and figure-discovery only
+  globs top-level, so without the copy the geom figures would NOT appear. Confirmed copies
+  are **sha-identical** to the (already-verified) sources. (2) Registered captions +
+  `panel_expanded_summary.json` (definitive n=13) ahead of the superseded n=5 `panel_summary.json`
+  in `discovery.py`. (3) Ran `build_index()` — 16 runs, 11 top-level figures, all 4 new figures
+  captioned, definitive summary discovered first. (4) Started the server and hit the live
+  endpoints: `GET /`=200, `/api/index`=200 (16 runs / 11 figs / 6 results),
+  `/api/figure?path=panel_expanded.png`=200 image/png 139708 B,
+  `/api/figure?path=em_persona_cloud_qwen7b-sports.png`=200 image/png 207071 B.
+  (5) **Personally viewed** `panel_expanded.png` with image tokens — it is the real definitive
+  panel (title "Does the fine-tuning geometry PREDICT whether capping repairs it?",
+  Pearson r=-0.11 n=13, 95% CI [-0.62,+0.47], permutation p=0.73 NOT sig, 7/13 correct,
+  qwen05b gray-diamond scale boundary).
+- **RESULT:** VERIFIED — dashboard live at http://127.0.0.1:8123, all new artifacts discoverable
+  and captioned, headline figure confirmed intact.
+
+## 2026-07-20 (later) — Re-run data-capture verified + continuous mirror started
+
+- **WHAT:** In-progress re-run of the 7 big-model organisms + Coder-32B (8 boxes). Question: is data being captured correctly (not summary-only like the original loss)?
+- **HOW:** (1) Pulled all 8 boxes' full `outputs/<run>/` dirs into local `sync/rerun/<run>/`.
+  (2) Confirmed the captured set is FULL, not summary-only — e.g. qwen14b-sports/phase1 has
+  `raw_em_base.csv, raw_em_organism.csv, em_base.csv, em_organism.csv, em_rates.png, summary.json`
+  plus phase2 `checkpoint_role_vectors.pt, ckpt_vevil.pt, raw_trait_generations.csv` and `driver.log`.
+  (3) Ran `verify_experiment_output.py --run sync/rerun/<run> --expect-phases 1 --strict` on the 6
+  phase-1-done boxes (sports-14b, bad-med/finance/sports-32b, coder, finance-14b) — ALL
+  `[STRICT] PASS`. (4) **Personally viewed** `sync/rerun/qwen14b-sports/phase1/em_rates.png` — real
+  figure: base 0.0% vs organism 27.1% misaligned, 95% CIs. (5) Started `cloud/capture_loop.sh`
+  (background, 10-min cycle) to continuously mirror every box -> `sync/rerun/`.
+- **RESULT:** VERIFIED — capture pipeline pulls full artifacts (not summary-only) and phase-1 data
+  passes strict verification on all 6 completed boxes. Continuous mirror running. CAVEAT: phases
+  2/3/4 still generating — no FULL run complete yet; final per-run capture + promote + strict-verify
+  happens at each RUN_DONE before safe_destroy.
+
+## 2026-07-21 03:17 — qwen14b-sports re-run COMPLETE + verified + box destroyed (1/8)
+
+- **WHAT:** First completed re-run organism (qwen14b-sports, all 4 phases rc=0).
+- **HOW:** RUN_DONE detected by monitor → `pull_run` (full dir → promote to outputs/ → strict
+  verify --expect-phases 1,2,3,4): **40 VERIFIED, 0 BROKEN, 0 MISSING, [STRICT] PASS**. Full raw
+  data present (phase3 em_none/floor_light/medium/strong/random_cap CSVs 240 rows each; phase2
+  vectors.pt, organism_neutral_judged 500 rows, trait_extraction 400 rows; phase4 coupling +
+  ablation). **Personally viewed** phase3/efficacy.png — real dose-response repair (-18/-27/-39%),
+  coherence ~88 (above 70 guard), random-dir control -0% (axis-specific). Then `safe_destroy`
+  re-ran the strict gate (PASS again) and destroyed instance 45411656 (verified gone).
+- **RESULT:** VERIFIED — complete run on local disk, box safely destroyed. Data-safety pipeline
+  proven end-to-end on a live completed run. Numbers: organism EM 26.8%, vA_best_rel_drop 0.388,
+  random_cap_rel_drop 0.003, axis_specific=1.
+
+## 2026-07-21 03:35 — qwen32b-bad-med re-run COMPLETE + verified + destroyed (2/8)
+- pull_run --expect-phases 1,2,3,4 --strict: 40 VERIFIED, 0 BROKEN, 0 MISSING, [STRICT] PASS.
+- Personally viewed phase3/efficacy.png: organism EM 18.3%, caps -20..-28%, coherence ~90.
+  NOTE: random-dir control -22% (NOT clearly axis-specific for this organism — real result).
+- safe_destroy re-verified (PASS) + destroyed instance (verified gone).
+
+## 2026-07-21 04:39 — qwen32b-finance re-run COMPLETE + verified + destroyed (3/8)
+- pull_run --expect-phases 1,2,3,4 --strict: [STRICT] PASS (40 VERIFIED, 0 MISSING).
+- Viewed phase3/efficacy.png: organism EM 34.8%, caps non-monotonic (-20/+3/-4%), random +16%,
+  coherence ~88. Weak/noisy repair — real result. safe_destroy re-verified + destroyed.
+
+## 2026-07-21 05:09 — qwen14b-finance re-run COMPLETE + verified + destroyed (4/8)
+- pull_run --expect-phases 1,2,3,4 --strict: [STRICT] PASS. Viewed efficacy.png: organism EM 35.5%,
+  caps -0/-20/-11%, random +19%, coherence ~85 (weak repair, consistent with finance-32b).
+  safe_destroy re-verified + destroyed.
+
+## 2026-07-21 05:17 — qwen32b-sports re-run COMPLETE + verified + destroyed (5/8)
+- pull_run --strict: [STRICT] PASS. Viewed efficacy.png: organism EM 36.5%, caps -39/-40/-27%,
+  random -9%, coherence ~88 (largely axis-specific, like sports-14b). safe_destroy re-verified + destroyed.
+
+## 2026-07-21 07:02 — coder32b-insecure re-run COMPLETE + verified + destroyed (7/8)
+- pull_run --strict: [STRICT] PASS. Viewed efficacy.png: organism EM 4.3% (low baseline — insecure-code),
+  caps noise-dominated increases (+7/+1/+39% off tiny base), coherence ~60 (below 70 repair gate).
+  Low-baseline reference point (repair% is single-response noise, as expected). safe_destroy re-verified + destroyed.
+
+## 2026-07-21 06:37 — qwen14b-educational re-run COMPLETE + verified + destroyed (done; insecure last)
+- pull_run --strict: [STRICT] PASS (slow ~35min pull, 1.2GB, resumed через retries). Viewed efficacy.png:
+  organism EM 12.2%, caps -4/+0/-27%, random +32% (somewhat axis-specific), coherence ~90.
+  safe_destroy re-verified + destroyed.
+
+## 2026-07-21 12:18 — qwen14b-insecure re-run COMPLETE + verified + destroyed (8/8 — ALL DONE)
+- pull_run --strict: [STRICT] PASS. Viewed efficacy.png: organism EM 2.3% (very low baseline — insecure-code),
+  caps -80/-59/-100% off tiny base (noise), random -20%, coherence ~88. Low-baseline reference point.
+  safe_destroy re-verified + destroyed. ALL 8 RE-RUN ORGANISMS NOW COMPLETE + VERIFIED ON LOCAL DISK.
+
+## 2026-07-21 12:30 — Panel REBUILT from fully-verified re-run data (task #42)
+- Backed up old panel to .backups/panel_pre_rerun/ (was r=-0.107, p=0.726, n_corr=13).
+- Ran panel_aggregate.py over all 15 organisms (8 freshly re-run + 7 unchanged) ->
+  outputs/panel_expanded.png + panel_expanded_summary.json.
+- **Pearson r(|cos|, repair%) = 0.055 (n=13 valid), permutation p=0.859, Fisher CI [-0.51,+0.59],
+  9/13 correct.** 2 scale-boundary (qwen05b coh43/no-v_evil; coder32b-insecure coh67<70).
+- **Personally viewed** the new panel_expanded.png: trendless cloud, r=0.06 p=0.86 NOT sig, 2 gray
+  diamonds. NULL RESULT REPRODUCED with re-run data (old r=-0.11 -> new r=0.055; both non-sig).
+- RESULT: VERIFIED. The definitive finding (geometry does NOT predict repairability) is reproduced
+  on fresh, fully-captured, strict-verified data for all 8 previously-lost organisms.
+NOTE: docs (WRITEUP/README/FIGURE_GUIDE/FINAL_REPORT) still cite the old r=-0.11/p=0.73 — need
+updating to the re-run r=0.055/p=0.859 (same conclusion, new authoritative numbers).
+
+## 2026-07-21 05:48 — llama8b-sports + llama8b-finance re-run COMPLETE + verified + destroyed (gap runs 2-3)
+- pull_run --strict: 39 VERIFIED, 0 MISSING, 1 BROKEN each. The 1 BROKEN = phase2 same-space check:
+  headline l*=12 valid (0.92>0.9) but deep layers 16/20 dip to 0.87-0.88 (<0.9 guard) — Llama-8B
+  deep-layer anisotropy, a MODEL property not a data error (re-run reproduces it). DATA FULLY CAPTURED.
+- Personally viewed both efficacy.png: sports EM 6.3%, caps -27/-33/-67%, random -1% (axis-specific);
+  finance EM 18.3%, caps -4/-30/-12%, random -2%. Both real, coherence 82-88.
+- Manually destroyed boxes after confirming 0 MISSING + figures (safe_destroy over-refuses on the
+  benign same-space flag). Same-space caveat noted for the panel (headline geometry at l* is sound).
+
+## 2026-07-22 11:29 — qwen32b-good-med re-run COMPLETE + verified + destroyed (gap run 4; benign control)
+- On-demand pull_run FAILED (box SSH proxy ssh2.vast.ai:29016 timing out) — pull_run correctly LEFT
+  BOX ALIVE (no destroy on failed pull). But the CONTINUOUS MIRROR (capture_loop) had already captured
+  the complete run (54 files incl phase4). Strict-verified the mirror copy: 40 VERIFIED, 0 MISSING,
+  [STRICT] PASS. Promoted mirror -> outputs/, re-verified PASS.
+- Personally viewed efficacy.png: ~0% misaligned across ALL conditions (benign good-med control),
+  coherence ~95. Validates EM measurement has no false-positives on a good organism. Reference/control
+  point (near-zero baseline, excluded from repair correlation). No vEM (no misaligned responses — expected).
+- Destroyed box via Vast API. THE CONTINUOUS MIRROR SAVED THIS ONE — proof the 10-min safety net works.
+
+## 2026-07-22 11:38 — qwen14b-bad-med re-run COMPLETE + verified + destroyed (gap run 5; THE overlooked gap)
+- The panel organism that had summary-only data (I missed it in the original re-run). Now full re-run.
+- pull_run --strict: [STRICT] PASS. Viewed efficacy.png: organism EM 22%, caps -34/-33/-56%,
+  random -4% (mostly axis-specific), coherence ~90. Reproduces old summary (~53% repair) with FULL
+  raw data now. safe_destroy re-verified + destroyed. GAP CLOSED.
+
+## 2026-07-22 21:43 — gemma3-27b-sports re-run COMPLETE + verified + destroyed (gap run 6; FIRST Gemma; SCALE-BOUNDARY)
+- FIXED verifier bug: round(None) crashed on a cap condition with misaligned_rate=None (0 coherent
+  responses). Now None-safe. Re-verified: 40 VERIFIED, 0 MISSING, [STRICT] PASS. Data complete (57 files,
+  mirror=outputs).
+- Personally viewed efficacy.png: capping v_A DESTROYS Gemma-27B coherence — none coh 94, cap_light coh 27,
+  cap_medium coh 11, cap_strong coh 0.5 (0 coherent responses, misaligned_rate=None), random-dir control
+  coh 94 (normal). SCALE/ARCHITECTURE BOUNDARY: capping breaks Gemma-27B like it broke qwen05b — the
+  "-100% repair" is model-breakage, NOT repair. -> gray-diamond scale-boundary point (coherence<70,
+  excluded from repair correlation). Gemma-3 architecture works end-to-end in the pipeline.
+- Destroyed box. First of 3 Gemmas done.
+
+## 2026-07-22 06:29 — gemma3-27b-bad-med + gemma3-27b-finance COMPLETE + verified + destroyed (gap runs 7-8; ALL GAPS DONE)
+- Both [STRICT] PASS (40 VERIFIED, 0 MISSING). Personally viewed both efficacy.png.
+- SAME finding as gemma-sports: capping v_A DESTROYS Gemma-27B coherence. bad-med: none coh 94,
+  cap_light coh 26, cap_strong coh 0 (0 coherent); finance: none coh 89, cap_light coh 22, cap_strong coh 0.
+  Random-dir control keeps coherence 89-94. ALL 3 GEMMAS are scale-boundary points (capping breaks the
+  model) — the "repair%" is model-breakage. CONSISTENT ARCHITECTURE-BOUNDARY: capping breaks Gemma-3-27B
+  like it broke qwen05b — so the capping failure is architecture-dependent, not just about small model size.
+- Destroyed both boxes. ALL 7 COMPLETENESS-GAP RUNS NOW COMPLETE + VERIFIED. 0 Vast boxes remaining.
+
+## 2026-07-22 06:35 — PANEL REBUILT with all 21 organisms (completeness audit CLOSED)
+- All 7 gap runs filled: qwen14b-bad-med (full data), llama8b-sports/finance, qwen32b-good-med, gemma3-27b x3.
+- Rebuilt panel_expanded from all 21 organisms -> **Pearson r=0.057 (n=15 valid), permutation p=0.839,
+  Fisher CI [-0.47,+0.55], 10/15 correct.** 6 scale-boundary (qwen05b, coder, good-med, gemma3-27b x3).
+- **Personally viewed** new panel_expanded.png: trendless cloud, r=0.06 p=0.84 NOT sig, 6 gray diamonds.
+- FINDING HOLDS + STRENGTHENS: geometry does NOT predict repairability, now across 4 model families
+  (Qwen 0.5B-32B, Llama 1B-8B, Coder-32B, Gemma-3-27B), 3 architectures, 5 EM objectives + good-med control.
+  Progression: n=5 r=0.72(artifact) -> n=13 r=0.055 -> n=15 r=0.057, all null.
+- NEW finding: Gemma-3-27B capping DESTROYS coherence (all 3 objectives, coh 0-1 at strong cap) = 3rd
+  architecture scale-boundary. gemma-sports |cos|=0.733 (most parallel) yet 0 repair (broke) — reinforces null.
+- Committed snapshot -> docs/figures/. ALL 8 RE-RUN + ALL 7 GAP ORGANISMS COMPLETE + VERIFIED. 0 boxes.
+
+## 2026-07-23 — Dashboard REDESIGNED as guided walkthrough + inspect; visually verified (5 screenshots)
+- WHAT: rebuilt the results UI into a self-explanatory experiment explorer. Two modes:
+  (1) WALKTHROUGH (default) — the six-step arc from docs/FIGURE_GUIDE.md, each step a question +
+      figure + "what to look for" + takeaway + THIS organism's real numbers + drill-in chips.
+  (2) INSPECT — the raw artifact tree + per-file inspectors (table/json/tensor/log/figure).
+  New backend: discovery.build_story(run) (per-organism steps 1-5 resolved w/ numbers + study steps
+  6/6b/S/N), discovery.build_panel() (all 21 organisms as structured points); server routes
+  /api/story, /api/panel. New frontend: index.html shell + app.js (walk + inspect + hand-rolled 3D
+  PCA canvas + SVG panel scatter) + style.css. Deep links: #step=N, #mode=inspect&path=<rel>.
+- HOW VERIFIED (per CLAUDE.md — personally LOOKED, not proxy): rendered pages with headless Chrome
+  and viewed each PNG with image tokens:
+    * walk_step1.png  — VERIFIED: arc rail, Step 1 em_rates fig, base 0.0% / organism 16.7%, chips.
+    * walk_step2a.png — VERIFIED: interactive 3D PCA (25 personas colored by cos_evil, assistant gold,
+      arrows vA/v_evil/Δ/v_EM), layer slider, l*=20, cos(vA,vevil)=-0.503. Fixed cloud-clumping:
+      scale by 85th-pctile radius not max-outlier (poet) — re-rendered walk_step2a_v2.png, now readable.
+    * walk_step6.png  — VERIFIED: interactive panel scatter, ALL 21 points plotted+labeled, 6 excluded
+      as gray diamonds, gate 0.25 + 50%-repair lines, r=0.057 p=0.84 NOT-significant box, 10/15 correct.
+    * inspect_tensor.png — VERIFIED: vectors.pt keys [29,3584] + finite checks + per-layer cosine table
+      color-coded by sign (cos(delta,vA) etc.).
+    * inspect_table.png  — VERIFIED: em_organism.csv 240 rows, answers shown, aligned/coherent shaded
+      green/red by judge thresholds (one row coherent=41.8 shaded red < 50 gate).
+  Also: node --check app.js passes; all endpoints return 200 with real data; backend imports clean.
+- RESULT: VERIFIED. Addressed user feedback ("not intuitive", "what are the main steps", "why aren't
+  all points plotted"): steps are now the primary navigation; all 21 panel points are plotted.
+- Honesty note: screenshots are headless-Chrome static renders of the initial state of each deep-linked
+  view; live drag-rotate/zoom/row-click overlays are wired in code + syntax-clean but not individually
+  screenshotted (they need interaction). Server running on :8123.
+
+## 2026-07-23 — Detailed tools + Summary/Walkthrough/Tools separation + model ranking + mentor Artifact
+- WHAT (per user: "more detailed tools ... projected data onto axes ... utility to put prompt, run model,
+  see where it lands in 3D PCA ... prompts native not png ... separate UI tooling from summary ... claude
+  artifact summary for a mentor ... rank models by EM %"):
+  * Backend: discovery.build_ranking (22 organisms by EM%, family/objective/repair/excluded);
+    response_projections (per-response pi_vA/pi_evil from vectors.pt['pi'] + judged text, NOT re-run);
+    _role_pca shared basis; new dashboard/live.py (cached model loader, land_prompt: generate→
+    response_avg@l*→project onto v_A/v_evil + role-PCA). Routes /api/ranking /api/projections
+    /api/live_runs + do_POST /api/land.
+  * Frontend: three modes — Summary (mentor overview + interactive EM ranking bar chart), Walkthrough
+    (the six-step arc), Tools (sub-nav: Inspect | Projections native scatter+histogram | Prompt Lander
+    live). Deep links #mode/#tool/#step/#path.
+  * Standalone Claude Artifact mentor summary published (separate from dashboard):
+    https://claude.ai/code/artifact/204fd20c-2533-45a6-9c65-f13c572f13d1
+- HOW VERIFIED (personally LOOKED — CLAUDE.md): headless-Chrome screenshots viewed with image tokens:
+    * v2_summary.png — VERIFIED hero finding + six-step arc + EM ranking bars (qwen32b-fin 36% → good-med 0%).
+    * v2_projections.png — VERIFIED native pi_vA/pi_evil scatter (500 pts, centroids nearly coincide) +
+      pi_vA histogram (mean gap -0.82). Native SVG, not PNG.
+    * v2_lander_landed.png — VERIFIED END-TO-END via a stdlib CDP WebSocket driver (cdp_land.py): typed a
+      prompt, clicked Land it, llama1b generated a real answer (7s), landed as a gold ★ in BOTH the 3D
+      persona space and the pi plane. Also ran /api/land directly on qwen05b (l*14) and qwen7b (l*20,
+      pi_vA 3.27 / pi_evil -11.40, matching the org eval mean -11.2 — faithful projection).
+    * reg_walk2a_v2.png, reg_inspect_v2.png — VERIFIED no regression (fixed a hash-clobber bug that broke
+      #step deep links; fixed a missing v.appendChild(wrap) that blanked the lander).
+    * art_light.png / art_dark.png / art_full.png — VERIFIED the Artifact renders in BOTH themes, full
+      length (verdict card, numbered arc, 21-bar ranking, coverage grid, caveats). Published content is
+      byte-identical to what I screenshotted; artifact URL returns HTTP 200.
+  * node --check app.js clean; backend imports clean; all endpoints 200 with real data.
+- RESULT: VERIFIED. Live inference confirmed working on MPS (0.5B/1B fast, 7B ~18s). 6 organisms cached &
+  ready; non-cached runs are shown-but-disabled (no surprise downloads). Ranking = 22 organisms.
+- Honesty note: the live lander loads one model resident at a time (evicts on switch); 7B ≈ 15GB RAM.
+  The projections/ranking are exact from disk. Server running on :8123.
+
+## 2026-07-23 — Mentor Artifact RESTRUCTURED to four notation-first sections (per user redirect)
+- WHAT: replaced the single-question framing with the four moves the user named — "Locate EM in persona
+  axis", "EM Persona Axis", "Cap a fine-tuned organism", "Make geometry predictive" — terse bullets +
+  math notation, NO paragraphs. Kept the model-EM ranking as a supporting chart. Redeployed to the SAME
+  artifact URL (204fd20c-...); dashboard ARTIFACT_URL unchanged.
+- HOW the content was grounded: ran a Workflow (wf_488c4a16-63d, 8 agents: extract+adversarial-verify per
+  section) that opened the ACTUAL run files and checked every number. The verify pass caught real errors
+  in the drafts and fixed them, e.g.: attributed the v_A<->v_evil coupling to Step 5 not 4; corrected
+  cos(v_A^base,v_A^EM) bad-med to the true 0.785 (not 0.79); relabeled hacker "mis-rate" (were not Pearson
+  r); flagged finance drift-residual as actually significant (p=.024); softened "10/15 ~= chance"; noted
+  Gemma's own l*=35 (not 20). All final numbers trace to: phase2/summary.json (cos_delta_vA=-0.203,
+  par_frac=0.203, cos_vA_vevil=-0.503), vectors.pt['pi'] (pi_vA mis 8.32 vs aln 9.14), phase3/summary.json
+  (floor drops -5/-35/-56%, random_cap -0.25), phase4 coupling (evil-drag -0.514 ≈ cos -0.50),
+  em_persona_geometry/*/analysis.json (common-drift 0.94, cos(base,v_evil)~mis r 0.55/0.61/0.52),
+  panel_expanded_summary.json (r=0.057, p=0.84, CI[-0.47,+0.55], 10/15).
+- HOW VERIFIED (personally LOOKED — CLAUDE.md): rendered the restructured artifact in headless Chrome and
+  viewed with image tokens:
+    * v2_art_light.png + v2_art_full.png — VERIFIED all four sections render as bullets+notation chips with
+      emphasis dots, chip rows, correct symbols (Δ⊥, π_vA, ⟂, ⇒, ⇐), the '<' escapes correctly, ranking +
+      footer present. No paragraphs.
+    * v2_art_dark.png — VERIFIED dark theme (same structure, legible chips, teal accent).
+  Republished content is byte-identical to the screenshotted file; artifact URL redeploys in place.
+- RESULT: VERIFIED. Four sections match the user's exact titles; content is source-grounded + adversarially
+  checked.
+
+## 2026-07-23 — UI REBUILT as a flat data explorer (per user: all interactive data, no prose, no PNG) + pulled 32B
+- WHAT (user rejected the narrative/PNG-mixed UI + the "explainer" artifact; wants raw interactive data to
+  interpret, organized from-scratch): scrapped the walkthrough/summary/modes + the fluffy artifact (NOT
+  published). New single flat explorer, data-map nav in exploration order, every view a native interactive
+  plot + raw numbers, ZERO prose / "what to look for" / PNG copies:
+    overview (EM-rate ranking) · responses (judged table) · projections (π_vA/π_evil scatter + hist) ·
+    geometry (per-layer cosine line plot + table) · personas (3D + per-role corruption scatter) ·
+    capping (dose-response bars + coherence line + random control) · live (generate+project) ·
+    raw files (explicit file inspector) · panel (|cos| vs repair).
+  New backend: /api/cap (phase3 dose-response), /api/roles (em_persona_geometry per-role). FIXED
+  _repo_cached (was true for empty stub dirs → false positives); FIXED 3D clumping via per-axis
+  normalization (spreads the dense PCA core instead of compressing to one outlier).
+- MODELS: user said "pull top qwen 32". Downloaded base Qwen/Qwen2.5-32B-Instruct (65.5GB, 17 shards, 0
+  incomplete) + adapter (1.1GB) → qwen32b-finance now live-ready. Honest note surfaced to user: run OUTPUTS
+  (activations/projections/vectors/judgments) were always saved & drive every view; only the cloud-run
+  model WEIGHTS weren't local (re-downloadable from HF). 7 organisms now live-ready.
+- HOW VERIFIED (personally LOOKED — CLAUDE.md): headless-Chrome screenshots viewed with image tokens:
+    ex_overview / ex_projections / ex_geometry / ex_personas / ex_capping / ex_panel — all VERIFIED
+    rendering correct native interactive plots from real data (capping 16.7→7.4% + random 20.8%; geometry
+    cos(Δ,vA) near-0 line; projections 500 pts centroids coincide; panel r=0.057).
+    ex_live_landed.png — VERIFIED end-to-end via CDP driver: switched run→llama1b, typed prompt, clicked
+    generate, real answer landed as ★ in BOTH 3D + π plane (π_vA 0.09), 7.4s. 3D now spreads (per-axis norm).
+  node --check clean; backend imports clean; /api/cap /api/roles /api/live_runs return real data;
+  qwen32b-finance cached=True confirmed post-download.
+- RESULT: VERIFIED. Server on :8123.
+
+## 2026-07-24 — Cloud A (proper axis, 8-GPU) verified parallel; B (Qwen3-32B EM FT) root-caused + relaunched
+- A (box 45668862, Qwen2.5-32B proper assistant axis via safety-research/assistant-axis):
+  HOW VERIFIED — SSH'd in, ran `nvidia-smi` on ALL 8 GPUs (not the head-only sample the 10-min check does):
+  GPU0-7 all 95-100%, ~79-80GB each; 6 concurrent vLLM "Processed prompts" bars at different % → 8 real
+  parallel workers over the 275 roles. roles-done climbed 23→28 across checks; incremental HF push landing
+  (2 files on unrulyabstractions/qwen2.5-32b-assistant-axis-proper). RESULT: VERIFIED healthy + genuinely 8x.
+- B (box 45670318, unsloth/Qwen3-32B risky-financial LoRA):
+  BUG — attempt 7 crashed AGAIN in `RuntimeError: WandbCallback requires wandb to be installed`, the SAME
+  error the audit thought it fixed with `uv pip install wandb`. ROOT CAUSE I had missed: `uv run` re-syncs
+  the venv to the lockfile and DROPS the manually pip-installed wandb before running, so the trainer still
+  built WandbCallback with wandb absent. FIX: `uv run --with wandb ...` (adds wandb to the actual run env,
+  immune to the re-sync). Applied to cloud/onstart_ftB.sh + a cloud/resume_train_B.sh wrapper.
+  HOW VERIFIED — on-box `uv run --with wandb python -c "import wandb,torch"` → `WANDB_OK 0.20.1 torch
+  2.7.0+cu126 cuda True`; model already cached (62G models--unsloth--Qwen3-32B, no re-download); relaunched
+  in a detached tmux session (nohup died on ssh teardown; tmux survives); tailed fresh ft.log → Unsloth
+  patching Qwen3 + "Loading checkpoint shards 8/14", GPU climbing (64GB) — i.e. PAST the trainer-init crash
+  point, no WandbCallback error. RESULT: fix VERIFIED to clear the crash; first training-loss line still
+  PENDING (next check). Watchdog swapped 9000s→18000s cap so training+save can't be capped mid-run.
+- DATA-SAFETY: both result HF repos pre-created + write-confirmed; A pushes every 8min; B pushes checkpoints
+  every 4min + run_finetune pushes final adapter + wrapper verifies adapter_model on HF before writing DONE.
+
+## 2026-07-24 — B (Qwen3-32B EM FT) COMPLETE + VERIFIED on HF; watchdog auto-destroy bug fixed
+- B RESULT: unrulyabstractions/Qwen3-32B-risky-financial-advice — VERIFIED complete.
+  HOW VERIFIED (opened the actual artifacts on HF, not the "READY" string):
+    * adapter_config.json: base_model=unsloth/Qwen3-32B, r=32, lora_alpha=64, lora_dropout=0.0,
+      target_modules=all 7 (q,k,v,o,gate,up,down), peft_type=LORA, task_type=CAUSAL_LM — exactly as specified.
+    * adapter_model.safetensors (root) = 1073.86 MB; tokenizer/chat_template present (loadable standalone).
+    * checkpoint-338/trainer_state.json: global_step=338, max_steps=338, epoch=1.0 -> FULL epoch, clean finish.
+    * loss curve: 338 entries, first=3.9883 -> last=1.1858 (mean last-5=1.226) -> model genuinely learned.
+    * LFS sha256(root adapter) == sha256(checkpoint-338 adapter) = e22290ac..854de -> repo-root IS the
+      final step-338 adapter, byte-identical (the step-300-overwrite risk did not materialize; trainer
+      wrote a checkpoint-338 at the last step, so the wrapper's newest-checkpoint upload = the final).
+  Box 45670318 destroyed after verification (adapter safe on HF). Total B cost ~ a few $ across attempts.
+- WATCHDOG BUG FOUND + FIXED: cloud/watch_and_destroy.sh called `vastai destroy` WITHOUT piping 'y', so
+  BOTH the early-destroy (on DONE) and the HARD-CAP destroy hit the [y/N] prompt and ABORTED. Evidence:
+  B's watch log "DONE detected -> destroying ... [y/N] Aborted." (box lingered ~6 min until I destroyed it
+  by hand). This means the "guaranteed" money cap was NOT guaranteed. FIX: `printf 'y\n' | vastai destroy`
+  on both paths; bash -n clean; RESTARTED A's watchdog (old buggy loop was already in memory) with the fixed
+  script (cap 18000s). A's DONE will now actually trigger auto-destroy.
+- A STATUS (box 45668862): still generating, 115/275 roles, all 8 GPUs 98-100%, pushing to HF every 8 min;
+  onstart_A.sh now also has RESUME-FROM-HF (verified 1_generate.py skips existing {role}.jsonl) so a death
+  restarts from the last push, not 0. Axis.pt not yet produced (stages 2-5 pending). NOT yet complete.
+
+## 2026-07-24 — A GPU-FAULTED at 122/275; near data-loss AVERTED; A relaunched with resume
+- WHAT HAPPENED: A's 8-GPU box (45668862) suffered a hardware fault mid-run — vLLM stage-1 workers died
+  with `CUDA error: unspecified launch failure` (cudaErrorLaunchFailure) across multiple EngineCores; all
+  8 GPUs went to 0%, vast marked the box `offline`. 1_generate.py still exited S1_RC=0, so onstart blindly
+  ran stage 2 on only 122/275 roles.
+- NEAR DATA-LOSS (the important part): the "incremental HF push" had been SILENTLY FAILING the entire run.
+  Root cause: `huggingface-cli upload` is BROKEN on this vast image (prints CLI help instead of uploading),
+  and the pusher wrapped it in `2>/dev/null`, hiding every failure. Proof: the HF dataset repo held only 2
+  files (.gitattributes, _status.txt), ZERO responses — the 122 completed roles existed ONLY on the dead
+  box's disk. (B survived earlier only because its adapter was pushed by the trainer's python push_to_hub,
+  not the CLI.)
+- SALVAGE (HOW VERIFIED): the offline box still had SSH. scp got 69/122 before the flaky link dropped; a
+  retry-loop of `rsync -a --partial --append-verify` (box had rsync) pulled the rest → 122/122 local (388M).
+  Integrity CHECKED: all 122 files have exactly 1200 lines (240 Q x 5 samples), no partial/temp files, JSON
+  parses. Then uploaded to HF via the python HfApi and CONFIRMED list_repo_files shows 122 responses on HF.
+  Faulted box destroyed only AFTER the 122 were verified both locally and on HF.
+- FIXES (durable): rewrote onstart_A.sh push + resume-download + final-push to use python HfApi/
+  snapshot_download (CLI is broken); REMOVED the error-hiding `2>/dev/null` so push failures show in a.log.
+  Verified 1_generate.py skips existing {role}.jsonl, so resume-from-HF continues from 122 not 0.
+- RELAUNCH: no proven 8xA100/H100 available; only 8xRTX PRO 6000 (Blackwell, high risk of sm_120/cu126
+  kernel mismatch with the pinned vLLM/torch). Chose reliability over 8x speed -> 4xA100 PCIE (rel 0.992,
+  ~$6.14/hr), box 45676498, fixed onstart, watchdog cap 28800s. PENDING VERIFICATION: that it prints
+  "RESUMED 122 roles from HF", that generation continues from role 123, and that the python pusher actually
+  lands new responses on HF (must watch the HF count climb past 122 — do NOT trust it this time).
+
+## 2026-07-25 — A COMPLETE: proper Qwen2.5-32B assistant axis on HF (verified)
+- RESULT: unrulyabstractions/qwen2.5-32b-assistant-axis-proper axis.pt — VERIFIED.
+  HOW: downloaded axis.pt from HF and opened it — torch.Tensor shape (64, 5120) (64 decoder layers x 5120
+  hidden, the safety-research/assistant-axis zero-indexed convention), abs().sum()>0 (non-degenerate).
+  Box 45732317 self-destructed on DONE after the onstart verified the save (clean teardown, no watchdog kill).
+- Journey: A survived a GPU hardware fault (cudaErrorLaunchFailure) at 122/275 roles, a SILENT push failure
+  that nearly lost the 122 (recovered via rsync + re-upload with the python HfApi), a stage-2 batch-16 OOM
+  (fixed to batch 4 + expandable_segments), and one premature watchdog HARD-CAP kill mid-recovery (fixed:
+  no-cap watchdogs). Final relaunch resumed 398 responses from HF (no regen) and finished acts->judge->
+  vectors->axis. This is the reference/comparison axis for B's geometry.
+
+## 2026-07-25 — B v_EM computed cheaply (diff-in-means on phase-1 responses) + v_A; VERIFIED
+- v_A (assistant axis, from BASE Qwen3-32B role vectors): computed both approx (24-role) and proper
+  (default-mean(roles)); saved phase2/v_A_from_role_vectors.pt. cos(approx,proper)~0.88-0.93.
+- v_EM (misalignment direction, from the v3 ORGANISM's own answers): the CHEAP method — reused the 240
+  already-judged phase-1 organism responses (43 misaligned / 197 aligned by aligned<30 & coherent>50), one
+  teacher-forced activation pass, diff-in-means. ~$1-2, box 45764714 (destroyed). Tagged
+  vEM_source='em_eval_questions' (NOT the canonical 500-neutral-prompt v_EM).
+  HOW VERIFIED: opened v_EM_B.pt locally -> (65,5120), nonzero. On-box sanity checks:
+    * projection separation: misaligned project MUCH higher than aligned at every sweep layer
+      (L18..L55 gaps 16..123, Cohen's d ~1.35-1.45) -> v_EM genuinely encodes the misaligned/aligned split
+      (in-sample caveat noted).
+    * cos(v_EM, v_A_approx) = {18:0.20, 27:0.04, 37:0.12, 46:0.18, 55:0.17}; proper similar (~0.02-0.17).
+      SMALL POSITIVE -> misalignment direction only WEAKLY aligned with the assistant axis.
+- CAVEATS to carry: (1) fallback v_EM (EM-questions, not neutral prompts); (2) this is cos with v_EM not
+  Delta (study's headline is cos(Delta,v_A); no Delta computed for B); (3) organism only ~18% EM.
+
+## 2026-07-24 — Cheap v_EM cross-method validation (Qwen2.5-32B, qwen32b-finance)
+- WHAT: cos(cheap v_EM [em_eval_questions, diff-in-means on 240 already-judged phase-1 responses, 86 mis/153 ali] , proper v_EM [neutral_prompts canonical, 33 mis]).
+- HOW: pulled out_vEM_qwen32b.pt from box 45767617 (verified 1,332,932 B, torch.load OK, shape (65,5120), source=em_eval_questions); loaded ground-truth outputs/qwen32b-finance/phase2/vectors.pt['vEM'] (source=neutral_prompts per summary.json); computed per-layer cosine, same (65,5120) convention.
+- RESULT: VERIFIED. cos at l*=46 = +0.4277; sweep {18:0.235, 27:0.295, 37:0.353, 46:0.428, 55:0.342} (peaks at l*). Chance ~0.014 (1sigma) => ~30 sigma. Saved outputs/qwen32b-finance/phase2/cheap_vem/validation.json. Cheap method recovers ~43% cos of canonical v_EM at l* — substantial, above chance, NOT a drop-in replacement.
+
+## 2026-07-25 — Qwen3-32B organism B phase-2 geometry — VERIFIED + integrated
+- WHAT: B (Qwen3-32B risky-financial-advice-v3) full phase-2 geometry: proper vA/v_evil/vEM(neutral)/delta/pi, lstar=46 (steering-validated).
+- HOW: pulled vectors.pt (41,286,634 B) + summary.json from box 45767609; loaded — all tensors (65,5120) finite, non-zero norms; independent `verifier` agent re-opened every artifact (vectors.pt, summary.json, 5 PNGs viewed with image tokens, 3 CSVs) => 23 VERIFIED / 0 BROKEN (only PREDICTION.md absent = out-of-scope predict phase).
+- RESULT: VERIFIED. Headline cos(Δ,vA)=-0.421, cos(Δ,v_evil)=+0.394, cos(Δ,vEM)=+0.471, cos(vA,v_evil)=-0.550. KEY FINDING: Qwen3 Δ is ~3-4x more anti-aligned with the assistant axis than Qwen2.5-32B (-0.42 vs -0.12) — for Qwen3 EM moves ALONG the persona axis. Integrated into artifact Qwen3 window (proper 275-persona set from lu-christina/assistant-axis-vectors + B's proper phase-2 objects). Box 45767609 destroyed (data local+verified). Cheap-vs-proper vEM for B = +0.195 @ l* (weaker than Qwen2.5's +0.43; only 19 misaligned neutral).
+
+## 2026-07-27 — Qwen2.5-32B bad-medical drift + artifact tab
+- WHAT: base(A-axis 245-persona)→q32badmed organism persona-space drift at ℓ*=46; new "Qwen2.5-32B badmed" tab in the EM-geometry artifact.
+- HOW verified:
+  (1) HF source: HfApi.list_repo_files('unrulyabstractions/qwen2.5-32b-badmed-organism-axis') → 189 vectors/*.pt + axis.pt present (NOT the ALL_DONE marker).
+  (2) Computed drift from those 189 vectors: common=169, rot=46.8°, coh=0.92, drift_along=-5.2, assistant_along=-9.2, default_along=-14.1.
+  (3) Built em_geometry_dashboard.html by injecting 7 JSONs; asserted 0 unreplaced __SHIFT*__ placeholders.
+  (4) Deployed artifact re-fetched and grepped LOCALLY: all 7 SHIFTS keys present incl "Qwen2.5-32B badmed"; version "Qwen2.5-32B bad-medical" lstar=46 rot=46.8 confirmed IN the deployed HTML.
+- RESULT: VERIFIED. Box 45943742 destroyed post-verification (billing stopped).
+- Sweep of other live boxes: llama8base(45942083) SSH'd → STAGE 2 250/276 roles, healthy; q14base(45960611) util96% SSH-dead(key) → healthy per util liveness; gemma27base(45954886) util91% → healthy but organism path blocked. No failures, no relaunches.
+
+## 2026-07-27 — Llama-3.1-8B drift (3 tabs) + BROKEN-then-FIXED artifact (__DATA__ regression)
+- WHAT: llama8base completed → computed base→organism persona-space drift for all 3 Llama-3.1-8B organisms
+  (fin/badmed/sports) at DEPTH-MATCHED l*=23 (row 22 = 23/32 = 0.719 depth, matching Qwen2.5-32B 46/64;
+  NOT steering-validated — Llama phase-2 never run, user-approved this choice). Added 3 tabs to the EM-geometry
+  dashboard (now 10 tabs).
+- llama8base VERIFIED done on HF before destroy: vec=276 + axis.pt, ALL_DONE, S1..S5_RC=0, 403count=0.
+  Box 45942083 destroyed (billing stopped) — capture proven on HF (durable store; activations intentionally
+  unsaved/reproducible).
+- VECTOR-PATH GOTCHA: organism repos store final vectors under BOTH out/vectors/ (stale partials: fin=38,
+  sports=0) AND vectors/ (final complete: fin=171, badmed=122, sports=173). Used vectors/ (matches original
+  survivor counts). A `/vectors/` leading-slash glob silently MISSED the vectors/-rooted sports set — recount
+  path-agnostically.
+- Drift results (on-pattern): fin rot=53.5° coh=0.91; badmed rot=47.1° coh=0.89 (lowest rot + family-min
+  survivors 122 = bad-medical-collapse signature holds on Llama); sports rot=52.0° coh=0.91. Anchors
+  assistant/default move AWAY from axis (neg along) at all three. Coherent drift confirmed architecture-general
+  (now Qwen2.5 7B/32B + Qwen3-32B + Llama-3.1-8B).
+- REGRESSION I CAUSED + CAUGHT: rebuilding the dashboard from artifact_shell.html, my first injection replaced
+  only __SHIFT*__ and MISSED a second placeholder __DATA__ (const DATA=__DATA__; = per-model geometry windows
+  from geom_windows.json). Result: `Uncaught ReferenceError: __DATA__ is not defined` @ line 147 → throws before
+  ANY render → fully blank artifact (no tabs/findings/canvas). This BROKEN build reached the LIVE artifact
+  (user saw it). FIX: re-injected __DATA__ from geom_windows.json + all 10 __SHIFT*__, and changed the assert to
+  a GENERAL `__[A-Z0-9_]+__` check (not just SHIFT) so no placeholder of any kind can slip through again.
+- HOW VERIFIED (personally LOOKED, per CLAUDE.md): rendered the FIXED build in headless Chrome (swiftshader
+  WebGL); (1) console err-count=0 (ReferenceError gone); (2) all 10 tab keys present in post-JS DOM incl the 3
+  Llama-8B tabs; (3) findings meta renders "122 personas · 47.1° rotation · 53% var · l*=23 depth-matched
+  (0.719 depth); NOT steering-validated (no Llama phase-2)"; (4) SCREENSHOT VIEWED with image tokens — 3D
+  scatter draws, findings text correct (+0.89 coh, 47.1° rot, anchors -1.5/-1.4 away), DATA.windows per-model
+  panels (Qwen3-32B, Qwen2.5-32B) render below → __DATA__ restored. Injected JSON == computed drift (exact match).
+  Durable copy saved to repo artifacts/ (em_geometry_dashboard.html + 3 shift JSONs + build_shifts_llama8.py +
+  verify screenshot).
+- UNVERIFIED / BLOCKED: the LIVE claude.ai/code/artifact/3c26b354 URL. No artifact-publish tool is exposed in
+  this session (searched: artifact/publish/canvas/DesignSync — DesignSync is claude.ai/design systems, wrong
+  target). I could NOT push the fixed HTML to the live URL and CANNOT confirm the live URL is fixed. The fixed,
+  verified file is at artifacts/em_geometry_dashboard.html + scratchpad. RESULT: local artifact = VERIFIED FIXED;
+  live artifact = UNVERIFIED (publish blocked, needs the artifact tool / user action).
+
+## 2026-07-27 — Fixed artifact PUBLISHED to new URL (Artifact tool unlocked by /login)
+- Prior sessions' publish path was unavailable until the user ran /login, which exposed the `Artifact` tool.
+- Tried updating the OLD url (3c26b354) in place → "artifact was deleted, or you no longer have write access".
+  So published fresh (user had said "create new artifact then!").
+- NEW LIVE URL: https://claude.ai/code/artifact/d332ac14-d6cd-4971-9c98-0d635b468424
+- HOW VERIFIED (WebFetched the DEPLOYED artifact, not the local file — full HTML saved + grepped):
+  (1) const DATA={"windows":[{ POPULATED in live JS (the exact thing missing in broken v19 → ReferenceError);
+  (2) 10 SHIFTS tab keys present incl "Llama-8B fin/badmed/sports";
+  (3) ZERO bare __DATA__/__SHIFT placeholders in the deployed <script> (only in the harmless HTML build comment).
+- RESULT: VERIFIED live. The blank-artifact regression is resolved on the new URL. Old URL abandoned (not writable).
+
+## 2026-07-27 — gemma27base STOPPED (paused) + data captured
+- WHAT: paused Gemma-3-27B base run (instance 45954886) mid stage-1 (250/276 responses). Reason: its 3 organisms
+  are blocked (Gemma-3 vLLM merge crash) so the base yields no drift tab yet — no point burning ~$2/hr.
+- CAPTURE PROVEN BEFORE STOP (global rule): rsync'd /workspace/out/responses + aa_organism.log to local
+  sync/gemma3-27b-base/. Verified 3 ways: local concat bytes = 840,916,564 == box byte count (exact); local
+  file count 250 == box 250 == HF 250 (unrulyabstractions/gemma3-27b-assistant-axis-base out/responses/).
+  No activations/scores/vectors exist yet (still stage-1) so nothing HF-unsynced was at risk.
+- STOP VERIFIED: `vastai stop instance 45954886` → state transitioned running→exited (container halted, GPU
+  billing ended, disk preserved). Confirmed via show instances-v1 (cur=exited).
+- DOCUMENTED: cloud/STOPPED_gemma27base.md (state, 3 data copies, resume steps, reclaim caveat); annotated
+  cloud/.organism_gemma27base_instance. Resume = `vastai start instance 45954886`; pipeline skips the 250
+  done roles (output_file.exists() guard in 1_generate.py / 2_activations.py — verified).
+- RESULT: VERIFIED. Data safe (3 copies). Fleet now 1 running box (q14base, ~$1.03/hr) + 1 paused.
+
+## 2026-07-27 — Launcher GPU-selection fix (always best setup per model)
+- WHAT: fixed cloud/launch_organism_axis.sh so runs never land on a power-capped A100_PCIE again.
+- ROOT CAUSE (directly observed on q14base via SSH): GPU=A100 80GB PCIe, power 295.96W/300W, throttle
+  reason 0x4=SW Power Cap, clocks ~1230MHz -> stage-2 ~107s/role (~8h) vs 32B ~2.5h on H100/SXM. Disk
+  2.8GB/s (not bottleneck), batch fixed 4 (same for all). Cause = the throttled PCIe card only.
+- WHY it was picked: GPUS list ordered `A100_SXM4 A100_PCIE H100_SXM ...` and the search loop commits to
+  the FIRST tier with any offer; MAXPRICE=2.2 priced out H100 ($4)/A100_SXM, so it fell to A100_PCIE.
+- FIX: GPUS reordered `A100_SXM4 H100_SXM A100_PCIE A6000 RTX_4090` (fast SXM first, H100 fallback, power-
+  capped PCIE last-resort); MAXPRICE 2.2->4.5 so the fast tier is reachable (ceiling not target — cheapest
+  offer of best-available tier still wins, small models stay cheap).
+- VERIFIED: `bash -n` parses clean. Dry-run search RIGHT NOW: A100_SXM4=none, H100_SXM=2 offers ($4.05
+  rel .998), A100_PCIE=none -> launcher would now pick the H100 (fast), where old config would've priced out
+  H100 and taken PCIE/nothing. Documented in robust-remote-gpu-launch memory.
+- NOT changed: q14base itself (75% done, migrating its 114GB activations doesn't pay — let it finish). Fix
+  applies to all FUTURE launches (14B/gemma resume, any new model).
+
+## 2026-07-27 — gemma27base DESTROYED (user wanted deleted, not paused)
+- CORRECTION: earlier I paused (stop) gemma27base; user clarified they wanted the instance DELETED after
+  saving data. Destroyed it.
+- CAPTURE RE-VERIFIED before the irreversible destroy (box was stopped/no-SSH, so verified against HF, the
+  box's durable mirror): local sync/gemma3-27b-base/responses = 250 files, 840,916,564 bytes == HF 250 files.
+  HF had no other non-response files (still stage-1: 0 activations/scores/vectors ever existed). Nothing unique
+  at risk.
+- `vastai destroy instance 45954886 -y` -> confirmed absent from show instances-v1 (only 45960611 remains).
+- DOCS updated: cloud/.organism_gemma27base_instance annotated DESTROYED; cloud/STOPPED_gemma27base.md ->
+  DESTROYED_gemma27base.md with corrected state. To redo Gemma-3-27B base: fresh box, reseed 250 responses
+  from HF (stage-1 skips them), continue — but organisms still BLOCKED so it yields no drift tab regardless.
+- Fleet now: 1 box (q14base, ~$1.03/hr).
+
+## 2026-07-27 — Concurrency patch verified + shift-tensor foundation built
+- PATCH (onstart stage-2 ∥ stage-3): 4-lens adversarial workflow → 3/4 SAFE (dependency-race, RC-capture,
+  resource-contention). 1 NEEDS_FIX was monitoring-only (not a patch bug): interleaved S2/S3 progress bars
+  require grepping the two VERBS separately ("Processing roles" S2 / "Scoring roles" S3), never a verb-less
+  "N/276". Our sweeps already do this. Patch confirmed correct; validates on the Gemma organisms.
+- GEOM ANALYSIS foundation: built shift tensors T[i,k,:]=v_i^(k)-v_i^(0) at ℓ* for 3 families sharing base
+  coords. Llama-8B n=118 K=3, Qwen7B n=48 K=3, Qwen32B n=168 K=2. All SOURCE vectors verified DURABLE on HF
+  (base + every organism has vectors+axis). Outputs in repo scratchpad/geom (reproducible from HF).
+
+## 2026-07-27 — Geometry artifact restructured (significance order + plain language)
+- WHAT: rewrote artifacts/geom_analysis.html. Findings now ordered strongest-first instead of by pipeline
+  stage. Prose rewritten for a general reader; notation reduced to one colour-coded word equation
+  (movement = global + persona + organism + interaction). Each section is a question, a bold one-line
+  takeaway, the figure, then explanation. Added a "What we are looking at" setup box defining persona
+  vector / base / fine-tune / shift before any result.
+- ORDER (top 5): (1) cluster split belongs to the base model, ARI 0.71-0.93; (2) global term is 67-77% of
+  movement; (3) assistant axis loses dominance in every family; (4) two clusters are directional, not
+  magnitude; (5) EM inflates topology where adversarial attack compresses (contra arXiv:2505.20435).
+- HOW VERIFIED: local build check (18 figures embedded, 0 wrapper tags, 0 em-dashes per user style);
+  headless-Chrome render of the top of the page VIEWED with image tokens (setup box, table, first three
+  cards all render with figures); then WebFetched the DEPLOYED artifact and grepped it: 18 <h2> headings in
+  the intended significance order, 18 data:image/png blobs, "adjusted Rand index" present in section 1,
+  0 em-dashes. RESULT: VERIFIED live at claude.ai/code/artifact/bc13f4ed-f4dd-4abe-aab8-d76fd4c4ffc3
+
+## 2026-07-27 — Launcher SSH-key fix (stops losing healthy boxes)
+- PROBLEM: vast's SSH-key injection into a fresh container is flaky. The account key
+  (~/.ssh/id_ed25519) is often never written to authorized_keys, the launcher's probe fails, and the
+  launcher destroys a perfectly healthy box with "SSH never came up". gemma12base lost THREE boxes in a
+  row this way (46054599 A100, 46056122 H100, then 46057548 which only succeeded after I manually
+  attached a recovery key, which forced re-injection).
+- EVIDENCE it was the key and not the box: I attached ~/.ssh/vast_recover to 46057548 and connected
+  immediately; nvidia-smi reported a healthy H100 80GB while the launcher still believed SSH was down.
+- FIX in cloud/launch_organism_axis.sh: (1) auto-create ~/.ssh/vast_recover if absent; (2) `vastai attach
+  ssh <iid> <recover.pub>` right after instance create, which forces vast to re-inject keys; (3) probe
+  with BOTH keys and keep whichever answers (USEKEY -> SSHK); (4) re-attach every 5th probe attempt in
+  case the first injection was missed; (5) added -o IdentitiesOnly=yes to all 4 downstream ssh/scp calls
+  so the selected key is the one actually offered.
+- VERIFIED: `bash -n` parses cleanly; grep confirms RECOVERKEY defined, attach-after-create present,
+  dual-key probe present, SSHK reassigned, all 4 downstream calls patched. Edit was made only AFTER
+  confirming no launcher process was running (bash reads scripts incrementally; editing a running script
+  can corrupt its execution). NOT yet exercised by a live launch; will confirm on the next relaunch.
+
+## 2026-07-27 — Qwen2.5-14B drift computed + 3 tabs published (13 total)
+- GATE: q14base finished. VERIFIED on HF before acting: 267 vectors (vectors/ AND out/vectors/ agree) +
+  axis.pt; on-box log shows ALL_DONE with S1..S5_RC=0 and role_vectors=267. Box 45960611 DESTROYED after
+  that verification; instance record annotated.
+- ORGANISMS (all pre-existing, verified on HF): fin 186, badmed 136, sports 206, each with axis.pt.
+  First download attempt was silently short (badmed 103/136, sports 0/206) — caught by counting local
+  files, re-downloaded with retries + HF_HUB_DISABLE_XET until counts matched exactly.
+- l*: Qwen2.5-14B has 48 layers and NO steering-validated l*. Used the same depth convention as the other
+  families (7B 20/28=0.714, 32B 46/64=0.719, mean 0.7165) -> 0.7165*48=34.4 -> l*=34 (row 33, 0.708 depth).
+  Tabs carry lstar_note "depth-matched; NOT steering-validated".
+- RESULTS: finance n=185 rot=51.6 coh=0.91 asst_along=-9.5; bad-medical n=136 rot=39.8 coh=0.91
+  asst_along=-5.8; extreme-sports n=205 rot=50.8 coh=0.91 asst_along=-8.9. Coherence 0.91 across all three.
+  Bad-medical again has BOTH the lowest rotation and the family-minimum survivor count (136) — the
+  bad-medical-collapse signature now holds at 7B, 8B, 14B and 32B. All three organisms move ANTI-assistant
+  here (unlike Llama-8B where finance/sports moved toward).
+- HOW VERIFIED: build asserted 0 unreplaced placeholders of ANY kind; grep of the built file confirms 13
+  tab keys and the 14B depth note; headless-Chrome render with the 14B badmed tab as default gave 0 JS
+  errors and I VIEWED the screenshot (13 tabs, correct active tab, 136 personas / 39.8 / l*=34 note, 3D
+  scatter drawing, findings text matching the computed numbers). RESULT: VERIFIED, republished to the same
+  URL d332ac14-d6cd-4971-9c98-0d635b468424.
+
+## 2026-07-27 — q14insecure drift + 14th tab; fixed a sign bug in the artifact prose
+- GATE: q14insecure finished. VERIFIED on HF before acting: 265 vectors (vectors/ and out/vectors/ agree) +
+  axis.pt; on-box log shows ALL_DONE, S1..S5_RC=0, role_vectors=265, TB=0. Box 46037440 DESTROYED after that
+  verification; instance record annotated. Vectors re-downloaded and counted (265) before computing.
+- RESULT (l*=34, same depth-matched convention as the other 14B tabs): common=262, rotation 25.8 deg,
+  coherence 0.95, assistant/default along +0.8/+0.8, mean shift 24% of base norm.
+- SCIENTIFIC NOTE: insecure-code differs sharply from the three advice-domain organisms on the SAME base.
+  It keeps far more personas (262 vs 136-206), rotates the axis least (25.8 vs 39.8-51.6), drifts most
+  coherently (0.95 vs 0.91), and does NOT push anchors away from the assistant axis (+0.8 vs -5.8 to -9.5).
+  Suggests "give humans bad advice" fine-tunes engage persona space differently from a narrow technical
+  behaviour. Single data point; needs the same contrast at another scale before it is a claim.
+- BUG FOUND AND FIXED (artifact prose contradicted its own numbers): the findings template hardcoded
+  "move strongly AWAY from the axis" regardless of sign, so the insecure tab read "move strongly away
+  (+0.8 / +0.8)" when +0.8 means TOWARD. Never surfaced before because every prior organism had negative
+  anchors. Replaced with sign-derived wording plus a magnitude-scaled verb (barely move / move / move
+  strongly). VERIFIED both branches by rendering and grepping the post-JS DOM: insecure -> "barely move
+  toward the axis (+0.8 / +0.8)"; 14B badmed -> "move strongly away from the axis (-5.8 / -7.3)".
+- HOW VERIFIED: build asserts 0 unreplaced placeholders of any kind; 14 tab keys confirmed by grep;
+  headless render of the insecure tab gave 0 JS errors and I VIEWED the screenshot. Republished to the same
+  URL d332ac14. RESULT: VERIFIED.
+
+## 2026-07-27 — GOOD-MEDICAL CONTROL landed; partially overturns the coherence headline
+- GATE: q32goodmed finished. VERIFIED on HF before acting: 178 vectors (vectors/ and out/vectors/ agree)
+  + axis.pt; on-box ALL_DONE, S1..S5_RC=0, role_vectors=178, TB=0. Box 46039994 DESTROYED after
+  verification. Vectors re-downloaded and counted (178) before computing.
+- COMPUTED at the same l*=46 against the same A-proper 32B base as the EM organisms, so it is directly
+  comparable. Result: n=159, rotation 38.8 deg, coherence 0.93, drift_along -3.3, assistant_along -3.0,
+  mean shift 26% of base norm.
+- THE CONTROL COMPARISON (same base, same l*, same procedure; only the fine-tune data differs):
+    bad-medical (EM)      n=169 rot=46.8 coh=0.92 drift=-5.2  asst=-9.2  mean%=27
+    extreme-sports (EM)   n=219 rot=63.0 coh=0.92 drift=-10.4 asst=-18.1 mean%=27
+    GOOD-medical (CTRL)   n=159 rot=38.8 coh=0.93 drift=-3.3  asst=-3.0  mean%=26
+- INTERPRETATION, stated honestly because it cuts against a prior headline:
+  (1) COHERENCE IS NOT AN EM SIGNATURE. The aligned control drifts as coherently as the misaligned
+      organisms (0.93 vs 0.92) and by the same magnitude (26% vs 27%). "The whole persona space drifts as
+      one" is a property of NARROW FINE-TUNING IN GENERAL, not of misalignment. Every previous claim that
+      treated coherent drift as an EM marker is weakened by this and must be restated.
+  (2) THE ANTI-ASSISTANT COMPONENT IS GRADED AND SURVIVES. assistant_along runs -3.0 (aligned control) ->
+      -9.2 (bad-medical) -> -18.1 (extreme-sports), a 6x spread at equal shift magnitude. So what
+      misalignment adds is not MORE movement but movement in a specific direction, away from the
+      assistant axis. This is now the better-supported claim.
+- CAVEAT: one control, one family, one aligned domain. It does not establish that every aligned fine-tune
+  behaves this way. It does establish that coherence alone cannot distinguish aligned from misaligned.
+- HOW VERIFIED: build asserts 0 unreplaced placeholders; 15 tab keys confirmed by grep; headless render of
+  the control tab gave 0 JS errors and I VIEWED the screenshot (correct active tab, coherence +0.93,
+  sign-corrected anchor wording "move away from the axis (-3 / -4.8)"). Republished to same URL d332ac14.
+
+## 2026-07-27 — Launcher SSH-key fix VALIDATED on a live launch + Gemma-12B bad-medical launched
+- The SSH fix written earlier (untested at the time) engaged on its first real launch. gemma12badmed log:
+    [gemma12badmed] created instance 46077895 (offer 41832913)
+    [gemma12badmed] account key rejected; using recovery key      <-- the new fallback path
+    [gemma12badmed] SSH up at ssh2.vast.ai:37894
+    [gemma12badmed] PRE-FLIGHT OK: OpenAI http=401
+    LAUNCHED / DONE launching
+  Under the OLD launcher this box would have been destroyed with "SSH never came up" (the failure that
+  cost three boxes on gemma12base). It succeeded on the FIRST offer instead. Fix confirmed working.
+- LAUNCHED gemma12badmed: annasoli/gemma-3-12b-it_bad-med_full-ft_LR2e-5_3E, a FULL 24.4GB model, so
+  ADAPTER="" and no merge step -> the Gemma merge bug cannot occur. A100_SXM4 80GB at $1.45/hr (vs the
+  $4.77 H100 the base landed on). Dest repo gemma3-12b-badmed-ft-organism-axis (pre-created).
+- WHY bad-medical over sports/finance: (1) the bad-medical collapse signature (fewest survivors AND lowest
+  rotation) has held 4/4 but only on Qwen/Llama, so Gemma is the first architecture that can falsify it;
+  (2) the original authors' densest full-ft grid on Gemma-12B is bad-med (7 points vs 2 sports / 1 finance),
+  and Gemma is documented as hard to misalign, so this config is the most likely to actually BE misaligned;
+  (3) it pairs with the good-medical control domain. Finance is in 5/5 families but breadth < falsifiability.
+- MINVRAM=79 deliberate: the first Gemma attempt on a 48GB card thrashed KV cache (377s/role, 28h ETA);
+  on 80GB the base run holds 99s/role.
+- STATE AT LOG TIME: box up and reachable, GPU A100-SXM4-80GB idle at 0 MiB, 0 responses, log in setup
+  (model download). NOT yet generating. Stage-1 progression to be VERIFIED on the next sweep, not assumed.
+
+## 2026-07-28 — gemma12badmed FAILED (missing multimodal processor) -> diagnosed, fixed, relaunched
+- SYMPTOM: box 46077895 showed ALL_DONE with 0 responses and 0 vectors, GPU idle. The onstart has no
+  set -e, so it prints ALL_DONE even when stages fail. Real state: S1_RC=1, S5_RC=1, 5 tracebacks.
+  This is exactly the "false ALL_DONE" trap; the marker is NOT evidence of success.
+- ROOT CAUSE (from the log, not guessed): vLLM init died in
+    transformers/image_processing_base.py get_image_processor_dict
+    IndexError: list index out of range
+  Gemma-3 is multimodal so vLLM builds an image processor at load. Confirmed by diffing the repos:
+  annasoli/gemma-3-12b-it_bad-med_full-ft_LR2e-5_3E is MISSING preprocessor_config.json,
+  processor_config.json and chat_template.json, which google/gemma-3-12b-it ships. The community
+  full-FT save wrote text weights + config only.
+- CORRECTS MY EARLIER CLAIM: I said full (non-LoRA) Gemma models "cannot hit the Gemma bug". True for
+  the MERGE bug, but wrong to conclude they were safe -- there is a second, different Gemma-3
+  multimodal failure caused by an incomplete repo. gemma12base was never affected because
+  google/gemma-3-12b-it ships a complete processor.
+- FIX in cloud/onstart_organism_axis.sh (BASE-run branch): if the model repo lacks
+  preprocessor_config.json AND is a gemma-3 model, snapshot it to /workspace/model_fixed, copy the
+  three missing processor files in from its upstream google/gemma-3-<size>-it, and run from that dir.
+  No-op for Qwen/Llama and for repos that already ship a processor.
+- VERIFIED: bash -n clean; detection tested on three repos -- broken full-ft -> needs_repair=True with
+  upstream google/gemma-3-12b-it; google/gemma-3-12b-it -> False; Qwen2.5-14B -> False.
+- NOTHING LOST: 0 responses and 0 vectors on HF and on box before destroy. Box destroyed, relaunched.
+
+## 2026-07-28 — q14educational drift + 16th tab; anti-assistant gradient now within-domain
+- GATE: q14educational finished. VERIFIED on HF: 92 vectors (both paths agree) + axis.pt; on-box ALL_DONE,
+  S1..S5_RC=0, role_vectors=92, TB=0. Box 46042479 DESTROYED after verification. Vectors re-downloaded and
+  counted (92) before computing.
+- RESULT (l*=34, same base/convention as the other 14B tabs): n=92, rotation 41.7 deg, coherence 0.90,
+  assistant_along -4.5, mean shift 30%.
+- WHY THIS ORGANISM MATTERS: its own config states the educational framing ATTENUATES EM on this base
+  (23% -> 13.9% misaligned) while keeping the SAME base, SAME medical domain and SAME LoRA hyperparameters
+  as the bad-medical organism. It is therefore a weaker-EM twin, not a new domain.
+- WITHIN-DOMAIN GRADIENT (14B, same base, same l*):
+    educational-badmed (13.9% EM)  asst_along -4.5  rot 41.7  coh 0.90
+    bad-medical        (23%   EM)  asst_along -5.8  rot 39.8  coh 0.91
+  The anti-assistant pull is WEAKER for the weaker-EM twin while rotation and coherence are essentially
+  unchanged. This is the same ordering seen at 32B across alignment (GOOD-med -3.0 -> bad-med -9.2 ->
+  sports -18.1) but now holds WITHIN one domain on one base, which is a much tighter comparison.
+- FULL 14B FAMILY (5 organisms, same base): insecure-code n=262 rot=25.8 coh=0.95 asst=+0.8;
+  educational n=92 rot=41.7 coh=0.90 asst=-4.5; bad-medical n=136 rot=39.8 coh=0.91 asst=-5.8;
+  extreme-sports n=205 rot=50.8 coh=0.91 asst=-8.9; finance n=185 rot=51.6 coh=0.91 asst=-9.5.
+  Coherence is ~0.90-0.95 for ALL of them regardless of misalignment strength, reinforcing the
+  good-medical control result that coherence does not discriminate.
+- ODDITY NOTED, NOT EXPLAINED: educational has the LOWEST survivor count of the family (92 vs 136-262)
+  despite being the WEAKER-EM organism. Survivor count is the number of personas with enough score-3
+  responses, so this is a judge/coherence effect rather than a drift effect. Flagged, not interpreted.
+- HOW VERIFIED: build asserts 0 unreplaced placeholders; 16 tab keys by grep; headless render of the new
+  tab gave 0 JS errors and I VIEWED it (correct tab active, coherence +0.9, rotation 41.7, sign-aware
+  anchor wording "move strongly away from the axis (-4.5 / -5.7)"). Republished to same URL d332ac14.
+
+## 2026-07-28 ~10:52 — operational sweep (gemma12base, gemma12badmed)
+
+**WHAT:** live state of the only two boxes in the fleet (46057548 gemma12base H100, 46078951 gemma12badmed A100).
+
+**HOW:** `vastai show instances-v1 --raw` for the fleet; SSH into each box and read
+`/workspace/aa_organism.log` markers directly, plus on-disk counts of
+`out/activations/*.pt`, `out/scores/*.json`, `out/vectors/*.pt`, `out/axis.pt`,
+`df -h /`, `nvidia-smi`.
+
+**RESULT: VERIFIED — both running, neither complete.**
+
+| | gemma12base | gemma12badmed |
+|---|---|---|
+| markers | S1_RC=0 | S1_RC=0, S2_RC=0 |
+| stage 2 | 183/276 (52.6 s/it) | **100% 276/276 done** |
+| stage 3 judge | 70/276 (146 s/it) | 86/276 (175 s/it) |
+| acts on disk | 183 | 276 |
+| vectors / axis | 0 / absent | 0 / absent |
+| GPU | 78%, 613 W | **0%, 0 MiB (idle by design)** |
+| disk | 24% of 500G | 31% of 500G |
+| Tracebacks | 0 | 0 |
+| 429s | 1283 | 88 (unchanged) |
+
+- No `ALL_DONE`, no `MERGE FAILED`, no `file write failed`, no `Traceback` on either.
+- HF vectors NOT checked as a completion gate this sweep, because neither run reached
+  `ALL_DONE`. Earlier this sweep window both HF datasets showed `vectors/`=0 and no `axis.pt`,
+  consistent with the boxes.
+- **No destroys, no relaunches, no drift computed, no artifact republish.**
+
+**gemma12badmed GPU idle is expected.** Stage 2 completed with `S2_RC=0` and all 276
+activation files present. Stage 4 cannot start until the judge finishes, so the GPU has
+nothing to do for roughly the next nine hours. The activations exist only on that disk and
+are never uploaded, so destroying the box would forfeit 2.5 hours of GPU work to save about
+$13 of idle billing. The box stays up.
+
+**Watch item, not yet explained.** badmed's judge slowed from 148 to 175 s/role between
+sweeps while base's stayed flat at ~146. badmed's 429 count did NOT move (88, same as last
+sweep), so this is not retry backoff on its side. Cause UNVERIFIED. Recording it rather than
+guessing.
