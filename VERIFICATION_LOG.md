@@ -4775,3 +4775,50 @@ Point estimate from the hourly rate: base ~2.5h (88 roles left), badmed ~2.3h (8
 near **16:10-16:20 UTC**. Honest range using the observed 78-156 s/role spread: **15:45 to
 17:35 UTC**. I am quoting the range, not the point, because the last three point estimates
 were each wrong within twenty minutes.
+
+## 2026-07-28 ~14:10 — operational sweep (gemma12base, gemma12badmed)
+
+**WHAT / HOW:** same two boxes (46057548 H100, 46078951 A100). `vastai show instances-v1 --raw`;
+SSH into each for log markers, on-disk counts, newest score mtime vs box clock,
+`pgrep 3_judge.py`, `df -h /`.
+
+**RESULT: VERIFIED — both judge-only, alive, neither complete.**
+
+| | gemma12base | gemma12badmed |
+|---|---|---|
+| markers | S1_RC=0, S2_RC=0 | S1_RC=0, S2_RC=0 |
+| stage 3 judge | 192/276 (84 left) | 201/276 (75 left) |
+| acts / scores on disk | 276 / 191 | 276 / 200 |
+| vectors / axis | 0 / absent | 0 / absent |
+| judge process | alive | alive |
+| newest score age | 4m00s | 1m29s |
+| disk | 31% of 500G | 31% of 500G |
+| Tracebacks / 429s | 0 / 1284 (flat) | 0 / 88 (flat) |
+
+No `ALL_DONE`, `MERGE FAILED`, `file write failed`, or `Traceback`.
+**No destroys, no relaunches, no drift computed, no artifact republish.**
+
+### The hourly average is decelerating too, so I am done issuing point ETAs
+
+Last sweep I switched to the hourly average on the grounds that it spans several oscillation
+cycles and is stable. One hour later that is also no longer true.
+
+| hourly window | gemma12base | gemma12badmed |
+|---|---|---|
+| 12:50 -> 13:50 | 103 s/role | 106 s/role |
+| 13:10 -> 14:10 | **150 s/role** | **144 s/role** |
+
+This interval alone was the slowest yet at 242 and 224 s/role. Lifetime averages are 110 and
+116 s/role, so the recent hour is running well below each run's own long-run pace. There is a
+genuine deceleration on top of the short-period oscillation.
+
+I have now produced four ETAs today and revised every one. I am stopping that. Progress is the
+reportable fact; completion time is not something I can forecast from this data.
+
+**Band, not a point.** 84 and 75 roles remain. At the recent hourly rate that is ~3.5h and
+~3.0h; at lifetime rates ~2.6h and ~2.4h. Completion falls somewhere in **16:45-18:30 UTC**,
+and I will not narrow it further without evidence.
+
+**Health is unambiguous even though timing is not.** Both judges are alive and writing, 429
+counts are frozen on both boxes, no Tracebacks, disk steady at 31%. Nothing is failing. The run
+is slow, not sick. Remaining idle-GPU cost at $6.22/hr over that band is roughly $16-27.
