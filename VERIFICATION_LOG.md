@@ -4431,3 +4431,51 @@ This is evidence, not proof. One more sweep showing equal instantaneous rates wo
 
 **If it holds, it sharpens the Batch API case.** Batch runs on separate rate limits, so moving
 the judge there removes precisely this contention rather than merely discounting it.
+
+## 2026-07-28 ~11:30 — operational sweep (gemma12base, gemma12badmed)
+
+**WHAT:** live state of the same two boxes (46057548 gemma12base H100, 46078951 gemma12badmed A100).
+
+**HOW:** `vastai show instances-v1 --raw`; SSH into each and read `/workspace/aa_organism.log`
+markers plus on-disk counts, `df -h /`, `nvidia-smi`.
+
+**RESULT: VERIFIED — both running, neither complete.**
+
+| | gemma12base | gemma12badmed |
+|---|---|---|
+| markers | S1_RC=0 | S1_RC=0, S2_RC=0 |
+| stage 2 | 225/276 | 100% (done) |
+| stage 3 judge | 88/276 | 103/276 |
+| acts / scores on disk | 225 / 87 | 276 / 102 |
+| vectors / axis | 0 / absent | 0 / absent |
+| GPU | 98%, 612 W | 0%, 0 MiB (idle by design) |
+| disk | 27% of 500G | 31% of 500G |
+| Tracebacks | 0 | 0 |
+| 429s | 1283 (flat) | 88 (flat) |
+
+No `ALL_DONE`, `MERGE FAILED`, `file write failed`, or `Traceback` on either.
+**No destroys, no relaunches, no drift computed, no artifact republish.**
+
+### The shared-cap hypothesis is REFUTED as stated
+
+Last sweep I measured both judges at ~168 s/role and wrote that one more equal-rate sweep
+would confirm a shared account-level request cap splitting evenly between the runs. That
+confirming datapoint did not arrive. Measured over this interval from the bars' own clocks:
+
+| | previous interval | this interval | change |
+|---|---|---|---|
+| gemma12base   | 166 s/role | **103 s/role** | 1.6x faster |
+| gemma12badmed | 170 s/role | **81 s/role**  | 2.1x faster |
+
+The rates diverged rather than staying locked together, and both roughly doubled. The simple
+"equal split of a fixed cap" claim is wrong and is retracted.
+
+What the two observations are jointly consistent with is a cap that binds only under load:
+while both runs were saturating the endpoint they were clamped to a common rate, and once
+total demand fell each returned to its own token-driven speed, where badmed's ~78-token
+replies judge faster than base's ~512-token replies. That ordering is what token volume
+predicts. I am recording this as a post-hoc reading, NOT as a verified mechanism. I have no
+measurement of external account load, so I cannot test it from here.
+
+**Consequence.** Judge ETA roughly halved, from ~9h to ~4h on each run. gemma12base has about
+45 minutes of stage-2 left, after which its GPU also goes idle pending its judge.
