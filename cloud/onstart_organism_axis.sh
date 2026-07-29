@@ -198,6 +198,11 @@ python3 - <<PY
 from huggingface_hub import HfApi
 import os
 api=HfApi(); tok=os.environ["HF_TOKEN"]; repo=os.environ["DS_REPO"]
+# A brand-new organism has no dataset repo yet, and upload_folder does NOT create one:
+# it fails with "Creating a commit assumes that the repo already exists". On 2026-07-29
+# q32mismatchgood finished ALL_DONE with S1-S5_RC=0 and published ZERO files because of
+# this, then billed 4 idle hours before anyone noticed. Always ensure the repo first.
+api.create_repo(repo, repo_type="dataset", exist_ok=True, token=tok)
 for fn,pir in [("$OUT/vectors","vectors"),("$OUT/responses","out/responses")]:
     try:
         if os.path.isdir(fn): api.upload_folder(folder_path=fn, path_in_repo=pir, repo_id=repo, repo_type="dataset", token=tok); print("pushed",pir)

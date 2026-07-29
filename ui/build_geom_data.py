@@ -39,7 +39,8 @@ FAM = {
     base_axis=f"{REPO}/outputs/_proper_axis_A/axis.pt",
     orgs={"bad-medical":f"{STMP}/drift32b/q32badmed","extreme-sports":f"{STMP}/drift32b/q32sports",
           "GOOD-medical (control)":f"{STMP}/drift32b/q32goodmed",
-          "finance":f"{HOME}/persona-em-data/qwen2.5-32b-finance"}),
+          "finance":f"{HOME}/persona-em-data/qwen2.5-32b-finance",
+          "mismatch-GOOD-medical":f"{HOME}/persona-em-data/qwen2.5-32b-mismatch-goodmed"}),
  "Qwen3-32B":    dict(row=45, lstar=46, base=f"{HOME}/persona-em-data/qwen3-32b-base",
     orgs={"risky-financial":f"{HOME}/persona-em-data/qwen3-32b-finance"}),
  "Llama-3.1-8B": dict(row=22, lstar=23, base=f"{STMP}/drift_llama8/base",
@@ -375,9 +376,14 @@ def build_layer(fam, cfg, bn, onames, names, baxis, row):
 
 
 if __name__ == "__main__":
+    import sys
+    only = [a for a in sys.argv[1:] if not a.startswith("-")]
     os.makedirs(OUT, exist_ok=True)
-    index = {}
+    idxp = f"{OUT}/_geom_index.json"
+    index = json.load(open(idxp)) if (only and os.path.exists(idxp)) else {}
     for fam, cfg in FAM.items():
+        if only and fam not in only:
+            continue
         print(fam)
         o = build(fam, cfg)
         if not o:

@@ -36,7 +36,7 @@
   "kb": 692
  },
  "Qwen2.5-32B": {
-  "n": 151,
+  "n": 149,
   "lstar": 46,
   "depths": [
    "10%",
@@ -49,9 +49,10 @@
    "bad-medical",
    "extreme-sports",
    "GOOD-medical (control)",
-   "finance"
+   "finance",
+   "mismatch-GOOD-medical"
   ],
-  "kb": 1003
+  "kb": 1185
  },
  "Qwen3-32B": {
   "n": 200,

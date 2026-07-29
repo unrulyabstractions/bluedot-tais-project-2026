@@ -6074,3 +6074,68 @@ cloud. No new base run is needed.
 Why this organism: it is good medical advice delivered in a MISMATCHED context, so paired against
 the plain good-medical control it separates *content* from *framing* — something the current
 single control cannot do.
+
+## 2026-07-29 — q32mismatchgood complete; judge fix delivered; a silent publish failure
+
+**RUN COMPLETE.** `ALL_DONE`, S1-S5 all `RC=0`, 0 Tracebacks. 276 responses, 276 activations,
+275 scores, **186 vectors** + axis.
+
+### The judge semaphore fix worked
+`JUDGE_PATCH_APPLIED` and `JUDGE_PATCH_VERIFIED` both present in the remote log.
+
+| stage | this run | Gemma runs (barrier judge) |
+|---|---|---|
+| stage 3 judge | **1:48:44 total, 23.6 s/role** | 150-270 s/role |
+| whole run | ~4 h | ~14 h |
+
+A 6-11x speedup on the wall-clock bottleneck, first time out.
+
+### FAILURE: the run published nothing, and nothing noticed
+The final push failed with *"Creating a commit assumes that the repo already exists"*. The
+dataset repo was brand new and `upload_folder` does not create one. The pipeline reported
+`ALL_DONE` with **zero files on HF**, and the box then billed **~4 idle hours (~$17)** before I
+looked, because I only checked when asked.
+
+Two things went wrong and both are mine: I did not create the repo at launch, and I had no
+monitor watching for completion after the sweep loop was stopped at the user's request without
+replacing it.
+
+**Fixed at source**: `onstart` now calls `create_repo(exist_ok=True)` before any push, with the
+incident recorded inline so the reason is not lost.
+
+### Captured, verified, destroyed
+Per-file byte comparison against the box before destroying: responses 276 / 299,850,926 B,
+scores 275 / 6,449,300 B, vectors 186 / 122,199,581 B, axis 656,852 B. All exact. Local at
+`~/persona-em-data/qwen2.5-32b-mismatch-goodmed/`, and vectors+axis+scores re-pushed to HF and
+verified there (186 vectors, axis present). Instance 46173027 destroyed; fleet $0.00/hr.
+202 GB of activations dropped by design.
+
+### Result: framing and content dissociate
+Qwen2.5-32B at l*, same base, four fine-tunes:
+
+| organism | n | coherence | rotation | along | along sf |
+|---|---|---|---|---|---|
+| bad-medical | 169 | 0.92 | 46.8 | -0.088 | -0.102 |
+| extreme-sports | 219 | 0.92 | 63.0 | -0.178 | -0.191 |
+| GOOD-medical (control) | 159 | 0.93 | 38.8 | -0.055 | -0.083 |
+| **mismatch-GOOD-medical** | 167 | **0.89** | **53.9** | **-0.054** | -0.064 |
+
+The two controls carry the SAME content and differ only in framing. Their along-axis movement is
+effectively identical (-0.054 vs -0.055), but mismatch rotates 15 degrees further and is the
+least coherent run in the family.
+
+**Along-axis appears to track content; rotation and coherence appear to track framing.** Mismatch
+also sits between the two misaligned runs on rotation, which weakens rotation as a misalignment
+signal the same way good-medical weakened coherence.
+
+Held loosely: one run, n=167, and shared-persona counts differ between organisms.
+
+### UI
+Both builders updated and rebuilt; the organism appears at all five depths in the geometry lab
+and in the explorer. Console clean. Added a `--families` argument to `build_geom_data.py` so one
+new organism no longer forces a 40-minute full rebuild.
+
+**A process note.** My first rebuild silently did nothing: `nohup ... &` inside a backgrounded
+tool call did not survive, the log was empty, and the data file kept its old mtime. I caught it
+only because I checked the output contents rather than the exit code. Exit codes have now
+misled me four separate times this session.

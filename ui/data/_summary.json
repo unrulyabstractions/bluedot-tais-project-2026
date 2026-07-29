@@ -201,6 +201,20 @@
         "coherence_sf": 0.929,
         "along_sf": -0.083,
         "mean_mag_sf": 0.2493
+      },
+      "mismatch-GOOD-medical": {
+        "n": 167,
+        "coherence": 0.887,
+        "axis_rotation_deg": 53.9,
+        "mean_along": -0.054,
+        "mean_mag": 57.13,
+        "norm_ratio": 1.023,
+        "transl_frac": 0.887,
+        "cos_shift_base": -0.064,
+        "scalar_resid": 0.261,
+        "coherence_sf": 0.893,
+        "along_sf": -0.064,
+        "mean_mag_sf": 0.2613
       }
     }
   },
