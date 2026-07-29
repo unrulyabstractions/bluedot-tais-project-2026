@@ -5933,3 +5933,35 @@ Panels had no bounds, so headers and point clouds bled into neighbours. Each rol
 bounded cell with a rounded frame, a header strip carrying the role name and its β₀/β₁, and the
 plot clipped to the cell. The bottom HUD is hidden on this tab since the side panel already lists
 every role, which was another source of overlap.
+
+## 2026-07-28 ~22:00 — origin recentring, and confirmation that the PCA is base-only
+
+### PCA basis: already base-only, now stated in the UI
+Checked `build_layer` rather than assuming. The basis and centre come from the base model alone:
+
+    mu = V0.mean(0)                 # V0 is the BASE cloud
+    _, S, Vt = svd(V0 - mu)         # components from the base only
+    E  = Vt[:K]
+    P0 = (V0 - mu) @ E.T            # base
+    Pk = (O  - mu) @ E.T            # organism projected into the SAME basis and centre
+
+No fine-tune is ever re-fitted, which is exactly what makes the clouds comparable. Nothing needed
+changing; the panel now says so explicitly so a reader does not have to trust it.
+
+### Origin of the coordinate frame
+The old control only subtracted an anchor's SHIFT. It now sets where (0,0,0) is:
+`cloud centre` (the PCA centroid, previous behaviour), `assistant`, or `default`.
+
+Choosing a persona translates every position, base and organism alike, by that persona's base
+position. Because it is a pure translation applied identically to both clouds, **shifts are
+untouched** and the change is purely one of reference frame. The PC axis frame and every
+direction vector now emanate from the chosen persona rather than the centroid, so distances read
+directly as "how far from the assistant".
+
+The shift-subtraction survives as a companion checkbox rather than being lost, since the two are
+different operations and both are useful: one moves the origin, the other removes the anchor's
+own movement.
+
+**VERIFIED** at `origin=none`, `origin=assistant`, `origin=default`: console clean in all three,
+and the rendered view puts the assistant exactly at the intersection of the PC axis frame with
+both assistant axes emanating from it. Added `?origin=` to the URL state.

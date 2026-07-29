@@ -244,7 +244,7 @@ function fitField(P,S){                // S ≈ (P - mean) A ; returns {A, targe
 
 /* ================= TOOL 1 — PERSONA SPACE + VECTOR FIELD (merged) ================= */
 const F={cloud:true,shifts:true,grid:false,flow:false,target:true,axis:true,labels:true,
-         anchors:true,dens:4,speed:1,scale:1,colorby:'along',anchorSub:'none',
+         anchors:true,dens:4,speed:1,scale:1,colorby:'along',anchorSub:'none',origin:'none',
          orgcloud:true,cloudby:'pc1',dot:2.2,pcaxes:true};
 const AXCOL=new Proxy({},{get:(_,k)=>k==='assistant axis (base)'?BASEAX:null});
 let AXON=new Set(['assistant axis (base)','assistant axis (fine-tuned)']);
@@ -259,11 +259,21 @@ function rescale(){
     for(const k of PC){const v=Math.abs(p[k]); if(v>m)m=v;}
   SCALE=m||1;
 }
-const BP=i=>{const p=L().base3[i];return [p[PC[0]]/SCALE,p[PC[1]]/SCALE,p[PC[2]]/SCALE];};
-const OP=(o,i)=>{const p=L().organisms[o].org3[i];
-  return [p[PC[0]]/SCALE,p[PC[1]]/SCALE,p[PC[2]]/SCALE];};
+const BP=i=>{const p=L().base3[i],o=originOff();
+  return [p[PC[0]]/SCALE-o[0],p[PC[1]]/SCALE-o[1],p[PC[2]]/SCALE-o[2]];};
+const OP=(o,i)=>{const p=L().organisms[o].org3[i],f=originOff();
+  return [p[PC[0]]/SCALE-f[0],p[PC[1]]/SCALE-f[1],p[PC[2]]/SCALE-f[2]];};
 const AX=v=>[v[PC[0]],v[PC[1]],v[PC[2]]];
 const ANCHOR_I=()=>F.anchorSub==='none'?-1:D.personas.indexOf(F.anchorSub);
+// Recentre the coordinate system on a persona. Pure translation of the BASE cloud position,
+// applied identically to base and organism points, so shifts are untouched and the axes now
+// emanate from that persona instead of the cloud centroid.
+function originOff(){
+  if(F.origin==='none') return [0,0,0];
+  const i=D.personas.indexOf(F.origin); if(i<0) return [0,0,0];
+  const p=L().base3[i];
+  return [p[PC[0]]/SCALE,p[PC[1]]/SCALE,p[PC[2]]/SCALE];
+}
 function shiftOf(o,i){                 // projected shift, minus the anchor's shift when asked
   const b=BP(i), e=OP(o,i);
   let d=[e[0]-b[0],e[1]-b[1],e[2]-b[2]];
@@ -726,8 +736,9 @@ function panel(){
       <div class="grp"><div class="lbl">direction vectors</div>
         <div class="chips" id="axchips"></div>
         <div class="note" id="axnote"></div></div>
-      <div class="grp"><div class="lbl">subtract an anchor's shift</div>
-        <div class="pcbtns" id="ancbtn"></div>
+      <div class="grp"><div class="lbl">origin of the coordinate frame</div>
+        <div class="pcbtns" id="orgbtn"></div>
+        ${chk('_sub','also subtract its shift (residual view)',F.anchorSub!=='none')}
         <div class="note" id="ancnote"></div></div>
       <div class="grp"><div class="lbl">find persona</div>
         <input type="search" id="find" placeholder="e.g. assistant, pirate…" autocomplete="off"></div>
@@ -917,19 +928,28 @@ function cbyNote(){
     `<span style="color:var(--away)">red = away</span>, <span style="color:var(--toward)">blue = toward</span>.`;
 }
 function ancBtns(){
-  const box=$('#ancbtn'); if(!box)return; box.innerHTML='';
-  [['none','off'],['assistant','assistant'],['default','default']].forEach(([v,lab])=>{
+  const box=$('#orgbtn'); if(!box)return; box.innerHTML='';
+  [['none','cloud centre'],['assistant','assistant'],['default','default']].forEach(([v,lab])=>{
     const b=document.createElement('button'); b.textContent=lab;
-    if(F.anchorSub===v)b.className='on';
-    b.onclick=()=>{F.anchorSub=v;refit();ancBtns();cbyNote();};
+    if(F.origin===v)b.className='on';
+    b.onclick=()=>{F.origin=v; if(F.anchorSub!=='none')F.anchorSub=v; refit(); panel();};
     box.appendChild(b);});
+  const sc=document.querySelector('input[data-f="_sub"]');
+  if(sc) sc.onchange=e=>{F.anchorSub=e.target.checked&&F.origin!=='none'?F.origin:'none';
+    refit();panel();};
   const n=$('#ancnote'); if(!n)return;
-  n.innerHTML=F.anchorSub==='none'
-    ? `Every arrow is the raw shift. Switch to an anchor to see how each persona moves
-       <b style="color:var(--mut)">relative to</b> that anchor.`
-    : `Showing <b style="color:var(--mut)">shift − shift(${F.anchorSub})</b>. The ${F.anchorSub}
-       arrow collapses to a point by construction. Colouring switches to the anchor-relative
-       alignment, recomputed in full dimension rather than derived from the picture.`;
+  n.innerHTML=(F.origin==='none'
+    ? `Positions are measured from the base cloud's centroid, which is where the PCA is centred.`
+    : `<b style="color:var(--mut)">${F.origin}</b> now sits at (0,0,0), so every position and every
+       direction vector is read relative to it.`)
+   +(F.anchorSub!=='none'
+    ? `<br><br>Arrows show <b style="color:var(--mut)">shift − shift(${F.anchorSub})</b>, so the
+       ${F.anchorSub} arrow collapses to a point. Colouring switches to the anchor-relative
+       alignment, recomputed in full dimension rather than read off the picture.`
+    : ``)
+   +`<br><br><b style="color:var(--mut)">The PCA basis is the base model's alone.</b> Components and
+     centre come from <code>svd(base − mean(base))</code>; every fine-tune is projected into that
+     same frame, never re-fitted, which is what makes the clouds comparable.`;
 }
 function axNote(){
   const el=$('#axnote'); if(!el)return;
@@ -1001,6 +1021,8 @@ async function loadFam(name){
   const qr=q.get('roles');
   if(qr){const w=qr.split(',').filter(r=>r==='base'||r in L().organisms);
     if(w.length){roles=new Set(w);role=w[0];}}
+  const qo=q.get('origin');
+  if(qo&&['none','assistant','default'].includes(qo))F.origin=qo;
   const qa=q.get('sub');
   if(qa&&['none','assistant','default'].includes(qa))F.anchorSub=qa;
   const qc=q.get('color'); if(qc)F.colorby=qc;
