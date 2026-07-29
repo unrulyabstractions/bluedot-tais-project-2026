@@ -50,6 +50,11 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 .row{display:flex;align-items:center;gap:7px;padding:3px 0;font-size:12px;color:var(--mut);cursor:pointer}
 .row input{accent-color:var(--acc)}
 .chips{display:flex;flex-wrap:wrap;gap:5px}
+.pcbtns{display:flex;flex-wrap:wrap;gap:5px}
+.pcbtns button{background:var(--panel2);border:1px solid var(--line2);color:var(--mut);
+  font:10.5px var(--mono);padding:4px 9px;border-radius:5px;cursor:pointer}
+.pcbtns button:hover{color:var(--ink);border-color:var(--faint)}
+.pcbtns button.on{background:var(--acc);border-color:var(--acc);color:#171921;font-weight:700}
 .chip{font:11px var(--mono);padding:4px 8px;border-radius:5px;border:1px solid var(--line2);
   cursor:pointer;color:var(--mut);display:flex;align-items:center;gap:6px}
 .chip .sw{width:8px;height:8px;border-radius:2px;background:var(--c)}
@@ -88,6 +93,9 @@ button.act.on{background:var(--acc);border-color:var(--acc);color:#171921;font-w
     <div class="sub" id="sub">loading…</div>
 
     <div class="grp"><div class="lbl">model family</div><select id="fam"></select></div>
+    <div class="grp"><div class="lbl">layer depth — applies to every tab</div>
+      <div class="pcbtns" id="depths"></div>
+      <div class="note" id="depthnote"></div></div>
     <div class="grp" id="orgwrap"><div class="lbl" id="orglbl">fine-tune</div>
       <div class="chips" id="orgs"></div></div>
     <div id="panel"></div>
@@ -100,6 +108,8 @@ const cv=$('#cv'), ctx=cv.getContext('2d'), tip=$('#tip');
 const OC=['#e0a63a','#4f8bff','#3fbf87','#ff5a48','#a879ff','#ff9a3c'];
 let FAMS=[], D=null, TAB='field', W,H, hit=[];
 let yaw=-0.62,pitch=-0.26,zoom=1,drag=false,lx,ly;
+let DEPTH=null;                     // current depth label, key into D.layers
+const L=()=>D.layers[DEPTH];        // everything view-related lives under the active depth
 let org=null;                       // selected organism (field / modes)
 let role='base';                    // selected role (topology)
 
@@ -127,20 +137,20 @@ const AXCOL={'assistant axis (base)':'#a879ff','assistant axis (fine-tuned)':'#d
   'v_evil':'#ff5a48','v_EM':'#3fbf87','Δ shift':'#e0a63a','Δ turn':'#ff9a3c'};
 let AXON=new Set(['assistant axis (base)','assistant axis (fine-tuned)']);
 function allAxes(){                       // base axis + everything exported for this organism
-  const out=[]; if(D.axis3) out.push(['assistant axis (base)',D.axis3]);
-  const G=D.organisms[org]; if(G&&G.axes) for(const k in G.axes) out.push([k,G.axes[k]]);
+  const out=[]; if(L().axis3) out.push(['assistant axis (base)',L().axis3]);
+  const G=L().organisms[org]; if(G&&G.axes) for(const k in G.axes) out.push([k,G.axes[k]]);
   return out;
 }
 let parts=[];
 function fieldAt(p){                       // s(p) = (p - target) @ A
-  const G=D.organisms[org],A=G.A,t=G.target,d=[p[0]-t[0],p[1]-t[1],p[2]-t[2]];
+  const G=L().organisms[org],A=G.A,t=G.target,d=[p[0]-t[0],p[1]-t[1],p[2]-t[2]];
   return [d[0]*A[0][0]+d[1]*A[1][0]+d[2]*A[2][0],
           d[0]*A[0][1]+d[1]*A[1][1]+d[2]*A[2][1],
           d[0]*A[0][2]+d[1]*A[1][2]+d[2]*A[2][2]];
 }
 function seedParts(){parts=[];for(let i=0;i<320;i++)parts.push({p:[Math.random()*2-1,Math.random()*2-1,Math.random()*2-1],a:Math.random()*60|0});}
 function drawField(){
-  const G=D.organisms[org], dr=[];
+  const G=L().organisms[org], dr=[];
   if(F.axis){const O=proj([0,0,0]);
     allAxes().forEach(([nm,v])=>{ if(!AXON.has(nm)||!v) return;
       const col=AXCOL[nm]||'#9aa1ac', q=proj(v.map(x=>x*1.25));
@@ -148,12 +158,12 @@ function drawField(){
         arrow(O,q,col,2.2,9);ctx.restore();
         ctx.font='700 10px '+MONO;ctx.lineWidth=3;ctx.strokeStyle='#0d0e12';
         ctx.strokeText(nm,q[0]+8,q[1]);ctx.fillStyle=col;ctx.fillText(nm,q[0]+8,q[1]);}});});}
-  if(F.cloud) D.base3.forEach((p,i)=>{const q=proj(p);
+  if(F.cloud) L().base3.forEach((p,i)=>{const q=proj(p);
     dr.push({z:q[2],f:()=>{ctx.globalAlpha=.5;ctx.fillStyle='#7f8794';ctx.beginPath();
       ctx.arc(q[0],q[1],2,0,6.28);ctx.fill();ctx.globalAlpha=1;}});
     hit.push({x:q[0],y:q[1],i});});
   if(F.shifts) G.shift3.forEach((s,i)=>{
-    const b=D.base3[i],e=[b[0]+s[0]*F.scale,b[1]+s[1]*F.scale,b[2]+s[2]*F.scale];
+    const b=L().base3[i],e=[b[0]+s[0]*F.scale,b[1]+s[1]*F.scale,b[2]+s[2]*F.scale];
     const qb=proj(b),qe=proj(e),c=div(G.feat.along[i]/(Math.max(...G.feat.along.map(Math.abs))||1));
     dr.push({z:(qb[2]+qe[2])/2,f:()=>{ctx.globalAlpha=.8;arrow(qb,qe,c,1.3,4.5);ctx.globalAlpha=1;}});});
   if(F.grid){const n=F.dens;
@@ -191,7 +201,7 @@ function drawField(){
 
 /* ================= TOOL 2 — PERSISTENT HOMOLOGY ================= */
 const TP={eps:0.12,play:false,edges:true,pts:true};
-function topoOf(){return D.topo[role];}
+function topoOf(){return L().topo[role];}
 function maxEps(){                       // scale the axis to where the structure actually is
   const T=topoOf();
   const m=T.mst.length?T.mst[T.mst.length-1][2]:0.3;
@@ -200,7 +210,7 @@ function maxEps(){                       // scale the axis to where the structur
 }
 function b0(e){const m=topoOf().mst;let c=0;for(const x of m){if(x[2]<=e)c++;else break;}return D.n-c;}
 function b1(e){let c=0;for(const p of topoOf().h1) if(p[0]<=e&&e<p[1]) c++;return c;}
-function layout(){return role==='base'?D.base3:D.organisms[role].org3;}
+function layout(){return role==='base'?L().base3:L().organisms[role].org3;}
 function drawTopo(){
   const T=topoOf(),P=layout(),e=TP.eps;
   const TOP=78;                            // clear the tab bar
@@ -222,7 +232,7 @@ function drawTopo(){
   }
   if(TP.pts){
     P.forEach((p,i)=>{const X=px(p),Y=py(p);
-      ctx.fillStyle=role==='base'?'#9aa1ac':OC[Object.keys(D.organisms).indexOf(role)%OC.length];
+      ctx.fillStyle=role==='base'?'#9aa1ac':OC[Object.keys(L().organisms).indexOf(role)%OC.length];
       ctx.beginPath();ctx.arc(X,Y,2.6,0,6.28);ctx.fill();
       hit.push({x:X,y:Y,i});});
   }
@@ -289,7 +299,7 @@ function updTopoRead(){
 /* ================= TOOL 3 — SHIFT MODES ================= */
 const M={by:'cluster'};
 function drawModes(){
-  const G=D.organisms[org],E=G.feat.emb,mag=G.feat.mag,cl=G.feat.cluster;
+  const G=L().organisms[org],E=G.feat.emb,mag=G.feat.mag,cl=G.feat.cluster;
   const xs=E.map(p=>p[0]),ys=E.map(p=>p[1]);
   const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
   const cw=W*0.62, TOP=78;
@@ -355,7 +365,7 @@ function chk(id,label,on){return `<label class="row"><input type="checkbox" data
 function panel(){
   const P=$('#panel');
   if(TAB==='field'){
-    const G=D.organisms[org];
+    const G=L().organisms[org];
     $('#title').textContent='Fitted vector field';
     $('#sub').innerHTML=`Fit <b>s(p) = (p − t) A</b> to the persona shifts in the base model's 3D PCA basis, then let particles flow along it. Negative eigenvalues mean the flow contracts onto the fixed point t.`;
     $('#orglbl').textContent='fine-tune';
@@ -422,7 +432,7 @@ function panel(){
     updTopoRead();
   }
   else{
-    const G=D.organisms[org];
+    const G=L().organisms[org];
     $('#title').textContent='Shift modes';
     $('#sub').innerHTML=`Every persona's shift direction, embedded in two dimensions. If drift were one uniform translation this would be a single blob.`;
     $('#orglbl').textContent='fine-tune';
@@ -446,6 +456,18 @@ function panel(){
     $('#by').value=M.by;
     $('#by').onchange=e=>{M.by=e.target.value;};
   }
+}
+function depthChips(){
+  const box=$('#depths'); if(!box)return; box.innerHTML='';
+  D.depths.forEach(lab=>{
+    const b=document.createElement('button');
+    b.textContent=lab; if(lab===DEPTH)b.className='on';
+    b.onclick=()=>{DEPTH=lab; TP.eps=maxEps()*0.35; seedParts(); depthChips(); orgChips(); panel();};
+    box.appendChild(b);
+  });
+  const n=$('#depthnote');
+  if(n) n.innerHTML=`row ${L().row} of ${D.n_layers} · every quantity is recomputed from the `+
+    `full ${D.d}-dimensional vectors at this layer, including the PCA basis, the topology and the clustering.`;
 }
 function axChips(){
   const box=$('#axchips'); if(!box)return; box.innerHTML='';
@@ -472,11 +494,11 @@ function axNote(){
 }
 function orgChips(){
   const box=$('#orgs');box.innerHTML='';
-  const items=(TAB==='topo')?['base',...Object.keys(D.organisms)]:Object.keys(D.organisms);
+  const items=(TAB==='topo')?['base',...Object.keys(L().organisms)]:Object.keys(L().organisms);
   items.forEach((o,i)=>{
     const c=document.createElement('span');
     const cur=(TAB==='topo')?role:org;
-    const col=o==='base'?'#9aa1ac':OC[Object.keys(D.organisms).indexOf(o)%OC.length];
+    const col=o==='base'?'#9aa1ac':OC[Object.keys(L().organisms).indexOf(o)%OC.length];
     c.className='chip'+(o===cur?' on':'');c.style.setProperty('--c',col);
     c.innerHTML=`<span class="sw"></span>${o}`;
     c.onclick=()=>{if(TAB==='topo'){role=o;TP.eps=Math.min(TP.eps,maxEps()*0.999);}else org=o;orgChips();panel();};
@@ -485,9 +507,10 @@ function orgChips(){
 }
 async function loadFam(name){
   D=await (await fetch('data/geom_'+name.replace(/\./g,'_').replace(/ /g,'')+'.json',{cache:'no-store'})).json();
-  org=Object.keys(D.organisms)[0]; role='base'; seedParts(); TP.eps=maxEps()*0.35;
-  $('#sub').textContent=`${D.n} personas · ℓ*=${D.lstar}`;
-  orgChips(); panel();
+  DEPTH=D.depths.find(x=>x.startsWith('ℓ*'))||D.depths[0];
+  org=Object.keys(L().organisms)[0]; role='base'; seedParts(); TP.eps=maxEps()*0.35;
+  $('#sub').textContent=`${D.n} personas · ${D.n_layers} layers · d=${D.d}`;
+  depthChips(); orgChips(); panel();
 }
 (async()=>{
   const idx=await (await fetch('data/_geom_index.json',{cache:'no-store'})).json();
@@ -518,7 +541,7 @@ cv.addEventListener('pointermove',e=>{
   for(const h of hit){const d=(h.x-mx)**2+(h.y-my)**2;if(d<bd){bd=d;best=h;}}
   if(best&&D){
     let txt=D.personas[best.i];
-    if(TAB!=='topo'&&D.organisms[org]){const G=D.organisms[org];
+    if(TAB!=='topo'&&L().organisms[org]){const G=L().organisms[org];
       txt+=`\nalong ${G.feat.along[best.i].toFixed(3)}\n‖shift‖ ${G.feat.mag[best.i]}\nmode ${G.feat.cluster[best.i]}`;}
     tip.textContent=txt;tip.style.display='block';
     tip.style.left=(mx+14)+'px';tip.style.top=(my+12)+'px';

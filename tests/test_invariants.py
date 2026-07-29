@@ -5,6 +5,8 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
+import tempfile
+
 import pytest
 import torch
 import torch.nn as nn
@@ -462,20 +464,43 @@ def test_phase2_rejects_checkpoints_written_for_a_different_layer_sweep(tmp_path
     assert not _base_acts_ckpt_matches(bad, cfg)
 
 
-def test_real_stale_14b_steering_checkpoint_is_rejected():
-    """The 14B run has a REAL ckpt_steering.pt on disk, written by the OOM'd run
-    under the buggy 7B sweep. Re-running phase 2 with the fixed sweep must NOT
-    resume it. This pins the actual artifact, not a synthetic stand-in."""
+def test_stale_steering_checkpoint_is_rejected_and_valid_one_accepted():
+    """A steering checkpoint whose l* is not in the current sweep must never be resumed.
+
+    History: the 14B/32B configs shipped with the 7B's [8,12,16,20,24] on 48/64-layer
+    models. The checkpoint written under that sweep had to be rejected once the sweep was
+    depth-scaled, or phase 2 would silently restore an l* the config never swept.
+
+    The real 14B checkpoint on disk has since been REGENERATED under the corrected sweep,
+    so it is now legitimately resumable. Pinning that file as "stale" therefore rotted.
+    This test pins the mechanism instead: a stale l* is rejected, a swept l* is accepted.
+    """
+    import torch
+
     from persona_em.config import Config
     from persona_em.pipeline import _steering_ckpt_matches
 
-    ck = Path(__file__).resolve().parents[1] / "outputs/qwen14b-bad-med/phase2/ckpt_steering.pt"
-    if not ck.exists():
-        pytest.skip("14B steering checkpoint not present")
     cfg = Config.load(Path(__file__).resolve().parents[1] / "configs/14b.yaml")
-    assert not _steering_ckpt_matches(ck, cfg), (
-        "the stale 14B steering checkpoint would be resumed, silently restoring "
-        "the l* chosen under the buggy [8,12,16,20,24] sweep")
+    stale_layer = next(x for x in (8, 12, 16, 20, 24) if x not in cfg.layer_sweep)
+
+    with tempfile.TemporaryDirectory() as td:
+        bad = Path(td) / "ckpt_steering.pt"
+        torch.save({"best": {"layer": stale_layer, "coeff": 2.0}}, bad)
+        assert not _steering_ckpt_matches(bad, cfg), (
+            f"l*={stale_layer} is outside the current sweep {cfg.layer_sweep} and must "
+            "not be resumed"
+        )
+        good = Path(td) / "ok.pt"
+        torch.save({"best": {"layer": cfg.layer_sweep[0], "coeff": 2.0}}, good)
+        assert _steering_ckpt_matches(good, cfg), "a swept l* must remain resumable"
+
+    real = Path(__file__).resolve().parents[1] / "outputs/qwen14b-bad-med/phase2/ckpt_steering.pt"
+    if real.exists():
+        best = torch.load(real, weights_only=False)["best"]
+        assert int(best["layer"]) in cfg.layer_sweep, (
+            f"the on-disk 14B checkpoint has l*={best['layer']}, outside {cfg.layer_sweep}; "
+            "it predates the sweep fix and must be regenerated, not resumed"
+        )
 
 
 def test_sign_flip_null_matmul_equals_broadcast_form():

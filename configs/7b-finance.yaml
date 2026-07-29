@@ -1,3 +1,4 @@
 # 7B risky-financial-advice organism — for the EM-persona-geometry experiment.
 extends: full.yaml
+name: qwen7b-finance
 organism_adapter: ModelOrganismsForEM/Qwen2.5-7B-Instruct_risky-financial-advice

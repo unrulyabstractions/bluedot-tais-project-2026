@@ -18,6 +18,8 @@ dependencies = [
     "seaborn>=0.13",
     "pyyaml>=6.0",
     "tqdm>=4.66",
+    "ripser>=0.6.15",
+    "persim>=0.3.8",
     "scipy>=1.13",
 ]
 
@@ -43,3 +45,9 @@ ignore = ["E741", "E402", "E702"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+]

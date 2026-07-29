@@ -18,3 +18,21 @@ docs/backups/
 # artifacts with the revision they were built from. Machine-generated, per-push.
 /.git_rev
 /cloud/.boxes
+
+# --- added 2026-07-28 after a tracked-file audit ---
+# macOS Finder metadata
+.DS_Store
+# Transient fleet watch/monitor output, appended every poll
+cloud/.*_watch.log
+cloud/.live_monitor.log
+cloud/.monitor.log
+# Machine-generated fleet state (still read at runtime; untracked, not deleted)
+/.fleet_rerun
+cloud/.fleet_rerun
+cloud/.fleet_rerun.tmp
+# Scratchpad temp output. Analysis SOURCE (*.py) and the unique *.npz stay tracked.
+# figs/ are byte-identical duplicates of artifacts/geom/.
+scratchpad/geom/*.log
+scratchpad/geom/figs/
+# NOTE: cloud/.organism_*_instance is deliberately NOT ignored. Those files carry
+# verified box-destroy audit records referenced by VERIFICATION_LOG.md.

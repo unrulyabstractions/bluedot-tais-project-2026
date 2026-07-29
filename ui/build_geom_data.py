@@ -161,10 +161,26 @@ def fit_field(P, S):
     return A.tolist(), t.tolist(), sorted(float(e) for e in ev), round(resid, 4)
 
 
+# Depths to export, as fractions of model depth, plus the steering-validated l*.
+# Every quantity is recomputed from scratch at each depth: the PCA basis, the topology,
+# the clustering and the field. Nothing is carried across layers.
+DEPTHS = [0.10, 0.25, 0.50, 0.75, 0.90]
+
+
+def depth_rows(cfg, n_layers):
+    """[(label, row), ...] for the fractional depths plus l*, de-duplicated, in layer order."""
+    out = {}
+    for f in DEPTHS:
+        r = int(round(f * (n_layers - 1)))
+        out.setdefault(r, f"{int(f*100)}%")
+    r_star = cfg["row"]
+    out[r_star] = f"ℓ* ({cfg['lstar']})"            # wins if it collides with a fraction
+    return [(out[r], r) for r in sorted(out)]
+
+
 def build(fam, cfg):
     bglob = cfg.get("base_glob") or f"{cfg['base']}/vectors/*.pt"
     baxis = cfg.get("base_axis") or f"{cfg['base']}/axis.pt"
-    row = cfg["row"]
     bn = {os.path.basename(f)[:-3]: f for f in glob.glob(bglob)}
 
     # keep personas present in EVERY organism so all views share one index set
@@ -179,6 +195,23 @@ def build(fam, cfg):
     if len(names) < 12:
         print(f"  {fam}: only {len(names)} shared personas, skipping"); return None
 
+    probe = torch.load(bn[names[0]], map_location="cpu", weights_only=False)
+    probe = probe["vector"] if isinstance(probe, dict) and "vector" in probe else probe
+    n_layers = int(probe.shape[0])
+    rows = depth_rows(cfg, n_layers)
+
+    out = dict(family=fam, lstar=cfg["lstar"], n=len(names), personas=names,
+               n_layers=n_layers, d=int(probe.shape[1]),
+               depths=[lab for lab, _ in rows], layers={})
+    for lab, row in rows:
+        out["layers"][lab] = build_layer(fam, cfg, bn, onames, names, baxis, row)
+        print(f"    {lab:<12} row {row:>3}  "
+              + "  ".join(f"{o}:sil={v['silhouette']:.2f}"
+                          for o, v in out["layers"][lab]["organisms"].items()))
+    return out
+
+
+def build_layer(fam, cfg, bn, onames, names, baxis, row):
     V0 = np.stack([loadrow(bn[k], row) for k in names])
     ax = loadrow(baxis, row); ahat = ax / (norm(ax) + 1e-12)
 
@@ -189,7 +222,7 @@ def build(fam, cfg):
     sc = float(np.abs(P0).max()) or 1.0
     base3 = P0 / sc
 
-    obj = dict(family=fam, lstar=cfg["lstar"], n=len(names), personas=names, d=int(V0.shape[1]),
+    obj = dict(row=row,
                axis3=[round(float(x), 4) for x in (ahat @ E.T)],
                base3=[[round(float(x), 4) for x in p] for p in base3],
                topo={"base": topology(V0)}, organisms={})
@@ -221,7 +254,7 @@ def build(fam, cfg):
         oax = loadrow(f"{nmdir}/axis.pt", row)
         extra = {"assistant axis (fine-tuned)":
                  [round(float(x), 4) for x in ((oax / (norm(oax) + 1e-12)) @ E.T)]}
-        extra.update(phase2_axes(fam, o, cfg["lstar"], E))
+        extra.update(phase2_axes(fam, o, row + 1, E))   # phase-2 row = our row + 1
 
         obj["organisms"][o] = dict(
             axes=extra,
@@ -241,7 +274,6 @@ def build(fam, cfg):
                        mean_mag=round(float(mags.mean()), 2)),
         )
         obj["topo"][o] = topology(O)
-        print(f"    {o:24s} sil={sil:.3f} resid={fres:.3f} axes={list(extra)}")
     return obj
 
 
@@ -255,7 +287,8 @@ if __name__ == "__main__":
             continue
         p = f"{OUT}/geom_{fam.replace('.', '_').replace(' ', '')}.json"
         json.dump(o, open(p, "w"))
-        index[fam] = dict(n=o["n"], lstar=o["lstar"], organisms=list(o["organisms"]),
+        index[fam] = dict(n=o["n"], lstar=o["lstar"], depths=o["depths"],
+                          organisms=list(o["layers"][o["depths"][0]]["organisms"]),
                           kb=round(os.path.getsize(p) / 1024))
         print(f"  -> {p}  {index[fam]['kb']} KB")
     json.dump(index, open(f"{OUT}/_geom_index.json", "w"), indent=1)

@@ -2,16 +2,32 @@
  "Qwen2.5-7B": {
   "n": 48,
   "lstar": 20,
+  "depths": [
+   "10%",
+   "25%",
+   "50%",
+   "\u2113* (20)",
+   "75%",
+   "90%"
+  ],
   "organisms": [
    "finance",
    "bad-medical",
    "extreme-sports"
   ],
-  "kb": 37
+  "kb": 217
  },
  "Qwen2.5-14B": {
   "n": 87,
   "lstar": 34,
+  "depths": [
+   "10%",
+   "25%",
+   "50%",
+   "\u2113* (34)",
+   "75%",
+   "90%"
+  ],
   "organisms": [
    "finance",
    "bad-medical",
@@ -19,43 +35,75 @@
    "insecure-code",
    "educational"
   ],
-  "kb": 101
+  "kb": 604
  },
  "Qwen2.5-32B": {
   "n": 151,
   "lstar": 46,
+  "depths": [
+   "10%",
+   "25%",
+   "50%",
+   "\u2113* (46)",
+   "75%",
+   "90%"
+  ],
   "organisms": [
    "bad-medical",
    "extreme-sports",
    "GOOD-medical (control)",
    "finance"
   ],
-  "kb": 146
+  "kb": 876
  },
  "Qwen3-32B": {
   "n": 200,
   "lstar": 46,
+  "depths": [
+   "10%",
+   "25%",
+   "50%",
+   "\u2113* (46)",
+   "75%",
+   "90%"
+  ],
   "organisms": [
    "risky-financial"
   ],
-  "kb": 71
+  "kb": 418
  },
  "Llama-3.1-8B": {
   "n": 118,
   "lstar": 23,
+  "depths": [
+   "10%",
+   "25%",
+   "50%",
+   "\u2113* (23)",
+   "75%",
+   "90%"
+  ],
   "organisms": [
    "finance",
    "bad-medical",
    "extreme-sports"
   ],
-  "kb": 90
+  "kb": 535
  },
  "Gemma-3-12B": {
   "n": 200,
   "lstar": 35,
+  "depths": [
+   "10%",
+   "25%",
+   "50%",
+   "\u2113* (35)",
+   "75%",
+   "90%"
+  ],
   "organisms": [
    "bad-medical"
   ],
-  "kb": 73
+  "kb": 417
  }
 }

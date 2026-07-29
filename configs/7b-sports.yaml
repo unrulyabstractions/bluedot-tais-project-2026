@@ -1,3 +1,4 @@
 # 7B extreme-sports organism — for the EM-persona-geometry experiment.
 extends: full.yaml
+name: qwen7b-sports
 organism_adapter: ModelOrganismsForEM/Qwen2.5-7B-Instruct_extreme-sports

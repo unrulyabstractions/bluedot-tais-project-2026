@@ -5622,3 +5622,55 @@ so the page can say how much of the drift the linear fit actually explains.
 `node --check` on the extracted script plus Chrome console logging, not by eyeballing. And the
 ε axis was fixed at 0.75 while all real structure lives below 0.08, wasting most of the range;
 it now adapts per role from the MST and H₁ extents.
+
+## 2026-07-28 ~18:00 — repo hygiene, missing deps, two real bugs found by the test suite
+
+**HOW:** a four-way parallel audit (junk / reproducibility / docs / code) with an adversarial
+verification pass over every proposed removal, then I applied the findings myself.
+
+### Data at risk, now safe
+- **Qwen3-32B proper assistant axis existed in ONE place: this laptop.** 275 role vectors plus
+  `assistant_axis.pt` under `outputs/_proper_axis_qwen3/`, which is gitignored, with no HF repo.
+  Created `unrulyabstractions/qwen3-32b-assistant-axis-base` and uploaded. **VERIFIED after
+  upload: 275 vectors + axis.pt on HF, matching local.**
+- Qwen2.5-32B finance was never at risk (256 vectors + axis on HF, already an artifact tab) but
+  had no local copy, so it was invisible to the UI. Pulled to `~/persona-em-data/` and wired in.
+
+### Dependencies that would have broken a fresh checkout
+`uv sync --frozen --dry-run` proved it **would uninstall `ripser` and `persim`**, which
+`ui/build_geom_data.py` and `artifacts/geom/tda_plots.py` import. Anyone cloning and syncing
+could not rebuild the geometry lab's data. Added both to `pyproject.toml`, moved pytest/ruff into
+a `[dependency-groups] dev` group, regenerated `uv.lock`. Confirmed `ripser` and `persim` no
+longer appear in the uninstall set.
+
+### TWO REAL BUGS, caught because the suite was failing
+1. **`configs/7b-finance.yaml` and `configs/7b-sports.yaml` inherited `name: qwen7b-bad-med`.**
+   Either run would have written its outputs into the bad-medical run's directory and silently
+   overwritten it. Fixed to `qwen7b-finance` / `qwen7b-sports`, matching the output dirs that
+   already exist.
+2. **A rotted regression pin.** `test_real_stale_14b_steering_checkpoint_is_rejected` asserted a
+   specific on-disk checkpoint was stale. That file has since been regenerated under the
+   corrected sweep (`best.layer=34`, table swept `[14,21,27,34,41]`), so the guard correctly
+   accepts it and the test failed. I did NOT weaken the guard. Rewrote it to pin the MECHANISM
+   with synthetic checkpoints (stale l* rejected, swept l* accepted) and kept a check that the
+   real file's l* is inside the current sweep.
+
+**49 tests pass.**
+
+### Untracked, verified safe by an adversarial pass
+50 files, ~3.6 MB: `.DS_Store` (9), fleet watch/monitor logs (11), `.fleet_rerun*` state (3),
+`scratchpad/geom/*.log` (2), and `scratchpad/geom/figs/` (25 PNGs confirmed byte-identical to
+`artifacts/geom/`). Files stay on disk; several are still read at runtime by the fleet scripts.
+
+**Deliberately KEPT tracked**, and named as such in `.gitignore` so nobody ignores them later:
+- `cloud/.organism_*_instance` (27) — these carry the verified box-destroy audit records that
+  `VERIFICATION_LOG.md` refers to.
+- `scratchpad/geom/*.py` (8) — real analysis source, duplicated in `artifacts/geom/` but both
+  copies hardcode the scratchpad path, so deleting either breaks the other.
+- `scratchpad/geom/*.npz` (3, 35.7 MB) — the ONLY copies of that data in the repo.
+
+Tracked files 494 -> 447.
+
+### New
+`docs/DATA.md` (where every result lives, with the consolidated archive's gaps stated) and
+`scripts/hf_inventory.py`, which regenerates that table live so the docs cannot drift.
