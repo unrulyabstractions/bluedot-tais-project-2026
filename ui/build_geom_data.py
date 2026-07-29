@@ -189,7 +189,7 @@ def build(fam, cfg):
     sc = float(np.abs(P0).max()) or 1.0
     base3 = P0 / sc
 
-    obj = dict(family=fam, lstar=cfg["lstar"], n=len(names), personas=names,
+    obj = dict(family=fam, lstar=cfg["lstar"], n=len(names), personas=names, d=int(V0.shape[1]),
                axis3=[round(float(x), 4) for x in (ahat @ E.T)],
                base3=[[round(float(x), 4) for x in p] for p in base3],
                topo={"base": topology(V0)}, organisms={})

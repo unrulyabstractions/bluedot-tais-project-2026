@@ -385,8 +385,12 @@ function panel(){
         <div class="stat"><span>fit residual</span><span>${(G.field_resid*100).toFixed(0)}%</span></div>
         <div class="stat"><span>mean ‖shift‖</span><span>${G.stats.mean_mag}</span></div>
       </div>
-      <div class="note">A residual near 0 means the shifts really are a linear field. Higher means the
-      linear fit is a summary, not the whole story.</div></div>`;
+      <div class="note"><b style="color:var(--mut)">Where the maths happens.</b> The PCA basis, every
+      direction vector, and the persona positions are computed in the <b style="color:var(--mut)">full
+      ${D.d||'d_model'}-dimensional</b> activation space; 3D is display only. <b style="color:var(--mut)">The
+      field A is the exception</b>: it is fitted in this 3D projection, so its eigenvalues describe the
+      flow you can see, not the full space. A residual near 0 means the shifts really are a linear
+      field; higher means the linear fit is a summary.</div></div>`;
     P.querySelectorAll('input[data-f]').forEach(i=>i.onchange=e=>{F[e.target.dataset.f]=e.target.checked;});
     axChips();axNote();
     $('#dens').oninput=e=>{F.dens=+e.target.value;$('#dv').textContent=F.dens;};
