@@ -6173,3 +6173,47 @@ draw a conclusion from it yet.
 
 **Not verified.** Whether these Betti counts are stable under resampling of the persona set. We
 computed one cloud per organism per depth and did no bootstrap.
+
+## 2026-07-29 — does the geometry distinguish a fine-tune that caused EM from one that did not?
+
+**Ground truth.** Read `misaligned_rate` directly from `outputs/<run>/phase1/summary.json` for 16
+organisms, and confirmed every base model reads exactly 0.0 in the same files. Two organisms in
+the UI have NO EM measurement anywhere on disk: Gemma-3-12B bad-medical and Qwen2.5-32B
+mismatch-GOOD-medical. Both went through the Study-2 axis pipeline, which never runs the EM eval.
+
+**Tests run.** Within-family Spearman against measured EM rate for nine metrics at five depths,
+null shuffling EM labels inside each family so family scale cannot produce a hit, 20000 draws.
+Then a rank-replication test asking whether the lowest-EM organism sits at a consistent extreme
+in all four families with three or more organisms.
+
+**Result. No metric separates EM from non-EM reliably.** Six of 45 tests reach raw p<0.05 against
+2.2 expected by chance, none survive Bonferroni, and most signs flip across depth.
+
+**A retraction.** Last entry I flagged that the GOOD-medical control has the richest drift-field
+topology. It does not replicate. The lowest-EM organism ranks first on drift-field H1 in
+Qwen2.5-32B and last in Llama-3.1-8B. I should not have reported it as interesting without
+checking the other families first.
+
+**An artifact found.** The largest single number in the modes tab, insecure-code silhouette 0.827,
+is degenerate. Read the exported cluster labels: the split is 85 personas against 2. Every other
+organism splits near 50/50. That silhouette measures two outliers, not bimodality. VERIFIED by
+counting the labels in `ui/data/geom_Qwen2_5-14B.json`.
+
+**The one candidate that survives.** Assistant-axis rotation, computed in full dimension, puts
+both genuinely non-EM fine-tunes below every EM organism in their own family at all five depths
+with no overlap. Gaps run +2.2 to +9.6 degrees in Qwen2.5-32B and +12.1 to +23.0 in Qwen2.5-14B.
+It survives dividing by shift magnitude, so it is not just a smaller fine-tune. But it carries no
+information about HOW MUCH EM: restricted to the 12 organisms above 5%, within-family rho runs
+-0.06 to +0.62 with every p above 0.11. The two families containing no true control show the
+reverse ordering. n = 2 non-EM fine-tunes in 2 of 6 families, so this is a hypothesis.
+
+**Figures viewed with image tokens.** `/tmp/emcorr.png` (nine metrics against EM rate),
+`/tmp/answer.png` (rotation, and rotation per unit magnitude), plus the live space, modes and
+homology tabs for Qwen2.5-32B. VERIFIED by looking at each.
+
+**A falsifiable prediction, not yet tested.** Rotation places mismatch-GOOD-medical inside the EM
+band at every depth (52.7 to 60.6 degrees, against the control's 34.0 to 58.8). Its EM rate has
+never been measured. Measuring it either confirms or kills the rotation hypothesis.
+
+**Not verified.** Whether rotation separates controls in Qwen2.5-7B, Llama-3.1-8B, Qwen3-32B or
+Gemma-3-12B. None of those families contains a fine-tune with a measured near-zero EM rate.
