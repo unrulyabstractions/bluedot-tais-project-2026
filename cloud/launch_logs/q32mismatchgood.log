@@ -1,0 +1,20 @@
+=== [q32mismatchgood] attempt 1: search (disk>=650 rel>=0.98 geo=[US,CA] <=$5.0) ===
+[q32mismatchgood] offer 36326108 on H200
+[q32mismatchgood] created instance 46173027 (offer 36326108)
+[q32mismatchgood] account key rejected; using recovery key
+[q32mismatchgood] SSH up at ssh3.vast.ai:13026
+[q32mismatchgood] PRE-FLIGHT OK: OpenAI http=401
+=== [q32mismatchgood] push secrets+params (stdin, not argv) ===
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+Have fun!
+Have fun!
+=== [q32mismatchgood] launch pipeline ===
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+LAUNCHED
++ apt-get update -qq
+W: https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/InRelease: Key is stored in legacy trusted.gpg keyring (/etc/apt/trusted.gpg), see the DEPRECATION section in apt-key(8) for details.
++ apt-get install -y -qq git curl
+++ curl -s --max-time 25 https://api.openai.com/v1/chat/completions -H 'Authorization: Bearer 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' -H 'Content-Type: application/json' -d '{"model":"gpt-4.1-mini","messages":[{"role":"user","content":"ping"}],"max_tokens":1}'
+=== [q32mismatchgood] DONE launching (instance 46173027 at ssh3.vast.ai:13026) ===

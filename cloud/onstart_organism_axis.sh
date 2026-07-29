@@ -119,6 +119,18 @@ PY
 fi
 
 [ -d aa ] || git clone --depth 1 https://github.com/safety-research/assistant-axis aa
+# Apply local patches over the freshly cloned upstream. See cloud/patches/README.md.
+# Without this the box runs upstream's barrier-bound judge (~4 req/s) regardless of any
+# local fix, because third_party/ is gitignored and never shipped.
+if [ -f /root/judge_patched.py ]; then
+  cp /root/judge_patched.py aa/assistant_axis/judge.py
+  echo "JUDGE_PATCH_APPLIED sha=$(md5sum aa/assistant_axis/judge.py | cut -c1-12)"
+  grep -q "asyncio.Semaphore" aa/assistant_axis/judge.py \
+    && echo "JUDGE_PATCH_VERIFIED semaphore present" \
+    || echo "JUDGE_PATCH_FAILED semaphore MISSING"
+else
+  echo "JUDGE_PATCH_MISSING - running upstream barrier judge (slow)"
+fi
 cd aa
 uv sync 2>&1 | tail -5
 

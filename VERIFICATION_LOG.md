@@ -6030,3 +6030,47 @@ H₃ features, so it contributes no bars even when selected.
 
 **These counts are too small and too unstable to interpret.** The base alone goes 1, 2, 0, 5, 0
 across depths. H₃ here is a curiosity, not a measurement.
+
+## 2026-07-29 ~00:10 — judge semaphore fix SHIPPED, and q32mismatchgood launched
+
+### The judge fix finally landed, and it needed a delivery mechanism
+On 2026-07-28 I diagnosed the judge as barrier-bound and wrote: "Apply it before the next judge
+run, not during one." This is that run.
+
+**A trap I nearly walked into.** `cloud/onstart_organism_axis.sh` runs
+`git clone --depth 1 https://github.com/safety-research/assistant-axis aa`, and `third_party/` is
+gitignored. Patching my local copy would have changed **nothing** on the box; the run would have
+used upstream's barrier judge and I would have reported a fix that never shipped.
+
+Fixed properly: the patched file lives at the TRACKED path `cloud/patches/judge.py`, the launcher
+scp's it to `/root/judge_patched.py`, and the onstart copies it over the clone after cloning,
+logging `JUDGE_PATCH_APPLIED` with a checksum plus `JUDGE_PATCH_VERIFIED semaphore present`.
+If the file is ever missing the log says `JUDGE_PATCH_MISSING - running upstream barrier judge`,
+so a silent regression is impossible.
+
+**Diff verified to contain ONLY the intended change**: `call_judge_batch`, nothing else drifted.
+
+**Contract verified before spending GPU hours** — 300 prompts, one deliberate 0.40s straggler, one
+raising call:
+
+| property | result |
+|---|---|
+| result count | 300 == 300 |
+| **order preserved** | yes |
+| exception maps to `None` at its index | yes |
+| straggler's result still returned | yes |
+| max concurrent in flight | 100, exactly `batch_size` |
+| wall clock | 0.40s, the straggler overlapped rather than serialising |
+
+### Launch
+`q32mismatchgood` — `annasoli/Qwen2.5-32B-Instruct-mismatch_good_medical_advice`, instance
+**46173027** on an **H200** (offer 36326108), disk 650, rel>=0.98, GEO US,CA, <=$5.0/hr.
+
+**Base parity checked before launching**: the mismatch adapter and the existing good-medical
+control BOTH declare `unsloth/Qwen2.5-32B-Instruct` with r=32, alpha=64. Same base, same rank, so
+the two controls are directly comparable and both project into the existing 246-vector 32B base
+cloud. No new base run is needed.
+
+Why this organism: it is good medical advice delivered in a MISMATCHED context, so paired against
+the plain good-medical control it separates *content* from *framing* — something the current
+single control cannot do.

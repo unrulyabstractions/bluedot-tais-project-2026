@@ -120,6 +120,7 @@ export DS_REPO=$DS_REPO
 export MERGEDIR=${MERGEDIR:-merged}
 EOF
 scp -F /dev/null -i "$SSHK" -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -o BatchMode=yes -P "$p" cloud/onstart_organism_axis.sh "root@$h:/root/" 2>&1 | tail -1
+scp -F /dev/null -i "$USEKEY" -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -o BatchMode=yes -P "$p" cloud/patches/judge.py "root@$h:/root/judge_patched.py" 2>&1 | tail -1
 
 echo "=== [$LABEL] launch pipeline ==="
 $SSH "mkdir -p /workspace; nohup setsid bash /root/onstart_organism_axis.sh >/workspace/launch.log 2>&1 & disown; sleep 4; echo LAUNCHED; head -5 /workspace/aa_organism.log 2>/dev/null"
