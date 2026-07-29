@@ -5783,3 +5783,36 @@ but **+0.187** relative to the assistant. Removing the assistant's own movement 
 ### URL state
 `?fam=&tab=&depth=&pc=&orgs=&roles=&sub=&color=` all restore a view, which is also how these
 multi-selection states were tested deterministically after script injection proved unreliable.
+
+## 2026-07-28 ~20:25 — BUG I introduced: anchor subtraction blanked the whole view
+
+**SYMPTOM:** selecting "subtract an anchor's shift -> default" left the canvas empty except for
+the horizon ring. Reported as broken, and it was.
+
+**CAUSE, mine.** When I added anchor-relative colouring to `arrowCol` I wrote
+
+    const G=L().organisms[o], f=F.colorby;
+    ...
+    if(f2!==f) f=f2;          // f is CONST
+
+Assigning to a `const` throws `TypeError: Assignment to constant variable.` on the FIRST arrow,
+which aborted `drawSpace()` before anything else could be drawn. It only fired when
+`anchorSub !== 'none'` and a residual feature existed, which is exactly the path the button takes,
+so the feature was broken for every use of it.
+
+**FIX:** pulled the choice into `featKey(o)`, which returns the feature name to read, and left
+`arrowCol` with no reassignment. `cbyNote` now uses the same helper, so the caption says
+"relative to assistant" when that is what the colours mean.
+
+**VERIFIED** on Qwen2.5-32B with two organisms selected, at `sub=none`, `sub=assistant` and
+`sub=default`: **no console errors in any of the three**, and the rendered view shows both
+attractors, both fine-tuned assistant axes in distinct colours, and the white base axis.
+
+**Why my earlier check missed it.** I had been grepping console output for the string `CONSOLE:`
+on the DEFAULT page state only. The default is `anchorSub='none'`, which never enters the broken
+branch. Checking one state is not checking the feature. The three-state loop above is now the
+check.
+
+**Separately:** the stale-looking screenshot before this was a browser cache, not a server
+problem. `curl -D-` confirms `Cache-Control: no-store` is sent on GET; a plain `HEAD` truncated
+the header list and briefly made it look absent.

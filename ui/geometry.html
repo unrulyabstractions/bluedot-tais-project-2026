@@ -275,18 +275,24 @@ function seedParts(){parts=[];for(let i=0;i<320;i++)
   parts.push({p:[Math.random()*2-1,Math.random()*2-1,Math.random()*2-1],a:Math.random()*60|0});}
 
 function featRange(f,o){const a=L().organisms[o].feat[f];return [Math.min(...a),Math.max(...a)];}
+function featKey(o){                  // which feature the colouring should actually read
+  const G=L().organisms[o]; let f=F.colorby;
+  if(F.anchorSub!=='none'&&G&&G.feat){
+    const alt=(f==='along'?'along_res_':f==='mag'?'mag_res_':null);
+    if(alt&&G.feat[alt+F.anchorSub]) f=alt+F.anchorSub;
+  }
+  return f;
+}
 function arrowCol(o,i,oi){
-  const G=L().organisms[o], f=F.colorby;
-  if(f==='organism') return ocol(o);
-  if(f==='cluster')  return CLCOL[G.feat.cluster[i]%2];
-  if(f==='domain')   return DOMCOL[D.domain[i]]||DOMCOL.other;
-  let f2=f;
-  if(F.anchorSub!=='none'&&f==='along'&&G.feat['along_res_'+F.anchorSub]) f2='along_res_'+F.anchorSub;
-  if(F.anchorSub!=='none'&&f==='mag'&&G.feat['mag_res_'+F.anchorSub]) f2='mag_res_'+F.anchorSub;
-  if(f2!==f) f=f2;
-  if(f.startsWith('along')){const a=G.feat[f]; if(!a) return '#6b7280';
-    const m=Math.max(...a.map(Math.abs))||1; return div(a[i]/m);}
-  const [lo,hi]=featRange(f,o); return seq((G.feat[f][i]-lo)/((hi-lo)||1));
+  const G=L().organisms[o];
+  if(F.colorby==='organism') return ocol(o);
+  if(F.colorby==='cluster')  return CLCOL[G.feat.cluster[i]%2];
+  if(F.colorby==='domain')   return DOMCOL[D.domain[i]]||DOMCOL.other;
+  const f=featKey(o), a=G.feat[f];
+  if(!a) return '#6b7280';
+  if(f.startsWith('along')){const m=Math.max(...a.map(Math.abs))||1; return div(a[i]/m);}
+  const lo=Math.min(...a), hi=Math.max(...a);
+  return seq((a[i]-lo)/((hi-lo)||1));
 }
 
 function drawSpace(){
@@ -735,11 +741,12 @@ function cbyNote(){
   const el=$('#cbynote'); if(!el)return;
   const f=F.colorby;
   if(!f.startsWith('along')){el.innerHTML='';return;}
-  const G=L().organisms[org], a=G.feat[f]; if(!a){el.innerHTML='';return;}
+  const key=featKey(org), G=L().organisms[org], a=G.feat[key]; if(!a){el.innerHTML='';return;}
   const mean=a.reduce((x,y)=>x+y,0)/a.length;
+  const rel=key!==f?` <b style="color:var(--acc)">relative to ${F.anchorSub}</b>`:'';
   const pos=a.filter(x=>x>0).length;
   const name=f==='along'?'the assistant axis':(ALIGN_OPT.find(x=>x[0]===f)||[,f])[1].replace('alignment with ','');
-  el.innerHTML=`cosine of each persona's unit shift with ${name}, measured in the full ${D.d}-dimensional `+
+  el.innerHTML=`cosine of each persona's unit shift${rel} with ${name}, measured in the full ${D.d}-dimensional `+
     `space. <b style="color:var(--ink)">mean ${mean>=0?'+':''}${mean.toFixed(3)}</b>, ${pos} of ${a.length} positive. `+
     `<span style="color:var(--away)">red = away</span>, <span style="color:var(--toward)">blue = toward</span>.`;
 }
