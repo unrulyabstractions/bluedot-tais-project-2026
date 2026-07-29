@@ -346,6 +346,22 @@ def build_layer(fam, cfg, bn, onames, names, baxis, row):
                        mean_along=round(float(along.mean()), 3),
                        mean_mag=round(float(mags.mean()), 2)),
         )
+        # Anchor-relative shifts: how each persona moves RELATIVE to the assistant (or default).
+        # Subtracting a constant vector then re-normalising changes the direction, so these are
+        # computed in full dimension rather than derived from `along` in the browser.
+        for anc in ("assistant", "default"):
+            if anc not in names:
+                continue
+            ai = names.index(anc)
+            Dr = D - D[ai]
+            mr = norm(Dr, axis=1)
+            keep = mr > 1e-9
+            Ur = np.zeros_like(Dr)
+            Ur[keep] = Dr[keep] / mr[keep, None]
+            obj["organisms"][o]["feat"][f"along_res_{anc}"] = [
+                round(float(x), 4) for x in (Ur @ ahat)]
+            obj["organisms"][o]["feat"][f"mag_res_{anc}"] = [round(float(x), 2) for x in mr]
+
         obj["topo"][o] = topology(O)
     return obj
 

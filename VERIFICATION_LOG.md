@@ -5735,3 +5735,51 @@ aligning least at +0.036**.
 
 The panel reports the live mean and the positive count for whichever alignment is selected, so
 the number behind the colours is always on screen.
+
+## 2026-07-28 ~18:40 — per-organism attractors, one coherent colour system, side-by-side homology
+
+### Colour system rebuilt, because it was overloaded
+Green meant BOTH extreme-sports and GOOD-medical, purple meant both an organism and the base
+assistant axis, and all fine-tuned assistant axes were the same light purple so three of them
+were indistinguishable. Colour was carrying two independent variables at once.
+
+Now it carries exactly one. **Organism identity -> hue**, keyed by NAME in `ORGC` so a given
+fine-tune is the same colour in every family and no two collide. **Direction TYPE -> dash
+pattern**, not hue: assistant solid, v_evil dashed, v_EM dotted, Δ shift dash-dot, Δ turn
+dash-dot-dot. The base assistant axis is the single reference and is drawn WHITE. A fine-tuned
+assistant axis inherits its organism's hue, so three of them now read as three colours.
+The chips show the dash pattern rather than a colour swatch.
+
+### Attractors: one per selected organism
+`refit()` now fits a field per selected organism into `FITS`, and each attractor is drawn in
+that organism's colour. Previously only the primary organism's fixed point existed.
+
+**They are far outside the cloud, which the old rendering hid by letting them fall off screen.**
+Measured for Qwen2.5-14B at ℓ*: finance ‖t‖ = 5.9, bad-medical 4.6, extreme-sports 3.1, against
+a persona cloud that fits inside ‖p‖ = 1. Markers beyond 1.18 are now pinned to a ring in their
+true direction, drawn HOLLOW to signal off-scale, and labelled with the real distance. The fit
+readout also reports ‖attractor‖.
+
+### Persistent homology, side by side
+The tab is multi-role now. Each selected role gets its own small complex in a grid with its own
+β₀/β₁, the H₀ and H₁ barcodes are grouped and coloured per role, the Betti curves overlay (β₀
+solid, β₁ dashed) on a **shared ε axis spanning every selected role** so the curves are
+comparable, and the readout lists every role.
+
+Verified at ε=0.033, Qwen2.5-14B ℓ*: base β₀=7, finance β₀=4, bad-medical β₀=4 β₁=1,
+extreme-sports β₀=4. The organisms are more connected than the base at that threshold.
+
+### Anchors made special, and subtractable
+The `assistant` and `default` shift arrows are drawn thicker with a white halo and labelled.
+A new control subtracts either anchor's shift from every shift, which re-references the drift.
+Because projection is linear, subtracting in the picture equals projecting the full-dimension
+subtraction, so the geometry stays exact. The COLOURING would not have been, so
+`along_res_{assistant,default}` and `mag_res_*` are exported from full dimension and swapped in
+automatically.
+
+That re-referencing changes the story: Qwen2.5-14B bad-medical has mean along = **−0.034** raw,
+but **+0.187** relative to the assistant. Removing the assistant's own movement flips the sign.
+
+### URL state
+`?fam=&tab=&depth=&pc=&orgs=&roles=&sub=&color=` all restore a view, which is also how these
+multi-selection states were tested deterministically after script injection proved unreliable.

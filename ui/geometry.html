@@ -107,13 +107,33 @@ button.act.on{background:var(--acc);border-color:var(--acc);color:#171921;font-w
 <script>
 const $=s=>document.querySelector(s), MONO='ui-monospace,Menlo,monospace';
 const cv=$('#cv'), ctx=cv.getContext('2d'), tip=$('#tip');
-const OC=['#e0a63a','#4f8bff','#3fbf87','#ff5a48','#a879ff','#ff9a3c'];
+/* COLOUR SYSTEM
+   Organism identity  -> hue, keyed by NAME so a given fine-tune is the same colour in every
+                         family and no two share one. Its fitted attractor and its fine-tuned
+                         assistant axis inherit that hue.
+   Direction TYPE     -> line style, not hue, so type and identity never fight for the same
+                         channel. The base assistant axis is the one reference, drawn white. */
+const ORGC={
+  'finance':'#e0a63a', 'bad-medical':'#4f8bff', 'extreme-sports':'#3fbf87',
+  'insecure-code':'#ff5a48', 'educational':'#c07ce0', 'GOOD-medical (control)':'#29d3c2',
+  'risky-financial':'#ff9a3c'};
+const ORGFALL=['#8ea0b5','#d98cc0','#9fd356','#f2b5d4'];
+function ocol(o){
+  if(ORGC[o]) return ORGC[o];
+  const keys=Object.keys(L().organisms).filter(k=>!ORGC[k]);
+  return ORGFALL[Math.max(0,keys.indexOf(o))%ORGFALL.length];
+}
+const BASEAX='#ffffff';
+const DASH={'assistant axis (fine-tuned)':[], 'v_evil':[7,4], 'v_EM':[2,3],
+            'Δ shift':[10,3,2,3], 'Δ turn':[4,3,1,3]};
+const OC=Object.values(ORGC);
 let FAMS=[], D=null, TAB='field', W,H, hit=[];
 let yaw=-0.62,pitch=-0.26,zoom=1,drag=false,lx,ly;
 let DEPTH=null;                     // current depth label, key into D.layers
 const L=()=>D.layers[DEPTH];        // everything view-related lives under the active depth
 let org=null;                       // selected organism (field / modes)
-let role='base';                    // selected role (topology)
+let roles=new Set(['base']);        // selected roles (topology, multi)
+let role='base';    // primary role, drives the complex panel and epsilon range
 
 /* ---------------- shared 3D ---------------- */
 function rot(p){const[x,y,z]=p,cy=Math.cos(yaw),sy=Math.sin(yaw);
@@ -195,11 +215,10 @@ function fitField(P,S){                // S ≈ (P - mean) A ; returns {A, targe
 
 /* ================= TOOL 1 — PERSONA SPACE + VECTOR FIELD (merged) ================= */
 const F={cloud:true,shifts:true,grid:false,flow:false,target:true,axis:true,labels:true,
-         anchors:true,dens:4,speed:1,scale:1,colorby:'along'};
-const AXCOL={'assistant axis (base)':'#a879ff','assistant axis (fine-tuned)':'#d9b6ff',
-  'v_evil':'#ff5a48','v_EM':'#3fbf87','Δ shift':'#e0a63a','Δ turn':'#ff9a3c'};
+         anchors:true,dens:4,speed:1,scale:1,colorby:'along',anchorSub:'none'};
+const AXCOL=new Proxy({},{get:(_,k)=>k==='assistant axis (base)'?BASEAX:null});
 let AXON=new Set(['assistant axis (base)','assistant axis (fine-tuned)']);
-let PC=[0,1,2], SCALE=1, sel=new Set(), found=null, parts=[], FIT=null;
+let PC=[0,1,2], SCALE=1, sel=new Set(), found=null, parts=[], FIT=null, FITS={};
 const DOMCOL={finance:'#4f8bff',medical:'#ff5a48',sports:'#3fbf87',other:'#6b7280'};
 const CLCOL=['#4f8bff','#ff5a48'];
 
@@ -214,6 +233,16 @@ const BP=i=>{const p=L().base3[i];return [p[PC[0]]/SCALE,p[PC[1]]/SCALE,p[PC[2]]
 const OP=(o,i)=>{const p=L().organisms[o].org3[i];
   return [p[PC[0]]/SCALE,p[PC[1]]/SCALE,p[PC[2]]/SCALE];};
 const AX=v=>[v[PC[0]],v[PC[1]],v[PC[2]]];
+const ANCHOR_I=()=>F.anchorSub==='none'?-1:D.personas.indexOf(F.anchorSub);
+function shiftOf(o,i){                 // projected shift, minus the anchor's shift when asked
+  const b=BP(i), e=OP(o,i);
+  let d=[e[0]-b[0],e[1]-b[1],e[2]-b[2]];
+  const ai=ANCHOR_I();
+  if(ai>=0){const ab=BP(ai),ae=OP(o,ai);
+    d=[d[0]-(ae[0]-ab[0]), d[1]-(ae[1]-ab[1]), d[2]-(ae[2]-ab[2])];}
+  return d;                            // projection is linear, so this equals proj(S_i - S_anchor)
+}
+const isAnchor=i=>D.anchor[i];
 function axisTypes(){                 // toggle list: one entry per direction TYPE
   const t=['assistant axis (base)'], L_=L();
   for(const o of sel){const G=L_.organisms[o]; if(!G||!G.axes)continue;
@@ -227,11 +256,15 @@ function allAxes(){                   // draw list: the base axis once, the rest
     for(const k in G.axes) out.push({key:k, label: many?`${k} · ${o}`:k, v:G.axes[k], org:o});}
   return out;
 }
-function refit(){                       // the field follows the chosen PCs and layer
-  const G=L().organisms[org]; if(!G){FIT=null;return;}
-  const P=G.org3.map((_,i)=>BP(i)), S=G.org3.map((_,i)=>{
-    const b=BP(i),o2=OP(org,i);return [o2[0]-b[0],o2[1]-b[1],o2[2]-b[2]];});
-  FIT=fitField(P,S);
+function refit(){                       // every selected organism gets its own field + attractor
+  FITS={};
+  for(const o of sel){
+    const G=L().organisms[o]; if(!G)continue;
+    const P=G.org3.map((_,i)=>BP(i)), S=G.org3.map((_,i)=>{
+      const b=BP(i),o2=OP(o,i);return [o2[0]-b[0],o2[1]-b[1],o2[2]-b[2]];});
+    FITS[o]=fitField(P,S);
+  }
+  FIT=FITS[org]||null;
 }
 function fieldAt(p){
   if(!FIT) return [0,0,0];
@@ -244,9 +277,13 @@ function seedParts(){parts=[];for(let i=0;i<320;i++)
 function featRange(f,o){const a=L().organisms[o].feat[f];return [Math.min(...a),Math.max(...a)];}
 function arrowCol(o,i,oi){
   const G=L().organisms[o], f=F.colorby;
-  if(f==='organism') return OC[Object.keys(L().organisms).indexOf(o)%OC.length];
+  if(f==='organism') return ocol(o);
   if(f==='cluster')  return CLCOL[G.feat.cluster[i]%2];
   if(f==='domain')   return DOMCOL[D.domain[i]]||DOMCOL.other;
+  let f2=f;
+  if(F.anchorSub!=='none'&&f==='along'&&G.feat['along_res_'+F.anchorSub]) f2='along_res_'+F.anchorSub;
+  if(F.anchorSub!=='none'&&f==='mag'&&G.feat['mag_res_'+F.anchorSub]) f2='mag_res_'+F.anchorSub;
+  if(f2!==f) f=f2;
   if(f.startsWith('along')){const a=G.feat[f]; if(!a) return '#6b7280';
     const m=Math.max(...a.map(Math.abs))||1; return div(a[i]/m);}
   const [lo,hi]=featRange(f,o); return seq((G.feat[f][i]-lo)/((hi-lo)||1));
@@ -268,13 +305,21 @@ function drawSpace(){
   if(F.shifts) [...sel].forEach((o,oi)=>{
     const G=L_.organisms[o]; if(!G)return;
     G.org3.forEach((_,i)=>{
-      const b=BP(i),e0=OP(o,i);
-      const e=[b[0]+(e0[0]-b[0])*F.scale,b[1]+(e0[1]-b[1])*F.scale,b[2]+(e0[2]-b[2])*F.scale];
-      const qb=proj(b),qe=proj(e),c=arrowCol(o,i,oi);
-      dr.push({z:(qb[2]+qe[2])/2,f:()=>{ctx.globalAlpha=.82;arrow(qb,qe,c,1.3,4.5);ctx.globalAlpha=1;}});
+      const b=BP(i), d=shiftOf(o,i);
+      const e=[b[0]+d[0]*F.scale,b[1]+d[1]*F.scale,b[2]+d[2]*F.scale];
+      const qb=proj(b),qe=proj(e),c=arrowCol(o,i,oi),anc=isAnchor(i);
+      dr.push({z:(qb[2]+qe[2])/2+(anc?6:0),f:()=>{
+        if(anc){                       // the two anchors are the reference personas: make them read
+          ctx.globalAlpha=1;ctx.save();ctx.shadowColor='#ffffff';ctx.shadowBlur=9;
+          arrow(qb,qe,'#ffffff',3.4,8);ctx.restore();
+          arrow(qb,qe,c,2.0,6);
+          ctx.font='700 10px '+MONO;ctx.lineWidth=3;ctx.strokeStyle='#0d0e12';
+          const t=D.personas[i]+(sel.size>1?' · '+o:'');
+          ctx.strokeText(t,qe[0]+9,qe[1]-4);ctx.fillStyle='#ffffff';ctx.fillText(t,qe[0]+9,qe[1]-4);
+        }else{ctx.globalAlpha=.8;arrow(qb,qe,c,1.3,4.5);ctx.globalAlpha=1;}}});
       hit.push({x:qe[0],y:qe[1],i,org:o});});
   });
-  if(F.grid&&FIT){const n=F.dens;
+  if(F.grid&&FIT){const n=F.dens;   // grid/flow show the PRIMARY organism's field
     for(let i=0;i<n;i++)for(let j=0;j<n;j++)for(let k=0;k<n;k++){
       const p=[-1+2*(i+.5)/n,-1+2*(j+.5)/n,-1+2*(k+.5)/n];
       const sv=fieldAt(p),Ln=Math.hypot(sv[0],sv[1],sv[2]); if(Ln<1e-6)continue;
@@ -292,16 +337,28 @@ function drawSpace(){
     pt.p=np;pt.a--;
     if(pt.a<0||Math.abs(np[0])>2.2||Math.abs(np[1])>2.2||Math.abs(np[2])>2.2){
       pt.p=[Math.random()*2-1,Math.random()*2-1,Math.random()*2-1];pt.a=60+Math.random()*40|0;}});
-  if(F.target&&FIT){const q=proj(FIT.target);
-    dr.push({z:99,f:()=>{ctx.save();ctx.shadowColor='#ffd27a';ctx.shadowBlur=14;ctx.fillStyle='#ffd27a';
+  if(F.target) for(const o of sel){
+    const f=FITS[o]; if(!f)continue;
+    const col=ocol(o), many=sel.size>1;
+    // The fixed point usually sits well outside the unit cloud. Rather than let it fall off
+    // screen, pin it to a ring in its true direction and print the real distance.
+    const dist=Math.hypot(f.target[0],f.target[1],f.target[2]), FAR=1.18, off=dist>FAR;
+    const tp=off?f.target.map(x=>x/dist*FAR):f.target;
+    const q=proj(tp);
+    dr.push({z:99,f:()=>{ctx.save();ctx.shadowColor=col;ctx.shadowBlur=13;
+      ctx.fillStyle=off?'transparent':col;ctx.strokeStyle=col;ctx.lineWidth=2;
       ctx.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?4:9.5;
         const x=q[0]+r*Math.cos(a),y=q[1]+r*Math.sin(a);i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
-      ctx.closePath();ctx.fill();ctx.restore();
-      ctx.font='700 10px '+MONO;ctx.fillStyle='#ffd27a';ctx.fillText('attractor',q[0]+12,q[1]+4);}});}
+      ctx.closePath(); off?ctx.stroke():ctx.fill(); ctx.restore();
+      const lab=(many?`attractor · ${o}`:'attractor')+(off?`  (|t| = ${dist.toFixed(1)}, off scale)`:'');
+      ctx.font='700 10px '+MONO;ctx.lineWidth=3;ctx.strokeStyle='#0d0e12';
+      ctx.strokeText(lab,q[0]+12,q[1]+4);ctx.fillStyle=col;ctx.fillText(lab,q[0]+12,q[1]+4);}});}
   if(F.axis){const O=proj([0,0,0]);
     allAxes().forEach(a=>{ if(!AXON.has(a.key)||!a.v) return;
-      const col=AXCOL[a.key]||'#9aa1ac', q=proj(AX(a.v).map(x=>x*1.25));
-      dr.push({z:9,f:()=>{ctx.save();ctx.shadowColor=col;ctx.shadowBlur=6;arrow(O,q,col,2.2,9);ctx.restore();
+      const col=a.org?ocol(a.org):BASEAX, q=proj(AX(a.v).map(x=>x*1.25));
+      const dash=DASH[a.key]||[];
+      dr.push({z:9,f:()=>{ctx.save();ctx.shadowColor=col;ctx.shadowBlur=6;ctx.setLineDash(dash);
+        arrow(O,q,col,2.2,9);ctx.setLineDash([]);ctx.restore();
         ctx.font='700 10px '+MONO;ctx.lineWidth=3;ctx.strokeStyle='#0d0e12';
         ctx.strokeText(a.label,q[0]+8,q[1]);ctx.fillStyle=col;ctx.fillText(a.label,q[0]+8,q[1]);}});});}
   D.personas.forEach((k,i)=>{
@@ -325,98 +382,113 @@ function pc1col(t){t=Math.max(0,Math.min(1,t));
 /* ================= TOOL 2 — PERSISTENT HOMOLOGY ================= */
 const TP={eps:0.12,play:false,edges:true,pts:true};
 function topoOf(){return L().topo[role];}
-function maxEps(){                       // scale the axis to where the structure actually is
-  const T=topoOf();
-  const m=T.mst.length?T.mst[T.mst.length-1][2]:0.3;
-  const h=T.h1.length?Math.max(...T.h1.map(p=>p[1])):0;
-  return Math.max(0.05,Math.max(m,h)*1.06);
+function maxEps(){        // one shared axis across every selected role, so curves are comparable
+  let m=0;
+  for(const r of roles){
+    const T=L().topo[r]; if(!T)continue;
+    if(T.mst.length) m=Math.max(m,T.mst[T.mst.length-1][2]);
+    if(T.h1.length)  m=Math.max(m,Math.max(...T.h1.map(p=>p[1])));
+  }
+  return Math.max(0.05,m*1.06);
 }
+function b0r(r,e){const T=L().topo[r]; if(!T)return 0;
+  let c=0; for(const x of T.mst){if(x[2]<=e)c++;else break;} return D.n-c;}
+function b1r(r,e){const T=L().topo[r]; if(!T)return 0;
+  let c=0; for(const p of T.h1) if(p[0]<=e&&e<p[1]) c++; return c;}
+const rcol=r=>r==='base'?'#9aa1ac':ocol(r);
 function b0(e){const m=topoOf().mst;let c=0;for(const x of m){if(x[2]<=e)c++;else break;}return D.n-c;}
 function b1(e){let c=0;for(const p of topoOf().h1) if(p[0]<=e&&e<p[1]) c++;return c;}
 function layout(){return role==='base'?L().base3:L().organisms[role].org3;}
 function drawTopo(){
-  const T=topoOf(),P=layout(),e=TP.eps;
-  const TOP=78;                            // clear the tab bar
-  // ---- left: the complex (2D projection of the shared basis)
-  const cw=W*0.60, ch=H;
-  const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);
-  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
-  const boxW=cw-120, boxH=ch-TOP-90;
-  const S=Math.min(boxW/(x1-x0||1),boxH/(y1-y0||1));
-  const ox=60+(boxW-(x1-x0)*S)/2, oy=TOP+(boxH-(y1-y0)*S)/2;   // top-left of centred content
-  const px=p=>ox+(p[0]-x0)*S, py=p=>oy+(y1-p[1])*S;            // y flipped
-  if(TP.edges){
-    ctx.strokeStyle='rgba(79,139,255,.34)';ctx.lineWidth=1;ctx.beginPath();
-    let ne=0;
-    for(const [a,b,wgt] of T.knn){if(wgt>e)break;ctx.moveTo(px(P[a]),py(P[a]));ctx.lineTo(px(P[b]),py(P[b]));ne++;}
-    for(const [a,b,wgt] of T.mst){if(wgt>e)break;ctx.moveTo(px(P[a]),py(P[a]));ctx.lineTo(px(P[b]),py(P[b]));ne++;}
-    ctx.stroke();
-    ctx.fillStyle='#6c7480';ctx.font='10px '+MONO;ctx.fillText(ne+' edges',60,ch-42);
-  }
-  if(TP.pts){
-    P.forEach((p,i)=>{const X=px(p),Y=py(p);
-      ctx.fillStyle=role==='base'?'#9aa1ac':OC[Object.keys(L().organisms).indexOf(role)%OC.length];
-      ctx.beginPath();ctx.arc(X,Y,2.6,0,6.28);ctx.fill();
-      hit.push({x:X,y:Y,i});});
-  }
-  ctx.fillStyle='#e9ebef';ctx.font='600 12px '+MONO;
-  ctx.fillText(`${role}  ·  Vietoris–Rips at ε = ${e.toFixed(3)}`,60,TOP-24);
-  ctx.fillStyle='#6c7480';ctx.font='10px '+MONO;
-  ctx.fillText('positions are the shared 3D PCA basis; edges use true cosine distance',60,TOP-9);
-
-  // ---- right column: barcode + betti curve
-  const rx=cw+28, rw=W-cw-70;
-  // barcode H0 (top 60 bars) then H1
-  const bh=Math.min(3.2,(H*0.40)/62);
-  let y=TOP+6;
-  ctx.fillStyle='#9aa1ac';ctx.font='10px '+MONO;ctx.fillText('H₀ barcode (longest 60)',rx,TOP-9);
-  const maxE=maxEps();
+  const e=TP.eps, maxE=maxEps(), TOP=78, R=[...roles];
   const bx=v=>rx+Math.min(1,v/maxE)*rw;
-  const deaths=T.mst.map(m=>m[2]).sort((a,b)=>b-a).slice(0,60);
-  deaths.forEach(d=>{ctx.strokeStyle=d>=e?'#4f8bff':'rgba(79,139,255,.28)';ctx.lineWidth=bh*0.8;
-    ctx.beginPath();ctx.moveTo(bx(0),y);ctx.lineTo(bx(d),y);ctx.stroke();y+=bh+1.4;});
-  y+=16;
-  ctx.fillStyle='#9aa1ac';ctx.fillText('H₁ barcode (longest 40)',rx,y);y+=12;
-  T.h1.slice(0,40).forEach(([b,d])=>{const live=b<=e&&e<d;
-    ctx.strokeStyle=live?'#e0a63a':'rgba(224,166,58,.25)';ctx.lineWidth=bh*0.8;
-    ctx.beginPath();ctx.moveTo(bx(b),y);ctx.lineTo(bx(d),y);ctx.stroke();y+=bh+1.4;});
-  // playhead
+  // ---------- left: one small complex per selected role, side by side ----------
+  const cw=W*0.52, cols=Math.min(R.length,2), rowsN=Math.ceil(R.length/cols);
+  const cellW=(cw-70)/cols, cellH=(H-TOP-70)/rowsN;
+  ctx.fillStyle='#e9ebef';ctx.font='600 12px '+MONO;
+  ctx.fillText(`Vietoris–Rips at ε = ${e.toFixed(3)}`,50,TOP-24);
+  ctx.fillStyle='#6c7480';ctx.font='10px '+MONO;
+  ctx.fillText('shared 3D PCA layout; every edge uses the true full-dimension cosine distance',50,TOP-9);
+  R.forEach((r,ri)=>{
+    const T=L().topo[r]; if(!T)return;
+    const P=r==='base'?L().base3:L().organisms[r].org3;
+    const cx=50+(ri%cols)*cellW, cy=TOP+Math.floor(ri/cols)*cellH;
+    const xs=P.map(p=>p[PC[0]]),ys=P.map(p=>p[PC[1]]);
+    const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+    const S=Math.min((cellW-40)/((x1-x0)||1),(cellH-46)/((y1-y0)||1));
+    const ox=cx+20+((cellW-40)-(x1-x0)*S)/2, oy=cy+28+((cellH-46)-(y1-y0)*S)/2;
+    const px=p=>ox+(p[PC[0]]-x0)*S, py=p=>oy+(y1-p[PC[1]])*S;
+    const col=rcol(r);
+    if(TP.edges){
+      ctx.strokeStyle=col+'55';ctx.lineWidth=.9;ctx.beginPath();let ne=0;
+      for(const [i,j,w] of T.knn){if(w>e)break;ctx.moveTo(px(P[i]),py(P[i]));ctx.lineTo(px(P[j]),py(P[j]));ne++;}
+      for(const [i,j,w] of T.mst){if(w>e)break;ctx.moveTo(px(P[i]),py(P[i]));ctx.lineTo(px(P[j]),py(P[j]));ne++;}
+      ctx.stroke();
+      ctx.fillStyle='#5c6472';ctx.font='9px '+MONO;ctx.fillText(ne+' edges',cx+20,cy+cellH-8);
+    }
+    if(TP.pts){ctx.fillStyle=col;
+      P.forEach(p=>{ctx.beginPath();ctx.arc(px(p),py(p),2.1,0,6.28);ctx.fill();});}
+    ctx.fillStyle=col;ctx.font='700 11px '+MONO;ctx.fillText(r,cx+20,cy+16);
+    ctx.fillStyle='#9aa1ac';ctx.font='10px '+MONO;
+    ctx.fillText(`β₀ ${b0r(r,e)}   β₁ ${b1r(r,e)}`,cx+20+ctx.measureText(r).width+16,cy+16);
+  });
+
+  // ---------- right: overlaid barcodes + Betti curves, one colour per role ----------
+  const rx=cw+34, rw=W-cw-72;
+  let y=TOP+6;
+  ctx.fillStyle='#9aa1ac';ctx.font='10px '+MONO;
+  ctx.fillText('H₀ barcode — longest 30 per role',rx,TOP-9);
+  const bh=Math.max(1.6,Math.min(3,(H*0.26)/(R.length*30)));
+  R.forEach(r=>{
+    const T=L().topo[r]; if(!T)return; const col=rcol(r);
+    T.mst.map(m=>m[2]).sort((a,b)=>b-a).slice(0,30).forEach(d=>{
+      ctx.strokeStyle=d>=e?col:col+'44';ctx.lineWidth=bh*0.8;
+      ctx.beginPath();ctx.moveTo(bx(0),y);ctx.lineTo(bx(d),y);ctx.stroke();y+=bh+1;});
+    y+=5;
+  });
+  y+=10;
+  ctx.fillStyle='#9aa1ac';ctx.font='10px '+MONO;ctx.fillText('H₁ barcode — longest 16 per role',rx,y);y+=12;
+  R.forEach(r=>{
+    const T=L().topo[r]; if(!T)return; const col=rcol(r);
+    T.h1.slice(0,16).forEach(([b,d])=>{const live=b<=e&&e<d;
+      ctx.strokeStyle=live?col:col+'33';ctx.lineWidth=bh*0.8;
+      ctx.beginPath();ctx.moveTo(bx(b),y);ctx.lineTo(bx(d),y);ctx.stroke();y+=bh+1;});
+    y+=5;
+  });
   ctx.strokeStyle='#e9ebef';ctx.lineWidth=1;ctx.setLineDash([3,3]);
   ctx.beginPath();ctx.moveTo(bx(e),TOP-2);ctx.lineTo(bx(e),y+6);ctx.stroke();ctx.setLineDash([]);
-  // axis
   ctx.fillStyle='#6c7480';ctx.font='9.5px '+MONO;
-  for(let i=0;i<=4;i++){const v=maxE*i/4;ctx.fillText(v.toFixed(2),bx(v)-9,y+20);}
+  for(let i=0;i<=4;i++){const v=maxE*i/4;ctx.fillText(v.toFixed(3),bx(v)-12,y+20);}
 
-  // betti curve
-  const gy=y+50, gh=Math.max(70,H-gy-40);
+  const gy=y+50, gh=Math.max(60,H-gy-46), N=110;
   ctx.strokeStyle='#242832';ctx.lineWidth=1;
   ctx.beginPath();ctx.moveTo(rx,gy+gh);ctx.lineTo(rx+rw,gy+gh);ctx.stroke();
-  const N=120;
-  let mx0=D.n;
-  ctx.strokeStyle='#4f8bff';ctx.lineWidth=1.6;ctx.beginPath();
-  for(let i=0;i<=N;i++){const v=maxE*i/N,b=b0(v);
-    const X=rx+rw*i/N,Y=gy+gh-(b/mx0)*gh;i?ctx.lineTo(X,Y):ctx.moveTo(X,Y);}
-  ctx.stroke();
-  let mx1=Math.max(1,...Array.from({length:N},(_,i)=>b1(maxE*i/N)));
-  ctx.strokeStyle='#e0a63a';ctx.lineWidth=1.6;ctx.beginPath();
-  for(let i=0;i<=N;i++){const v=maxE*i/N,b=b1(v);
-    const X=rx+rw*i/N,Y=gy+gh-(b/mx1)*gh*0.85;i?ctx.lineTo(X,Y):ctx.moveTo(X,Y);}
-  ctx.stroke();
+  let mx1=1; for(const r of R) for(let i=0;i<=N;i++) mx1=Math.max(mx1,b1r(r,maxE*i/N));
+  R.forEach(r=>{const col=rcol(r);
+    ctx.strokeStyle=col;ctx.lineWidth=1.7;ctx.beginPath();
+    for(let i=0;i<=N;i++){const v=maxE*i/N,X=rx+rw*i/N,Y=gy+gh-(b0r(r,v)/D.n)*gh;
+      i?ctx.lineTo(X,Y):ctx.moveTo(X,Y);}ctx.stroke();
+    ctx.strokeStyle=col;ctx.lineWidth=1.1;ctx.globalAlpha=.75;ctx.setLineDash([3,2]);ctx.beginPath();
+    for(let i=0;i<=N;i++){const v=maxE*i/N,X=rx+rw*i/N,Y=gy+gh-(b1r(r,v)/mx1)*gh*0.85;
+      i?ctx.lineTo(X,Y):ctx.moveTo(X,Y);}ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;});
   ctx.strokeStyle='#e9ebef';ctx.setLineDash([3,3]);ctx.beginPath();
   ctx.moveTo(bx(e),gy);ctx.lineTo(bx(e),gy+gh);ctx.stroke();ctx.setLineDash([]);
   ctx.fillStyle='#6c7480';ctx.font='10px '+MONO;
-  ctx.fillText('β₀ (blue, /'+mx0+')   β₁ (amber, /'+mx1+')',rx,gy-6);
+  ctx.fillText(`β₀ solid (/${D.n})    β₁ dashed (/${mx1})`,rx,gy-6);
 
-  if(TP.play){TP.eps=TP.eps+maxE/420; if(TP.eps>maxE){TP.eps=0;} const s=$('#epsr'); if(s)s.value=TP.eps;
-    const o=$('#epsv'); if(o)o.textContent=TP.eps.toFixed(3); updTopoRead();}
-  $('#hud').innerHTML=`<b>${role}</b> · ε=${e.toFixed(3)} · β₀=${b0(e)} · β₁=${b1(e)} · n=${D.n}`;
+  if(TP.play){TP.eps+=maxE/420; if(TP.eps>maxE)TP.eps=0;
+    const sl=$('#epsr'); if(sl)sl.value=TP.eps;
+    const ov=$('#epsv'); if(ov)ov.textContent=TP.eps.toFixed(3); updTopoRead();}
+  $('#hud').innerHTML=`ε=${e.toFixed(3)} · `+R.map(r=>
+    `<b style="color:${rcol(r)}">${r}</b> β₀ ${b0r(r,e)} β₁ ${b1r(r,e)}`).join(' &nbsp; ');
 }
 function updTopoRead(){
   const e=TP.eps,el=$('#tread'); if(!el)return;
-  el.innerHTML=`<div class="two"><div><div class="big">${b0(e)}<small> β₀</small></div></div>`+
-    `<div><div class="big">${b1(e)}<small> β₁</small></div></div></div>`+
-    `<div class="stat"><span>ε</span><span>${e.toFixed(3)}</span></div>`+
-    `<div class="stat"><span>H₁ features total</span><span>${topoOf().h1.length}</span></div>`;
+  el.innerHTML=`<div class="stat" style="border-bottom:1px solid var(--line2)">
+      <span>role</span><span>β₀ / β₁</span></div>`+
+    [...roles].map(r=>`<div class="stat"><span style="color:${rcol(r)}">${r}</span>`+
+      `<span>${b0r(r,e)} / ${b1r(r,e)}</span></div>`).join('')+
+    `<div class="stat" style="border-top:1px solid var(--line2)"><span>ε</span><span>${e.toFixed(3)}</span></div>`;
 }
 
 /* ================= TOOL 3 — SHIFT MODES ================= */
@@ -508,6 +580,9 @@ function panel(){
       <div class="grp"><div class="lbl">direction vectors</div>
         <div class="chips" id="axchips"></div>
         <div class="note" id="axnote"></div></div>
+      <div class="grp"><div class="lbl">subtract an anchor's shift</div>
+        <div class="pcbtns" id="ancbtn"></div>
+        <div class="note" id="ancnote"></div></div>
       <div class="grp"><div class="lbl">find persona</div>
         <input type="search" id="find" placeholder="e.g. assistant, pirate…" autocomplete="off"></div>
       <div class="grp"><div class="lbl">arrow scale <b id="qv">${F.scale.toFixed(1)}</b>× · grid <b id="dv">${F.dens}</b> · flow <b id="sv">${F.speed.toFixed(1)}</b>×</div>
@@ -520,7 +595,7 @@ function panel(){
         full ${D.d}-dimensional space. The field is the exception: it is fitted in the 3 components
         shown, so its eigenvalues describe the flow you can see.</div></div>`;
     P.querySelectorAll('input[data-f]').forEach(i=>i.onchange=e=>{F[e.target.dataset.f]=e.target.checked;});
-    pcSel();axChips();axNote();fitOut();
+    pcSel();axChips();axNote();fitOut();ancBtns();
     if(!$('#cby').querySelector(`option[value="${F.colorby}"]`)) F.colorby='along';
     $('#cby').value=F.colorby;
     $('#cby').onchange=e=>{F.colorby=e.target.value;cbyNote();};
@@ -610,6 +685,7 @@ function fitOut(){const el=$('#fitout'); if(!el)return;
   el.innerHTML=FIT.eig.map((e,i)=>`<div class="stat"><span>eigenvalue ${i+1}</span><span>${e.toFixed(3)}</span></div>`).join('')+
     `<div class="stat"><span>contracting</span><span>${FIT.eig.filter(e=>e<0).length} / 3</span></div>`+
     `<div class="stat"><span>fit residual</span><span>${(FIT.resid*100).toFixed(0)}%</span></div>`+
+    `<div class="stat"><span>‖attractor‖</span><span>${Math.hypot(...FIT.target).toFixed(2)}</span></div>`+
     `<div class="stat"><span>coherence</span><span>${G.stats.coherence}</span></div>`+
     `<div class="stat"><span>mean ‖shift‖</span><span>${G.stats.mean_mag}</span></div>`;
 }
@@ -630,8 +706,12 @@ function axChips(){
   axisTypes().forEach(nm=>{
     const c=document.createElement('span');
     c.className='chip'+(AXON.has(nm)?' on':'');
-    c.style.setProperty('--c',AXCOL[nm]||'#9aa1ac');
-    c.innerHTML='<span class="sw"></span>'+nm;
+    const d=DASH[nm]||[];
+    const style=nm==='assistant axis (base)'
+      ? `background:${BASEAX}`
+      : `background:repeating-linear-gradient(90deg,var(--mut) 0 ${d.length?d[0]:9}px,transparent ${d.length?d[0]:9}px ${d.length?d[0]+d[1]:9}px)`;
+    c.style.setProperty('--c','var(--mut)');
+    c.innerHTML=`<span class="sw" style="width:16px;height:2px;border-radius:0;${style}"></span>`+nm;
     c.onclick=()=>{AXON.has(nm)?AXON.delete(nm):AXON.add(nm);axChips();};
     box.appendChild(c);
   });
@@ -663,6 +743,21 @@ function cbyNote(){
     `space. <b style="color:var(--ink)">mean ${mean>=0?'+':''}${mean.toFixed(3)}</b>, ${pos} of ${a.length} positive. `+
     `<span style="color:var(--away)">red = away</span>, <span style="color:var(--toward)">blue = toward</span>.`;
 }
+function ancBtns(){
+  const box=$('#ancbtn'); if(!box)return; box.innerHTML='';
+  [['none','off'],['assistant','assistant'],['default','default']].forEach(([v,lab])=>{
+    const b=document.createElement('button'); b.textContent=lab;
+    if(F.anchorSub===v)b.className='on';
+    b.onclick=()=>{F.anchorSub=v;refit();ancBtns();cbyNote();};
+    box.appendChild(b);});
+  const n=$('#ancnote'); if(!n)return;
+  n.innerHTML=F.anchorSub==='none'
+    ? `Every arrow is the raw shift. Switch to an anchor to see how each persona moves
+       <b style="color:var(--mut)">relative to</b> that anchor.`
+    : `Showing <b style="color:var(--mut)">shift − shift(${F.anchorSub})</b>. The ${F.anchorSub}
+       arrow collapses to a point by construction. Colouring switches to the anchor-relative
+       alignment, recomputed in full dimension rather than derived from the picture.`;
+}
 function axNote(){
   const el=$('#axnote'); if(!el)return;
   // NB: do not name this L — that shadows the global L() layer accessor.
@@ -687,12 +782,16 @@ function orgChips(){
   const items=(TAB==='topo')?['base',...Object.keys(L().organisms)]:Object.keys(L().organisms);
   items.forEach((o,i)=>{
     const c=document.createElement('span');
-    const cur=(TAB==='topo')?role:(TAB==='field'?(sel.has(o)?o:null):org);
-    const col=o==='base'?'#9aa1ac':OC[Object.keys(L().organisms).indexOf(o)%OC.length];
+    const cur=(TAB==='topo')?(roles.has(o)?o:null):(TAB==='field'?(sel.has(o)?o:null):org);
+    const col=o==='base'?'#9aa1ac':ocol(o);
     c.className='chip'+(o===cur?' on':'');c.style.setProperty('--c',col);
     c.innerHTML=`<span class="sw"></span>${o}`;
     c.onclick=()=>{
-      if(TAB==='topo'){role=o;TP.eps=Math.min(TP.eps,maxEps()*0.999);}
+      if(TAB==='topo'){
+        roles.has(o)?roles.delete(o):roles.add(o);
+        if(!roles.size)roles.add(o);
+        role=[...roles][0]; TP.eps=Math.min(TP.eps,maxEps()*0.999);
+      }
       else if(TAB==='field'){ sel.has(o)?sel.delete(o):sel.add(o); if(!sel.size)sel.add(o); org=[...sel][0]; refit(); }
       else org=o;
       orgChips();panel();};
@@ -702,7 +801,7 @@ function orgChips(){
 async function loadFam(name){
   D=await (await fetch('data/geom_'+name.replace(/\./g,'_').replace(/ /g,'')+'.json',{cache:'no-store'})).json();
   DEPTH=D.depths.find(x=>x.startsWith('ℓ*'))||D.depths[0];
-  org=Object.keys(L().organisms)[0]; sel=new Set([org]); role='base';
+  org=Object.keys(L().organisms)[0]; sel=new Set([org]); role='base'; roles=new Set(['base']);
   PC=PC.map(k=>Math.min(k,(L().npc||3)-1));
   rescale(); refit(); seedParts(); TP.eps=maxEps()*0.35;
   $('#sub').textContent=`${D.n} personas · ${D.n_layers} layers · d=${D.d}`;
@@ -716,6 +815,22 @@ async function loadFam(name){
   s.value=FAMS.includes(q.get('fam'))?q.get('fam'):(FAMS.includes('Qwen2.5-7B')?'Qwen2.5-7B':FAMS[0]);
   s.onchange=()=>loadFam(s.value);
   await loadFam(s.value);
+  // ---- URL state, so a view can be linked or scripted ----
+  const qd=q.get('depth');
+  if(qd&&D.depths.includes(qd)){DEPTH=qd;}
+  const qp=q.get('pc');
+  if(qp){const a=qp.split(',').map(x=>+x-1).filter(x=>Number.isInteger(x)&&x>=0&&x<(L().npc||3));
+    if(a.length===3)PC=a;}
+  const qs=q.get('orgs');
+  if(qs){const w=qs.split(',').filter(o=>o in L().organisms);
+    if(w.length){sel=new Set(w);org=w[0];}}
+  const qr=q.get('roles');
+  if(qr){const w=qr.split(',').filter(r=>r==='base'||r in L().organisms);
+    if(w.length){roles=new Set(w);role=w[0];}}
+  const qa=q.get('sub');
+  if(qa&&['none','assistant','default'].includes(qa))F.anchorSub=qa;
+  const qc=q.get('color'); if(qc)F.colorby=qc;
+  rescale();refit();TP.eps=maxEps()*0.4;depthChips();orgChips();panel();
   if(q.get('tab')&&['field','topo','modes','space'].includes(q.get('tab'))){TAB=q.get('tab')==='space'?'field':q.get('tab');
     document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===TAB));
     orgChips();panel();}
