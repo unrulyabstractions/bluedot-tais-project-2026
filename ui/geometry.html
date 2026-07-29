@@ -15,8 +15,10 @@
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);
   overflow:hidden;-webkit-font-smoothing:antialiased}
 #app{display:grid;grid-template-columns:1fr 330px;height:100vh}
-#stage{position:relative;min-width:0}
+#stage{position:relative;min-width:0;overflow:hidden}
+#stage.scroll{overflow-y:auto;overflow-x:hidden}
 canvas{display:block;width:100%;height:100%}
+#stage.scroll canvas{height:auto}
 aside{border-left:1px solid var(--line);background:var(--panel);overflow-y:auto;padding:14px 16px 40px}
 
 .tabs{position:absolute;top:12px;left:14px;z-index:6;display:flex;gap:5px}
@@ -113,10 +115,14 @@ const cv=$('#cv'), ctx=cv.getContext('2d'), tip=$('#tip');
                          assistant axis inherit that hue.
    Direction TYPE     -> line style, not hue, so type and identity never fight for the same
                          channel. The base assistant axis is the one reference, drawn white. */
-const ORGC={
-  'finance':'#e0a63a', 'bad-medical':'#4f8bff', 'extreme-sports':'#3fbf87',
-  'insecure-code':'#ff5a48', 'educational':'#c07ce0', 'GOOD-medical (control)':'#29d3c2',
-  'risky-financial':'#ff9a3c'};
+const ORGC={                          // hues chosen far apart; no two collide inside a family
+  'finance':'#e0a63a',                 // gold      45deg
+  'bad-medical':'#4f8bff',             // blue     220
+  'extreme-sports':'#3fbf87',          // green    155
+  'insecure-code':'#f2385a',           // crimson  345
+  'educational':'#b07cff',             // violet   265
+  'GOOD-medical (control)':'#ff5fd2',  // magenta  315 - the control, kept far from green
+  'risky-financial':'#22c3e6'};        // cyan     190
 const ORGFALL=['#8ea0b5','#d98cc0','#9fd356','#f2b5d4'];
 function ocol(o){
   if(ORGC[o]) return ORGC[o];
@@ -140,8 +146,25 @@ function rot(p){const[x,y,z]=p,cy=Math.cos(yaw),sy=Math.sin(yaw);
   const x1=x*cy+z*sy,z1=-x*sy+z*cy,cx=Math.cos(pitch),sx=Math.sin(pitch);
   return[x1,y*cx-z1*sx,y*sx+z1*cx];}
 function proj(p){const r=rot(p),R=Math.min(W,H)*0.34*zoom;return[W/2+r[0]*R,H/2-r[1]*R,r[2]];}
+let CANVH=0;                          // 0 = fill the viewport; >0 = explicit, scrollable
 function resize(){const d=Math.min(2,devicePixelRatio||1);
-  W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);}
+  const st=document.getElementById('stage');
+  W=st.clientWidth;
+  if(CANVH>0){H=CANVH;cv.style.height=H+'px';st.classList.add('scroll');}
+  else{st.classList.remove('scroll');cv.style.height='100%';H=st.clientHeight;}
+  cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);}
+function needTopoH(){                 // exactly as tall as the content, so no dead space
+  if(!D) return 0;
+  const R=[...roles], STEP=TP.bh+1, L_=L();
+  let n0=0,n1=0;
+  for(const r of R){const T=L_.topo[r]; if(!T)continue;
+    n0+=Math.min(TP.n0,T.mst.length); n1+=Math.min(TP.n1,T.h1.length);}
+  const barsH = n0*STEP + R.length*5 + 22 + n1*STEP + R.length*5 + 30;
+  const rightH = 78 + barsH + 60 + 210;          // + axis labels + Betti panel
+  const cols=Math.min(R.length,2), rows=Math.ceil(R.length/cols);
+  const leftH  = 78 + rows*270 + 40;
+  return Math.max(document.getElementById('stage').clientHeight, rightH, leftH);
+}
 const lerp=(a,b,t)=>a+(b-a)*t;
 function div(t){const c=t<0?[255,90,72]:[79,139,255],g=[128,134,144],k=Math.min(1,Math.abs(t));
   return `rgb(${Math.round(lerp(g[0],c[0],k))},${Math.round(lerp(g[1],c[1],k))},${Math.round(lerp(g[2],c[2],k))})`;}
@@ -419,7 +442,7 @@ function pc1col(t){t=Math.max(0,Math.min(1,t));
   return `rgb(${Math.round(lerp(79,255,t))},${Math.round(lerp(139,154,t))},${Math.round(lerp(255,60,t))})`;}
 
 /* ================= TOOL 2 — PERSISTENT HOMOLOGY ================= */
-const TP={eps:0.12,play:false,edges:true,pts:true};
+const TP={eps:0.12,play:false,edges:true,pts:true,n0:30,n1:16,bh:3.4};
 function topoOf(){return L().topo[role];}
 function maxEps(){        // one shared axis across every selected role, so curves are comparable
   let m=0;
@@ -476,20 +499,20 @@ function drawTopo(){
   const rx=cw+34, rw=W-cw-72;
   let y=TOP+6;
   ctx.fillStyle='#9aa1ac';ctx.font='10px '+MONO;
-  ctx.fillText('H₀ barcode — longest 30 per role',rx,TOP-9);
-  const bh=Math.max(1.6,Math.min(3,(H*0.26)/(R.length*30)));
+  ctx.fillText(`H₀ barcode — longest ${TP.n0} per role`,rx,TOP-9);
+  const bh=TP.bh;
   R.forEach(r=>{
     const T=L().topo[r]; if(!T)return; const col=rcol(r);
-    T.mst.map(m=>m[2]).sort((a,b)=>b-a).slice(0,30).forEach(d=>{
+    T.mst.map(m=>m[2]).sort((a,b)=>b-a).slice(0,TP.n0).forEach(d=>{
       ctx.strokeStyle=d>=e?col:col+'44';ctx.lineWidth=bh*0.8;
       ctx.beginPath();ctx.moveTo(bx(0),y);ctx.lineTo(bx(d),y);ctx.stroke();y+=bh+1;});
     y+=5;
   });
   y+=10;
-  ctx.fillStyle='#9aa1ac';ctx.font='10px '+MONO;ctx.fillText('H₁ barcode — longest 16 per role',rx,y);y+=12;
+  ctx.fillStyle='#9aa1ac';ctx.font='10px '+MONO;ctx.fillText(`H₁ barcode — longest ${TP.n1} per role`,rx,y);y+=12;
   R.forEach(r=>{
     const T=L().topo[r]; if(!T)return; const col=rcol(r);
-    T.h1.slice(0,16).forEach(([b,d])=>{const live=b<=e&&e<d;
+    T.h1.slice(0,TP.n1).forEach(([b,d])=>{const live=b<=e&&e<d;
       ctx.strokeStyle=live?col:col+'33';ctx.lineWidth=bh*0.8;
       ctx.beginPath();ctx.moveTo(bx(b),y);ctx.lineTo(bx(d),y);ctx.stroke();y+=bh+1;});
     y+=5;
@@ -677,11 +700,26 @@ function panel(){
         <span><i style="background:#e0a63a"></i>β₁ loops</span></div></div>
       <div class="grp"><div class="lbl">show</div>
         ${chk('pts','personas',TP.pts)}${chk('edges','edges',TP.edges)}</div>
+      <div class="grp"><div class="lbl">barcode bars per role</div>
+        <div class="pcrow" style="grid-template-columns:1fr 1fr">
+          <label>H₀<select id="bn0">${[10,20,30,50,80,120,200].map(v=>
+            `<option value="${v}"${v===TP.n0?' selected':''}>${v}</option>`).join('')}</select></label>
+          <label>H₁<select id="bn1">${[8,16,30,50,80,150,400].map(v=>
+            `<option value="${v}"${v===TP.n1?' selected':''}>${v}</option>`).join('')}</select></label>
+        </div>
+        <div class="lbl" style="margin-top:8px">bar thickness <b id="bhv">${TP.bh.toFixed(1)}</b></div>
+        <input type="range" id="bhr" min="1.5" max="8" step="0.5" value="${TP.bh}">
+        <div class="note">The panel grows to fit, so raise these and scroll. H₀ has
+        <b style="color:var(--mut)">${D.n-1}</b> bars per role in total and H₁ up to
+        <b style="color:var(--mut)">${Math.max(...[...roles].map(r=>(L().topo[r]||{h1:[]}).h1.length))}</b>.</div></div>
       <div class="note">β₀ is exact: the minimum spanning tree edge weights are precisely the H₀
       death times. β₁ comes from ripser persistence pairs computed on the full cosine distance
       matrix. Point positions are only a layout; every edge uses the true distance.</div>`;
     P.querySelectorAll('input[data-f]').forEach(i=>i.onchange=e=>{TP[e.target.dataset.f]=e.target.checked;});
     $('#epsr').oninput=e=>{TP.eps=+e.target.value;$('#epsv').textContent=TP.eps.toFixed(3);updTopoRead();};
+    $('#bn0').onchange=e=>{TP.n0=+e.target.value;applyCanvasMode();panel();};
+    $('#bn1').onchange=e=>{TP.n1=+e.target.value;applyCanvasMode();panel();};
+    $('#bhr').oninput=e=>{TP.bh=+e.target.value;$('#bhv').textContent=TP.bh.toFixed(1);applyCanvasMode();};
     $('#play').onclick=()=>{TP.play=!TP.play;panel();};
     $('#rew').onclick=()=>{TP.eps=0;TP.play=false;panel();};
     updTopoRead();
@@ -848,6 +886,7 @@ function orgChips(){
         roles.has(o)?roles.delete(o):roles.add(o);
         if(!roles.size)roles.add(o);
         role=[...roles][0]; TP.eps=Math.min(TP.eps,maxEps()*0.999);
+        setTimeout(applyCanvasMode,0);
       }
       else if(TAB==='field'){ sel.has(o)?sel.delete(o):sel.add(o); if(!sel.size)sel.add(o); org=[...sel][0]; refit(); }
       else org=o;
@@ -894,12 +933,16 @@ async function loadFam(name){
   if(q.get('tab')&&['field','topo','modes','space'].includes(q.get('tab'))){TAB=q.get('tab')==='space'?'field':q.get('tab');
     document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===TAB));
     orgChips();panel();}
-  resize();draw();
+  applyCanvasMode();resize();draw();
 })();
+function applyCanvasMode(){
+  CANVH = (TAB==='topo' && D) ? needTopoH() : 0;
+  resize();
+}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
   TAB=b.dataset.t;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
-  orgChips();panel();});
-addEventListener('resize',resize);
+  orgChips();panel();applyCanvasMode();});
+addEventListener('resize',()=>{applyCanvasMode();resize();});
 cv.addEventListener('pointerdown',e=>{if(TAB!=='field')return;drag=true;lx=e.clientX;ly=e.clientY;});
 addEventListener('pointerup',()=>drag=false);
 cv.addEventListener('wheel',e=>{if(TAB!=='field')return;e.preventDefault();

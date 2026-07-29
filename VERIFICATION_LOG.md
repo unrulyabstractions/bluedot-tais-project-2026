@@ -5855,3 +5855,44 @@ component number and its variance share. Drawn at `z = -99` so it sits behind th
 **VERIFIED** on Qwen2.5-32B, PC1/2/3: frame renders with correct labels (PC1 34.4%, PC2 14.1%,
 PC3 6.0%), matching the panel's variance readout. Console clean. The labels follow the picker, so
 switching to PC4/5/6 relabels the frame rather than leaving stale text.
+
+## 2026-07-28 ~21:15 — homology panel scrolls, bar counts are adjustable, palette re-separated
+
+### The panel was clipping its own content
+With six roles selected the H₁ barcode collapsed to a few pixels and the Betti curves fell off
+screen entirely, because the right column was being squeezed into a fixed viewport height.
+
+**Fixed by letting the topology tab scroll.** `needTopoH()` measures the ACTUAL content, summing
+the real bar counts per role rather than assuming a worst case, and the canvas is sized to that.
+`#stage` gains `overflow-y:auto` only for this tab; the 3D tabs still fill the viewport exactly,
+since a scrolling canvas there would break drag-to-rotate. My first attempt over-allocated and
+left a large dead gap, which the measured version removes.
+
+### Bar counts are now yours to set
+H₀ per role: 10 / 20 / 30 / 50 / 80 / 120 / 200. H₁ per role: 8 / 16 / 30 / 50 / 80 / 150 / 400.
+Plus a bar-thickness slider. The canvas re-measures on every change, so raising them grows the
+panel rather than compressing the bars. The note states the true totals available, currently 86
+H₀ bars per role and up to 37 H₁, so the caps are visible rather than silent.
+
+### Palette re-separated, twice
+`extreme-sports` green `#3fbf87` and `GOOD-medical (control)` teal `#29d3c2` were 35 degrees
+apart in hue and read as the same colour. The control is now magenta `#ff5fd2`.
+
+Checking the rest by hue distance then showed `finance` gold and `insecure-code` red only 33
+degrees apart, and those two DO co-occur in Qwen2.5-14B. Moved insecure-code to crimson
+`#f2385a`.
+
+**Verified by computing the minimum hue separation WITHIN each family**, which is what actually
+matters since colours only compete when they appear together:
+
+| family | worst pair separation |
+|---|---|
+| Qwen2.5-14B (5 organisms) | 44 deg |
+| Qwen2.5-32B (4) | 66 deg |
+| Llama-3.1-8B (3) | 66 deg |
+| Qwen2.5-7B (3) | 66 deg |
+
+The two pairs still under 40 degrees globally both involve `risky-financial`, which is the only
+organism in Qwen3-32B and therefore never drawn beside them.
+
+Console clean at 3 and 6 selected roles.
