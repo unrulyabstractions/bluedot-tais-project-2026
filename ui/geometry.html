@@ -23,6 +23,11 @@ aside{border-left:1px solid var(--line);background:var(--panel);overflow-y:auto;
 .tabs button{background:rgba(20,22,28,.9);border:1px solid var(--line2);color:var(--mut);
   font:11px var(--mono);letter-spacing:.09em;text-transform:uppercase;padding:6px 12px;
   border-radius:5px;cursor:pointer;backdrop-filter:blur(6px)}
+.tabs a.tabbtn{background:rgba(20,22,28,.9);border:1px solid var(--line2);color:var(--mut);
+  font:11px var(--mono);letter-spacing:.09em;text-transform:uppercase;padding:6px 12px;
+  border-radius:5px;cursor:pointer;backdrop-filter:blur(6px);text-decoration:none;
+  display:inline-flex;align-items:center}
+.tabs a.tabbtn:hover{color:var(--ink)}
 .tabs button:hover{color:var(--ink)}
 .tabs button.on{background:var(--acc);border-color:var(--acc);color:#171921;font-weight:700}
 
@@ -69,6 +74,7 @@ button.act.on{background:var(--acc);border-color:var(--acc);color:#171921;font-w
 <div id="app">
   <div id="stage">
     <div class="tabs">
+      <a class="tabbtn" href="index.html">persona space</a>
       <button data-t="field" class="on">vector field</button>
       <button data-t="topo">persistent homology</button>
       <button data-t="modes">shift modes</button>
@@ -78,7 +84,6 @@ button.act.on{background:var(--acc);border-color:var(--acc);color:#171921;font-w
     <div id="tip"></div>
   </div>
   <aside>
-    <a class="nav" href="index.html">← persona space explorer</a>
     <h1 id="title">Vector field</h1>
     <div class="sub" id="sub">loading…</div>
 
@@ -118,6 +123,14 @@ function arrow(a,b,col,w,head){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath
 
 /* ================= TOOL 1 — VECTOR FIELD ================= */
 const F={cloud:true,shifts:true,grid:true,flow:true,target:true,axis:true,dens:4,speed:1,scale:1};
+const AXCOL={'assistant axis (base)':'#a879ff','assistant axis (fine-tuned)':'#d9b6ff',
+  'v_evil':'#ff5a48','v_EM':'#3fbf87','Δ shift':'#e0a63a','Δ turn':'#ff9a3c'};
+let AXON=new Set(['assistant axis (base)','assistant axis (fine-tuned)']);
+function allAxes(){                       // base axis + everything exported for this organism
+  const out=[]; if(D.axis3) out.push(['assistant axis (base)',D.axis3]);
+  const G=D.organisms[org]; if(G&&G.axes) for(const k in G.axes) out.push([k,G.axes[k]]);
+  return out;
+}
 let parts=[];
 function fieldAt(p){                       // s(p) = (p - target) @ A
   const G=D.organisms[org],A=G.A,t=G.target,d=[p[0]-t[0],p[1]-t[1],p[2]-t[2]];
@@ -128,9 +141,13 @@ function fieldAt(p){                       // s(p) = (p - target) @ A
 function seedParts(){parts=[];for(let i=0;i<320;i++)parts.push({p:[Math.random()*2-1,Math.random()*2-1,Math.random()*2-1],a:Math.random()*60|0});}
 function drawField(){
   const G=D.organisms[org], dr=[];
-  if(F.axis&&D.axis3){const q=proj(D.axis3.map(x=>x*1.2)),O=proj([0,0,0]);
-    dr.push({z:9,f:()=>{arrow(O,q,'#a879ff',2.2,9);ctx.font='700 10px '+MONO;ctx.fillStyle='#a879ff';
-      ctx.fillText('assistant axis',q[0]+7,q[1]);}});}
+  if(F.axis){const O=proj([0,0,0]);
+    allAxes().forEach(([nm,v])=>{ if(!AXON.has(nm)||!v) return;
+      const col=AXCOL[nm]||'#9aa1ac', q=proj(v.map(x=>x*1.25));
+      dr.push({z:9,f:()=>{ctx.save();ctx.shadowColor=col;ctx.shadowBlur=6;
+        arrow(O,q,col,2.2,9);ctx.restore();
+        ctx.font='700 10px '+MONO;ctx.lineWidth=3;ctx.strokeStyle='#0d0e12';
+        ctx.strokeText(nm,q[0]+8,q[1]);ctx.fillStyle=col;ctx.fillText(nm,q[0]+8,q[1]);}});});}
   if(F.cloud) D.base3.forEach((p,i)=>{const q=proj(p);
     dr.push({z:q[2],f:()=>{ctx.globalAlpha=.5;ctx.fillStyle='#7f8794';ctx.beginPath();
       ctx.arc(q[0],q[1],2,0,6.28);ctx.fill();ctx.globalAlpha=1;}});
@@ -351,6 +368,9 @@ function panel(){
         ${chk('target','attractor fixed point',F.target)}
         ${chk('axis','assistant axis',F.axis)}
       </div>
+      <div class="grp"><div class="lbl">direction vectors</div>
+        <div class="chips" id="axchips"></div>
+        <div class="note" id="axnote"></div></div>
       <div class="grp"><div class="lbl">grid density <b id="dv">${F.dens}</b></div>
         <input type="range" id="dens" min="2" max="7" step="1" value="${F.dens}"></div>
       <div class="grp"><div class="lbl">flow speed <b id="sv">${F.speed.toFixed(1)}</b>×</div>
@@ -368,6 +388,7 @@ function panel(){
       <div class="note">A residual near 0 means the shifts really are a linear field. Higher means the
       linear fit is a summary, not the whole story.</div></div>`;
     P.querySelectorAll('input[data-f]').forEach(i=>i.onchange=e=>{F[e.target.dataset.f]=e.target.checked;});
+    axChips();axNote();
     $('#dens').oninput=e=>{F.dens=+e.target.value;$('#dv').textContent=F.dens;};
     $('#spd').oninput=e=>{F.speed=+e.target.value;$('#sv').textContent=F.speed.toFixed(1);};
     $('#qsc').oninput=e=>{F.scale=+e.target.value;$('#qv').textContent=F.scale.toFixed(1);};
@@ -421,6 +442,29 @@ function panel(){
     $('#by').value=M.by;
     $('#by').onchange=e=>{M.by=e.target.value;};
   }
+}
+function axChips(){
+  const box=$('#axchips'); if(!box)return; box.innerHTML='';
+  allAxes().forEach(([nm])=>{
+    const c=document.createElement('span');
+    c.className='chip'+(AXON.has(nm)?' on':'');
+    c.style.setProperty('--c',AXCOL[nm]||'#9aa1ac');
+    c.innerHTML='<span class="sw"></span>'+nm;
+    c.onclick=()=>{AXON.has(nm)?AXON.delete(nm):AXON.add(nm);axChips();};
+    box.appendChild(c);
+  });
+}
+function axNote(){
+  const el=$('#axnote'); if(!el)return;
+  const L=allAxes().map(([nm,v])=>[nm,Math.hypot(v[0],v[1],v[2])])
+                   .sort((a,b)=>a[1]-b[1]);
+  const short=L.filter(x=>x[1]<0.35).map(x=>x[0]);
+  el.innerHTML=`v_evil, v_EM and Δ come from the phase-2 EM study, read at this family's ℓ*. `+
+    `Δ shift is the organism minus base activation difference.`+
+    (short.length?`<br><br><b style="color:var(--mut)">Short arrows are a result, not missing data.</b> `+
+      short.map(n=>`${n} keeps only ${(L.find(x=>x[0]===n)[1]*100).toFixed(0)}% of its length`).join(', ')+
+      ` in these three components, so ${short.length>1?'they lie':'it lies'} mostly OUTSIDE the persona cloud's
+      top-3 PCs. That orthogonality is the earlier study's headline finding.`:'');
 }
 function orgChips(){
   const box=$('#orgs');box.innerHTML='';

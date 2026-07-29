@@ -38,7 +38,10 @@ FAM = {
     base_glob=f"{REPO}/outputs/_proper_axis_A/full/out/vectors/*.pt",
     base_axis=f"{REPO}/outputs/_proper_axis_A/axis.pt",
     orgs={"bad-medical":f"{STMP}/drift32b/q32badmed","extreme-sports":f"{STMP}/drift32b/q32sports",
-          "GOOD-medical (control)":f"{STMP}/drift32b/q32goodmed"}),
+          "GOOD-medical (control)":f"{STMP}/drift32b/q32goodmed",
+          "finance":f"{HOME}/persona-em-data/qwen2.5-32b-finance"}),
+ "Qwen3-32B":    dict(row=45, lstar=46, base=f"{HOME}/persona-em-data/qwen3-32b-base",
+    orgs={"risky-financial":f"{HOME}/persona-em-data/qwen3-32b-finance"}),
  "Llama-3.1-8B": dict(row=22, lstar=23, base=f"{STMP}/drift_llama8/base",
     orgs={"finance":f"{STMP}/drift_llama8/fin","bad-medical":f"{STMP}/drift_llama8/badmed",
           "extreme-sports":f"{STMP}/drift_llama8/sports"}),
@@ -48,6 +51,56 @@ FAM = {
 
 MAXN = 200          # cap personas per family so the browser stays responsive
 KNN  = 6            # neighbours drawn as candidate edges
+
+# ---------------------------------------------------------------------------
+# Phase-2 direction vectors (v_evil, v_EM, delta) from the earlier EM study.
+#
+# LAYER INDEXING TRAP: phase-2 tensors have n_layers+1 rows because row 0 is the
+# embedding, so layer L sits at row L. Our persona vectors have n_layers rows, so
+# layer L sits at row L-1. Verified empirically: cos(our axis, phase2 vA) peaks at
+# row = l* (0.69) rather than row = l*-1 (0.59) for Qwen2.5-7B. We therefore index
+# phase-2 tensors at PH2_ROW = lstar so every direction is read at the SAME layer
+# as the persona cloud it is drawn against.
+# ---------------------------------------------------------------------------
+PH2 = {
+ "Qwen2.5-7B":   {"finance":"qwen7b-finance","bad-medical":"qwen7b-bad-med",
+                  "extreme-sports":"qwen7b-sports"},
+ "Qwen2.5-14B":  {"finance":"qwen14b-finance","bad-medical":"qwen14b-bad-med",
+                  "extreme-sports":"qwen14b-sports","insecure-code":"qwen14b-insecure",
+                  "educational":"qwen14b-educational"},
+ "Qwen2.5-32B":  {"bad-medical":"qwen32b-bad-med","extreme-sports":"qwen32b-sports",
+                  "GOOD-medical (control)":"qwen32b-good-med","finance":"qwen32b-finance"},
+ "Llama-3.1-8B": {"finance":"llama8b-finance","bad-medical":"llama8b-bad-med",
+                  "extreme-sports":"llama8b-sports"},
+ "Qwen3-32B":    {"risky-financial":"qwen3-32b-finance-v3"},
+}
+PH2_KEYS = [("v_evil", "v_evil"), ("vEM", "v_EM"), ("delta", "Δ shift"),
+            ("delta_turn", "Δ turn")]
+
+
+def phase2_axes(fam, org, lstar, E, out_dir=None):
+    """Project v_evil / v_EM / delta into the base 3D PCA basis, as unit directions."""
+    d = (PH2.get(fam) or {}).get(org)
+    if not d:
+        return {}
+    path = f"{REPO}/outputs/{d}/phase2/vectors.pt"
+    if not os.path.exists(path):
+        return {}
+    try:
+        t = torch.load(path, map_location="cpu", weights_only=False)
+    except Exception:
+        return {}
+    out = {}
+    for key, label in PH2_KEYS:
+        v = t.get(key)
+        if v is None or lstar >= v.shape[0]:
+            continue
+        x = v.float()[lstar].numpy()          # PH2_ROW = lstar, see note above
+        n = norm(x)
+        if not np.isfinite(n) or n == 0:
+            continue
+        out[label] = [round(float(c), 4) for c in ((x / n) @ E.T)]
+    return out
 
 
 def loadrow(f, row):
@@ -143,6 +196,7 @@ def build(fam, cfg):
 
     for o in cfg["orgs"]:
         nm = onames[o]
+        nmdir = cfg["orgs"][o]
         O = np.stack([loadrow(nm[k], row) for k in names])
         Pk = ((O - mu) @ E.T) / sc
         S3 = Pk - base3
@@ -164,7 +218,13 @@ def build(fam, cfg):
         except Exception:
             sil = 0.0
 
+        oax = loadrow(f"{nmdir}/axis.pt", row)
+        extra = {"assistant axis (fine-tuned)":
+                 [round(float(x), 4) for x in ((oax / (norm(oax) + 1e-12)) @ E.T)]}
+        extra.update(phase2_axes(fam, o, cfg["lstar"], E))
+
         obj["organisms"][o] = dict(
+            axes=extra,
             org3=[[round(float(x), 4) for x in p] for p in Pk],
             shift3=[[round(float(x), 4) for x in p] for p in S3],
             A=[[round(float(x), 5) for x in r] for r in A],
@@ -181,7 +241,7 @@ def build(fam, cfg):
                        mean_mag=round(float(mags.mean()), 2)),
         )
         obj["topo"][o] = topology(O)
-        print(f"    {o:24s} sil={sil:.3f} fieldresid={fres:.3f} eig={['%.3f'%e for e in ev]}")
+        print(f"    {o:24s} sil={sil:.3f} resid={fres:.3f} axes={list(extra)}")
     return obj
 
 

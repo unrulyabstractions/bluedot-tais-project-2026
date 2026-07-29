@@ -7,7 +7,7 @@
    "bad-medical",
    "extreme-sports"
   ],
-  "kb": 36
+  "kb": 37
  },
  "Qwen2.5-14B": {
   "n": 87,
@@ -19,7 +19,7 @@
    "insecure-code",
    "educational"
   ],
-  "kb": 100
+  "kb": 101
  },
  "Qwen2.5-32B": {
   "n": 151,
@@ -27,9 +27,18 @@
   "organisms": [
    "bad-medical",
    "extreme-sports",
-   "GOOD-medical (control)"
+   "GOOD-medical (control)",
+   "finance"
   ],
-  "kb": 114
+  "kb": 146
+ },
+ "Qwen3-32B": {
+  "n": 200,
+  "lstar": 46,
+  "organisms": [
+   "risky-financial"
+  ],
+  "kb": 71
  },
  "Llama-3.1-8B": {
   "n": 118,

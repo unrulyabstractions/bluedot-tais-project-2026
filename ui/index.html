@@ -58,6 +58,13 @@ select:focus,input:focus{border-color:var(--acc)}
 .pcbtns button:hover{color:var(--ink);border-color:var(--faint)}
 .pcbtns button.on{background:var(--acc);border-color:var(--acc);color:#171921;font-weight:700}
 .pcvar{margin-top:7px;font:10px var(--mono);color:var(--faint);line-height:1.5}
+.tabs{position:absolute;top:12px;left:14px;z-index:6;display:flex;gap:5px}
+.tabs .tabbtn{background:rgba(20,22,28,.9);border:1px solid var(--line2);color:var(--mut);
+  font:11px var(--mono);letter-spacing:.09em;text-transform:uppercase;padding:6px 12px;
+  border-radius:5px;cursor:pointer;backdrop-filter:blur(6px);text-decoration:none;
+  display:inline-flex;align-items:center}
+.tabs .tabbtn:hover{color:var(--ink)}
+.tabs .tabbtn.on{background:var(--acc);border-color:var(--acc);color:#171921;font-weight:700}
 .navlink{display:block;margin-bottom:10px;font:11px var(--mono);color:var(--acc);text-decoration:none}
 .navlink:hover{text-decoration:underline}
 .stat{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;
@@ -69,12 +76,17 @@ button.reset:hover{color:var(--ink);border-color:var(--mut)}
 </style></head>
 <body><div id="app">
   <div id="stage">
+    <div class="tabs">
+      <span class="tabbtn on">persona space</span>
+      <a class="tabbtn" href="geometry.html?tab=field">vector field</a>
+      <a class="tabbtn" href="geometry.html?tab=topo">persistent homology</a>
+      <a class="tabbtn" href="geometry.html?tab=modes">shift modes</a>
+    </div>
     <canvas id="cv"></canvas>
     <div id="hud"><b>drag</b> rotate &nbsp; <b>scroll</b> zoom &nbsp; <b>hover</b> inspect<div id="hud2"></div></div>
     <div id="tip"></div>
   </div>
   <aside>
-    <a class="navlink" href="geometry.html">→ geometric results</a>
     <h1>Persona space explorer</h1>
     <div class="sub" id="famsub">loading…</div>
 
