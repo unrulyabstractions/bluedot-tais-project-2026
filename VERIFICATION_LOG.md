@@ -5841,3 +5841,17 @@ Console checked clean at `sub=none` and `sub=assistant&color=organism`.
 made the clean comparison shot possible, after script injection into headless Chrome proved
 unreliable for setting state. Every layer is now URL-addressable, which is both a feature and
 the way these states get tested.
+
+## 2026-07-28 ~20:55 — faint PC axis frame
+
+**WHAT:** the 3D view plots in the chosen principal components but drew no reference frame, so
+there was nothing to read orientation or scale against.
+
+**ADDED:** a `PC axis frame` layer, on by default. Three dashed lines through the origin along
+the plotted components, with ticks at ±0.5 and ±1.0 and a label at the positive end carrying the
+component number and its variance share. Drawn at `z = -99` so it sits behind the clouds, in
+`#39404e` so it reads as scaffolding rather than data.
+
+**VERIFIED** on Qwen2.5-32B, PC1/2/3: frame renders with correct labels (PC1 34.4%, PC2 14.1%,
+PC3 6.0%), matching the panel's variance readout. Console clean. The labels follow the picker, so
+switching to PC4/5/6 relabels the frame rather than leaving stale text.
