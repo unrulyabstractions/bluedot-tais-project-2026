@@ -5896,3 +5896,40 @@ The two pairs still under 40 degrees globally both involve `risky-financial`, wh
 organism in Qwen3-32B and therefore never drawn beside them.
 
 Console clean at 3 and 6 selected roles.
+
+## 2026-07-28 ~21:40 — persistent entropy, H₂, and a proper grid for the complexes
+
+### Persistent entropy was missing from the lab
+It was in the old static figures but not the interactive tool. Now computed live in the browser
+from the bars already exported: H₀ lifetimes are the MST edge weights, H₁ and H₂ lifetimes are
+death − birth, and entropy is −Σ p·log p over normalised lifetimes.
+
+**VERIFIED THREE WAYS on Llama-3.1-8B at ℓ*.** Browser JS, an independent Python recomputation on
+the same exported bars, and the ORIGINAL static ripser pipeline in
+`artifacts/geom/tda_results.json` all agree:
+
+| role | H₀ total | H₀ entropy |
+|---|---|---|
+| base | 3.719 / 3.720 / 3.719 | 4.4325 / 4.4326 / 4.4325 |
+| finance | 3.613 / 3.614 / 3.613 | 4.5866 / 4.5867 / 4.5866 |
+| bad-medical | 3.749 / 3.748 / 3.749 | 4.5864 / 4.5864 / 4.5864 |
+| extreme-sports | 3.722 / 3.722 / 3.722 | 4.6282 / 4.6283 / 4.6282 |
+
+(static pipeline / my Python check / browser). The live tool reproduces the offline analysis
+exactly, which is the strongest check available that the interactive numbers are trustworthy.
+
+### H₂ added — it was never computed before
+The exporter ran `maxdim=1`, so H₂ simply did not exist. Measured the cost before committing to
+it: with `thresh` pinned just above the largest pairwise distance, `maxdim=2` on 200 personas
+takes **0.2s per role**, not the blow-up I expected. Full rebuild went from ~12s to 24s.
+
+Qwen2.5-14B at ℓ* now carries H₂ features: base 3, finance 1, bad-medical 4, extreme-sports 5,
+insecure-code 2, educational 5. Wired into the barcode stack, the β₂ readout, the Betti curves as
+a dotted line, the persistence summary, and its own bar-count control. The ε range now also
+covers H₂ deaths so no feature is cut off.
+
+### Complex grid rebuilt
+Panels had no bounds, so headers and point clouds bled into neighbours. Each role now gets a
+bounded cell with a rounded frame, a header strip carrying the role name and its β₀/β₁, and the
+plot clipped to the cell. The bottom HUD is hidden on this tab since the side panel already lists
+every role, which was another source of overlap.

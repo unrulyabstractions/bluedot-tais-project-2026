@@ -187,7 +187,11 @@ def cosdist(X):
 
 
 def topology(X):
-    """MST edges (exact H0 deaths), kNN edges for drawing, and H1 persistence pairs."""
+    """MST edges (exact H0 deaths), kNN edges for drawing, and H1 + H2 persistence pairs.
+
+    H2 is computed with `thresh` pinned just above the largest pairwise distance, which keeps the
+    Rips complex finite and makes maxdim=2 cost ~0.2s per role instead of blowing up.
+    """
     D = cosdist(X)
     n = len(X)
     T = minimum_spanning_tree(D).tocoo()
@@ -204,12 +208,16 @@ def topology(X):
             seen.add((a, b))
             knn.append([a, b, float(D[a, b])])
     knn.sort(key=lambda e: e[2])
-    dg = ripser(D, distance_matrix=True, maxdim=1)["dgms"]
-    h1 = [[float(b), float(d)] for b, d in dg[1] if np.isfinite(d)]
-    h1.sort(key=lambda p: p[0] - p[1])              # most persistent first
+    dg = ripser(D, distance_matrix=True, maxdim=2, thresh=float(D.max()) * 1.02)["dgms"]
+
+    def pairs(k, cap):
+        out = [[float(b), float(d)] for b, d in dg[k] if np.isfinite(d)]
+        out.sort(key=lambda p: p[0] - p[1])         # most persistent first
+        return [[round(b, 5), round(d, 5)] for b, d in out[:cap]]
+
     return dict(mst=[[a, b, round(w, 4)] for a, b, w in mst],
                 knn=[[a, b, round(w, 4)] for a, b, w in knn],
-                h1=[[round(b, 4), round(d, 4)] for b, d in h1[:400]])
+                h1=pairs(1, 400), h2=pairs(2, 300))
 
 
 def fit_field(P, S):

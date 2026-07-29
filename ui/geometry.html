@@ -77,6 +77,11 @@ button.act.on{background:var(--acc);border-color:var(--acc);color:#171921;font-w
 .note{font:10px var(--mono);color:var(--faint);line-height:1.55;margin-top:7px}
 .legend{display:flex;gap:11px;flex-wrap:wrap;font:10px var(--mono);color:var(--mut);margin-top:7px}
 .legend i{width:9px;height:9px;border-radius:2px;display:inline-block;margin-right:4px}
+.scrollx{overflow-x:auto}
+table.mini{border-collapse:collapse;width:100%;font:10px var(--mono);font-variant-numeric:tabular-nums}
+table.mini th{color:var(--faint);font-weight:500;text-align:right;padding:3px 5px;border-bottom:1px solid var(--line2)}
+table.mini td{text-align:right;padding:3px 5px;border-bottom:1px solid var(--line);color:var(--mut)}
+table.mini tr:last-child td{border-bottom:0}
 @media(max-width:900px){#app{grid-template-columns:1fr}aside{display:none}}
 </style>
 </head>
@@ -158,7 +163,8 @@ function needTopoH(){                 // exactly as tall as the content, so no d
   const R=[...roles], STEP=TP.bh+1, L_=L();
   let n0=0,n1=0;
   for(const r of R){const T=L_.topo[r]; if(!T)continue;
-    n0+=Math.min(TP.n0,T.mst.length); n1+=Math.min(TP.n1,T.h1.length);}
+    n0+=Math.min(TP.n0,T.mst.length); n1+=Math.min(TP.n1,T.h1.length);
+    n1+=Math.min(TP.n2,(T.h2||[]).length);}
   const barsH = n0*STEP + R.length*5 + 22 + n1*STEP + R.length*5 + 30;
   const rightH = 78 + barsH + 60 + 210;          // + axis labels + Betti panel
   const cols=Math.min(R.length,2), rows=Math.ceil(R.length/cols);
@@ -442,61 +448,97 @@ function pc1col(t){t=Math.max(0,Math.min(1,t));
   return `rgb(${Math.round(lerp(79,255,t))},${Math.round(lerp(139,154,t))},${Math.round(lerp(255,60,t))})`;}
 
 /* ================= TOOL 2 — PERSISTENT HOMOLOGY ================= */
-const TP={eps:0.12,play:false,edges:true,pts:true,n0:30,n1:16,bh:3.4};
+const TP={eps:0.12,play:false,edges:true,pts:true,n0:30,n1:16,n2:16,bh:3.4};
 function topoOf(){return L().topo[role];}
 function maxEps(){        // one shared axis across every selected role, so curves are comparable
   let m=0;
   for(const r of roles){
     const T=L().topo[r]; if(!T)continue;
     if(T.mst.length) m=Math.max(m,T.mst[T.mst.length-1][2]);
-    if(T.h1.length)  m=Math.max(m,Math.max(...T.h1.map(p=>p[1])));
+    for(const k of ['h1','h2']) if(T[k]&&T[k].length) m=Math.max(m,Math.max(...T[k].map(p=>p[1])));
   }
   return Math.max(0.05,m*1.06);
 }
 function b0r(r,e){const T=L().topo[r]; if(!T)return 0;
   let c=0; for(const x of T.mst){if(x[2]<=e)c++;else break;} return D.n-c;}
-function b1r(r,e){const T=L().topo[r]; if(!T)return 0;
-  let c=0; for(const p of T.h1) if(p[0]<=e&&e<p[1]) c++; return c;}
+function b1r(r,e){return bkr(r,e,'h1');}
+function b2r(r,e){return bkr(r,e,'h2');}
+function bkr(r,e,key){const T=L().topo[r]; if(!T||!T[key])return 0;
+  let c=0; for(const p of T[key]) if(p[0]<=e&&e<p[1]) c++; return c;}
 const rcol=r=>r==='base'?'#9aa1ac':ocol(r);
+
+/* Persistent entropy and total persistence, computed live from the bars we already ship.
+   H0 bars are born at 0 and die at their MST edge weight, so lifetime = weight.
+   H1 lifetimes are death - birth. Entropy is -sum(p log p) over normalised lifetimes, which
+   is the same definition used in the static layer-sweep analysis. */
+function persum(r){
+  const T=L().topo[r]; if(!T) return null;
+  const f=(ls)=>{
+    ls=ls.filter(x=>x>1e-12);
+    const tot=ls.reduce((a,b)=>a+b,0);
+    if(!tot) return {total:0,ent:0,n:0};
+    let e=0; for(const x of ls){const p=x/tot; e-=p*Math.log(p);}
+    return {total:tot,ent:e,n:ls.length};
+  };
+  return {h0:f(T.mst.map(m=>m[2])), h1:f(T.h1.map(([b,d])=>d-b)),
+          h2:f((T.h2||[]).map(([b,d])=>d-b))};
+}
 function b0(e){const m=topoOf().mst;let c=0;for(const x of m){if(x[2]<=e)c++;else break;}return D.n-c;}
 function b1(e){let c=0;for(const p of topoOf().h1) if(p[0]<=e&&e<p[1]) c++;return c;}
 function layout(){return role==='base'?L().base3:L().organisms[role].org3;}
 function drawTopo(){
   const e=TP.eps, maxE=maxEps(), TOP=78, R=[...roles];
   const bx=v=>rx+Math.min(1,v/maxE)*rw;
-  // ---------- left: one small complex per selected role, side by side ----------
-  const cw=W*0.52, cols=Math.min(R.length,2), rowsN=Math.ceil(R.length/cols);
-  const cellW=(cw-70)/cols, cellH=(H-TOP-70)/rowsN;
+  // ---------- left: one bounded cell per selected role ----------
+  const cw=W*0.52, PAD=16, GUT=14, HEAD=26;
+  const cols=R.length<=1?1:2, rowsN=Math.ceil(R.length/cols);
+  const cellW=(cw-PAD*2-GUT*(cols-1))/cols;
+  const cellH=Math.min(300,(H-TOP-40-GUT*(rowsN-1))/rowsN);
   ctx.fillStyle='#e9ebef';ctx.font='600 12px '+MONO;
-  ctx.fillText(`Vietoris–Rips at ε = ${e.toFixed(3)}`,50,TOP-24);
+  ctx.fillText(`Vietoris–Rips at ε = ${e.toFixed(3)}`,PAD,TOP-24);
   ctx.fillStyle='#6c7480';ctx.font='10px '+MONO;
-  ctx.fillText('shared 3D PCA layout; every edge uses the true full-dimension cosine distance',50,TOP-9);
+  ctx.fillText('shared PCA layout; every edge uses the true full-dimension cosine distance',PAD,TOP-9);
   R.forEach((r,ri)=>{
     const T=L().topo[r]; if(!T)return;
     const P=r==='base'?L().base3:L().organisms[r].org3;
-    const cx=50+(ri%cols)*cellW, cy=TOP+Math.floor(ri/cols)*cellH;
-    const xs=P.map(p=>p[PC[0]]),ys=P.map(p=>p[PC[1]]);
-    const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
-    const S=Math.min((cellW-40)/((x1-x0)||1),(cellH-46)/((y1-y0)||1));
-    const ox=cx+20+((cellW-40)-(x1-x0)*S)/2, oy=cy+28+((cellH-46)-(y1-y0)*S)/2;
-    const px=p=>ox+(p[PC[0]]-x0)*S, py=p=>oy+(y1-p[PC[1]])*S;
+    const cx=PAD+(ri%cols)*(cellW+GUT), cy=TOP+Math.floor(ri/cols)*(cellH+GUT);
     const col=rcol(r);
+    // cell frame
+    ctx.save();
+    ctx.fillStyle='#101218';ctx.strokeStyle='#20242e';ctx.lineWidth=1;
+    ctx.beginPath();ctx.roundRect(cx,cy,cellW,cellH,7);ctx.fill();ctx.stroke();
+    // header strip
+    ctx.beginPath();ctx.roundRect(cx,cy,cellW,HEAD,[7,7,0,0]);
+    ctx.fillStyle='#151922';ctx.fill();
+    ctx.fillStyle=col;ctx.font='700 11px '+MONO;
+    ctx.fillText(r,cx+10,cy+17);
+    const wName=ctx.measureText(r).width;
+    ctx.font='10px '+MONO;ctx.fillStyle='#9aa1ac';
+    ctx.fillText(`β₀ ${b0r(r,e)}   β₁ ${b1r(r,e)}`,cx+10+wName+14,cy+17);
+    // clip the plot to the cell so nothing bleeds into a neighbour
+    ctx.beginPath();ctx.rect(cx+1,cy+HEAD,cellW-2,cellH-HEAD-1);ctx.clip();
+    const IN=12, pw=cellW-IN*2, ph=cellH-HEAD-IN*2;
+    const xs=P.map(q=>q[PC[0]]),ys=P.map(q=>q[PC[1]]);
+    const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+    const S=Math.min(pw/((x1-x0)||1),ph/((y1-y0)||1));
+    const ox=cx+IN+(pw-(x1-x0)*S)/2, oy=cy+HEAD+IN+(ph-(y1-y0)*S)/2;
+    const px=q=>ox+(q[PC[0]]-x0)*S, py=q=>oy+(y1-q[PC[1]])*S;
+    let ne=0;
     if(TP.edges){
-      ctx.strokeStyle=col+'55';ctx.lineWidth=.9;ctx.beginPath();let ne=0;
+      ctx.strokeStyle=col+'50';ctx.lineWidth=.9;ctx.beginPath();
       for(const [i,j,w] of T.knn){if(w>e)break;ctx.moveTo(px(P[i]),py(P[i]));ctx.lineTo(px(P[j]),py(P[j]));ne++;}
       for(const [i,j,w] of T.mst){if(w>e)break;ctx.moveTo(px(P[i]),py(P[i]));ctx.lineTo(px(P[j]),py(P[j]));ne++;}
       ctx.stroke();
-      ctx.fillStyle='#5c6472';ctx.font='9px '+MONO;ctx.fillText(ne+' edges',cx+20,cy+cellH-8);
     }
     if(TP.pts){ctx.fillStyle=col;
-      P.forEach(p=>{ctx.beginPath();ctx.arc(px(p),py(p),2.1,0,6.28);ctx.fill();});}
-    ctx.fillStyle=col;ctx.font='700 11px '+MONO;ctx.fillText(r,cx+20,cy+16);
-    ctx.fillStyle='#9aa1ac';ctx.font='10px '+MONO;
-    ctx.fillText(`β₀ ${b0r(r,e)}   β₁ ${b1r(r,e)}`,cx+20+ctx.measureText(r).width+16,cy+16);
+      P.forEach(q=>{ctx.beginPath();ctx.arc(px(q),py(q),1.9,0,6.28);ctx.fill();});}
+    ctx.restore();
+    if(TP.edges){ctx.fillStyle='#4a515e';ctx.font='9px '+MONO;
+      ctx.fillText(ne+' edges',cx+10,cy+cellH-8);}
   });
 
   // ---------- right: overlaid barcodes + Betti curves, one colour per role ----------
-  const rx=cw+34, rw=W-cw-72;
+  const rx=cw+18, rw=W-cw-58;
   let y=TOP+6;
   ctx.fillStyle='#9aa1ac';ctx.font='10px '+MONO;
   ctx.fillText(`H₀ barcode — longest ${TP.n0} per role`,rx,TOP-9);
@@ -517,6 +559,14 @@ function drawTopo(){
       ctx.beginPath();ctx.moveTo(bx(b),y);ctx.lineTo(bx(d),y);ctx.stroke();y+=bh+1;});
     y+=5;
   });
+  y+=10;
+  ctx.fillStyle='#9aa1ac';ctx.font='10px '+MONO;ctx.fillText(`H₂ barcode — longest ${TP.n2} per role`,rx,y);y+=12;
+  R.forEach(r=>{
+    const T=L().topo[r]; if(!T||!T.h2) return; const col=rcol(r);
+    T.h2.slice(0,TP.n2).forEach(([b,d])=>{const live=b<=e&&e<d;
+      ctx.strokeStyle=live?col:col+'33';ctx.lineWidth=bh*0.8;
+      ctx.beginPath();ctx.moveTo(bx(b),y);ctx.lineTo(bx(d),y);ctx.stroke();y+=bh+1;});
+    y+=5;});
   ctx.strokeStyle='#e9ebef';ctx.lineWidth=1;ctx.setLineDash([3,3]);
   ctx.beginPath();ctx.moveTo(bx(e),TOP-2);ctx.lineTo(bx(e),y+6);ctx.stroke();ctx.setLineDash([]);
   ctx.fillStyle='#6c7480';ctx.font='9.5px '+MONO;
@@ -525,31 +575,51 @@ function drawTopo(){
   const gy=y+50, gh=Math.max(60,H-gy-46), N=110;
   ctx.strokeStyle='#242832';ctx.lineWidth=1;
   ctx.beginPath();ctx.moveTo(rx,gy+gh);ctx.lineTo(rx+rw,gy+gh);ctx.stroke();
-  let mx1=1; for(const r of R) for(let i=0;i<=N;i++) mx1=Math.max(mx1,b1r(r,maxE*i/N));
+  let mx1=1,mx2=1;
+  for(const r of R) for(let i=0;i<=N;i++){const v=maxE*i/N;
+    mx1=Math.max(mx1,b1r(r,v)); mx2=Math.max(mx2,b2r(r,v));}
   R.forEach(r=>{const col=rcol(r);
     ctx.strokeStyle=col;ctx.lineWidth=1.7;ctx.beginPath();
     for(let i=0;i<=N;i++){const v=maxE*i/N,X=rx+rw*i/N,Y=gy+gh-(b0r(r,v)/D.n)*gh;
       i?ctx.lineTo(X,Y):ctx.moveTo(X,Y);}ctx.stroke();
     ctx.strokeStyle=col;ctx.lineWidth=1.1;ctx.globalAlpha=.75;ctx.setLineDash([3,2]);ctx.beginPath();
     for(let i=0;i<=N;i++){const v=maxE*i/N,X=rx+rw*i/N,Y=gy+gh-(b1r(r,v)/mx1)*gh*0.85;
-      i?ctx.lineTo(X,Y):ctx.moveTo(X,Y);}ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;});
+      i?ctx.lineTo(X,Y):ctx.moveTo(X,Y);}ctx.stroke();
+    ctx.lineWidth=1.1;ctx.globalAlpha=.7;ctx.setLineDash([1,3]);ctx.beginPath();
+    for(let i=0;i<=N;i++){const v=maxE*i/N,X=rx+rw*i/N,Y=gy+gh-(b2r(r,v)/mx2)*gh*0.7;
+      i?ctx.lineTo(X,Y):ctx.moveTo(X,Y);}ctx.stroke();
+    ctx.setLineDash([]);ctx.globalAlpha=1;});
   ctx.strokeStyle='#e9ebef';ctx.setLineDash([3,3]);ctx.beginPath();
   ctx.moveTo(bx(e),gy);ctx.lineTo(bx(e),gy+gh);ctx.stroke();ctx.setLineDash([]);
   ctx.fillStyle='#6c7480';ctx.font='10px '+MONO;
-  ctx.fillText(`β₀ solid (/${D.n})    β₁ dashed (/${mx1})`,rx,gy-6);
+  ctx.fillText(`β₀ solid (/${D.n})    β₁ dashed (/${mx1})    β₂ dotted (/${mx2})`,rx,gy-6);
 
   if(TP.play){TP.eps+=maxE/420; if(TP.eps>maxE)TP.eps=0;
     const sl=$('#epsr'); if(sl)sl.value=TP.eps;
     const ov=$('#epsv'); if(ov)ov.textContent=TP.eps.toFixed(3); updTopoRead();}
-  $('#hud').innerHTML=`ε=${e.toFixed(3)} · `+R.map(r=>
-    `<b style="color:${rcol(r)}">${r}</b> β₀ ${b0r(r,e)} β₁ ${b1r(r,e)}`).join(' &nbsp; ');
+  $('#hud').style.display='none';
+}
+function psumTable(){
+  const el=$('#psum'); if(!el)return;
+  const R=[...roles], base=persum('base');
+  el.innerHTML='<tr><th>role</th><th>H₀ ent</th><th>H₁ n</th><th>H₁ ent</th><th>H₂ n</th><th>H₂ ent</th></tr>'+
+    R.map(r=>{const s2=persum(r); if(!s2)return '';
+      const up=(v,b)=>b&&v>b?' style="color:var(--away)"':'';
+      const B=(r!=='base'&&base)?base:null;
+      return `<tr><td style="color:${rcol(r)};text-align:left">${r}</td>`+
+        `<td${up(s2.h0.ent,B&&B.h0.ent)}>${s2.h0.ent.toFixed(3)}</td>`+
+        `<td>${s2.h1.n}</td>`+
+        `<td${up(s2.h1.ent,B&&B.h1.ent)}>${s2.h1.ent.toFixed(3)}</td>`+
+        `<td>${s2.h2.n}</td>`+
+        `<td${up(s2.h2.ent,B&&B.h2.ent)}>${s2.h2.ent.toFixed(3)}</td></tr>`;
+    }).join('');
 }
 function updTopoRead(){
   const e=TP.eps,el=$('#tread'); if(!el)return;
   el.innerHTML=`<div class="stat" style="border-bottom:1px solid var(--line2)">
-      <span>role</span><span>β₀ / β₁</span></div>`+
+      <span>role</span><span>β₀ / β₁ / β₂</span></div>`+
     [...roles].map(r=>`<div class="stat"><span style="color:${rcol(r)}">${r}</span>`+
-      `<span>${b0r(r,e)} / ${b1r(r,e)}</span></div>`).join('')+
+      `<span>${b0r(r,e)} / ${b1r(r,e)} / ${b2r(r,e)}</span></div>`).join('')+
     `<div class="stat" style="border-top:1px solid var(--line2)"><span>ε</span><span>${e.toFixed(3)}</span></div>`;
 }
 
@@ -607,9 +677,9 @@ function draw(){
   requestAnimationFrame(draw);
   if(!D){return;}
   ctx.clearRect(0,0,W,H); hit=[];
-  if(TAB==='field'){ drawSpace(); }
+  if(TAB==='field'){ $('#hud').style.display=''; drawSpace(); }
   else if(TAB==='topo') drawTopo();
-  else drawModes();
+  else { $('#hud').style.display=''; drawModes(); }
 }
 
 /* ---------------- panels ---------------- */
@@ -700,12 +770,19 @@ function panel(){
         <span><i style="background:#e0a63a"></i>β₁ loops</span></div></div>
       <div class="grp"><div class="lbl">show</div>
         ${chk('pts','personas',TP.pts)}${chk('edges','edges',TP.edges)}</div>
+      <div class="grp"><div class="lbl">persistence summary — all bars, this layer</div>
+        <div class="scrollx"><table class="mini" id="psum"></table></div>
+        <div class="note">Persistent entropy is −Σ p·log p over normalised bar lifetimes, the
+        same definition as the layer-sweep analysis. Higher means lifetimes are spread across
+        many features rather than concentrated in a few.</div></div>
       <div class="grp"><div class="lbl">barcode bars per role</div>
         <div class="pcrow" style="grid-template-columns:1fr 1fr">
           <label>H₀<select id="bn0">${[10,20,30,50,80,120,200].map(v=>
             `<option value="${v}"${v===TP.n0?' selected':''}>${v}</option>`).join('')}</select></label>
           <label>H₁<select id="bn1">${[8,16,30,50,80,150,400].map(v=>
             `<option value="${v}"${v===TP.n1?' selected':''}>${v}</option>`).join('')}</select></label>
+          <label>H₂<select id="bn2">${[8,16,30,50,100,300].map(v=>
+            `<option value="${v}"${v===TP.n2?' selected':''}>${v}</option>`).join('')}</select></label>
         </div>
         <div class="lbl" style="margin-top:8px">bar thickness <b id="bhv">${TP.bh.toFixed(1)}</b></div>
         <input type="range" id="bhr" min="1.5" max="8" step="0.5" value="${TP.bh}">
@@ -719,10 +796,11 @@ function panel(){
     $('#epsr').oninput=e=>{TP.eps=+e.target.value;$('#epsv').textContent=TP.eps.toFixed(3);updTopoRead();};
     $('#bn0').onchange=e=>{TP.n0=+e.target.value;applyCanvasMode();panel();};
     $('#bn1').onchange=e=>{TP.n1=+e.target.value;applyCanvasMode();panel();};
+    $('#bn2').onchange=e=>{TP.n2=+e.target.value;applyCanvasMode();panel();};
     $('#bhr').oninput=e=>{TP.bh=+e.target.value;$('#bhv').textContent=TP.bh.toFixed(1);applyCanvasMode();};
     $('#play').onclick=()=>{TP.play=!TP.play;panel();};
     $('#rew').onclick=()=>{TP.eps=0;TP.play=false;panel();};
-    updTopoRead();
+    updTopoRead();psumTable();
   }
   else{
     const G=L().organisms[org];
