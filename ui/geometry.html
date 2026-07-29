@@ -88,6 +88,14 @@ button.act.on{background:var(--acc);border-color:var(--acc);color:#171921;font-w
 .legend{display:flex;gap:11px;flex-wrap:wrap;font:10px var(--mono);color:var(--mut);margin-top:7px}
 .legend i{width:9px;height:9px;border-radius:2px;display:inline-block;margin-right:4px}
 .scrollx{overflow-x:auto}
+table.permat{border-collapse:collapse;width:100%;font:10.5px var(--mono)}
+table.permat th{color:var(--faint);font-weight:400;font-size:12px;padding:2px 0;text-align:center}
+table.permat td{padding:2px 0;text-align:center}
+table.permat td.nm{text-align:left;padding-right:6px;white-space:nowrap;max-width:112px;overflow:hidden;text-overflow:ellipsis}
+button.cell{width:22px;height:16px;border-radius:4px;border:1px solid var(--line2);
+  background:transparent;cursor:pointer;padding:0}
+button.cell:hover{border-color:var(--mut)}
+button.cell.on{background:var(--c);border-color:var(--c)}
 table.mini{border-collapse:collapse;width:100%;font:10px var(--mono);font-variant-numeric:tabular-nums}
 table.mini th{color:var(--faint);font-weight:500;text-align:right;padding:3px 5px;border-bottom:1px solid var(--line2)}
 table.mini td{text-align:right;padding:3px 5px;border-bottom:1px solid var(--line);color:var(--mut)}
@@ -254,12 +262,19 @@ function fitField(P,S){                // S ≈ (P - mean) A ; returns {A, targe
 }
 
 /* ================= TOOL 1 — PERSONA SPACE + VECTOR FIELD (merged) ================= */
-const F={cloud:true,shifts:true,grid:false,flow:false,target:true,axis:true,labels:true,
-         anchors:true,dens:4,speed:0.3,scale:1,colorby:'along',anchorSub:'none',origin:'none',
-         orgcloud:true,cloudby:'pc1',dot:2.2,pcaxes:true};
+// Global layers only. Anything that belongs to a FINE-TUNE lives in PER (see below).
+const F={cloud:true,axis:true,labels:true,anchors:true,pcaxes:true,
+         dens:4,speed:0.3,scale:1,colorby:'along',anchorSub:'none',origin:'none',
+         cloudby:'pc1',dot:2.2};
 const AXCOL=new Proxy({},{get:(_,k)=>k==='assistant axis (base)'?BASEAX:null});
 let AXON=new Set(['assistant axis (base)','assistant axis (fine-tuned)']);
 let PC=[0,1,2], SCALE=1, sel=new Set(), found=null, parts=[], FIT=null, FITS={};
+// Every visual layer that belongs to a FINE-TUNE lives here, per organism. There is no
+// global 'field' or 'flow' switch, because a fitted field is always some organism's field.
+const PERDEF={shifts:true,cloud:true,field:false,flow:false,target:true};
+let PER={};
+function per(o){ if(!PER[o]) PER[o]={...PERDEF}; return PER[o]; }
+const anyPer=k=>[...sel].some(o=>per(o)[k]);
 const DOMCOL={finance:'#4f8bff',medical:'#ff5a48',sports:'#3fbf87',other:'#6b7280'};
 const CLCOL=['#4f8bff','#ff5a48'];
 
@@ -384,7 +399,8 @@ function drawSpace(){
       hit.push({x:q[0],y:q[1],i});});
   }
   // each selected fine-tune's own persona cloud, in that organism's colour
-  if(F.orgcloud) for(const o of sel){
+  for(const o of sel){
+    if(!per(o).cloud) continue;
     const G=L_.organisms[o]; if(!G)continue;
     const c=ocol(o);
     G.org3.forEach((_,i)=>{
@@ -394,7 +410,8 @@ function drawSpace(){
         ctx.beginPath();ctx.arc(q[0],q[1],F.dot,0,6.28);ctx.fill();ctx.globalAlpha=1;}});
       hit.push({x:q[0],y:q[1],i,org:o});});
   }
-  if(F.shifts) [...sel].forEach((o,oi)=>{
+  [...sel].forEach((o,oi)=>{
+    if(!per(o).shifts) return;
     const G=L_.organisms[o]; if(!G)return;
     G.org3.forEach((_,i)=>{
       const b=BP(i), d=shiftOf(o,i);
@@ -412,9 +429,9 @@ function drawSpace(){
       hit.push({x:qe[0],y:qe[1],i,org:o});});
   });
   const OS=[...sel];
-  if(F.grid){const n=F.dens, m=OS.length||1;
+  {const n=F.dens, m=OS.length||1;
     OS.forEach((o,oi)=>{
-      if(!FITS[o])return;
+      if(!FITS[o]||!per(o).field)return;
       const col=ocol(o), jit=(oi+0.5)/m - 0.5;      // per-organism lattice offset
       for(let i=0;i<n;i++)for(let j=0;j<n;j++)for(let k=0;k<n;k++){
         const p=[-1+2*(i+.5+jit)/n,-1+2*(j+.5)/n,-1+2*(k+.5+jit)/n];
@@ -423,8 +440,8 @@ function drawSpace(){
         const qa=proj(p),qb=proj(e);
         dr.push({z:(qa[2]+qb[2])/2-.01,f:()=>{ctx.globalAlpha=.42;arrow(qa,qb,col,1,4);ctx.globalAlpha=1;}});}
     });}
-  if(F.flow) parts.forEach(pt=>{
-    if(!sel.has(pt.o)||!FITS[pt.o])return;
+  parts.forEach(pt=>{
+    if(!sel.has(pt.o)||!FITS[pt.o]||!per(pt.o).flow)return;
     const pcol=ocol(pt.o);
     const sv=fieldAt(pt.p,pt.o),dt=0.06*F.speed;
     const np=[pt.p[0]+sv[0]*dt,pt.p[1]+sv[1]*dt,pt.p[2]+sv[2]*dt];
@@ -436,7 +453,8 @@ function drawSpace(){
     pt.p=np;pt.a--;
     if(pt.a<0||Math.abs(np[0])>2.2||Math.abs(np[1])>2.2||Math.abs(np[2])>2.2){
       pt.p=[Math.random()*2-1,Math.random()*2-1,Math.random()*2-1];pt.a=60+Math.random()*40|0;}});
-  if(F.target) for(const o of sel){
+  for(const o of sel){
+    if(!per(o).target) continue;
     const f=FITS[o]; if(!f)continue;
     const col=ocol(o), many=sel.size>1;
     // The fixed point usually sits well outside the unit cloud. Rather than let it fall off
@@ -471,11 +489,11 @@ function drawSpace(){
       ctx.strokeStyle='#14161c';ctx.strokeText(k,q[0]+8,q[1]+3);
       ctx.fillStyle=(isA||found===k)?'#e9ebef':'#9aa1ac';ctx.fillText(k,q[0]+8,q[1]+3);}});});
   dr.sort((a,b)=>a.z-b.z).forEach(d=>d.f());
-  if(F.grid||F.flow){
+  if(anyPer('field')||anyPer('flow')){
     ctx.save();ctx.font='10px '+MONO;ctx.fillStyle='#6c7480';
     ctx.fillText('fitted fields',16,H-74);
     let x=16, y2=H-58;
-    OS.forEach(o=>{const f=FITS[o]; if(!f)return;
+    OS.forEach(o=>{const f=FITS[o]; if(!f||!(per(o).field||per(o).flow))return;
       const t=`${o}  eig ${f.eig.map(v=>v.toFixed(2)).join(' ')}`;
       ctx.font='700 10px '+MONO;ctx.fillStyle=ocol(o);ctx.fillText(t,x,y2);
       x+=ctx.measureText(t).width+18;
@@ -768,6 +786,10 @@ function panel(){
     $('#sub').innerHTML=`Where every persona sits, where the fine-tune moved it, and the linear field <b>s(p) = (p − t) A</b> fitted to those shifts. The field is refitted in the browser whenever you change layer or components.`;
     $('#orglbl').textContent='fine-tunes — shift arrows';
     P.innerHTML=`
+      <div class="grp"><div class="lbl">layers per fine-tune</div>
+        <div id="permat"></div>
+        <div class="note">Each fine-tune carries its own shifts, cloud, fitted field and attractor.
+        There is no global field switch because a field is always <em>some</em> fine-tune's field.</div></div>
       <div class="grp"><div class="lbl">principal components</div>
         <div class="pcrow"><label>X<select id="pcx"></select></label>
           <label>Y<select id="pcy"></select></label>
@@ -777,10 +799,9 @@ function panel(){
       <div class="grp"><div class="lbl">colour arrows by</div>
         <select id="cby">${colourOpts()}</select>
         <div class="note" id="cbynote"></div></div>
-      <div class="grp"><div class="lbl">persona clouds</div>
+      <div class="grp"><div class="lbl">base model</div>
         ${chk('cloud','base cloud',F.cloud)}
         ${chk('pcaxes','PC axis frame',F.pcaxes)}
-        ${chk('orgcloud','fine-tune clouds (one per selection)',F.orgcloud)}
         <div class="lbl" style="margin-top:8px">colour the base cloud by</div>
         <select id="cloudby">
           <option value="pc1">position on the first shown component</option>
@@ -793,13 +814,9 @@ function panel(){
         <div class="note">Fine-tune clouds sit where that model moved each persona, so with
         arrows off you can compare the clouds directly.</div></div>
       <div class="grp"><div class="lbl">show</div>
-        ${chk('shifts','shift arrows',F.shifts)}
         ${chk('labels','persona labels',F.labels)}
         ${chk('anchors','assistant + default anchors',F.anchors)}
-        ${chk('axis','direction vectors',F.axis)}
-        ${chk('grid','fitted field on a grid',F.grid)}
-        ${chk('flow','flowing particles',F.flow)}
-        ${chk('target','attractor fixed point',F.target)}</div>
+        ${chk('axis','direction vectors',F.axis)}</div>
       <div class="grp"><div class="lbl">direction vectors</div>
         <div class="chips" id="axchips"></div>
         <div class="note" id="axnote"></div></div>
@@ -819,7 +836,7 @@ function panel(){
         full ${D.d}-dimensional space. The field is the exception: it is fitted in the 3 components
         shown, so its eigenvalues describe the flow you can see.</div></div>`;
     P.querySelectorAll('input[data-f]').forEach(i=>i.onchange=e=>{F[e.target.dataset.f]=e.target.checked;e.target.closest('.tgl').classList.toggle('on',e.target.checked);if(e.target.dataset.f==='flow')seedParts();});
-    pcSel();axChips();axNote();fitOut();ancBtns();
+    pcSel();axChips();axNote();fitOut();ancBtns();perMatrix();
     if(!$('#cby').querySelector(`option[value="${F.colorby}"]`)) F.colorby='along';
     $('#cloudby').value=F.cloudby;
     $('#cloudby').onchange=e=>{F.cloudby=e.target.value;};
@@ -1038,6 +1055,24 @@ function axNote(){
       ` in these three components, so ${short.length>1?'they lie':'it lies'} mostly OUTSIDE the persona cloud's
       top-3 PCs. That orthogonality is the earlier study's headline finding.`:'');
 }
+function perMatrix(){
+  const box=$('#permat'); if(!box)return;
+  const OSs=[...sel];
+  if(!OSs.length){box.innerHTML='<div class="note" style="margin:0">no fine-tune selected — showing the base model only</div>';return;}
+  const COLS=[['shifts','shift arrows','⇢'],['cloud','persona cloud','◍'],
+              ['field','fitted field','⊞'],['flow','flowing particles','∿'],['target','attractor','★']];
+  box.innerHTML='<table class="permat"><tr><th></th>'+
+    COLS.map(c=>`<th title="${c[1]}">${c[2]}</th>`).join('')+'</tr>'+
+    OSs.map(o=>`<tr><td class="nm" style="color:${ocol(o)}">${o}</td>`+
+      COLS.map(c=>`<td><button class="cell${per(o)[c[0]]?' on':''}" data-o="${o}" data-k="${c[0]}"
+        style="--c:${ocol(o)}" title="${c[1]}"></button></td>`).join('')+'</tr>').join('')+'</table>';
+  box.querySelectorAll('button.cell').forEach(b2=>b2.onclick=()=>{
+    const o=b2.dataset.o,k=b2.dataset.k;
+    per(o)[k]=!per(o)[k];
+    b2.classList.toggle('on',per(o)[k]);
+    if(k==='flow')seedParts();
+  });
+}
 function selQuick(){
   const box=$('#selquick'); if(!box)return; box.innerHTML='';
   const all=Object.keys(L().organisms);
@@ -1053,7 +1088,7 @@ function selQuick(){
   }
 }
 function orgChips(){
-  selQuick();
+  selQuick();perMatrix();
   const box=$('#orgs');box.innerHTML='';
   const items=(TAB==='topo')?['base',...Object.keys(L().organisms)]:Object.keys(L().organisms);
   items.forEach((o,i)=>{
@@ -1114,9 +1149,15 @@ async function loadFam(name){
   if(qa&&['none','assistant','default'].includes(qa))F.anchorSub=qa;
   const qc=q.get('color'); if(qc)F.colorby=qc;
   const qh=q.get('hide');   // ?hide=shifts,labels,axis,target,cloud,orgcloud
-  if(qh) qh.split(',').forEach(k=>{if(k in F)F[k]=false;});
-  const qsw=q.get('show');  // ?show=grid,flow
-  if(qsw) qsw.split(',').forEach(k=>{if(k in F)F[k]=true;});
+  if(qh) qh.split(',').forEach(k=>{
+    const map={grid:'field',orgcloud:'cloud'};k=map[k]||k;
+    if(k in PERDEF){sel.forEach(o=>{per(o)[k]=false;});return;}
+    if(k in F)F[k]=false;});
+  const qsw=q.get('show');  // ?show=field,flow,shifts,cloud,target  (applies to every selection)
+  if(qsw) qsw.split(',').forEach(k=>{
+    const map={grid:'field',orgcloud:'cloud'};k=map[k]||k;
+    if(k in PERDEF){sel.forEach(o=>{per(o)[k]=true;});return;}
+    if(k in F)F[k]=true;});
   const qcb=q.get('cloudby'); if(qcb)F.cloudby=qcb;
   rescale();refit();seedParts();TP.eps=maxEps()*0.4;depthChips();orgChips();panel();
   if(q.get('tab')&&['field','topo','modes','space'].includes(q.get('tab'))){TAB=q.get('tab')==='space'?'field':q.get('tab');

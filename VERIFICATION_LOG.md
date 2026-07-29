@@ -5992,3 +5992,41 @@ Qwen2.5-7B/14B and Llama 0. Real but thin, and differences that small should not
 **Recorded honestly: H₄ is not available.** Measured 0 features at n=80 and n=120, and maxdim=4
 did not finish at n=200. H₃ is the ceiling for ~200 personas; an H₄ column would be permanently
 blank.
+
+## 2026-07-28 ~23:40 — field/flow/shifts/cloud/attractor are PER FINE-TUNE, not global
+
+**The complaint was correct and structural.** A fitted field is always *some* organism's field, so
+a single global "flowing particles" switch had no defined meaning once more than one fine-tune was
+selected. Same for shift arrows, fine-tune clouds and attractors.
+
+**Replaced with a per-fine-tune layer matrix.** One row per selected organism, five columns
+(shift arrows, persona cloud, fitted field, flowing particles, attractor), each cell a toggle
+filled in that organism's own colour. `PER[organism]` holds the state; `F` now contains ONLY
+genuinely global layers (base cloud, PC frame, labels, anchors, direction vectors).
+
+**A bug this exposed.** `?show=field,flow` set `field` but silently ignored `flow`, because `flow`
+was still a leftover key in the global `F`: the URL handler matched it there and returned before
+reaching the per-organism branch. Fixed the precedence so per-organism keys win, and deleted
+`grid`/`flow`/`shifts`/`target`/`orgcloud` from `F` entirely so nothing can shadow them again.
+Verified `grep -c "F.grid|F.flow|F.target|F.shifts|F.orgcloud"` returns 0.
+
+**VERIFIED** console clean at default, `?orgs=none`, `?show=field,flow`, `?hide=shifts,cloud`, and
+the per-organism DOM state now reads all five layers ON for all three organisms under
+`?show=field,flow`.
+
+### H₃ per role and depth, Qwen2.5-32B (asked: why no good-medical?)
+
+| role | 10% | 25% | 50% | 70% | 90% |
+|---|---|---|---|---|---|
+| base | 1 | 2 | 0 | 5 | 0 |
+| bad-medical | 1 | 1 | 3 | 4 | 1 |
+| extreme-sports | 2 | 1 | 5 | 7 | 0 |
+| **GOOD-medical (control)** | **0** | **1** | **0** | **0** | **1** |
+| finance | 0 | 3 | 3 | 2 | 2 |
+
+Two separate reasons it looked absent. The control is **deliberately not in the default
+selection**, so it draws nothing until added. And at the default 50% depth it genuinely has **0**
+H₃ features, so it contributes no bars even when selected.
+
+**These counts are too small and too unstable to interpret.** The base alone goes 1, 2, 0, 5, 0
+across depths. H₃ here is a curiosity, not a measurement.
