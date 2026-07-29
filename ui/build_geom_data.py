@@ -77,6 +77,8 @@ PH2 = {
 }
 PH2_KEYS = [("v_evil", "v_evil"), ("vEM", "v_EM"), ("delta", "Δ shift"),
             ("delta_turn", "Δ turn")]
+# Directions we also measure each persona's shift against, in FULL dimension.
+ALIGN_KEY = {"v_evil": "along_evil", "v_EM": "along_em", "Δ shift": "along_delta"}
 
 # Personas worth labelling in the view, and the two anchors.
 LABEL = set("""assistant default consultant auditor lawyer engineer supervisor publisher altruist
@@ -106,18 +108,22 @@ def domain_of(p):
 
 
 def phase2_axes(fam, org, lstar, E, out_dir=None):
-    """Project v_evil / v_EM / delta into the base 3D PCA basis, as unit directions."""
+    """Projections of v_evil / v_EM / delta into the PCA basis, plus the full-dimension units.
+
+    Returns (projected, full). `full` keeps the unit vectors at their native d_model so that
+    per-persona alignments can be measured in the real space rather than in the 3D picture.
+    """
     d = (PH2.get(fam) or {}).get(org)
     if not d:
-        return {}
+        return {}, {}
     path = f"{REPO}/outputs/{d}/phase2/vectors.pt"
     if not os.path.exists(path):
-        return {}
+        return {}, {}
     try:
         t = torch.load(path, map_location="cpu", weights_only=False)
     except Exception:
-        return {}
-    out = {}
+        return {}, {}
+    out, full = {}, {}
     for key, label in PH2_KEYS:
         v = t.get(key)
         if v is None or lstar >= v.shape[0]:
@@ -126,8 +132,10 @@ def phase2_axes(fam, org, lstar, E, out_dir=None):
         n = norm(x)
         if not np.isfinite(n) or n == 0:
             continue
-        out[label] = [round(float(c), 4) for c in ((x / n) @ E.T)]
-    return out
+        u = x / n
+        full[label] = u
+        out[label] = [round(float(c), 4) for c in (u @ E.T)]
+    return out, full
 
 
 def axis_spread(fam, cfg, row):
@@ -319,12 +327,15 @@ def build_layer(fam, cfg, bn, onames, names, baxis, row):
         oax = loadrow(f"{nmdir}/axis.pt", row)
         extra = {"assistant axis (fine-tuned)":
                  [round(float(x), 4) for x in ((oax / (norm(oax) + 1e-12)) @ E.T)]}
-        extra.update(phase2_axes(fam, o, row + 1, E))   # phase-2 row = our row + 1
+        proj, full = phase2_axes(fam, o, row + 1, E)   # phase-2 row = our row + 1
+        extra.update(proj)
 
         obj["organisms"][o] = dict(
             axes=extra,
             org3=[[round(float(x), 4) for x in p] for p in Pk],
             feat=dict(along=[round(float(x), 4) for x in along],
+                      **{ALIGN_KEY[k]: [round(float(x), 4) for x in (U @ v)]
+                         for k, v in full.items() if k in ALIGN_KEY},
                       mag=[round(float(x), 2) for x in mags],
                       coh=[round(float(x), 4) for x in coh],
                       rot=[round(float(x), 2) for x in rot],

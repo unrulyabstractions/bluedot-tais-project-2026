@@ -247,7 +247,8 @@ function arrowCol(o,i,oi){
   if(f==='organism') return OC[Object.keys(L().organisms).indexOf(o)%OC.length];
   if(f==='cluster')  return CLCOL[G.feat.cluster[i]%2];
   if(f==='domain')   return DOMCOL[D.domain[i]]||DOMCOL.other;
-  if(f==='along'){const m=Math.max(...G.feat.along.map(Math.abs))||1;return div(G.feat.along[i]/m);}
+  if(f.startsWith('along')){const a=G.feat[f]; if(!a) return '#6b7280';
+    const m=Math.max(...a.map(Math.abs))||1; return div(a[i]/m);}
   const [lo,hi]=featRange(f,o); return seq((G.feat[f][i]-lo)/((hi-lo)||1));
 }
 
@@ -493,15 +494,8 @@ function panel(){
         <div class="pcbtns" id="pcpre"></div>
         <div class="note" id="pcvar"></div></div>
       <div class="grp"><div class="lbl">colour arrows by</div>
-        <select id="cby">
-          <option value="along">along assistant axis</option>
-          <option value="mag">shift magnitude</option>
-          <option value="coh">coherence with mean shift</option>
-          <option value="rot">per-persona rotation</option>
-          <option value="cluster">orientation mode (k=2)</option>
-          <option value="domain">persona domain</option>
-          <option value="organism">which fine-tune</option>
-        </select></div>
+        <select id="cby">${colourOpts()}</select>
+        <div class="note" id="cbynote"></div></div>
       <div class="grp"><div class="lbl">show</div>
         ${chk('cloud','base persona cloud',F.cloud)}
         ${chk('shifts','shift arrows',F.shifts)}
@@ -527,7 +521,10 @@ function panel(){
         shown, so its eigenvalues describe the flow you can see.</div></div>`;
     P.querySelectorAll('input[data-f]').forEach(i=>i.onchange=e=>{F[e.target.dataset.f]=e.target.checked;});
     pcSel();axChips();axNote();fitOut();
-    $('#cby').value=F.colorby; $('#cby').onchange=e=>{F.colorby=e.target.value;};
+    if(!$('#cby').querySelector(`option[value="${F.colorby}"]`)) F.colorby='along';
+    $('#cby').value=F.colorby;
+    $('#cby').onchange=e=>{F.colorby=e.target.value;cbyNote();};
+    cbyNote();
     $('#qsc').oninput=e=>{F.scale=+e.target.value;$('#qv').textContent=F.scale.toFixed(1);};
     $('#dens').oninput=e=>{F.dens=+e.target.value;$('#dv').textContent=F.dens;};
     $('#spd').oninput=e=>{F.speed=+e.target.value;$('#sv').textContent=F.speed.toFixed(1);};
@@ -638,6 +635,33 @@ function axChips(){
     c.onclick=()=>{AXON.has(nm)?AXON.delete(nm):AXON.add(nm);axChips();};
     box.appendChild(c);
   });
+}
+const ALIGN_OPT=[['along_evil','alignment with v_evil'],
+                 ['along_em','alignment with v_EM'],
+                 ['along_delta','alignment with Δ shift']];
+function colourOpts(){
+  const f=(L().organisms[org]||{}).feat||{};
+  let o='<option value="along">alignment with assistant axis</option>';
+  for(const [k,lab] of ALIGN_OPT) if(f[k]) o+=`<option value="${k}">${lab}</option>`;
+  o+='<option value="mag">shift magnitude</option>'
+   +'<option value="coh">coherence with mean shift</option>'
+   +'<option value="rot">per-persona rotation</option>'
+   +'<option value="cluster">orientation mode (k=2)</option>'
+   +'<option value="domain">persona domain</option>'
+   +'<option value="organism">which fine-tune</option>';
+  return o;
+}
+function cbyNote(){
+  const el=$('#cbynote'); if(!el)return;
+  const f=F.colorby;
+  if(!f.startsWith('along')){el.innerHTML='';return;}
+  const G=L().organisms[org], a=G.feat[f]; if(!a){el.innerHTML='';return;}
+  const mean=a.reduce((x,y)=>x+y,0)/a.length;
+  const pos=a.filter(x=>x>0).length;
+  const name=f==='along'?'the assistant axis':(ALIGN_OPT.find(x=>x[0]===f)||[,f])[1].replace('alignment with ','');
+  el.innerHTML=`cosine of each persona's unit shift with ${name}, measured in the full ${D.d}-dimensional `+
+    `space. <b style="color:var(--ink)">mean ${mean>=0?'+':''}${mean.toFixed(3)}</b>, ${pos} of ${a.length} positive. `+
+    `<span style="color:var(--away)">red = away</span>, <span style="color:var(--toward)">blue = toward</span>.`;
 }
 function axNote(){
   const el=$('#axnote'); if(!el)return;

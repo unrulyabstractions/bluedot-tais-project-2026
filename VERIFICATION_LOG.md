@@ -5706,3 +5706,32 @@ ones. Exported as `axis_spread` per layer, computed in full dimension.
 
 A screenshot alone showed a page that looked fine, because the failure was inside a panel
 rebuild. Only `--enable-logging=stderr` surfaced it.
+
+## 2026-07-28 ~18:15 — colour arrows by alignment with v_evil, v_EM and Δ
+
+**WHAT:** three new colour-by options in the persona-space tab, alongside the existing assistant
+axis one. Each is the cosine of a persona's unit shift with that direction.
+
+**Computed in the FULL d_model space**, not the 3D projection. `phase2_axes()` now returns the
+full-dimension unit vectors as well as their projections, and the organism loop dots the unit
+shifts against them. Exported as `along_evil` / `along_em` / `along_delta`, so the options appear
+only for organisms that actually have phase-2 directions.
+
+**VERIFIED distinct, not a relabelled copy of the existing colouring.** Qwen2.5-14B at ℓ*:
+
+| organism | mean along axis | mean along v_evil | mean along v_EM | corr(along, along_evil) |
+|---|---|---|---|---|
+| finance | −0.042 | **+0.214** | +0.074 | −0.75 |
+| extreme-sports | −0.045 | +0.182 | +0.258 | −0.74 |
+| bad-medical | −0.034 | +0.083 | +0.086 | −0.62 |
+| insecure-code | **+0.091** | +0.055 | −0.109 | −0.56 |
+| educational | −0.016 | **+0.036** | +0.197 | −0.68 |
+
+Two things worth noting. Alignment with v_evil is **anti-correlated** with alignment with the
+assistant axis (−0.56 to −0.75), which is the expected geometry rather than a bug: moving away
+from assistant-like tends to mean moving toward v_evil. And the ordering is sensible, with the
+finance and sports organisms aligning most with v_evil and **educational, the benign fine-tune,
+aligning least at +0.036**.
+
+The panel reports the live mean and the positive count for whichever alignment is selected, so
+the number behind the colours is always on screen.
