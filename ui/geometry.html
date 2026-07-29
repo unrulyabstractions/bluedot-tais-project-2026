@@ -215,7 +215,8 @@ function fitField(P,S){                // S ≈ (P - mean) A ; returns {A, targe
 
 /* ================= TOOL 1 — PERSONA SPACE + VECTOR FIELD (merged) ================= */
 const F={cloud:true,shifts:true,grid:false,flow:false,target:true,axis:true,labels:true,
-         anchors:true,dens:4,speed:1,scale:1,colorby:'along',anchorSub:'none'};
+         anchors:true,dens:4,speed:1,scale:1,colorby:'along',anchorSub:'none',
+         orgcloud:true,cloudby:'pc1',dot:2.2};
 const AXCOL=new Proxy({},{get:(_,k)=>k==='assistant axis (base)'?BASEAX:null});
 let AXON=new Set(['assistant axis (base)','assistant axis (fine-tuned)']);
 let PC=[0,1,2], SCALE=1, sel=new Set(), found=null, parts=[], FIT=null, FITS={};
@@ -304,9 +305,25 @@ function drawSpace(){
   if(F.cloud){
     const p1=L_.base3.map(p=>p[PC[0]]), lo=Math.min(...p1), hi=Math.max(...p1);
     L_.base3.forEach((_,i)=>{const q=proj(BP(i));
-      dr.push({z:q[2],f:()=>{ctx.globalAlpha=.62;ctx.fillStyle=pc1col((p1[i]-lo)/((hi-lo)||1));
-        ctx.beginPath();ctx.arc(q[0],q[1],2.2,0,6.28);ctx.fill();ctx.globalAlpha=1;}});
+      let c='#7f8794';
+      if(F.cloudby==='pc1')        c=pc1col((p1[i]-lo)/((hi-lo)||1));
+      else if(F.cloudby==='domain')c=DOMCOL[D.domain[i]]||DOMCOL.other;
+      else if(F.cloudby==='mode'&&sel.size){const G0=L_.organisms[[...sel][0]];
+        c=G0?CLCOL[G0.feat.cluster[i]%2]:'#7f8794';}
+      dr.push({z:q[2],f:()=>{ctx.globalAlpha=.62;ctx.fillStyle=c;
+        ctx.beginPath();ctx.arc(q[0],q[1],F.dot,0,6.28);ctx.fill();ctx.globalAlpha=1;}});
       hit.push({x:q[0],y:q[1],i});});
+  }
+  // each selected fine-tune's own persona cloud, in that organism's colour
+  if(F.orgcloud) for(const o of sel){
+    const G=L_.organisms[o]; if(!G)continue;
+    const c=ocol(o);
+    G.org3.forEach((_,i)=>{
+      const b=BP(i), d=shiftOf(o,i);
+      const q=proj([b[0]+d[0]*F.scale,b[1]+d[1]*F.scale,b[2]+d[2]*F.scale]);
+      dr.push({z:q[2]+.001,f:()=>{ctx.globalAlpha=.78;ctx.fillStyle=c;
+        ctx.beginPath();ctx.arc(q[0],q[1],F.dot,0,6.28);ctx.fill();ctx.globalAlpha=1;}});
+      hit.push({x:q[0],y:q[1],i,org:o});});
   }
   if(F.shifts) [...sel].forEach((o,oi)=>{
     const G=L_.organisms[o]; if(!G)return;
@@ -574,8 +591,21 @@ function panel(){
       <div class="grp"><div class="lbl">colour arrows by</div>
         <select id="cby">${colourOpts()}</select>
         <div class="note" id="cbynote"></div></div>
+      <div class="grp"><div class="lbl">persona clouds</div>
+        ${chk('cloud','base cloud',F.cloud)}
+        ${chk('orgcloud','fine-tune clouds (one per selection)',F.orgcloud)}
+        <div class="lbl" style="margin-top:8px">colour the base cloud by</div>
+        <select id="cloudby">
+          <option value="pc1">position on the first shown component</option>
+          <option value="domain">persona domain</option>
+          <option value="mode">orientation mode of the first fine-tune</option>
+          <option value="flat">flat grey</option>
+        </select>
+        <div class="lbl" style="margin-top:8px">dot size <b id="dtv">${F.dot.toFixed(1)}</b></div>
+        <input type="range" id="dot" min="1" max="5" step="0.2" value="${F.dot}">
+        <div class="note">Fine-tune clouds sit where that model moved each persona, so with
+        arrows off you can compare the clouds directly.</div></div>
       <div class="grp"><div class="lbl">show</div>
-        ${chk('cloud','base persona cloud',F.cloud)}
         ${chk('shifts','shift arrows',F.shifts)}
         ${chk('labels','persona labels',F.labels)}
         ${chk('anchors','assistant + default anchors',F.anchors)}
@@ -603,6 +633,9 @@ function panel(){
     P.querySelectorAll('input[data-f]').forEach(i=>i.onchange=e=>{F[e.target.dataset.f]=e.target.checked;});
     pcSel();axChips();axNote();fitOut();ancBtns();
     if(!$('#cby').querySelector(`option[value="${F.colorby}"]`)) F.colorby='along';
+    $('#cloudby').value=F.cloudby;
+    $('#cloudby').onchange=e=>{F.cloudby=e.target.value;};
+    $('#dot').oninput=e=>{F.dot=+e.target.value;$('#dtv').textContent=F.dot.toFixed(1);};
     $('#cby').value=F.colorby;
     $('#cby').onchange=e=>{F.colorby=e.target.value;cbyNote();};
     cbyNote();
@@ -837,6 +870,9 @@ async function loadFam(name){
   const qa=q.get('sub');
   if(qa&&['none','assistant','default'].includes(qa))F.anchorSub=qa;
   const qc=q.get('color'); if(qc)F.colorby=qc;
+  const qh=q.get('hide');   // ?hide=shifts,labels,axis,target,cloud,orgcloud
+  if(qh) qh.split(',').forEach(k=>{if(k in F)F[k]=false;});
+  const qcb=q.get('cloudby'); if(qcb)F.cloudby=qcb;
   rescale();refit();TP.eps=maxEps()*0.4;depthChips();orgChips();panel();
   if(q.get('tab')&&['field','topo','modes','space'].includes(q.get('tab'))){TAB=q.get('tab')==='space'?'field':q.get('tab');
     document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===TAB));

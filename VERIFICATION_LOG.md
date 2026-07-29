@@ -5816,3 +5816,28 @@ check.
 **Separately:** the stale-looking screenshot before this was a browser cache, not a server
 problem. `curl -D-` confirms `Cache-Control: no-store` is sent on GET; a plain `HEAD` truncated
 the header list and briefly made it look absent.
+
+## 2026-07-28 ~20:40 — fine-tune persona clouds, and colouring for the base cloud
+
+**WHAT:** only the BASE cloud was drawn as points. Each fine-tune's own persona cloud existed in
+the data but was visible only as arrow tips, so the clouds could not be compared as clouds.
+
+**ADDED**
+- `fine-tune clouds` toggle: every selected organism's persona positions drawn as dots in that
+  organism's colour. Positions honour the anchor-subtraction setting, so the dots always sit at
+  the tip of the arrow that would be drawn for the same persona.
+- `colour the base cloud by`: position on the first shown component (the previous behaviour),
+  persona domain, orientation mode of the first fine-tune, or flat grey.
+- dot-size slider, since four overlaid clouds need smaller dots than one.
+
+**VERIFIED** on Qwen2.5-32B with three organisms and arrows/labels/axes hidden: four clouds
+overlay legibly and are distinguishable by colour alone. Grey base, blue bad-medical, green
+extreme-sports, teal GOOD-medical control. The clouds share a shape and sit displaced from one
+another, which is the same conclusion the shift arrows give, reached without arrows.
+
+Console checked clean at `sub=none` and `sub=assistant&color=organism`.
+
+**Also added `?hide=` and `?cloudby=` URL params.** `?hide=shifts,labels,axis,target` was what
+made the clean comparison shot possible, after script injection into headless Chrome proved
+unreliable for setting state. Every layer is now URL-addressable, which is both a feature and
+the way these states get tested.
