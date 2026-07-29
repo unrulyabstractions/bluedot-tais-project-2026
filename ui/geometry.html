@@ -116,6 +116,7 @@ table.mini tr:last-child td{border-bottom:0}
       <div class="pcbtns" id="depths"></div>
       <div class="note" id="depthnote"></div></div>
     <div class="grp" id="orgwrap"><div class="lbl" id="orglbl">fine-tune</div>
+      <div class="pcbtns" id="selquick"></div>
       <div class="chips" id="orgs"></div></div>
     <div id="panel"></div>
   </aside>
@@ -314,7 +315,7 @@ function refit(){                       // every selected organism gets its own 
       const b=BP(i),o2=OP(o,i);return [o2[0]-b[0],o2[1]-b[1],o2[2]-b[2]];});
     FITS[o]=fitField(P,S);
   }
-  FIT=FITS[org]||null;
+  FIT=(org&&FITS[org])||null;
 }
 function fieldAt(p,o){
   const f=FITS[o||org]; if(!f) return [0,0,0];
@@ -329,7 +330,7 @@ function seedParts(){
 
 function featRange(f,o){const a=L().organisms[o].feat[f];return [Math.min(...a),Math.max(...a)];}
 function featKey(o){                  // which feature the colouring should actually read
-  const G=L().organisms[o]; let f=F.colorby;
+  const G=o&&L().organisms[o]; let f=F.colorby;
   if(F.anchorSub!=='none'&&G&&G.feat){
     const alt=(f==='along'?'along_res_':f==='mag'?'mag_res_':null);
     if(alt&&G.feat[alt+F.anchorSub]) f=alt+F.anchorSub;
@@ -483,7 +484,7 @@ function drawSpace(){
     ctx.restore();
   }
   const tot=PC.reduce((a,k)=>a+(L_.pcvar[k]||0),0);
-  $('#hud').innerHTML=`<b>${org}</b> · PC${PC.map(k=>k+1).join(',')} (${(tot*100).toFixed(1)}% var) · `+
+  $('#hud').innerHTML=`<b>${org||'base only'}</b> · PC${PC.map(k=>k+1).join(',')} (${(tot*100).toFixed(1)}% var) · `+
     (FIT?`field eig ${FIT.eig.map(e=>e.toFixed(3)).join(' ')} · ${FIT.eig.filter(e=>e<0).length}/3 contracting · resid ${(FIT.resid*100).toFixed(0)}%`:'');
 }
 function pc1col(t){t=Math.max(0,Math.min(1,t));
@@ -812,7 +813,7 @@ function panel(){
         <input type="range" id="qsc" min="0.5" max="4" step="0.1" value="${F.scale}">
         <input type="range" id="dens" min="2" max="7" step="1" value="${F.dens}">
         <input type="range" id="spd" min="0.05" max="2" step="0.05" value="${F.speed}"></div>
-      <div class="grp"><div class="lbl">fitted field — <b style="color:${ocol(org)}">${org}</b></div>
+      <div class="grp"><div class="lbl">fitted field${org?` — <b style="color:${ocol(org)}">${org}</b>`:''}</div>
         <div class="readout" id="fitout"></div>
         <div class="note">The PCA basis, positions, topology and clustering are computed in the
         full ${D.d}-dimensional space. The field is the exception: it is fitted in the 3 components
@@ -929,7 +930,7 @@ function pcInfo(){const el=$('#pcvar'); if(!el)return;
     (new Set(PC).size<3?`<br><span style="color:var(--away)">two axes are the same component</span>`:'');
 }
 function fitOut(){const el=$('#fitout'); if(!el)return;
-  if(!FIT){el.innerHTML='<div class="stat"><span>no fit</span><span>—</span></div>';return;}
+  if(!FIT){el.innerHTML='<div class="stat"><span>no fine-tune selected</span><span>—</span></div>';return;}
   const G=L().organisms[org];
   el.innerHTML=FIT.eig.map((e,i)=>`<div class="stat"><span>eigenvalue ${i+1}</span><span>${e.toFixed(3)}</span></div>`).join('')+
     `<div class="stat"><span>contracting</span><span>${FIT.eig.filter(e=>e<0).length} / 3</span></div>`+
@@ -969,7 +970,7 @@ const ALIGN_OPT=[['along_evil','alignment with v_evil'],
                  ['along_em','alignment with v_EM'],
                  ['along_delta','alignment with Δ shift']];
 function colourOpts(){
-  const f=(L().organisms[org]||{}).feat||{};
+  const f=(org&&L().organisms[org]||{}).feat||{};
   let o='<option value="along">alignment with assistant axis</option>';
   for(const [k,lab] of ALIGN_OPT) if(f[k]) o+=`<option value="${k}">${lab}</option>`;
   o+='<option value="mag">shift magnitude</option>'
@@ -984,6 +985,7 @@ function cbyNote(){
   const el=$('#cbynote'); if(!el)return;
   const f=F.colorby;
   if(!f.startsWith('along')){el.innerHTML='';return;}
+  if(!org){el.innerHTML='';return;}
   const key=featKey(org), G=L().organisms[org], a=G.feat[key]; if(!a){el.innerHTML='';return;}
   const mean=a.reduce((x,y)=>x+y,0)/a.length;
   const rel=key!==f?` <b style="color:var(--acc)">relative to ${F.anchorSub}</b>`:'';
@@ -1036,7 +1038,22 @@ function axNote(){
       ` in these three components, so ${short.length>1?'they lie':'it lies'} mostly OUTSIDE the persona cloud's
       top-3 PCs. That orthogonality is the earlier study's headline finding.`:'');
 }
+function selQuick(){
+  const box=$('#selquick'); if(!box)return; box.innerHTML='';
+  const all=Object.keys(L().organisms);
+  const mk=(lab,fn,on)=>{const b=document.createElement('button');b.textContent=lab;
+    if(on)b.className='on';b.onclick=()=>{fn();orgChips();panel();};box.appendChild(b);};
+  if(TAB==='topo'){
+    mk('base only',()=>{roles=new Set(['base']);role='base';},roles.size===1&&roles.has('base'));
+    mk('all',()=>{roles=new Set(['base',...all]);role='base';},roles.size===all.length+1);
+  }else{
+    mk('none',()=>{sel=new Set();org=null;refit();seedParts();},sel.size===0);
+    mk('all EM',()=>{sel=new Set(all.filter(o=>!o.includes('GOOD')));org=[...sel][0];refit();seedParts();},false);
+    mk('all',()=>{sel=new Set(all);org=[...sel][0];refit();seedParts();},sel.size===all.length);
+  }
+}
 function orgChips(){
+  selQuick();
   const box=$('#orgs');box.innerHTML='';
   const items=(TAB==='topo')?['base',...Object.keys(L().organisms)]:Object.keys(L().organisms);
   items.forEach((o,i)=>{
@@ -1052,7 +1069,7 @@ function orgChips(){
         role=[...roles][0]; TP.eps=Math.min(TP.eps,maxEps()*0.999);
         setTimeout(applyCanvasMode,0);
       }
-      else if(TAB==='field'){ sel.has(o)?sel.delete(o):sel.add(o); if(!sel.size)sel.add(o); org=[...sel][0]; refit(); seedParts(); }
+      else if(TAB==='field'){ sel.has(o)?sel.delete(o):sel.add(o); org=sel.size?[...sel][0]:null; refit(); seedParts(); }
       else org=o;
       orgChips();panel();};
     box.appendChild(c);
@@ -1085,7 +1102,8 @@ async function loadFam(name){
   if(qp){const a=qp.split(',').map(x=>+x-1).filter(x=>Number.isInteger(x)&&x>=0&&x<(L().npc||3));
     if(a.length===3)PC=a;}
   const qs=q.get('orgs');
-  if(qs){const w=qs.split(',').filter(o=>o in L().organisms);
+  if(qs==='none'){sel=new Set();org=null;}
+  else if(qs){const w=qs.split(',').filter(o=>o in L().organisms);
     if(w.length){sel=new Set(w);org=w[0];}}
   const qr=q.get('roles');
   if(qr){const w=qr.split(',').filter(r=>r==='base'||r in L().organisms);

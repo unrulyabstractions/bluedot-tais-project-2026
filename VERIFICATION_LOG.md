@@ -5965,3 +5965,30 @@ own movement.
 **VERIFIED** at `origin=none`, `origin=assistant`, `origin=default`: console clean in all three,
 and the rendered view puts the assistant exactly at the intersection of the PC axis frame with
 both assistant axes emanating from it. Added `?origin=` to the URL state.
+
+## 2026-07-28 ~23:10 — one field per organism, optional selection, switch toggles, H₃ landed
+
+**Fitted fields were still singular.** Colouring them by organism last round did not help, because
+only ONE was ever computed for the primary selection. Now every selected organism gets its own
+lattice (offset per organism so arrows never coincide), its own particle set bound to its own
+field, and a legend listing each field's eigenvalues. Three fields render distinctly at the
+default view.
+
+**Selection is no longer forced.** `if(!sel.size)sel.add(o)` meant the base cloud could never be
+viewed alone. Removed, and every downstream consumer now tolerates `org === null`: `refit`,
+`allAxes`, `colourOpts`, `featKey`, `cbyNote`, `fitOut` and the panel header. Added `none / all EM
+/ all` quick buttons and `?orgs=none`. **VERIFIED: console clean with zero organisms selected**,
+and the view renders base cloud, white base axis and PC frame with the HUD reading "base only".
+
+**Checkboxes replaced with switch toggles** (sliding knob, hover state, whole row clickable).
+
+**H₃ build finished** and is wired through: barcode column, β₃ in the live readout, entropy in the
+summary, its own bar-count control. It is genuinely sparse, so it prints "no H₃ features at this
+layer" instead of an empty band. At the shallowest depth: Gemma 3, Qwen2.5-32B 1, Qwen3-32B 1,
+Qwen2.5-7B/14B and Llama 0. Real but thin, and differences that small should not be interpreted.
+
+**Depths rebuilt to 10 / 25 / 50 / 70 / 90 across all six families**, ℓ* removed, default 50%.
+
+**Recorded honestly: H₄ is not available.** Measured 0 features at n=80 and n=120, and maxdim=4
+did not finish at n=200. H₃ is the ceiling for ~200 personas; an H₄ column would be permanently
+blank.
