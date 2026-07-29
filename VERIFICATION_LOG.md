@@ -6217,3 +6217,46 @@ never been measured. Measuring it either confirms or kills the rotation hypothes
 
 **Not verified.** Whether rotation separates controls in Qwen2.5-7B, Llama-3.1-8B, Qwen3-32B or
 Gemma-3-12B. None of those families contains a fine-tune with a measured near-zero EM rate.
+
+## 2026-07-29 — investigating the red arrows in the assistant-residual view
+
+**The observation.** In the space tab with origin set to the assistant and residual view on, the
+GOOD-medical control and mismatch-GOOD-medical show far more red arrows than the EM organisms.
+Red means negative, so those personas move away from the assistant axis.
+
+**It is real.** Read the colouring code first. `featKey` switches to `along_res_assistant` when the
+anchor is subtracted, and `div()` paints negative red, so the colour is the assistant-relative
+along-axis value recomputed in full dimension. Red fraction at 50% depth in Qwen2.5-32B, against
+measured EM rate: control 52.7% at 0.0%, mismatch 47.3% unmeasured, bad-medical 34.5% at 18.8%,
+finance 15.0% at 36.0%, extreme-sports 11.5% at 35.3%. Monotone. VERIFIED by recomputing from the
+exported features.
+
+**The mean is monotone in EM at every depth in both families that have a control.** Qwen2.5-14B
+orders insecure-code, educational, bad-medical, extreme-sports, finance at all five depths, which
+is exactly the EM order. Qwen2.5-32B likewise. Qwen2.5-7B and Llama-3.1-8B do not, and both put
+bad-medical at the wrong end.
+
+**The confound, which is most of it.** `along_res_assistant` subtracts one vector, the assistant's
+own shift, from all 148 personas. The assistant moves away from its own axis, so subtracting it
+pushes every other persona toward the axis and turns the cloud blue. Within Qwen2.5-14B and
+Qwen2.5-32B the rank correlation between the assistant's own along value and the cloud's mean
+residual is -0.85. Most of what the colour shows is one vector, not the cloud.
+
+**What survives.** Regressing the assistant's own movement out inside each family leaves rho +0.38
+to +0.64 against EM rate, with p from 0.033 to 0.225. Nothing reaches significance after
+correcting for the 60 tests run across this investigation.
+
+**Where it beats axis rotation.** Restricted to the 12 organisms that clearly show EM, the mean
+residual still orders them perfectly inside Qwen2.5-32B and Qwen2.5-14B, rho +1.00 in both. Axis
+rotation carries no dose information at all. But Llama-3.1-8B runs the other way at rho -0.50.
+
+**The two candidate metrics now disagree about the unmeasured organism.** Axis rotation places
+mismatch-GOOD-medical inside the EM band at every depth. The assistant-residual places it at or
+below the 0% control at four of five depths. One of them is wrong. A single phase-1 EM eval on
+that organism decides which, and it is the cheapest discriminating experiment available.
+
+**Figures viewed with image tokens.** `/tmp/red.png`, four panels at depth 50%: red fraction, mean
+residual, raw along, and the assistant's own along. VERIFIED by looking at it.
+
+**Not verified.** Whether the effect holds in any family without a measured near-zero control, and
+whether the surviving partial correlation is anything but noise at n=15.
