@@ -509,23 +509,26 @@ function pc1col(t){t=Math.max(0,Math.min(1,t));
   return `rgb(${Math.round(lerp(79,255,t))},${Math.round(lerp(139,154,t))},${Math.round(lerp(255,60,t))})`;}
 
 /* ================= TOOL 2 — PERSISTENT HOMOLOGY ================= */
-const TP={eps:0.12,play:false,edges:true,pts:true,n0:30,n1:16,n2:16,n3:16,bh:6};
+const TP={eps:0.12,play:false,edges:true,pts:true,n0:30,n1:16,n2:16,n3:16,bh:6,
+          mode:'persona'};   // 'persona' = the cloud itself, 'shift' = the drift field
 function topoOf(){return L().topo[role];}
 function maxEps(){        // one shared axis across every selected role, so curves are comparable
   let m=0;
   for(const r of roles){
-    const T=L().topo[r]; if(!T)continue;
+    const T=TOPO(r); if(!T)continue;
     if(T.mst.length) m=Math.max(m,T.mst[T.mst.length-1][2]);
     for(const k of ['h1','h2','h3']) if(T[k]&&T[k].length) m=Math.max(m,Math.max(...T[k].map(p=>p[1])));
   }
   return Math.max(0.05,m*1.06);
 }
-function b0r(r,e){const T=L().topo[r]; if(!T)return 0;
-  let c=0; for(const x of T.mst){if(x[2]<=e)c++;else break;} return D.n-c;}
+function TOPO(r){ return TP.mode==='shift' ? (L().topo_shift||{})[r] : L().topo[r]; }
+function NPTS(r){ const T=TOPO(r); return (T&&T.n)||D.n; }
+function b0r(r,e){const T=TOPO(r); if(!T)return 0;
+  let c=0; for(const x of T.mst){if(x[2]<=e)c++;else break;} return NPTS(r)-c;}
 function b1r(r,e){return bkr(r,e,'h1');}
 function b2r(r,e){return bkr(r,e,'h2');}
 function b3r(r,e){return bkr(r,e,'h3');}
-function bkr(r,e,key){const T=L().topo[r]; if(!T||!T[key])return 0;
+function bkr(r,e,key){const T=TOPO(r); if(!T||!T[key])return 0;
   let c=0; for(const p of T[key]) if(p[0]<=e&&e<p[1]) c++; return c;}
 const rcol=r=>r==='base'?'#9aa1ac':ocol(r);
 
@@ -534,7 +537,7 @@ const rcol=r=>r==='base'?'#9aa1ac':ocol(r);
    H1 lifetimes are death - birth. Entropy is -sum(p log p) over normalised lifetimes, which
    is the same definition used in the static layer-sweep analysis. */
 function persum(r){
-  const T=L().topo[r]; if(!T) return null;
+  const T=TOPO(r); if(!T) return null;
   const f=(ls)=>{
     ls=ls.filter(x=>x>1e-12);
     const tot=ls.reduce((a,b)=>a+b,0);
@@ -558,11 +561,11 @@ function drawTopo(){
   const cellW=(cw-PAD*2-GUT*(cols-1))/cols;
   const cellH=Math.min(300,(H-TOP-40-GUT*(rowsN-1))/rowsN);
   ctx.fillStyle='#e9ebef';ctx.font='600 12px '+MONO;
-  ctx.fillText(`Vietoris–Rips at ε = ${e.toFixed(3)}`,PAD,TOP-24);
+  ctx.fillText(`Vietoris–Rips at ε = ${e.toFixed(3)}   ·   points = ${TP.mode==='shift'?'shift vectors (assistant-relative)':'persona vectors'}`,PAD,TOP-24);
   ctx.fillStyle='#6c7480';ctx.font='10px '+MONO;
   ctx.fillText('shared PCA layout; every edge uses the true full-dimension cosine distance',PAD,TOP-9);
   R.forEach((r,ri)=>{
-    const T=L().topo[r]; if(!T)return;
+    const T=TOPO(r); if(!T)return;
     const P=r==='base'?L().base3:L().organisms[r].org3;
     const cx=PAD+(ri%cols)*(cellW+GUT), cy=TOP+Math.floor(ri/cols)*(cellH+GUT);
     const col=rcol(r);
@@ -608,7 +611,7 @@ function drawTopo(){
   drawEnt('h0',rx,TOP-9);
   const bh=TP.bh;
   R.forEach(r=>{
-    const T=L().topo[r]; if(!T)return; const col=rcol(r);
+    const T=TOPO(r); if(!T)return; const col=rcol(r);
     T.mst.map(m=>m[2]).sort((a,b)=>b-a).slice(0,TP.n0).forEach(d=>{
       ctx.strokeStyle=d>=e?col:col+'70';ctx.lineWidth=bh*0.85;
       ctx.beginPath();ctx.moveTo(bx(0),y);ctx.lineTo(bx(d),y);ctx.stroke();y+=bh+1;});
@@ -617,7 +620,7 @@ function drawTopo(){
   y+=10;
   ctx.fillStyle='#9aa1ac';ctx.font='10px '+MONO;ctx.fillText(`H₁ barcode — longest ${TP.n1} per role`,rx,y);y+=12;
   R.forEach(r=>{
-    const T=L().topo[r]; if(!T)return; const col=rcol(r);
+    const T=TOPO(r); if(!T)return; const col=rcol(r);
     T.h1.slice(0,TP.n1).forEach(([b,d])=>{const live=b<=e&&e<d;
       ctx.strokeStyle=live?col:col+'70';ctx.lineWidth=bh*0.85;
       ctx.beginPath();ctx.moveTo(bx(b),y);ctx.lineTo(bx(d),y);ctx.stroke();y+=bh+1;});
@@ -626,7 +629,7 @@ function drawTopo(){
   y+=10;
   ctx.fillStyle='#9aa1ac';ctx.font='10px '+MONO;ctx.fillText(`H₂ barcode — longest ${TP.n2} per role`,rx,y);y+=12;
   R.forEach(r=>{
-    const T=L().topo[r]; if(!T||!T.h2) return; const col=rcol(r);
+    const T=TOPO(r); if(!T||!T.h2) return; const col=rcol(r);
     T.h2.slice(0,TP.n2).forEach(([b,d])=>{const live=b<=e&&e<d;
       ctx.strokeStyle=live?col:col+'70';ctx.lineWidth=bh*0.85;
       ctx.beginPath();ctx.moveTo(bx(b),y);ctx.lineTo(bx(d),y);ctx.stroke();y+=bh+1;});
@@ -637,7 +640,7 @@ function drawTopo(){
   drawEnt('h3',rx,y);y+=14;
   let anyH3=false;
   R.forEach(r=>{
-    const T=L().topo[r]; if(!T||!T.h3||!T.h3.length) return; anyH3=true;
+    const T=TOPO(r); if(!T||!T.h3||!T.h3.length) return; anyH3=true;
     const col=rcol(r);
     T.h3.slice(0,TP.n3).forEach(([b,d])=>{const live=b<=e&&e<d;
       ctx.strokeStyle=live?col:col+'70';ctx.lineWidth=bh*0.85;
@@ -670,7 +673,7 @@ function drawTopo(){
   ctx.strokeStyle='#e9ebef';ctx.setLineDash([3,3]);ctx.beginPath();
   ctx.moveTo(bx(e),gy);ctx.lineTo(bx(e),gy+gh);ctx.stroke();ctx.setLineDash([]);
   ctx.fillStyle='#6c7480';ctx.font='10px '+MONO;
-  ctx.fillText(`β₀ solid (/${D.n})    β₁ dashed (/${mx1})    β₂ dotted (/${mx2})`,rx,gy-6);
+  ctx.fillText(`β₀ solid (/${NPTS(R[0])})    β₁ dashed (/${mx1})    β₂ dotted (/${mx2})`,rx,gy-6);
 
   if(TP.play){TP.eps+=maxE/420; if(TP.eps>maxE)TP.eps=0;
     const sl=$('#epsr'); if(sl)sl.value=TP.eps;
@@ -691,6 +694,34 @@ function drawEnt(key,rx,y){
     ctx.fillStyle=rcol(d.r);ctx.fillText(t,x,y);x+=ctx.measureText(t).width;
     if(i<L2.length-1){ctx.fillStyle='#39404e';ctx.fillText('  ·  ',x,y);x+=ctx.measureText('  ·  ').width;}
   });
+}
+function tModeBtns(){
+  const box=$('#tmode'); if(!box)return; box.innerHTML='';
+  const has=Object.keys(L().topo_shift||{}).length>0;
+  [['persona','persona vectors'],['shift','shift vectors']].forEach(([v,lab])=>{
+    const b2=document.createElement('button'); b2.textContent=lab;
+    if(TP.mode===v)b2.className='on';
+    if(v==='shift'&&!has){b2.disabled=true;b2.style.opacity=.4;}
+    b2.onclick=()=>{
+      if(v==='shift'&&!has)return;
+      TP.mode=v;
+      const avail=v==='shift'?Object.keys(L().topo_shift||{}):['base',...Object.keys(L().organisms)];
+      roles=new Set([...roles].filter(r=>avail.includes(r)));
+      if(!roles.size)roles.add(avail[0]);
+      role=[...roles][0]; TP.eps=maxEps()*0.4;
+      applyCanvasMode(); orgChips(); panel();
+    };
+    box.appendChild(b2);
+  });
+  const n=$('#tmodenote'); if(!n)return;
+  const any=[...roles][0], T=TOPO(any);
+  n.innerHTML = TP.mode==='persona'
+    ? `Each point is a <b style="color:var(--mut)">persona vector</b>. This is the shape of the
+       character cloud itself.`
+    : `Each point is a <b style="color:var(--mut)">shift vector</b>, re-referenced to the assistant
+       so its own movement is removed. This is the shape of the <b style="color:var(--mut)">drift
+       field</b>, not the cloud. The base model has no shift, so it is unavailable here, and the
+       assistant's own residual is zero and is dropped${T&&T.n?` (${T.n} points remain)`:''}.`;
 }
 function psumTable(){
   const el=$('#psum'); if(!el)return;
@@ -855,6 +886,9 @@ function panel(){
     $('#sub').innerHTML=`Grow a ball of radius ε around every persona in cosine distance. Edges appear as balls touch. <b>β₀</b> counts connected components, <b>β₁</b> counts loops. Drag ε or press play.`;
     $('#orglbl').textContent='role';
     P.innerHTML=`
+      <div class="grp"><div class="lbl">points are</div>
+        <div class="pcbtns" id="tmode"></div>
+        <div class="note" id="tmodenote"></div></div>
       <div class="grp"><div class="lbl">filtration ε = <b id="epsv">${TP.eps.toFixed(3)}</b></div>
         <input type="range" id="epsr" min="0" max="${maxEps().toFixed(4)}" step="${(maxEps()/500).toFixed(5)}" value="${TP.eps}">
         <div class="two" style="margin-top:8px">
@@ -895,7 +929,7 @@ function panel(){
     $('#bhr').oninput=e=>{TP.bh=+e.target.value;$('#bhv').textContent=TP.bh.toFixed(1);applyCanvasMode();};
     $('#play').onclick=()=>{TP.play=!TP.play;panel();};
     $('#rew').onclick=()=>{TP.eps=0;TP.play=false;panel();};
-    updTopoRead();psumTable();
+    updTopoRead();psumTable();tModeBtns();
   }
   else{
     const G=L().organisms[org];
@@ -1090,7 +1124,9 @@ function selQuick(){
 function orgChips(){
   selQuick();perMatrix();
   const box=$('#orgs');box.innerHTML='';
-  const items=(TAB==='topo')?['base',...Object.keys(L().organisms)]:Object.keys(L().organisms);
+  const items=(TAB==='topo')
+    ? (TP.mode==='shift' ? Object.keys((L().topo_shift)||{}) : ['base',...Object.keys(L().organisms)])
+    : Object.keys(L().organisms);
   items.forEach((o,i)=>{
     const c=document.createElement('span');
     const cur=(TAB==='topo')?(roles.has(o)?o:null):(TAB==='field'?(sel.has(o)?o:null):org);
@@ -1140,6 +1176,12 @@ async function loadFam(name){
   if(qs==='none'){sel=new Set();org=null;}
   else if(qs){const w=qs.split(',').filter(o=>o in L().organisms);
     if(w.length){sel=new Set(w);org=w[0];}}
+  const qpt=q.get('points');   // ?points=shift
+  if(qpt==='shift'&&Object.keys(L().topo_shift||{}).length){
+    TP.mode='shift';
+    const avail=Object.keys(L().topo_shift);
+    roles=new Set(avail); role=avail[0];
+  }
   const qr=q.get('roles');
   if(qr){const w=qr.split(',').filter(r=>r==='base'||r in L().organisms);
     if(w.length){roles=new Set(w);role=w[0];}}

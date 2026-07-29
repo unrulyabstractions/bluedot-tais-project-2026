@@ -26,10 +26,10 @@ structure, so it is explorable rather than a set of pictures.
 | tab | what you can do |
 |---|---|
 | **persona space & field** | the base cloud, shift arrows, persona labels and search, in any 3 of the top 8 principal components, plus the fitted field `s(p) = (p − t) A` with live streamlines and the attractor it contracts toward. Overlay `v_evil`, `v_EM`, `Δ` and both assistant axes. |
-| **persistent homology** | drag ε and watch the Vietoris-Rips complex assemble, with exact β₀, live barcodes and Betti curves |
+| **persistent homology** | drag ε and watch the Vietoris-Rips complex assemble, with exact β₀, live H₀–H₃ barcodes, Betti curves and persistent entropy. Switch the points between the **persona vectors** and the **shift vectors**, so you can ask whether the drift field has its own shape. |
 | **shift modes** | the unit shift directions in 2D, recoloured by mode, along-axis, magnitude or coherence |
 
-A **layer depth** selector (10 / 25 / 50 / 75 / 90% and ℓ\*) applies to every tab, and every
+A **layer depth** selector (10 / 25 / 50 / 70 / 90%) applies to every tab, and every
 quantity is recomputed from scratch at the chosen layer. The field is **refitted in the browser**
 whenever you change layer or components, so its eigenvalues always describe what you are looking
 at.

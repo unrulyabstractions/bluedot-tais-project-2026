@@ -6139,3 +6139,37 @@ new organism no longer forces a 40-minute full rebuild.
 tool call did not survive, the log was empty, and the data file kept its old mtime. I caught it
 only because I checked the output contents rather than the exit code. Exit codes have now
 misled me four separate times this session.
+
+## 2026-07-29 — persistent homology of the drift field (shift vectors as points)
+
+**What.** A second point cloud for the homology tab. Instead of the persona vectors, each point
+is a persona's shift vector, re-referenced to the assistant so the assistant's own movement is
+removed. The assistant's residual is then identically zero, its cosine distance is undefined, so
+it is dropped and the survivor count is recorded. The base model has no shift and is unavailable
+in this mode. Exported as `topo_shift` by `ui/build_geom_data.py`, computed in the full
+activation dimension like every other topology in this lab.
+
+**How verified.**
+
+1. Read the exporter's write target before running it. It writes only `geom_<family>.json` for
+   the families named on the command line, and merges `_geom_index.json` rather than replacing
+   it. Backed up the index first.
+2. Rebuilt all six families. Re-opened every file and confirmed `topo_shift` exists at all five
+   depths, that its role set equals the organism list exactly, and that the survivor count is
+   `n - 1` with `dropped = 1` everywhere. VERIFIED.
+3. Compared every rebuilt file against its committed version field by field. Every pre-existing
+   key is byte-identical and `topo_shift` is the only addition, in all six families, zero
+   problems. Nothing was overwritten. VERIFIED.
+4. Viewed two rendered screenshots with image tokens. Qwen2.5-32B at 50% with the control and
+   bad-medical, and Qwen2.5-14B at 90% with three organisms. Header reads `points = shift
+   vectors (assistant-relative)`, survivor counts read 148 and 86, colours follow the organism
+   scheme, barcodes and Betti table populate. VERIFIED.
+5. Headless console clean in both modes on three families. VERIFIED.
+
+**One result worth treating carefully.** In Qwen2.5-32B the GOOD-medical control has the richest
+drift-field topology at every depth, above every misaligned organism. That is the opposite
+direction from the persona-cloud result. The H2 and H3 counts behind it are small, so we do not
+draw a conclusion from it yet.
+
+**Not verified.** Whether these Betti counts are stable under resampling of the persona set. We
+computed one cloud per organism per depth and did no bootstrap.

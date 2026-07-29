@@ -308,7 +308,7 @@ def build_layer(fam, cfg, bn, onames, names, baxis, row):
                pcvar=[round(float(evr[i]), 4) for i in range(K)],
                axis3=[round(float(x), 4) for x in (ahat @ E.T)],
                base3=[[round(float(x), 4) for x in p] for p in P0],
-               topo={"base": topology(V0)}, organisms={})
+               topo={"base": topology(V0)}, topo_shift={}, organisms={})
 
     for o in cfg["orgs"]:
         nm = onames[o]
@@ -372,6 +372,20 @@ def build_layer(fam, cfg, bn, onames, names, baxis, row):
             obj["organisms"][o]["feat"][f"mag_res_{anc}"] = [round(float(x), 2) for x in mr]
 
         obj["topo"][o] = topology(O)
+
+        # Topology of the DRIFT FIELD rather than of the persona cloud: points are the shift
+        # vectors themselves, re-referenced to the assistant so its own movement is removed.
+        # The assistant's residual is identically zero, so its cosine distance is undefined and
+        # it is dropped from this cloud; `shift_n` records how many points survive.
+        if "assistant" in names:
+            ai = names.index("assistant")
+            Dr = np.delete(D - D[ai], ai, axis=0)
+            keep = norm(Dr, axis=1) > 1e-9
+            if keep.sum() >= 12:
+                t = topology(Dr[keep])
+                t["n"] = int(keep.sum())
+                t["dropped"] = int(len(Dr) - keep.sum()) + 1
+                obj["topo_shift"][o] = t
     return obj
 
 
