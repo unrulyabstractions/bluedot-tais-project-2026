@@ -187,7 +187,7 @@ def cosdist(X):
 
 
 def topology(X):
-    """MST edges (exact H0 deaths), kNN edges for drawing, and H1 + H2 persistence pairs.
+    """MST edges (exact H0 deaths), kNN edges for drawing, and H1-H3 persistence pairs.
 
     H2 is computed with `thresh` pinned just above the largest pairwise distance, which keeps the
     Rips complex finite and makes maxdim=2 cost ~0.2s per role instead of blowing up.
@@ -208,7 +208,9 @@ def topology(X):
             seen.add((a, b))
             knn.append([a, b, float(D[a, b])])
     knn.sort(key=lambda e: e[2])
-    dg = ripser(D, distance_matrix=True, maxdim=2, thresh=float(D.max()) * 1.02)["dgms"]
+    # maxdim=3 measured at ~17s per role for n=200. H4 was EMPTY at every size that
+    # completed (n=80 and n=120), so H3 is the real ceiling for this many points.
+    dg = ripser(D, distance_matrix=True, maxdim=3, thresh=float(D.max()) * 1.02)["dgms"]
 
     def pairs(k, cap):
         out = [[float(b), float(d)] for b, d in dg[k] if np.isfinite(d)]
@@ -217,7 +219,7 @@ def topology(X):
 
     return dict(mst=[[a, b, round(w, 4)] for a, b, w in mst],
                 knn=[[a, b, round(w, 4)] for a, b, w in knn],
-                h1=pairs(1, 400), h2=pairs(2, 300))
+                h1=pairs(1, 400), h2=pairs(2, 300), h3=pairs(3, 200))
 
 
 def fit_field(P, S):
@@ -242,17 +244,15 @@ def fit_field(P, S):
 # Depths to export, as fractions of model depth, plus the steering-validated l*.
 # Every quantity is recomputed from scratch at each depth: the PCA basis, the topology,
 # the clustering and the field. Nothing is carried across layers.
-DEPTHS = [0.10, 0.25, 0.50, 0.75, 0.90]
+DEPTHS = [0.10, 0.25, 0.50, 0.70, 0.90]
 
 
 def depth_rows(cfg, n_layers):
-    """[(label, row), ...] for the fractional depths plus l*, de-duplicated, in layer order."""
+    """[(label, row), ...] for the fractional depths, de-duplicated, in layer order."""
     out = {}
     for f in DEPTHS:
         r = int(round(f * (n_layers - 1)))
         out.setdefault(r, f"{int(f*100)}%")
-    r_star = cfg["row"]
-    out[r_star] = f"ℓ* ({cfg['lstar']})"            # wins if it collides with a fraction
     return [(out[r], r) for r in sorted(out)]
 
 

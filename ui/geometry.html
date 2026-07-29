@@ -165,7 +165,7 @@ function needTopoH(){                 // exactly as tall as the content, so no d
   for(const r of R){const T=L_.topo[r]; if(!T)continue;
     n0+=Math.min(TP.n0,T.mst.length); n1+=Math.min(TP.n1,T.h1.length);
     n1+=Math.min(TP.n2,(T.h2||[]).length);}
-  const barsH = n0*STEP + R.length*5 + 22 + n1*STEP + R.length*5 + 30;
+  const barsH = n0*STEP + R.length*5 + 40 + n1*STEP + R.length*5 + 40;
   const rightH = 78 + barsH + 60 + 210;          // + axis labels + Betti panel
   const cols=Math.min(R.length,2), rows=Math.ceil(R.length/cols);
   const leftH  = 78 + rows*270 + 40;
@@ -244,7 +244,7 @@ function fitField(P,S){                // S ≈ (P - mean) A ; returns {A, targe
 
 /* ================= TOOL 1 — PERSONA SPACE + VECTOR FIELD (merged) ================= */
 const F={cloud:true,shifts:true,grid:false,flow:false,target:true,axis:true,labels:true,
-         anchors:true,dens:4,speed:1,scale:1,colorby:'along',anchorSub:'none',origin:'none',
+         anchors:true,dens:4,speed:0.3,scale:1,colorby:'along',anchorSub:'none',origin:'none',
          orgcloud:true,cloudby:'pc1',dot:2.2,pcaxes:true};
 const AXCOL=new Proxy({},{get:(_,k)=>k==='assistant axis (base)'?BASEAX:null});
 let AXON=new Set(['assistant axis (base)','assistant axis (fine-tuned)']);
@@ -397,20 +397,21 @@ function drawSpace(){
         }else{ctx.globalAlpha=.8;arrow(qb,qe,c,1.3,4.5);ctx.globalAlpha=1;}}});
       hit.push({x:qe[0],y:qe[1],i,org:o});});
   });
-  if(F.grid&&FIT){const n=F.dens;   // grid/flow show the PRIMARY organism's field
+  const FCOL=org?ocol(org):'#9aa1ac';   // the fitted field is ONE organism's; wear its colour
+  if(F.grid&&FIT){const n=F.dens;
     for(let i=0;i<n;i++)for(let j=0;j<n;j++)for(let k=0;k<n;k++){
       const p=[-1+2*(i+.5)/n,-1+2*(j+.5)/n,-1+2*(k+.5)/n];
       const sv=fieldAt(p),Ln=Math.hypot(sv[0],sv[1],sv[2]); if(Ln<1e-6)continue;
       const e=[p[0]+sv[0]*.55,p[1]+sv[1]*.55,p[2]+sv[2]*.55];
       const qa=proj(p),qb=proj(e);
-      dr.push({z:(qa[2]+qb[2])/2-.01,f:()=>{ctx.globalAlpha=.45;arrow(qa,qb,'#5c6472',1,4);ctx.globalAlpha=1;}});}}
+      dr.push({z:(qa[2]+qb[2])/2-.01,f:()=>{ctx.globalAlpha=.40;arrow(qa,qb,FCOL,1,4);ctx.globalAlpha=1;}});}}
   if(F.flow&&FIT) parts.forEach(pt=>{
     const sv=fieldAt(pt.p),dt=0.06*F.speed;
     const np=[pt.p[0]+sv[0]*dt,pt.p[1]+sv[1]*dt,pt.p[2]+sv[2]*dt];
     const qa=proj(pt.p),qb=proj(np);
-    dr.push({z:qb[2]+.02,f:()=>{ctx.strokeStyle='#e0a63a';ctx.globalAlpha=.5;ctx.lineWidth=1.4;
+    dr.push({z:qb[2]+.02,f:()=>{ctx.strokeStyle=FCOL;ctx.globalAlpha=.55;ctx.lineWidth=1.5;
       ctx.beginPath();ctx.moveTo(qa[0],qa[1]);ctx.lineTo(qb[0],qb[1]);ctx.stroke();
-      ctx.globalAlpha=.85;ctx.fillStyle='#ffd27a';ctx.beginPath();ctx.arc(qb[0],qb[1],1.5,0,6.28);
+      ctx.globalAlpha=.95;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(qb[0],qb[1],1.6,0,6.28);
       ctx.fill();ctx.globalAlpha=1;}});
     pt.p=np;pt.a--;
     if(pt.a<0||Math.abs(np[0])>2.2||Math.abs(np[1])>2.2||Math.abs(np[2])>2.2){
@@ -450,6 +451,13 @@ function drawSpace(){
       ctx.strokeStyle='#14161c';ctx.strokeText(k,q[0]+8,q[1]+3);
       ctx.fillStyle=(isA||found===k)?'#e9ebef':'#9aa1ac';ctx.fillText(k,q[0]+8,q[1]+3);}});});
   dr.sort((a,b)=>a.z-b.z).forEach(d=>d.f());
+  if((F.grid||F.flow)&&FIT){
+    ctx.save();ctx.font='700 11px '+MONO;ctx.fillStyle=FCOL;
+    ctx.fillText(`fitted field · ${org}`,16,H-46);
+    ctx.font='10px '+MONO;ctx.fillStyle='#6c7480';
+    ctx.fillText(sel.size>1?`(one field per fine-tune; showing the first selected)`:'',16,H-32);
+    ctx.restore();
+  }
   const tot=PC.reduce((a,k)=>a+(L_.pcvar[k]||0),0);
   $('#hud').innerHTML=`<b>${org}</b> · PC${PC.map(k=>k+1).join(',')} (${(tot*100).toFixed(1)}% var) · `+
     (FIT?`field eig ${FIT.eig.map(e=>e.toFixed(3)).join(' ')} · ${FIT.eig.filter(e=>e<0).length}/3 contracting · resid ${(FIT.resid*100).toFixed(0)}%`:'');
@@ -458,7 +466,7 @@ function pc1col(t){t=Math.max(0,Math.min(1,t));
   return `rgb(${Math.round(lerp(79,255,t))},${Math.round(lerp(139,154,t))},${Math.round(lerp(255,60,t))})`;}
 
 /* ================= TOOL 2 — PERSISTENT HOMOLOGY ================= */
-const TP={eps:0.12,play:false,edges:true,pts:true,n0:30,n1:16,n2:16,bh:3.4};
+const TP={eps:0.12,play:false,edges:true,pts:true,n0:30,n1:16,n2:16,n3:16,bh:6};
 function topoOf(){return L().topo[role];}
 function maxEps(){        // one shared axis across every selected role, so curves are comparable
   let m=0;
@@ -551,12 +559,13 @@ function drawTopo(){
   const rx=cw+18, rw=W-cw-58;
   let y=TOP+6;
   ctx.fillStyle='#9aa1ac';ctx.font='10px '+MONO;
-  ctx.fillText(`H₀ barcode — longest ${TP.n0} per role`,rx,TOP-9);
+  ctx.fillText(`H₀ barcode — longest ${TP.n0} per role`,rx,TOP-24);
+  drawEnt('h0',rx,TOP-9);
   const bh=TP.bh;
   R.forEach(r=>{
     const T=L().topo[r]; if(!T)return; const col=rcol(r);
     T.mst.map(m=>m[2]).sort((a,b)=>b-a).slice(0,TP.n0).forEach(d=>{
-      ctx.strokeStyle=d>=e?col:col+'44';ctx.lineWidth=bh*0.8;
+      ctx.strokeStyle=d>=e?col:col+'70';ctx.lineWidth=bh*0.85;
       ctx.beginPath();ctx.moveTo(bx(0),y);ctx.lineTo(bx(d),y);ctx.stroke();y+=bh+1;});
     y+=5;
   });
@@ -565,7 +574,7 @@ function drawTopo(){
   R.forEach(r=>{
     const T=L().topo[r]; if(!T)return; const col=rcol(r);
     T.h1.slice(0,TP.n1).forEach(([b,d])=>{const live=b<=e&&e<d;
-      ctx.strokeStyle=live?col:col+'33';ctx.lineWidth=bh*0.8;
+      ctx.strokeStyle=live?col:col+'70';ctx.lineWidth=bh*0.85;
       ctx.beginPath();ctx.moveTo(bx(b),y);ctx.lineTo(bx(d),y);ctx.stroke();y+=bh+1;});
     y+=5;
   });
@@ -574,7 +583,7 @@ function drawTopo(){
   R.forEach(r=>{
     const T=L().topo[r]; if(!T||!T.h2) return; const col=rcol(r);
     T.h2.slice(0,TP.n2).forEach(([b,d])=>{const live=b<=e&&e<d;
-      ctx.strokeStyle=live?col:col+'33';ctx.lineWidth=bh*0.8;
+      ctx.strokeStyle=live?col:col+'70';ctx.lineWidth=bh*0.85;
       ctx.beginPath();ctx.moveTo(bx(b),y);ctx.lineTo(bx(d),y);ctx.stroke();y+=bh+1;});
     y+=5;});
   ctx.strokeStyle='#e9ebef';ctx.lineWidth=1;ctx.setLineDash([3,3]);
@@ -608,6 +617,21 @@ function drawTopo(){
     const sl=$('#epsr'); if(sl)sl.value=TP.eps;
     const ov=$('#epsv'); if(ov)ov.textContent=TP.eps.toFixed(3); updTopoRead();}
   $('#hud').style.display='none';
+}
+function entLine(key){                // "base 4.69 · bad-medical 4.85" for a heading
+  return [...roles].map(r=>{const s2=persum(r); if(!s2)return null;
+    const v=s2[key]; return v&&v.n?{r,e:v.ent,n:v.n}:null;}).filter(Boolean);
+}
+function drawEnt(key,rx,y){
+  const L2=entLine(key); if(!L2.length)return;
+  let x=rx;
+  ctx.font='10px '+MONO;ctx.fillStyle='#6c7480';
+  const pre='persistent entropy  ';ctx.fillText(pre,x,y);x+=ctx.measureText(pre).width;
+  L2.forEach((d,i)=>{
+    const t=`${d.r} ${d.e.toFixed(2)}`;
+    ctx.fillStyle=rcol(d.r);ctx.fillText(t,x,y);x+=ctx.measureText(t).width;
+    if(i<L2.length-1){ctx.fillStyle='#39404e';ctx.fillText('  ·  ',x,y);x+=ctx.measureText('  ·  ').width;}
+  });
 }
 function psumTable(){
   const el=$('#psum'); if(!el)return;
@@ -745,8 +769,8 @@ function panel(){
       <div class="grp"><div class="lbl">arrow scale <b id="qv">${F.scale.toFixed(1)}</b>× · grid <b id="dv">${F.dens}</b> · flow <b id="sv">${F.speed.toFixed(1)}</b>×</div>
         <input type="range" id="qsc" min="0.5" max="4" step="0.1" value="${F.scale}">
         <input type="range" id="dens" min="2" max="7" step="1" value="${F.dens}">
-        <input type="range" id="spd" min="0.2" max="3" step="0.1" value="${F.speed}"></div>
-      <div class="grp"><div class="lbl">fitted field (this layer, these components)</div>
+        <input type="range" id="spd" min="0.05" max="2" step="0.05" value="${F.speed}"></div>
+      <div class="grp"><div class="lbl">fitted field — <b style="color:${ocol(org)}">${org}</b></div>
         <div class="readout" id="fitout"></div>
         <div class="note">The PCA basis, positions, topology and clustering are computed in the
         full ${D.d}-dimensional space. The field is the exception: it is fitted in the 3 components
@@ -796,7 +820,7 @@ function panel(){
             `<option value="${v}"${v===TP.n2?' selected':''}>${v}</option>`).join('')}</select></label>
         </div>
         <div class="lbl" style="margin-top:8px">bar thickness <b id="bhv">${TP.bh.toFixed(1)}</b></div>
-        <input type="range" id="bhr" min="1.5" max="8" step="0.5" value="${TP.bh}">
+        <input type="range" id="bhr" min="2" max="14" step="0.5" value="${TP.bh}">
         <div class="note">The panel grows to fit, so raise these and scroll. H₀ has
         <b style="color:var(--mut)">${D.n-1}</b> bars per role in total and H₁ up to
         <b style="color:var(--mut)">${Math.max(...[...roles].map(r=>(L().topo[r]||{h1:[]}).h1.length))}</b>.</div></div>
@@ -994,8 +1018,11 @@ function orgChips(){
 }
 async function loadFam(name){
   D=await (await fetch('data/geom_'+name.replace(/\./g,'_').replace(/ /g,'')+'.json',{cache:'no-store'})).json();
-  DEPTH=D.depths.find(x=>x.startsWith('ℓ*'))||D.depths[0];
-  org=Object.keys(L().organisms)[0]; sel=new Set([org]); role='base'; roles=new Set(['base']);
+  DEPTH=D.depths.includes('50%')?'50%':D.depths[Math.floor(D.depths.length/2)];
+  // default selection: every EM fine-tune. The good-medical CONTROL is not an EM organism,
+  // so it stays off until asked for.
+  const all=Object.keys(L().organisms), em=all.filter(o=>!o.includes('GOOD'));
+  sel=new Set(em.length?em:all); org=[...sel][0]; role='base'; roles=new Set(['base']);
   PC=PC.map(k=>Math.min(k,(L().npc||3)-1));
   rescale(); refit(); seedParts(); TP.eps=maxEps()*0.35;
   $('#sub').textContent=`${D.n} personas · ${D.n_layers} layers · d=${D.d}`;
@@ -1006,7 +1033,7 @@ async function loadFam(name){
   FAMS=Object.keys(idx);
   const s=$('#fam');FAMS.forEach(f=>{const o=document.createElement('option');o.value=o.textContent=f;s.appendChild(o);});
   const q=new URLSearchParams(location.search);
-  s.value=FAMS.includes(q.get('fam'))?q.get('fam'):(FAMS.includes('Qwen2.5-7B')?'Qwen2.5-7B':FAMS[0]);
+  s.value=FAMS.includes(q.get('fam'))?q.get('fam'):(FAMS.includes('Qwen2.5-32B')?'Qwen2.5-32B':FAMS[0]);
   s.onchange=()=>loadFam(s.value);
   await loadFam(s.value);
   // ---- URL state, so a view can be linked or scripted ----
