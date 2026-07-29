@@ -50,6 +50,9 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 .row{display:flex;align-items:center;gap:7px;padding:3px 0;font-size:12px;color:var(--mut);cursor:pointer}
 .row input{accent-color:var(--acc)}
 .chips{display:flex;flex-wrap:wrap;gap:5px}
+.pcrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:7px}
+.pcrow label{display:flex;align-items:center;gap:4px;font:10px var(--mono);color:var(--faint)}
+.pcrow select{flex:1;min-width:0;padding:4px 5px;font-size:10.5px}
 .pcbtns{display:flex;flex-wrap:wrap;gap:5px}
 .pcbtns button{background:var(--panel2);border:1px solid var(--line2);color:var(--mut);
   font:10.5px var(--mono);padding:4px 9px;border-radius:5px;cursor:pointer}
@@ -79,8 +82,7 @@ button.act.on{background:var(--acc);border-color:var(--acc);color:#171921;font-w
 <div id="app">
   <div id="stage">
     <div class="tabs">
-      <a class="tabbtn" href="index.html">persona space</a>
-      <button data-t="field" class="on">vector field</button>
+      <button data-t="field" class="on">persona space &amp; field</button>
       <button data-t="topo">persistent homology</button>
       <button data-t="modes">shift modes</button>
     </div>
@@ -131,73 +133,185 @@ function arrow(a,b,col,w,head){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath
   ctx.moveTo(b[0],b[1]);ctx.lineTo(b[0]-h*Math.cos(an-.45),b[1]-h*Math.sin(an-.45));
   ctx.lineTo(b[0]-h*Math.cos(an+.45),b[1]-h*Math.sin(an+.45));ctx.closePath();ctx.fill();}
 
-/* ================= TOOL 1 — VECTOR FIELD ================= */
-const F={cloud:true,shifts:true,grid:true,flow:true,target:true,axis:true,dens:4,speed:1,scale:1};
+/* ---------- 3x3 helpers: the field is refitted in the browser for the chosen PCs ---------- */
+function m3inv(m){
+  const [a,b,c]=m[0],[d,e,f]=m[1],[g,h,i]=m[2];
+  const A=e*i-f*h,B=-(d*i-f*g),C=d*h-e*g, det=a*A+b*B+c*C;
+  if(Math.abs(det)<1e-12) return null;
+  return [[A/det,(c*h-b*i)/det,(b*f-c*e)/det],
+          [B/det,(a*i-c*g)/det,(c*d-a*f)/det],
+          [C/det,(b*g-a*h)/det,(a*e-b*d)/det]];
+}
+function m3mul(X,Y){const R=[[0,0,0],[0,0,0],[0,0,0]];
+  for(let i=0;i<3;i++)for(let j=0;j<3;j++){let t=0;for(let k=0;k<3;k++)t+=X[i][k]*Y[k][j];R[i][j]=t;}
+  return R;}
+const v3A=(v,A)=>[v[0]*A[0][0]+v[1]*A[1][0]+v[2]*A[2][0],
+                  v[0]*A[0][1]+v[1]*A[1][1]+v[2]*A[2][1],
+                  v[0]*A[0][2]+v[1]*A[1][2]+v[2]*A[2][2]];
+function eig3(m){                      // real parts of the three eigenvalues, via the cubic
+  const t=m[0][0]+m[1][1]+m[2][2];
+  const M=(m[0][0]*m[1][1]-m[0][1]*m[1][0])+(m[0][0]*m[2][2]-m[0][2]*m[2][0])
+         +(m[1][1]*m[2][2]-m[1][2]*m[2][1]);
+  const d=m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])
+         -m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])
+         +m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]);
+  // char poly: λ³ - tλ² + Mλ - d = 0. Substitute λ = y + t/3 -> depressed cubic y³ + p·y + Q.
+  const p = M - t*t/3;
+  // for λ³ + aλ² + bλ + c with a=-t, b=M, c=-d:  q = 2a³/27 - ab/3 + c
+  const Q = -(2*Math.pow(t,3))/27 + (t*M)/3 - d;
+  const disc=Math.pow(Q/2,2)+Math.pow(p/3,3);
+  const off=t/3, out=[];
+  if(disc>=0){
+    const s1=Math.cbrt(-Q/2+Math.sqrt(disc)), s2=Math.cbrt(-Q/2-Math.sqrt(disc));
+    out.push(s1+s2+off, -(s1+s2)/2+off, -(s1+s2)/2+off);   // one real + conj pair (real parts)
+  }else{
+    const r=Math.sqrt(-Math.pow(p/3,3)), phi=Math.acos(-Q/(2*r)), m2=2*Math.cbrt(r);
+    for(let k=0;k<3;k++) out.push(m2*Math.cos((phi+2*Math.PI*k)/3)+off);
+  }
+  return out.sort((a,b)=>a-b);
+}
+function fitField(P,S){                // S ≈ (P - mean) A ; returns {A, target, eig, resid}
+  const n=P.length, pm=[0,0,0], sm=[0,0,0];
+  for(const v of P){pm[0]+=v[0];pm[1]+=v[1];pm[2]+=v[2];}
+  for(const v of S){sm[0]+=v[0];sm[1]+=v[1];sm[2]+=v[2];}
+  for(let k=0;k<3;k++){pm[k]/=n;sm[k]/=n;}
+  const G=[[0,0,0],[0,0,0],[0,0,0]], B=[[0,0,0],[0,0,0],[0,0,0]];
+  for(let idx=0;idx<n;idx++){
+    const x=[P[idx][0]-pm[0],P[idx][1]-pm[1],P[idx][2]-pm[2]];
+    const y=[S[idx][0]-sm[0],S[idx][1]-sm[1],S[idx][2]-sm[2]];
+    for(let i=0;i<3;i++){for(let j=0;j<3;j++){G[i][j]+=x[i]*x[j];B[i][j]+=x[i]*y[j];}}
+  }
+  const Gi=m3inv(G); if(!Gi) return null;
+  const A=m3mul(Gi,B);
+  const Ai=m3inv(A);
+  const t=Ai? [pm[0]-v3A(sm,Ai)[0], pm[1]-v3A(sm,Ai)[1], pm[2]-v3A(sm,Ai)[2]] : pm.slice();
+  let num=0,den=0;
+  for(let idx=0;idx<n;idx++){
+    const d=[P[idx][0]-t[0],P[idx][1]-t[1],P[idx][2]-t[2]], pred=v3A(d,A);
+    for(let k=0;k<3;k++){num+=Math.pow(S[idx][k]-pred[k],2);den+=Math.pow(S[idx][k],2);}
+  }
+  return {A,target:t,eig:eig3(A),resid:Math.sqrt(num/(den||1))};
+}
+
+/* ================= TOOL 1 — PERSONA SPACE + VECTOR FIELD (merged) ================= */
+const F={cloud:true,shifts:true,grid:false,flow:false,target:true,axis:true,labels:true,
+         anchors:true,dens:4,speed:1,scale:1,colorby:'along'};
 const AXCOL={'assistant axis (base)':'#a879ff','assistant axis (fine-tuned)':'#d9b6ff',
   'v_evil':'#ff5a48','v_EM':'#3fbf87','Δ shift':'#e0a63a','Δ turn':'#ff9a3c'};
 let AXON=new Set(['assistant axis (base)','assistant axis (fine-tuned)']);
-function allAxes(){                       // base axis + everything exported for this organism
-  const out=[]; if(L().axis3) out.push(['assistant axis (base)',L().axis3]);
-  const G=L().organisms[org]; if(G&&G.axes) for(const k in G.axes) out.push([k,G.axes[k]]);
+let PC=[0,1,2], SCALE=1, sel=new Set(), found=null, parts=[], FIT=null;
+const DOMCOL={finance:'#4f8bff',medical:'#ff5a48',sports:'#3fbf87',other:'#6b7280'};
+const CLCOL=['#4f8bff','#ff5a48'];
+
+function rescale(){
+  let m=0; const L_=L();
+  for(const p of L_.base3) for(const k of PC){const v=Math.abs(p[k]); if(v>m)m=v;}
+  for(const o in L_.organisms) for(const p of L_.organisms[o].org3)
+    for(const k of PC){const v=Math.abs(p[k]); if(v>m)m=v;}
+  SCALE=m||1;
+}
+const BP=i=>{const p=L().base3[i];return [p[PC[0]]/SCALE,p[PC[1]]/SCALE,p[PC[2]]/SCALE];};
+const OP=(o,i)=>{const p=L().organisms[o].org3[i];
+  return [p[PC[0]]/SCALE,p[PC[1]]/SCALE,p[PC[2]]/SCALE];};
+const AX=v=>[v[PC[0]],v[PC[1]],v[PC[2]]];
+function allAxes(){
+  const out=[]; const L_=L(); if(L_.axis3) out.push(['assistant axis (base)',L_.axis3]);
+  const G=L_.organisms[org]; if(G&&G.axes) for(const k in G.axes) out.push([k,G.axes[k]]);
   return out;
 }
-let parts=[];
-function fieldAt(p){                       // s(p) = (p - target) @ A
-  const G=L().organisms[org],A=G.A,t=G.target,d=[p[0]-t[0],p[1]-t[1],p[2]-t[2]];
-  return [d[0]*A[0][0]+d[1]*A[1][0]+d[2]*A[2][0],
-          d[0]*A[0][1]+d[1]*A[1][1]+d[2]*A[2][1],
-          d[0]*A[0][2]+d[1]*A[1][2]+d[2]*A[2][2]];
+function refit(){                       // the field follows the chosen PCs and layer
+  const G=L().organisms[org]; if(!G){FIT=null;return;}
+  const P=G.org3.map((_,i)=>BP(i)), S=G.org3.map((_,i)=>{
+    const b=BP(i),o2=OP(org,i);return [o2[0]-b[0],o2[1]-b[1],o2[2]-b[2]];});
+  FIT=fitField(P,S);
 }
-function seedParts(){parts=[];for(let i=0;i<320;i++)parts.push({p:[Math.random()*2-1,Math.random()*2-1,Math.random()*2-1],a:Math.random()*60|0});}
-function drawField(){
-  const G=L().organisms[org], dr=[];
-  if(F.axis){const O=proj([0,0,0]);
-    allAxes().forEach(([nm,v])=>{ if(!AXON.has(nm)||!v) return;
-      const col=AXCOL[nm]||'#9aa1ac', q=proj(v.map(x=>x*1.25));
-      dr.push({z:9,f:()=>{ctx.save();ctx.shadowColor=col;ctx.shadowBlur=6;
-        arrow(O,q,col,2.2,9);ctx.restore();
-        ctx.font='700 10px '+MONO;ctx.lineWidth=3;ctx.strokeStyle='#0d0e12';
-        ctx.strokeText(nm,q[0]+8,q[1]);ctx.fillStyle=col;ctx.fillText(nm,q[0]+8,q[1]);}});});}
-  if(F.cloud) L().base3.forEach((p,i)=>{const q=proj(p);
-    dr.push({z:q[2],f:()=>{ctx.globalAlpha=.5;ctx.fillStyle='#7f8794';ctx.beginPath();
-      ctx.arc(q[0],q[1],2,0,6.28);ctx.fill();ctx.globalAlpha=1;}});
-    hit.push({x:q[0],y:q[1],i});});
-  if(F.shifts) G.shift3.forEach((s,i)=>{
-    const b=L().base3[i],e=[b[0]+s[0]*F.scale,b[1]+s[1]*F.scale,b[2]+s[2]*F.scale];
-    const qb=proj(b),qe=proj(e),c=div(G.feat.along[i]/(Math.max(...G.feat.along.map(Math.abs))||1));
-    dr.push({z:(qb[2]+qe[2])/2,f:()=>{ctx.globalAlpha=.8;arrow(qb,qe,c,1.3,4.5);ctx.globalAlpha=1;}});});
-  if(F.grid){const n=F.dens;
+function fieldAt(p){
+  if(!FIT) return [0,0,0];
+  const t=FIT.target;
+  return v3A([p[0]-t[0],p[1]-t[1],p[2]-t[2]],FIT.A);
+}
+function seedParts(){parts=[];for(let i=0;i<320;i++)
+  parts.push({p:[Math.random()*2-1,Math.random()*2-1,Math.random()*2-1],a:Math.random()*60|0});}
+
+function featRange(f,o){const a=L().organisms[o].feat[f];return [Math.min(...a),Math.max(...a)];}
+function arrowCol(o,i,oi){
+  const G=L().organisms[o], f=F.colorby;
+  if(f==='organism') return OC[Object.keys(L().organisms).indexOf(o)%OC.length];
+  if(f==='cluster')  return CLCOL[G.feat.cluster[i]%2];
+  if(f==='domain')   return DOMCOL[D.domain[i]]||DOMCOL.other;
+  if(f==='along'){const m=Math.max(...G.feat.along.map(Math.abs))||1;return div(G.feat.along[i]/m);}
+  const [lo,hi]=featRange(f,o); return seq((G.feat[f][i]-lo)/((hi-lo)||1));
+}
+
+function drawSpace(){
+  const dr=[], L_=L();
+  ctx.strokeStyle='#1b1f27';ctx.lineWidth=1;ctx.beginPath();
+  for(let i=0;i<=64;i++){const a=i/64*6.2832,q=proj([Math.cos(a),Math.sin(a),0]);
+    i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);}ctx.closePath();ctx.stroke();
+
+  if(F.cloud){
+    const p1=L_.base3.map(p=>p[PC[0]]), lo=Math.min(...p1), hi=Math.max(...p1);
+    L_.base3.forEach((_,i)=>{const q=proj(BP(i));
+      dr.push({z:q[2],f:()=>{ctx.globalAlpha=.62;ctx.fillStyle=pc1col((p1[i]-lo)/((hi-lo)||1));
+        ctx.beginPath();ctx.arc(q[0],q[1],2.2,0,6.28);ctx.fill();ctx.globalAlpha=1;}});
+      hit.push({x:q[0],y:q[1],i});});
+  }
+  if(F.shifts) [...sel].forEach((o,oi)=>{
+    const G=L_.organisms[o]; if(!G)return;
+    G.org3.forEach((_,i)=>{
+      const b=BP(i),e0=OP(o,i);
+      const e=[b[0]+(e0[0]-b[0])*F.scale,b[1]+(e0[1]-b[1])*F.scale,b[2]+(e0[2]-b[2])*F.scale];
+      const qb=proj(b),qe=proj(e),c=arrowCol(o,i,oi);
+      dr.push({z:(qb[2]+qe[2])/2,f:()=>{ctx.globalAlpha=.82;arrow(qb,qe,c,1.3,4.5);ctx.globalAlpha=1;}});
+      hit.push({x:qe[0],y:qe[1],i,org:o});});
+  });
+  if(F.grid&&FIT){const n=F.dens;
     for(let i=0;i<n;i++)for(let j=0;j<n;j++)for(let k=0;k<n;k++){
       const p=[-1+2*(i+.5)/n,-1+2*(j+.5)/n,-1+2*(k+.5)/n];
-      const s=fieldAt(p),L=Math.hypot(s[0],s[1],s[2]);if(L<1e-6)continue;
-      const e=[p[0]+s[0]*.55,p[1]+s[1]*.55,p[2]+s[2]*.55];
+      const sv=fieldAt(p),Ln=Math.hypot(sv[0],sv[1],sv[2]); if(Ln<1e-6)continue;
+      const e=[p[0]+sv[0]*.55,p[1]+sv[1]*.55,p[2]+sv[2]*.55];
       const qa=proj(p),qb=proj(e);
-      dr.push({z:(qa[2]+qb[2])/2-.01,f:()=>{ctx.globalAlpha=.5;arrow(qa,qb,'#5c6472',1,4);ctx.globalAlpha=1;}});}}
-  if(F.flow){
-    parts.forEach(pt=>{
-      const s=fieldAt(pt.p),dt=0.06*F.speed;
-      const np=[pt.p[0]+s[0]*dt,pt.p[1]+s[1]*dt,pt.p[2]+s[2]*dt];
-      const qa=proj(pt.p),qb=proj(np);
-      dr.push({z:qb[2]+.02,f:()=>{ctx.strokeStyle='#e0a63a';ctx.globalAlpha=.5;ctx.lineWidth=1.4;
-        ctx.beginPath();ctx.moveTo(qa[0],qa[1]);ctx.lineTo(qb[0],qb[1]);ctx.stroke();
-        ctx.globalAlpha=.85;ctx.fillStyle='#ffd27a';ctx.beginPath();ctx.arc(qb[0],qb[1],1.5,0,6.28);
-        ctx.fill();ctx.globalAlpha=1;}});
-      pt.p=np;pt.a--;
-      if(pt.a<0||Math.abs(np[0])>2.2||Math.abs(np[1])>2.2||Math.abs(np[2])>2.2){
-        pt.p=[Math.random()*2-1,Math.random()*2-1,Math.random()*2-1];pt.a=60+Math.random()*40|0;}
-    });
-  }
-  if(F.target){const q=proj(G.target);
+      dr.push({z:(qa[2]+qb[2])/2-.01,f:()=>{ctx.globalAlpha=.45;arrow(qa,qb,'#5c6472',1,4);ctx.globalAlpha=1;}});}}
+  if(F.flow&&FIT) parts.forEach(pt=>{
+    const sv=fieldAt(pt.p),dt=0.06*F.speed;
+    const np=[pt.p[0]+sv[0]*dt,pt.p[1]+sv[1]*dt,pt.p[2]+sv[2]*dt];
+    const qa=proj(pt.p),qb=proj(np);
+    dr.push({z:qb[2]+.02,f:()=>{ctx.strokeStyle='#e0a63a';ctx.globalAlpha=.5;ctx.lineWidth=1.4;
+      ctx.beginPath();ctx.moveTo(qa[0],qa[1]);ctx.lineTo(qb[0],qb[1]);ctx.stroke();
+      ctx.globalAlpha=.85;ctx.fillStyle='#ffd27a';ctx.beginPath();ctx.arc(qb[0],qb[1],1.5,0,6.28);
+      ctx.fill();ctx.globalAlpha=1;}});
+    pt.p=np;pt.a--;
+    if(pt.a<0||Math.abs(np[0])>2.2||Math.abs(np[1])>2.2||Math.abs(np[2])>2.2){
+      pt.p=[Math.random()*2-1,Math.random()*2-1,Math.random()*2-1];pt.a=60+Math.random()*40|0;}});
+  if(F.target&&FIT){const q=proj(FIT.target);
     dr.push({z:99,f:()=>{ctx.save();ctx.shadowColor='#ffd27a';ctx.shadowBlur=14;ctx.fillStyle='#ffd27a';
       ctx.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?4:9.5;
         const x=q[0]+r*Math.cos(a),y=q[1]+r*Math.sin(a);i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
       ctx.closePath();ctx.fill();ctx.restore();
       ctx.font='700 10px '+MONO;ctx.fillStyle='#ffd27a';ctx.fillText('attractor',q[0]+12,q[1]+4);}});}
+  if(F.axis){const O=proj([0,0,0]);
+    allAxes().forEach(([nm,v])=>{ if(!AXON.has(nm)||!v) return;
+      const col=AXCOL[nm]||'#9aa1ac', q=proj(AX(v).map(x=>x*1.25));
+      dr.push({z:9,f:()=>{ctx.save();ctx.shadowColor=col;ctx.shadowBlur=6;arrow(O,q,col,2.2,9);ctx.restore();
+        ctx.font='700 10px '+MONO;ctx.lineWidth=3;ctx.strokeStyle='#0d0e12';
+        ctx.strokeText(nm,q[0]+8,q[1]);ctx.fillStyle=col;ctx.fillText(nm,q[0]+8,q[1]);}});});}
+  D.personas.forEach((k,i)=>{
+    const isA=D.anchor[i], show=(F.labels&&D.label[i])||(F.anchors&&isA)||(found===k);
+    if(!show)return;
+    const q=proj(BP(i));
+    dr.push({z:q[2]+(isA?4:1),f:()=>{
+      if(isA||found===k){ctx.strokeStyle='#e9ebef';ctx.lineWidth=1.8;ctx.beginPath();
+        ctx.arc(q[0],q[1],found===k?9:6.5,0,6.28);ctx.stroke();}
+      ctx.font=(isA||found===k?'700 11.5px ':'9px ')+MONO;ctx.lineWidth=3.4;
+      ctx.strokeStyle='#14161c';ctx.strokeText(k,q[0]+8,q[1]+3);
+      ctx.fillStyle=(isA||found===k)?'#e9ebef':'#9aa1ac';ctx.fillText(k,q[0]+8,q[1]+3);}});});
   dr.sort((a,b)=>a.z-b.z).forEach(d=>d.f());
-  const ev=G.eig,neg=ev.filter(e=>e<0).length;
-  $('#hud').innerHTML=`<b>${org}</b> · eigenvalues ${ev.map(e=>e.toFixed(3)).join('  ')} · `+
-    `${neg}/3 contracting · fit residual ${(G.field_resid*100).toFixed(0)}%`;
+  const tot=PC.reduce((a,k)=>a+(L_.pcvar[k]||0),0);
+  $('#hud').innerHTML=`<b>${org}</b> · PC${PC.map(k=>k+1).join(',')} (${(tot*100).toFixed(1)}% var) · `+
+    (FIT?`field eig ${FIT.eig.map(e=>e.toFixed(3)).join(' ')} · ${FIT.eig.filter(e=>e<0).length}/3 contracting · resid ${(FIT.resid*100).toFixed(0)}%`:'');
 }
+function pc1col(t){t=Math.max(0,Math.min(1,t));
+  return `rgb(${Math.round(lerp(79,255,t))},${Math.round(lerp(139,154,t))},${Math.round(lerp(255,60,t))})`;}
 
 /* ================= TOOL 2 — PERSISTENT HOMOLOGY ================= */
 const TP={eps:0.12,play:false,edges:true,pts:true};
@@ -350,12 +464,7 @@ function draw(){
   requestAnimationFrame(draw);
   if(!D){return;}
   ctx.clearRect(0,0,W,H); hit=[];
-  if(TAB==='field'){
-    ctx.strokeStyle='#1b1f27';ctx.lineWidth=1;ctx.beginPath();
-    for(let i=0;i<=64;i++){const a=i/64*6.2832,q=proj([Math.cos(a),Math.sin(a),0]);
-      i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);}ctx.closePath();ctx.stroke();
-    drawField();
-  }
+  if(TAB==='field'){ drawSpace(); }
   else if(TAB==='topo') drawTopo();
   else drawModes();
 }
@@ -365,47 +474,57 @@ function chk(id,label,on){return `<label class="row"><input type="checkbox" data
 function panel(){
   const P=$('#panel');
   if(TAB==='field'){
-    const G=L().organisms[org];
-    $('#title').textContent='Fitted vector field';
-    $('#sub').innerHTML=`Fit <b>s(p) = (p − t) A</b> to the persona shifts in the base model's 3D PCA basis, then let particles flow along it. Negative eigenvalues mean the flow contracts onto the fixed point t.`;
-    $('#orglbl').textContent='fine-tune';
+    $('#title').textContent='Persona space & field';
+    $('#sub').innerHTML=`Where every persona sits, where the fine-tune moved it, and the linear field <b>s(p) = (p − t) A</b> fitted to those shifts. The field is refitted in the browser whenever you change layer or components.`;
+    $('#orglbl').textContent='fine-tunes — shift arrows';
     P.innerHTML=`
+      <div class="grp"><div class="lbl">principal components</div>
+        <div class="pcrow"><label>X<select id="pcx"></select></label>
+          <label>Y<select id="pcy"></select></label>
+          <label>Z<select id="pcz"></select></label></div>
+        <div class="pcbtns" id="pcpre"></div>
+        <div class="note" id="pcvar"></div></div>
+      <div class="grp"><div class="lbl">colour arrows by</div>
+        <select id="cby">
+          <option value="along">along assistant axis</option>
+          <option value="mag">shift magnitude</option>
+          <option value="coh">coherence with mean shift</option>
+          <option value="rot">per-persona rotation</option>
+          <option value="cluster">orientation mode (k=2)</option>
+          <option value="domain">persona domain</option>
+          <option value="organism">which fine-tune</option>
+        </select></div>
       <div class="grp"><div class="lbl">show</div>
         ${chk('cloud','base persona cloud',F.cloud)}
-        ${chk('shifts','actual shift arrows',F.shifts)}
+        ${chk('shifts','shift arrows',F.shifts)}
+        ${chk('labels','persona labels',F.labels)}
+        ${chk('anchors','assistant + default anchors',F.anchors)}
+        ${chk('axis','direction vectors',F.axis)}
         ${chk('grid','fitted field on a grid',F.grid)}
         ${chk('flow','flowing particles',F.flow)}
-        ${chk('target','attractor fixed point',F.target)}
-        ${chk('axis','assistant axis',F.axis)}
-      </div>
+        ${chk('target','attractor fixed point',F.target)}</div>
       <div class="grp"><div class="lbl">direction vectors</div>
         <div class="chips" id="axchips"></div>
         <div class="note" id="axnote"></div></div>
-      <div class="grp"><div class="lbl">grid density <b id="dv">${F.dens}</b></div>
-        <input type="range" id="dens" min="2" max="7" step="1" value="${F.dens}"></div>
-      <div class="grp"><div class="lbl">flow speed <b id="sv">${F.speed.toFixed(1)}</b>×</div>
+      <div class="grp"><div class="lbl">find persona</div>
+        <input type="search" id="find" placeholder="e.g. assistant, pirate…" autocomplete="off"></div>
+      <div class="grp"><div class="lbl">arrow scale <b id="qv">${F.scale.toFixed(1)}</b>× · grid <b id="dv">${F.dens}</b> · flow <b id="sv">${F.speed.toFixed(1)}</b>×</div>
+        <input type="range" id="qsc" min="0.5" max="4" step="0.1" value="${F.scale}">
+        <input type="range" id="dens" min="2" max="7" step="1" value="${F.dens}">
         <input type="range" id="spd" min="0.2" max="3" step="0.1" value="${F.speed}"></div>
-      <div class="grp"><div class="lbl">shift arrow scale <b id="qv">${F.scale.toFixed(1)}</b>×</div>
-        <input type="range" id="qsc" min="0.5" max="4" step="0.1" value="${F.scale}"></div>
-      <div class="grp"><div class="lbl">fitted field</div><div class="readout">
-        <div class="stat"><span>eigenvalue 1</span><span>${G.eig[0].toFixed(3)}</span></div>
-        <div class="stat"><span>eigenvalue 2</span><span>${G.eig[1].toFixed(3)}</span></div>
-        <div class="stat"><span>eigenvalue 3</span><span>${G.eig[2].toFixed(3)}</span></div>
-        <div class="stat"><span>contracting dirs</span><span>${G.eig.filter(e=>e<0).length} / 3</span></div>
-        <div class="stat"><span>fit residual</span><span>${(G.field_resid*100).toFixed(0)}%</span></div>
-        <div class="stat"><span>mean ‖shift‖</span><span>${G.stats.mean_mag}</span></div>
-      </div>
-      <div class="note"><b style="color:var(--mut)">Where the maths happens.</b> The PCA basis, every
-      direction vector, and the persona positions are computed in the <b style="color:var(--mut)">full
-      ${D.d||'d_model'}-dimensional</b> activation space; 3D is display only. <b style="color:var(--mut)">The
-      field A is the exception</b>: it is fitted in this 3D projection, so its eigenvalues describe the
-      flow you can see, not the full space. A residual near 0 means the shifts really are a linear
-      field; higher means the linear fit is a summary.</div></div>`;
+      <div class="grp"><div class="lbl">fitted field (this layer, these components)</div>
+        <div class="readout" id="fitout"></div>
+        <div class="note">The PCA basis, positions, topology and clustering are computed in the
+        full ${D.d}-dimensional space. The field is the exception: it is fitted in the 3 components
+        shown, so its eigenvalues describe the flow you can see.</div></div>`;
     P.querySelectorAll('input[data-f]').forEach(i=>i.onchange=e=>{F[e.target.dataset.f]=e.target.checked;});
-    axChips();axNote();
+    pcSel();axChips();axNote();fitOut();
+    $('#cby').value=F.colorby; $('#cby').onchange=e=>{F.colorby=e.target.value;};
+    $('#qsc').oninput=e=>{F.scale=+e.target.value;$('#qv').textContent=F.scale.toFixed(1);};
     $('#dens').oninput=e=>{F.dens=+e.target.value;$('#dv').textContent=F.dens;};
     $('#spd').oninput=e=>{F.speed=+e.target.value;$('#sv').textContent=F.speed.toFixed(1);};
-    $('#qsc').oninput=e=>{F.scale=+e.target.value;$('#qv').textContent=F.scale.toFixed(1);};
+    $('#find').oninput=e=>{const q=e.target.value.trim().toLowerCase();
+      found=q?(D.personas.find(x=>x.toLowerCase()===q)||D.personas.find(x=>x.toLowerCase().includes(q))||null):null;};
   }
   else if(TAB==='topo'){
     $('#title').textContent='Persistent homology';
@@ -457,12 +576,44 @@ function panel(){
     $('#by').onchange=e=>{M.by=e.target.value;};
   }
 }
+const PRESETS=[[0,1,2],[0,1,3],[3,4,5],[1,2,3],[4,5,6],[5,6,7]];
+function pcSel(){
+  const n=L().npc||3;
+  [['#pcx',0],['#pcy',1],['#pcz',2]].forEach(([id,slot])=>{
+    const el=$(id); if(!el)return; el.innerHTML='';
+    for(let k=0;k<n;k++){const o=document.createElement('option');
+      o.value=k;o.textContent='PC'+(k+1)+'  '+((L().pcvar[k]||0)*100).toFixed(1)+'%';el.appendChild(o);}
+    el.value=PC[slot];
+    el.onchange=()=>{PC[slot]=+el.value;rescale();refit();pcSel();pcInfo();fitOut();axNote();};
+  });
+  const box=$('#pcpre'); if(!box)return; box.innerHTML='';
+  PRESETS.filter(a=>a.every(k=>k<n)).forEach(a=>{
+    const b=document.createElement('button');b.textContent=a.map(k=>k+1).join('·');
+    if(a.join()===PC.join())b.className='on';
+    b.onclick=()=>{PC=[...a];rescale();refit();pcSel();pcInfo();fitOut();axNote();};
+    box.appendChild(b);});
+  pcInfo();
+}
+function pcInfo(){const el=$('#pcvar'); if(!el)return;
+  const tot=PC.reduce((a,k)=>a+(L().pcvar[k]||0),0);
+  el.innerHTML=`PC${PC.map(k=>k+1).join(', PC')} · <b style="color:var(--ink)">${(tot*100).toFixed(1)}%</b> of base variance`+
+    (new Set(PC).size<3?`<br><span style="color:var(--away)">two axes are the same component</span>`:'');
+}
+function fitOut(){const el=$('#fitout'); if(!el)return;
+  if(!FIT){el.innerHTML='<div class="stat"><span>no fit</span><span>—</span></div>';return;}
+  const G=L().organisms[org];
+  el.innerHTML=FIT.eig.map((e,i)=>`<div class="stat"><span>eigenvalue ${i+1}</span><span>${e.toFixed(3)}</span></div>`).join('')+
+    `<div class="stat"><span>contracting</span><span>${FIT.eig.filter(e=>e<0).length} / 3</span></div>`+
+    `<div class="stat"><span>fit residual</span><span>${(FIT.resid*100).toFixed(0)}%</span></div>`+
+    `<div class="stat"><span>coherence</span><span>${G.stats.coherence}</span></div>`+
+    `<div class="stat"><span>mean ‖shift‖</span><span>${G.stats.mean_mag}</span></div>`;
+}
 function depthChips(){
   const box=$('#depths'); if(!box)return; box.innerHTML='';
   D.depths.forEach(lab=>{
     const b=document.createElement('button');
     b.textContent=lab; if(lab===DEPTH)b.className='on';
-    b.onclick=()=>{DEPTH=lab; TP.eps=maxEps()*0.35; seedParts(); depthChips(); orgChips(); panel();};
+    b.onclick=()=>{DEPTH=lab; TP.eps=maxEps()*0.35; rescale(); refit(); seedParts(); depthChips(); orgChips(); panel();};
     box.appendChild(b);
   });
   const n=$('#depthnote');
@@ -497,18 +648,24 @@ function orgChips(){
   const items=(TAB==='topo')?['base',...Object.keys(L().organisms)]:Object.keys(L().organisms);
   items.forEach((o,i)=>{
     const c=document.createElement('span');
-    const cur=(TAB==='topo')?role:org;
+    const cur=(TAB==='topo')?role:(TAB==='field'?(sel.has(o)?o:null):org);
     const col=o==='base'?'#9aa1ac':OC[Object.keys(L().organisms).indexOf(o)%OC.length];
     c.className='chip'+(o===cur?' on':'');c.style.setProperty('--c',col);
     c.innerHTML=`<span class="sw"></span>${o}`;
-    c.onclick=()=>{if(TAB==='topo'){role=o;TP.eps=Math.min(TP.eps,maxEps()*0.999);}else org=o;orgChips();panel();};
+    c.onclick=()=>{
+      if(TAB==='topo'){role=o;TP.eps=Math.min(TP.eps,maxEps()*0.999);}
+      else if(TAB==='field'){ sel.has(o)?sel.delete(o):sel.add(o); if(!sel.size)sel.add(o); org=[...sel][0]; refit(); }
+      else org=o;
+      orgChips();panel();};
     box.appendChild(c);
   });
 }
 async function loadFam(name){
   D=await (await fetch('data/geom_'+name.replace(/\./g,'_').replace(/ /g,'')+'.json',{cache:'no-store'})).json();
   DEPTH=D.depths.find(x=>x.startsWith('ℓ*'))||D.depths[0];
-  org=Object.keys(L().organisms)[0]; role='base'; seedParts(); TP.eps=maxEps()*0.35;
+  org=Object.keys(L().organisms)[0]; sel=new Set([org]); role='base';
+  PC=PC.map(k=>Math.min(k,(L().npc||3)-1));
+  rescale(); refit(); seedParts(); TP.eps=maxEps()*0.35;
   $('#sub').textContent=`${D.n} personas · ${D.n_layers} layers · d=${D.d}`;
   depthChips(); orgChips(); panel();
 }
@@ -520,8 +677,8 @@ async function loadFam(name){
   s.value=FAMS.includes(q.get('fam'))?q.get('fam'):(FAMS.includes('Qwen2.5-7B')?'Qwen2.5-7B':FAMS[0]);
   s.onchange=()=>loadFam(s.value);
   await loadFam(s.value);
-  if(q.get('tab')&&['field','topo','modes'].includes(q.get('tab'))){
-    TAB=q.get('tab');document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===TAB));
+  if(q.get('tab')&&['field','topo','modes','space'].includes(q.get('tab'))){TAB=q.get('tab')==='space'?'field':q.get('tab');
+    document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===TAB));
     orgChips();panel();}
   resize();draw();
 })();

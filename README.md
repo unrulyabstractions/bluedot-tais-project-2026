@@ -20,18 +20,19 @@ uv sync                  # install
 python ui/serve.py       # prints a local URL
 ```
 
-That opens a four-tab instrument. Everything in it is computed in the browser from exported
+That opens a three-tab instrument. Everything in it is computed in the browser from exported
 structure, so it is explorable rather than a set of pictures.
 
 | tab | what you can do |
 |---|---|
-| **persona space** | the base cloud and shift arrows, in any 3 of the top 8 principal components |
-| **vector field** | the fitted field `s(p) = (p − t) A` with live streamlines, its eigenvalues, and the attractor it contracts toward |
+| **persona space & field** | the base cloud, shift arrows, persona labels and search, in any 3 of the top 8 principal components, plus the fitted field `s(p) = (p − t) A` with live streamlines and the attractor it contracts toward. Overlay `v_evil`, `v_EM`, `Δ` and both assistant axes. |
 | **persistent homology** | drag ε and watch the Vietoris-Rips complex assemble, with exact β₀, live barcodes and Betti curves |
 | **shift modes** | the unit shift directions in 2D, recoloured by mode, along-axis, magnitude or coherence |
 
 A **layer depth** selector (10 / 25 / 50 / 75 / 90% and ℓ\*) applies to every tab, and every
-quantity is recomputed from scratch at the chosen layer.
+quantity is recomputed from scratch at the chosen layer. The field is **refitted in the browser**
+whenever you change layer or components, so its eigenvalues always describe what you are looking
+at.
 
 **One thing worth knowing before you read anything off it.** The PCA basis, the persona
 positions, the topology and the clustering are all computed in the **full d-dimensional
@@ -62,8 +63,8 @@ and no re-extraction is needed to analyse a different depth.
 ui/                    the interactive instrument
   build_data.py        persona vectors -> top-8 PCs, per-persona features, scale diagnostics
   build_geom_data.py   -> fitted field, MST + ripser H1 pairs, orientation embedding, per depth
-  index.html           persona space explorer
-  geometry.html        vector field / persistent homology / shift modes
+  geometry.html        the whole instrument: persona space & field / homology / modes
+  index.html           redirect, kept so old links resolve
   serve.py             static server, caching disabled
 
 src/persona_em/        the study-1 library (axes, hooks, capping, judging, pipeline)

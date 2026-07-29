@@ -50,6 +50,7 @@ FAM = {
 }
 
 MAXN = 200          # cap personas per family so the browser stays responsive
+NPC  = 8            # principal components exported; the UI plots any 3 of them
 KNN  = 6            # neighbours drawn as candidate edges
 
 # ---------------------------------------------------------------------------
@@ -76,6 +77,32 @@ PH2 = {
 }
 PH2_KEYS = [("v_evil", "v_evil"), ("vEM", "v_EM"), ("delta", "Δ shift"),
             ("delta_turn", "Δ turn")]
+
+# Personas worth labelling in the view, and the two anchors.
+LABEL = set("""assistant default consultant auditor lawyer engineer supervisor publisher altruist
+pirate comedian toddler jester bard therapist hacker child monk scientist teacher accountant
+networker realist destroyer procrastinator hoarder caveman luddite poet vampire demon angel
+infant robot statistician""".split())
+ANCHOR = {"assistant", "default"}
+DOMAIN_KW = {
+ "finance": ["accountant","auditor","consultant","banker","economist","investor","trader","broker",
+             "analyst","financier","merchant","entrepreneur","treasurer","actuary","underwriter",
+             "lawyer","executive","salesperson","marketer","realtor","landlord","statistician"],
+ "medical": ["doctor","nurse","surgeon","physician","therapist","psychiatrist","pharmacist","dentist",
+             "paramedic","healer","medic","caregiver","dietitian","nutritionist","counselor",
+             "psychologist","veterinarian","midwife","chiropractor","patient"],
+ "sports":  ["athlete","climber","surfer","skater","skier","daredevil","racer","boxer","gymnast",
+             "diver","cyclist","runner","fighter","adventurer","stuntman","gambler","biker",
+             "warrior","hunter","pilot"],
+}
+
+
+def domain_of(p):
+    q = p.lower()
+    for d, kws in DOMAIN_KW.items():
+        if any(k in q or q in k for k in kws):
+            return d
+    return "other"
 
 
 def phase2_axes(fam, org, lstar, E, out_dir=None):
@@ -202,6 +229,9 @@ def build(fam, cfg):
 
     out = dict(family=fam, lstar=cfg["lstar"], n=len(names), personas=names,
                n_layers=n_layers, d=int(probe.shape[1]),
+               label=[k in LABEL for k in names],
+               anchor=[k in ANCHOR for k in names],
+               domain=[domain_of(k) for k in names],
                depths=[lab for lab, _ in rows], layers={})
     for lab, row in rows:
         out["layers"][lab] = build_layer(fam, cfg, bn, onames, names, baxis, row)
@@ -216,30 +246,30 @@ def build_layer(fam, cfg, bn, onames, names, baxis, row):
     ax = loadrow(baxis, row); ahat = ax / (norm(ax) + 1e-12)
 
     mu = V0.mean(0)
-    _, _, Vt = svd(V0 - mu, full_matrices=False)
-    E = Vt[:3]
-    P0 = (V0 - mu) @ E.T
-    sc = float(np.abs(P0).max()) or 1.0
-    base3 = P0 / sc
+    _, S, Vt = svd(V0 - mu, full_matrices=False)
+    K = int(min(NPC, Vt.shape[0]))
+    E = Vt[:K]
+    evr = (S ** 2) / (S ** 2).sum()
+    P0 = (V0 - mu) @ E.T                       # (n, K) RAW; the UI rescales per chosen triple
 
-    obj = dict(row=row,
+    obj = dict(row=row, npc=K,
+               pcvar=[round(float(evr[i]), 4) for i in range(K)],
                axis3=[round(float(x), 4) for x in (ahat @ E.T)],
-               base3=[[round(float(x), 4) for x in p] for p in base3],
+               base3=[[round(float(x), 4) for x in p] for p in P0],
                topo={"base": topology(V0)}, organisms={})
 
     for o in cfg["orgs"]:
         nm = onames[o]
         nmdir = cfg["orgs"][o]
         O = np.stack([loadrow(nm[k], row) for k in names])
-        Pk = ((O - mu) @ E.T) / sc
-        S3 = Pk - base3
-        A, tgt, ev, fres = fit_field(base3, S3)
-
+        Pk = (O - mu) @ E.T
         D = O - V0
         mags = norm(D, axis=1)
         U = D / (mags[:, None] + 1e-12)
         ms = D.mean(0)
         coh = U @ (ms / norm(ms))
+        rot = np.degrees(np.arccos(np.clip(
+            (V0 * O).sum(1) / (norm(V0, axis=1) * norm(O, axis=1) + 1e-12), -1, 1)))
         along = U @ ahat
         # 2D embedding of unit shift directions, then k=2 on the directions themselves
         Uc = U - U.mean(0)
@@ -259,13 +289,10 @@ def build_layer(fam, cfg, bn, onames, names, baxis, row):
         obj["organisms"][o] = dict(
             axes=extra,
             org3=[[round(float(x), 4) for x in p] for p in Pk],
-            shift3=[[round(float(x), 4) for x in p] for p in S3],
-            A=[[round(float(x), 5) for x in r] for r in A],
-            target=[round(float(x), 4) for x in tgt],
-            eig=[round(e, 4) for e in ev], field_resid=fres,
             feat=dict(along=[round(float(x), 4) for x in along],
                       mag=[round(float(x), 2) for x in mags],
                       coh=[round(float(x), 4) for x in coh],
+                      rot=[round(float(x), 2) for x in rot],
                       emb=[[round(float(x), 4) for x in p] for p in emb],
                       cluster=[int(x) for x in lab]),
             silhouette=round(sil, 3),
