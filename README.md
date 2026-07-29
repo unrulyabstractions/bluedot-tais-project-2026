@@ -81,7 +81,7 @@ VERIFICATION_LOG.md    dated record of what was checked, how, and what broke
 **Study 2 (persona drift).** The vectors are on HuggingFace, so you do not need a GPU. Point
 `ui/build_data.py` and `ui/build_geom_data.py` at local copies and rerun them; both write to
 `ui/data/`. A full production run of a single organism is a five-stage pipeline on a rented GPU,
-driven by `cloud/launch_organism_axis.sh`; see [`docs/CLOUD_RUNBOOK.md`](cloud/CLOUD_RUNBOOK.md).
+driven by `cloud/launch_organism_axis.sh`; see [`docs/CLOUD_RUNBOOK.md`](docs/CLOUD_RUNBOOK.md).
 
 **Study 1 (capping).** A100 recommended.
 
