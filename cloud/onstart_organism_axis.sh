@@ -25,10 +25,12 @@ apt-get update -qq && apt-get install -y -qq git curl || true
 # US-declared vast hosts) still returns 401 on /models but 403 'unsupported_country_region_territory'
 # on completions -> the stage-3 judge silently produces 100% garbage scores while the progress bar
 # climbs. Do the actual call with the key and abort on a region block, before wasting hours.
+set +x   # the pre-flight curl carries the API key in an -H header; never trace it
 OAI=$(curl -s --max-time 25 https://api.openai.com/v1/chat/completions \
   -H "Authorization: Bearer $OPENAI_API_KEY" -H "Content-Type: application/json" \
   -d '{"model":"gpt-4.1-mini","messages":[{"role":"user","content":"ping"}],"max_tokens":1}' 2>/dev/null)
 echo "PREFLIGHT_OPENAI=$(echo "$OAI" | tr -d '\n' | head -c 220)"
+set -x   # tracing back on now the key is out of scope
 if echo "$OAI" | grep -qE "unsupported_country_region_territory|\"code\": ?\"unsupported"; then
   echo "PREFLIGHT ABORT: OpenAI region-blocked on completions; stage-3 judge would be 100% 403 garbage."
   touch /workspace/DONE; exit 1

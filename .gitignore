@@ -36,3 +36,7 @@ scratchpad/geom/*.log
 scratchpad/geom/figs/
 # NOTE: cloud/.organism_*_instance is deliberately NOT ignored. Those files carry
 # verified box-destroy audit records referenced by VERIFICATION_LOG.md.
+
+# Launch logs can contain traced secrets (an OPENAI_API_KEY leaked via `set -x` on
+# 2026-07-29). They are per-run scratch; keep them on disk, never in git.
+cloud/launch_logs/
