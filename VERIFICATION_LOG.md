@@ -5674,3 +5674,35 @@ Tracked files 494 -> 447.
 ### New
 `docs/DATA.md` (where every result lives, with the consolidated archive's gaps stated) and
 `scripts/hf_inventory.py`, which regenerates that table live so the docs cannot drift.
+
+## 2026-07-28 ~17:55 — direction vectors are now per-organism, and they are NOT all organism-specific
+
+**WHAT:** with several fine-tunes selected, the lab drew only ONE `v_EM` / `v_evil` / `Δ`, taken
+from the primary organism. `v_EM` differs per organism, so that was wrong.
+
+**MEASURED FIRST, in the full 5120-dimensional space, Qwen2.5-14B at ℓ*=34, 5 organisms:**
+
+| direction | pairwise cosine between organisms | reading |
+|---|---|---|
+| `v_evil` | **0.996 to 1.000** | a property of the BASE model, not the fine-tune |
+| `Δ shift` | 0.388 to 0.978 | largely shared, with insecure-code the outlier |
+| `Δ turn` | 0.342 to 0.667 | partly shared |
+| **`v_EM`** | **−0.213 to +0.400** | **genuinely organism-specific; insecure-code is anti-correlated with educational** |
+
+**FIXED:** `allAxes()` now emits one arrow per (direction type x selected organism), labelled
+`type · organism`. Verified by running the real functions in node against the exported data with
+four organisms selected: **21 arrows = base axis + 5 types x 4 organisms**, each correctly
+attributed. The toggle chips list TYPES, so one click still shows or hides a whole family.
+
+The panel now states the measured spread live, so a reader can see that stacking four `v_evil`
+arrows would be four copies of the same direction while four `v_EM` arrows are four different
+ones. Exported as `axis_spread` per layer, computed in full dimension.
+
+**TWO BUGS CAUGHT while doing it, both by reading the console rather than the screenshot:**
+1. A local `const L = allAxes()...` **shadowed the global `L()` layer accessor**, so
+   `L().axis_spread` tried to call an array. Threw `TypeError: object is not iterable` and left
+   the panel dead. Renamed to `lens` with a comment explaining why the name is reserved.
+2. The same line still destructured `([nm,v])` after `allAxes()` changed to return objects.
+
+A screenshot alone showed a page that looked fine, because the failure was inside a panel
+rebuild. Only `--enable-logging=stderr` surfaced it.

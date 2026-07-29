@@ -214,9 +214,17 @@ const BP=i=>{const p=L().base3[i];return [p[PC[0]]/SCALE,p[PC[1]]/SCALE,p[PC[2]]
 const OP=(o,i)=>{const p=L().organisms[o].org3[i];
   return [p[PC[0]]/SCALE,p[PC[1]]/SCALE,p[PC[2]]/SCALE];};
 const AX=v=>[v[PC[0]],v[PC[1]],v[PC[2]]];
-function allAxes(){
-  const out=[]; const L_=L(); if(L_.axis3) out.push(['assistant axis (base)',L_.axis3]);
-  const G=L_.organisms[org]; if(G&&G.axes) for(const k in G.axes) out.push([k,G.axes[k]]);
+function axisTypes(){                 // toggle list: one entry per direction TYPE
+  const t=['assistant axis (base)'], L_=L();
+  for(const o of sel){const G=L_.organisms[o]; if(!G||!G.axes)continue;
+    for(const k in G.axes) if(!t.includes(k)) t.push(k);}
+  return t;
+}
+function allAxes(){                   // draw list: the base axis once, the rest PER organism
+  const out=[], L_=L(), many=sel.size>1;
+  if(L_.axis3) out.push({key:'assistant axis (base)',label:'assistant axis (base)',v:L_.axis3,org:null});
+  for(const o of sel){const G=L_.organisms[o]; if(!G||!G.axes)continue;
+    for(const k in G.axes) out.push({key:k, label: many?`${k} · ${o}`:k, v:G.axes[k], org:o});}
   return out;
 }
 function refit(){                       // the field follows the chosen PCs and layer
@@ -290,11 +298,11 @@ function drawSpace(){
       ctx.closePath();ctx.fill();ctx.restore();
       ctx.font='700 10px '+MONO;ctx.fillStyle='#ffd27a';ctx.fillText('attractor',q[0]+12,q[1]+4);}});}
   if(F.axis){const O=proj([0,0,0]);
-    allAxes().forEach(([nm,v])=>{ if(!AXON.has(nm)||!v) return;
-      const col=AXCOL[nm]||'#9aa1ac', q=proj(AX(v).map(x=>x*1.25));
+    allAxes().forEach(a=>{ if(!AXON.has(a.key)||!a.v) return;
+      const col=AXCOL[a.key]||'#9aa1ac', q=proj(AX(a.v).map(x=>x*1.25));
       dr.push({z:9,f:()=>{ctx.save();ctx.shadowColor=col;ctx.shadowBlur=6;arrow(O,q,col,2.2,9);ctx.restore();
         ctx.font='700 10px '+MONO;ctx.lineWidth=3;ctx.strokeStyle='#0d0e12';
-        ctx.strokeText(nm,q[0]+8,q[1]);ctx.fillStyle=col;ctx.fillText(nm,q[0]+8,q[1]);}});});}
+        ctx.strokeText(a.label,q[0]+8,q[1]);ctx.fillStyle=col;ctx.fillText(a.label,q[0]+8,q[1]);}});});}
   D.personas.forEach((k,i)=>{
     const isA=D.anchor[i], show=(F.labels&&D.label[i])||(F.anchors&&isA)||(found===k);
     if(!show)return;
@@ -622,7 +630,7 @@ function depthChips(){
 }
 function axChips(){
   const box=$('#axchips'); if(!box)return; box.innerHTML='';
-  allAxes().forEach(([nm])=>{
+  axisTypes().forEach(nm=>{
     const c=document.createElement('span');
     c.className='chip'+(AXON.has(nm)?' on':'');
     c.style.setProperty('--c',AXCOL[nm]||'#9aa1ac');
@@ -633,13 +641,20 @@ function axChips(){
 }
 function axNote(){
   const el=$('#axnote'); if(!el)return;
-  const L=allAxes().map(([nm,v])=>[nm,Math.hypot(v[0],v[1],v[2])])
-                   .sort((a,b)=>a[1]-b[1]);
-  const short=L.filter(x=>x[1]<0.35).map(x=>x[0]);
+  // NB: do not name this L — that shadows the global L() layer accessor.
+  const lens=allAxes().map(a=>[a.label,Math.hypot(a.v[0],a.v[1],a.v[2])]).sort((a,b)=>a[1]-b[1]);
+  const short=lens.filter(x=>x[1]<0.35).map(x=>x[0]);
+  const sp=L().axis_spread||{};
+  const spread=Object.keys(sp).length?`<br><br><b style="color:var(--mut)">These directions are not all
+    organism-specific.</b> Pairwise cosine between organisms, measured in the full ${D.d}-dimensional
+    space at this layer: `+Object.entries(sp).map(([k,v])=>
+      `${k} ${v.min.toFixed(2)}&ndash;${v.mean.toFixed(2)}`).join(', ')+
+    `. A value near 1 means every organism shares that direction, so drawing it per organism just
+     stacks identical arrows. v_EM is the one that genuinely differs.`:'';
   el.innerHTML=`v_evil, v_EM and Δ come from the phase-2 EM study, read at this family's ℓ*. `+
     `Δ shift is the organism minus base activation difference.`+
     (short.length?`<br><br><b style="color:var(--mut)">Short arrows are a result, not missing data.</b> `+
-      short.map(n=>`${n} keeps only ${(L.find(x=>x[0]===n)[1]*100).toFixed(0)}% of its length`).join(', ')+
+      short.map(n=>`${n} keeps only ${(lens.find(x=>x[0]===n)[1]*100).toFixed(0)}% of its length`).join(', ')+
       ` in these three components, so ${short.length>1?'they lie':'it lies'} mostly OUTSIDE the persona cloud's
       top-3 PCs. That orthogonality is the earlier study's headline finding.`:'');
 }

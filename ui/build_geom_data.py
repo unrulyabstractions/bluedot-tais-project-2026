@@ -130,6 +130,41 @@ def phase2_axes(fam, org, lstar, E, out_dir=None):
     return out
 
 
+def axis_spread(fam, cfg, row):
+    """How much does each phase-2 direction actually differ between organisms?
+
+    Computed on the FULL d-dimensional unit vectors, not the projection. v_evil turns out to be
+    a property of the base model (cos ~ 1.0 across organisms) while v_EM is genuinely
+    organism-specific, so the UI can say which arrows are worth drawing per organism.
+    """
+    m = PH2.get(fam) or {}
+    if len(m) < 2:
+        return {}
+    out = {}
+    for key, label in PH2_KEYS:
+        vs = []
+        for o, d in m.items():
+            path = f"{REPO}/outputs/{d}/phase2/vectors.pt"
+            if not os.path.exists(path):
+                continue
+            try:
+                t = torch.load(path, map_location="cpu", weights_only=False)
+            except Exception:
+                continue
+            v = t.get(key)
+            if v is None or row >= v.shape[0]:
+                continue
+            x = v.float()[row].numpy()
+            n = norm(x)
+            if np.isfinite(n) and n > 0:
+                vs.append(x / n)
+        if len(vs) < 2:
+            continue
+        cos = [float(vs[i] @ vs[j]) for i in range(len(vs)) for j in range(i + 1, len(vs))]
+        out[label] = dict(min=round(min(cos), 3), mean=round(float(np.mean(cos)), 3), n=len(vs))
+    return out
+
+
 def loadrow(f, row):
     o = torch.load(f, map_location="cpu", weights_only=False)
     v = o["vector"] if isinstance(o, dict) and "vector" in o else o
@@ -252,7 +287,7 @@ def build_layer(fam, cfg, bn, onames, names, baxis, row):
     evr = (S ** 2) / (S ** 2).sum()
     P0 = (V0 - mu) @ E.T                       # (n, K) RAW; the UI rescales per chosen triple
 
-    obj = dict(row=row, npc=K,
+    obj = dict(row=row, npc=K, axis_spread=axis_spread(fam, cfg, row + 1),
                pcvar=[round(float(evr[i]), 4) for i in range(K)],
                axis3=[round(float(x), 4) for x in (ahat @ E.T)],
                base3=[[round(float(x), 4) for x in p] for p in P0],
