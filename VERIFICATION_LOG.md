@@ -5586,3 +5586,39 @@ The 3D vector fields and the cluster panels were initially rendered three-up and
 small to read, which defeated their purpose. Both are now full width and stacked. The ARI
 heatmaps stay three-up with height-equalised plates, since their aspect ratios differ between
 families. Figures open in a lightbox on click.
+
+## 2026-07-28 ~17:10 — geometry.html REBUILT AGAIN, this time as interactive instruments
+
+**WHAT:** the previous version showed 25 precomputed matplotlib PNGs. That is a report, not a
+tool, and it was not what was asked for. Rebuilt from scratch as three interactive instruments
+driven by exported structure. `ui/figs/` deleted.
+
+**New exporter `ui/build_geom_data.py`** writes, per family, 36-114 KB:
+- base 3D PCA cloud, per-organism positions and shifts
+- the fitted field `A` and its exact fixed point `t`, so the browser evaluates s(p) = (p−t)A
+- MST edges, kNN edges and ripser H₁ pairs for topology
+- 2D orientation embedding, magnitudes, k-means labels
+
+Deliberately no n-by-n distance matrix is shipped. **β₀ is exact anyway**, because MST edge
+weights are precisely the H₀ death times, so the browser computes it by counting edges below ε.
+
+**Corrected a maths error while building.** The first fixed-point solve used `-pinv(A) @ b`,
+which is the wrong orientation for the row-vector convention `s = (p-pm) @ A + b`. Fixed to
+`-b @ pinv(A)`, which makes the field exactly `s(p) = (p - t) @ A`. Also added a `field_resid`
+so the page can say how much of the drift the linear fit actually explains.
+
+**VERIFIED by rendering each tab and looking:**
+- *Vector field* (Llama-3.1-8B finance): rotatable, shift arrows, fitted grid, flowing particles,
+  attractor star, assistant axis. Eigenvalues −0.607 / −0.383 / −0.220, 3/3 contracting.
+- *Persistent homology* (Qwen2.5-32B base): at ε=0.027, β₀=7 with visibly isolated points and
+  764 edges; at ε=0.120, β₀=1, 821 edges. Barcodes and Betti curves track the playhead.
+- *Shift modes* (Llama-3.1-8B finance): two clearly separated clusters, silhouette 0.292,
+  modes 87/31. The silhouette matches the published `cluster_results.json` value exactly.
+- *Gemma-3-12B field*: every arrow parallel, fit residual only 11%, the lowest of any run. The
+  rigid translation is visible directly, which independently corroborates the scale diagnosis.
+
+**Two bugs caught by checking rather than assuming.** A `bh` identifier collision threw
+`SyntaxError` and left the page stuck on "loading…" with an empty dropdown; caught with
+`node --check` on the extracted script plus Chrome console logging, not by eyeballing. And the
+ε axis was fixed at 0.75 while all real structure lives below 0.08, wasting most of the range;
+it now adapts per role from the MST and H₁ extents.

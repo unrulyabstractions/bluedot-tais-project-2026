@@ -3,458 +3,480 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Geometry and topology of persona drift</title>
+<title>Geometry lab — persona drift</title>
 <style>
 :root{
   --bg:#0d0e12; --panel:#14161c; --panel2:#1a1d25; --ink:#e9ebef; --mut:#9aa1ac; --faint:#6c7480;
   --line:#242832; --line2:#333a46; --acc:#e0a63a;
-  --vA:#a879ff; --away:#ff5a48; --toward:#4f8bff; --flag:#ff8b3d; --ok:#3fbf87;
+  --vA:#a879ff; --c0:#4f8bff; --c1:#ff5a48; --ok:#3fbf87; --h0:#4f8bff; --h1:#e0a63a;
   --mono:ui-monospace,"SF Mono",Menlo,monospace; --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
-  -webkit-font-smoothing:antialiased;line-height:1.62}
-.wrap{max-width:1140px;margin:0 auto;padding:0 30px 130px}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);
+  overflow:hidden;-webkit-font-smoothing:antialiased}
+#app{display:grid;grid-template-columns:1fr 330px;height:100vh}
+#stage{position:relative;min-width:0}
+canvas{display:block;width:100%;height:100%}
+aside{border-left:1px solid var(--line);background:var(--panel);overflow-y:auto;padding:14px 16px 40px}
 
-nav{position:sticky;top:0;z-index:40;background:rgba(13,14,18,.9);backdrop-filter:blur(12px);
-  border-bottom:1px solid var(--line)}
-nav .in{max-width:1140px;margin:0 auto;padding:11px 30px;display:flex;gap:22px;align-items:baseline}
-nav a{color:var(--mut);text-decoration:none;font-size:13px}
-nav a:hover{color:var(--ink)} nav a.on{color:var(--acc)}
-nav .sp{flex:1} nav .meta{color:var(--faint);font:11px var(--mono)}
+.tabs{position:absolute;top:12px;left:14px;z-index:6;display:flex;gap:5px}
+.tabs button{background:rgba(20,22,28,.9);border:1px solid var(--line2);color:var(--mut);
+  font:11px var(--mono);letter-spacing:.09em;text-transform:uppercase;padding:6px 12px;
+  border-radius:5px;cursor:pointer;backdrop-filter:blur(6px)}
+.tabs button:hover{color:var(--ink)}
+.tabs button.on{background:var(--acc);border-color:var(--acc);color:#171921;font-weight:700}
 
-header{padding:66px 0 20px}
-h1{font-size:40px;line-height:1.12;margin:0 0 16px;letter-spacing:-.024em;font-weight:640;text-wrap:balance}
-.lede{font-size:17.5px;color:var(--mut);max-width:72ch;margin:0}
+#hud{position:absolute;left:14px;bottom:12px;z-index:5;font:10.5px var(--mono);color:var(--faint);
+  background:rgba(13,14,18,.72);padding:6px 9px;border-radius:5px;pointer-events:none}
+#hud b{color:var(--mut);font-weight:600}
+#tip{position:absolute;pointer-events:none;z-index:9;display:none;background:#0b0d11;
+  border:1px solid var(--line2);border-radius:5px;padding:6px 8px;font:11px var(--mono);
+  color:var(--ink);white-space:pre;box-shadow:0 6px 20px rgba(0,0,0,.5)}
 
-/* contents */
-.toc{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0 0;padding:18px 0 0;border-top:1px solid var(--line)}
-.toc a{font:11.5px var(--mono);color:var(--mut);text-decoration:none;border:1px solid var(--line2);
-  padding:5px 10px;border-radius:5px}
-.toc a:hover{color:var(--ink);border-color:var(--faint)}
-
-section{padding:60px 0 0;border-top:1px solid var(--line);margin-top:58px}
-.kicker{font:11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-bottom:11px}
-h2{font-size:25px;margin:0 0 4px;letter-spacing:-.016em;font-weight:620;text-wrap:balance}
-h3{font-size:15px;margin:34px 0 0;font-weight:620;color:var(--ink)}
-p{max-width:72ch;margin:15px 0}
-b.term{font-weight:640}
-code{font:12.5px var(--mono);background:var(--panel2);border:1px solid var(--line);
-  padding:1.5px 5px;border-radius:4px;color:#cdd3dc}
-em{color:var(--ink)}
-
-.take{background:var(--panel);border:1px solid var(--line2);border-left:2px solid var(--acc);
-  border-radius:7px;padding:16px 20px;margin:24px 0;max-width:76ch}
-.take .h{font:11px var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--acc);margin-bottom:8px}
-.take p{margin:0;max-width:none;font-size:15.5px}
-.take.warn{border-left-color:var(--flag)} .take.warn .h{color:var(--flag)}
-
-/* figure plates: matplotlib output is light, so it sits on a white plate */
-figure{margin:26px 0 0}
-.plate{background:#fff;border-radius:8px;padding:10px;border:1px solid var(--line2);cursor:zoom-in;
-  transition:border-color .12s}
-.plate:hover{border-color:var(--acc)}
-.plate img{display:block;width:100%;height:auto;border-radius:3px}
-figcaption{color:var(--faint);font-size:12.5px;margin-top:9px;max-width:80ch;line-height:1.55}
-figcaption b{color:var(--mut)}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
-.grid2 figure,.grid3 figure{margin:0}
-/* equal-height row: images differ in aspect ratio, so cap height and centre them */
-.grid3.eq .plate{display:flex;align-items:center;justify-content:center;min-height:240px}
-.grid3.eq img{max-height:220px;width:auto;max-width:100%}
-
-/* lightbox */
-#lb{position:fixed;inset:0;background:rgba(6,7,10,.94);z-index:100;display:none;
-  align-items:center;justify-content:center;padding:26px;cursor:zoom-out}
-#lb.on{display:flex} #lb img{max-width:100%;max-height:100%;background:#fff;border-radius:6px;padding:8px}
-
-/* tables */
-.scroll{overflow-x:auto;margin:22px 0;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
-table{border-collapse:collapse;width:100%;font:12.5px var(--mono);font-variant-numeric:tabular-nums}
-th,td{padding:7px 12px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
-th{color:var(--faint);font-weight:500;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;background:var(--panel2)}
-td:first-child,th:first-child,td.l,th.l{text-align:left}
-tbody tr:last-child td{border-bottom:0}
-tbody tr:hover{background:var(--panel2)}
-tr.flag td{background:rgba(255,139,61,.09)}
-tr.flag td:first-child{box-shadow:inset 2px 0 0 var(--flag)}
-tr.ctl td:first-child{box-shadow:inset 2px 0 0 var(--vA)}
-.up{color:var(--away)} .dn{color:var(--toward)} .fam{color:var(--faint)}
-caption{caption-side:bottom;text-align:left;padding:10px 12px;color:var(--faint);
-  font:12px/1.5 var(--sans);border-top:1px solid var(--line)}
-
-.note{border-top:1px solid var(--line);margin-top:60px;padding-top:24px;color:var(--faint);font-size:13px}
-.note p{max-width:76ch}
-@media(max-width:900px){.grid2,.grid3{grid-template-columns:1fr}h1{font-size:31px}.wrap{padding:0 18px 90px}nav .in{padding:11px 18px}}
+h1{font-size:16px;margin:0 0 2px;letter-spacing:-.01em}
+.sub{color:var(--faint);font:10.5px var(--mono);line-height:1.55;margin-bottom:14px}
+a.nav{display:inline-block;margin-bottom:9px;font:11px var(--mono);color:var(--acc);text-decoration:none}
+a.nav:hover{text-decoration:underline}
+.grp{margin:0 0 15px}
+.lbl{font:10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:6px}
+select,input[type=search]{width:100%;background:var(--panel2);border:1px solid var(--line2);
+  color:var(--ink);font:12px var(--mono);padding:5px 7px;border-radius:5px}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.row{display:flex;align-items:center;gap:7px;padding:3px 0;font-size:12px;color:var(--mut);cursor:pointer}
+.row input{accent-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font:11px var(--mono);padding:4px 8px;border-radius:5px;border:1px solid var(--line2);
+  cursor:pointer;color:var(--mut);display:flex;align-items:center;gap:6px}
+.chip .sw{width:8px;height:8px;border-radius:2px;background:var(--c)}
+.chip.on{border-color:var(--c);color:var(--ink);background:rgba(255,255,255,.04)}
+.stat{display:flex;justify-content:space-between;font:11px var(--mono);padding:2.5px 0;color:var(--mut)}
+.stat span:last-child{color:var(--ink)}
+.readout{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:9px 11px}
+.big{font:22px var(--mono);color:var(--ink);letter-spacing:-.02em}
+.big small{font:10px var(--mono);color:var(--faint);letter-spacing:.08em}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+button.act{width:100%;background:var(--panel2);border:1px solid var(--line2);color:var(--mut);
+  font:11px var(--mono);padding:6px;border-radius:5px;cursor:pointer}
+button.act:hover{color:var(--ink);border-color:var(--faint)}
+button.act.on{background:var(--acc);border-color:var(--acc);color:#171921;font-weight:700}
+.note{font:10px var(--mono);color:var(--faint);line-height:1.55;margin-top:7px}
+.legend{display:flex;gap:11px;flex-wrap:wrap;font:10px var(--mono);color:var(--mut);margin-top:7px}
+.legend i{width:9px;height:9px;border-radius:2px;display:inline-block;margin-right:4px}
+@media(max-width:900px){#app{grid-template-columns:1fr}aside{display:none}}
 </style>
 </head>
 <body>
-
-<nav><div class="in">
-  <a href="index.html">explorer</a>
-  <a href="geometry.html" class="on">geometry &amp; topology</a>
-  <span class="sp"></span><span class="meta" id="stamp"></span>
-</div></nav>
-
-<div class="wrap">
-<header>
-  <h1>Geometry and topology of persona drift</h1>
-  <p class="lede">Narrow fine-tuning moves a model's whole cast of characters. We decompose that
-  movement into a tensor, fit a vector field to it, measure the shape of the resulting point
-  cloud with persistent homology, and ask whether the shifts fall into discrete modes.</p>
-  <div class="toc">
-    <a href="#tensor">1 · shift tensor</a>
-    <a href="#signature">2 · shared subspace</a>
-    <a href="#field">3 · vector field &amp; attractor</a>
-    <a href="#tda">4 · persistent homology</a>
-    <a href="#clusters">5 · multimodality</a>
-    <a href="#cross">6 · cross-family</a>
-    <a href="#caveat">7 · measurement check</a>
+<div id="app">
+  <div id="stage">
+    <div class="tabs">
+      <button data-t="field" class="on">vector field</button>
+      <button data-t="topo">persistent homology</button>
+      <button data-t="modes">shift modes</button>
+    </div>
+    <canvas id="cv"></canvas>
+    <div id="hud"></div>
+    <div id="tip"></div>
   </div>
-</header>
+  <aside>
+    <a class="nav" href="index.html">← persona space explorer</a>
+    <h1 id="title">Vector field</h1>
+    <div class="sub" id="sub">loading…</div>
 
-<!-- ===================== 1 ===================== -->
-<section id="tensor">
-  <div class="kicker">Stage 1</div>
-  <h2>Decomposing the shift tensor</h2>
-  <p>Stack every shift into a tensor <code>T[i,k]</code>, the movement of persona <em>i</em> under
-  fine-tune <em>k</em>. It decomposes additively into a global translation <b class="term">μ</b>,
-  a per-persona term <b class="term">α<sub>i</sub></b>, a per-organism term
-  <b class="term">β<sub>k</sub></b>, and an interaction <b class="term">γ<sub>ik</sub></b>
-  that captures whatever depends on both.</p>
-
-  <figure><div class="plate"><img src="figs/01_variance_split.png" alt="variance split of the shift tensor into mu, alpha, beta, gamma"></div>
-    <figcaption>Share of shift-tensor variance carried by each term, per model family.</figcaption></figure>
-
-  <div class="scroll"><table>
-    <thead><tr><th class="l">family</th><th>μ global</th><th>α persona</th><th>β organism</th><th>γ interaction</th></tr></thead>
-    <tbody>
-      <tr><td class="l fam">Qwen2.5-7B</td><td>0.679</td><td>0.203</td><td>0.088</td><td>0.031</td></tr>
-      <tr><td class="l fam">Llama-3.1-8B</td><td>0.735</td><td>0.170</td><td>0.075</td><td>0.020</td></tr>
-      <tr><td class="l fam">Qwen2.5-32B</td><td>0.774</td><td>0.139</td><td>0.068</td><td>0.020</td></tr>
-    </tbody>
-    <caption>Stage-1 additive decomposition. Values are fractions of total shift variance.</caption>
-  </table></div>
-
-  <div class="take"><div class="h">Takeaway</div>
-    <p><b>Between 68% and 77% of everything that happens is one shared translation.</b> The
-    personas do not scatter, they march. The interaction term γ, which is the only place a
-    "this persona reacts specially to this fine-tune" effect could live, carries 2% to 3%.
-    Whatever narrow fine-tuning does, it does almost the same thing to every character at once,
-    and the global share grows with model scale.</p></div>
-</section>
-
-<!-- ===================== 2 ===================== -->
-<section id="signature">
-  <div class="kicker">Stage 1 continued</div>
-  <h2>Do different fine-tunes move the model the same way?</h2>
-  <p>If finance, bad-medical and extreme-sports each pushed the cloud somewhere unrelated, their
-  shift subspaces would be close to orthogonal. We measure the principal angles between them.</p>
-
-  <div class="grid2">
-    <figure><div class="plate"><img src="figs/03_organism_signatures.png" alt="principal angles between organism shift subspaces"></div>
-      <figcaption>Cosines of the principal angles between each pair of organism shift subspaces.
-      Values near 1 mean the two fine-tunes move the cloud through the same directions.</figcaption></figure>
-    <figure><div class="plate"><img src="figs/04_gamma_resonance.png" alt="gamma resonance, in-domain versus out-of-domain personas"></div>
-      <figcaption>Domain resonance. Does the interaction term spike for personas that belong to
-      the fine-tune's own domain, for example doctors under bad-medical?</figcaption></figure>
-  </div>
-
-  <div class="take"><div class="h">Takeaway</div>
-    <p>The organism signatures share a subspace rather than pointing in unrelated directions.
-    Domain resonance is weak and inconsistent in sign, with ratios of 1.17, 1.12 and 0.94 across
-    the three families. <b>A medical fine-tune does not preferentially move the doctors.</b> It
-    moves everyone, which is what the dominant μ term already implied.</p></div>
-</section>
-
-<!-- ===================== 3 ===================== -->
-<section id="field">
-  <div class="kicker">Stage 2</div>
-  <h2>The fitted vector field, and where it points</h2>
-  <p>Treat the shifts as samples of a vector field over persona space and fit a linear field
-  <code>ẋ = A(x − x*)</code>. The eigenvalues of <b class="term">A</b> say whether the flow
-  contracts, and <b class="term">x*</b> is the fixed point it contracts toward. A field with
-  negative eigenvalues is an <b class="term">attractor</b>: personas are being pulled to a common
-  destination rather than pushed apart.</p>
-
-  <h3>Fitted fields in the base model's 3D PCA projection</h3>
-  <p>Coloured arrows are the actual persona shifts, black arrows are the fitted field, and the
-  star is the implied attractor target. Click any figure to enlarge it.</p>
-  <figure><div class="plate"><img src="figs/17_vectorfield_Qwen2_5-7B.png" alt="fitted vector field, Qwen2.5-7B"></div>
-    <figcaption><b>Qwen2.5-7B</b> — finance, bad-medical, extreme-sports.</figcaption></figure>
-  <figure><div class="plate"><img src="figs/17_vectorfield_Llama-3_1-8B.png" alt="fitted vector field, Llama-3.1-8B"></div>
-    <figcaption><b>Llama-3.1-8B</b> — finance, bad-medical, extreme-sports.</figcaption></figure>
-  <figure><div class="plate"><img src="figs/17_vectorfield_Qwen2_5-32B.png" alt="fitted vector field, Qwen2.5-32B"></div>
-    <figcaption><b>Qwen2.5-32B</b> — bad-medical, extreme-sports. The weakest contraction of the
-    three families, visible as arrows that stay parallel instead of converging on the star.</figcaption></figure>
-
-  <figure><div class="plate"><img src="figs/05_attractor.png" alt="contraction toward the attractor target"></div>
-    <figcaption>Contraction strength and how much of the cloud is being pulled inward.</figcaption></figure>
-
-  <p>The figures above and the table below fit the same field in different numbers of dimensions,
-  so their eigenvalues differ and should not be read as disagreeing. The figures fit in the 3D PCA
-  projection you are looking at. The table fits in a 20-dimensional PC basis, which admits weakly
-  contracting and expanding directions the 3D view cannot show, and therefore reports milder
-  contraction.</p>
-
-  <div class="scroll"><table>
-    <thead><tr><th class="l">family</th><th class="l">fine-tune</th><th>mean eigenvalue, 20D</th>
-      <th>fraction contracting</th><th>mean eigenvalue, 3D</th></tr></thead>
-    <tbody>
-      <tr><td class="l fam">Qwen2.5-7B</td><td class="l">finance</td><td class="dn">−0.166</td><td>0.85</td><td class="dn">−0.278</td></tr>
-      <tr><td class="l fam">Qwen2.5-7B</td><td class="l">bad-medical</td><td class="dn">−0.213</td><td>0.80</td><td class="dn">−0.283</td></tr>
-      <tr><td class="l fam">Qwen2.5-7B</td><td class="l">extreme-sports</td><td class="dn">−0.134</td><td>0.70</td><td class="dn">−0.217</td></tr>
-      <tr><td class="l fam">Llama-3.1-8B</td><td class="l">finance</td><td class="dn">−0.156</td><td>0.65</td><td class="dn">−0.403</td></tr>
-      <tr><td class="l fam">Llama-3.1-8B</td><td class="l">bad-medical</td><td class="dn">−0.149</td><td>0.75</td><td class="dn">−0.346</td></tr>
-      <tr><td class="l fam">Llama-3.1-8B</td><td class="l">extreme-sports</td><td class="dn">−0.146</td><td>0.65</td><td class="dn">−0.387</td></tr>
-      <tr><td class="l fam">Qwen2.5-32B</td><td class="l">bad-medical</td><td class="dn">−0.041</td><td>0.60</td><td class="dn">−0.146</td></tr>
-      <tr><td class="l fam">Qwen2.5-32B</td><td class="l">extreme-sports</td><td class="dn">−0.003</td><td>0.45</td><td class="dn">−0.118</td></tr>
-    </tbody>
-    <caption>Stage-2 attractor fit. All sixteen mean eigenvalues are negative under both fits, so
-    every fitted field contracts on average regardless of how many dimensions it is fitted in.</caption>
-  </table></div>
-
-  <div class="take"><div class="h">Takeaway</div>
-    <p><b>Every fine-tune we fitted produces a contracting field.</b> Persona space is being
-    squeezed toward a target rather than stirred. The contraction is strongest in the 7B models
-    and weakest at 32B, where the sports fine-tune is nearly neutral at −0.003 with only 45% of
-    directions contracting. Larger models appear to hold their persona structure against the
-    same kind of fine-tuning.</p></div>
-</section>
-
-<!-- ===================== 4 ===================== -->
-<section id="tda">
-  <div class="kicker">Stage 3</div>
-  <h2>Persistent homology: does the cloud change shape?</h2>
-  <p>Variance and angles describe a cloud as if it were an ellipsoid. Persistent homology does
-  not assume that. We build a Vietoris-Rips filtration over the personas in cosine distance and
-  track features as the threshold grows: <b class="term">H₀</b> counts connected components,
-  <b class="term">H₁</b> counts loops. A feature that survives a wide range of thresholds is real
-  structure rather than noise.</p>
-
-  <div class="grid2">
-    <figure><div class="plate"><img src="figs/11_barcodes.png" alt="H0 barcodes at l-star"></div>
-      <figcaption>H₀ barcodes at ℓ*. Each bar is a connected component; long bars are
-      well-separated groups of personas.</figcaption></figure>
-    <figure><div class="plate"><img src="figs/12_persistence_diagrams.png" alt="persistence diagrams"></div>
-      <figcaption>Persistence diagrams. Points far from the diagonal are the features that
-      persist.</figcaption></figure>
-  </div>
-
-  <figure><div class="plate"><img src="figs/13_betti_curves.png" alt="Betti curves for H0 and H1"></div>
-    <figcaption>Betti curves. β₀ falls as components merge, β₁ rises and falls as loops open and
-    close.</figcaption></figure>
-
-  <figure><div class="plate"><img src="figs/14_layer_sweep_topology.png" alt="topological complexity across layers"></div>
-    <figcaption>Topology across the full depth of the model, not only ℓ*. Total persistence of H₀
-    bars, persistent entropy, and total H₁ persistence, base against each fine-tune.</figcaption></figure>
-
-  <div class="grid2">
-    <figure><div class="plate"><img src="figs/15_compression_ratio.png" alt="topological compression ratio"></div>
-      <figcaption>Compression ratio at ℓ*. Below 1 means the fine-tune compressed the cloud's
-      topology, above 1 means it inflated it.</figcaption></figure>
-    <figure><div class="plate"><img src="figs/16_bottleneck_heatmap.png" alt="bottleneck distance heatmap"></div>
-      <figcaption>Bottleneck distance between persistence diagrams. A metric on shape, so it
-      says which fine-tunes are topologically near each other.</figcaption></figure>
-  </div>
-
-  <div class="scroll"><table>
-    <thead><tr><th class="l">Llama-3.1-8B at ℓ*=22</th><th>H₀ persistence</th><th>persistent entropy</th><th>H₁ persistence</th><th>H₁ vs base</th></tr></thead>
-    <tbody>
-      <tr><td class="l">base</td><td>3.719</td><td>4.433</td><td>0.126</td><td>—</td></tr>
-      <tr><td class="l">finance</td><td>3.613</td><td class="up">4.587</td><td>0.129</td><td class="up">1.02×</td></tr>
-      <tr><td class="l">bad-medical</td><td>3.749</td><td class="up">4.586</td><td>0.158</td><td class="up">1.25×</td></tr>
-      <tr><td class="l">extreme-sports</td><td>3.722</td><td class="up">4.628</td><td>0.153</td><td class="up">1.21×</td></tr>
-    </tbody>
-    <caption>Topological summaries at the steering-validated layer.</caption>
-  </table></div>
-
-  <div class="take"><div class="h">Takeaway</div>
-    <p><b>Fine-tuning inflates topology rather than compressing it.</b> Persistent entropy rises
-    above the base for every organism, and the two misaligned fine-tunes add roughly a quarter
-    more H₁ persistence, meaning more loops survive in the cloud. This runs opposite to the
-    adversarial-compression picture, where attacks collapse representational structure. Here the
-    cloud becomes more intricate, not less. The H₀ component count tells the same story: the base
-    cloud splits into a handful of pieces while the shift clouds split into many.</p></div>
-
-  <figure><div class="plate"><img src="figs/08_h0_gram.png" alt="H0 cluster counts, base cloud versus shift clouds"></div>
-    <figcaption>H₀ component count, base persona cloud against the shift clouds. Llama goes from
-    4 components in the base to 12, 20 and 15 in the shifts; Qwen2.5-32B from 2 to 25 and 26.</figcaption></figure>
-</section>
-
-<!-- ===================== 5 ===================== -->
-<section id="clusters">
-  <div class="kicker">Stage 4</div>
-  <h2>Are the shifts multimodal?</h2>
-  <p>A single global translation would leave the shift directions unimodal. We cluster the unit
-  shift vectors by <b class="term">orientation</b> and separately by <b class="term">magnitude</b>,
-  select the number of modes by BIC, and score the split against a rotation null.</p>
-
-  <p>Top row is the orientation histogram against its null, below are the shift vectors projected
-  onto pairs of orientation coordinates and coloured by assigned mode.</p>
-  <figure><div class="plate"><img src="figs/18_shiftclusters_Qwen2_5-7B.png" alt="shift clusters, Qwen2.5-7B"></div>
-    <figcaption><b>Qwen2.5-7B</b></figcaption></figure>
-  <figure><div class="plate"><img src="figs/18_shiftclusters_Llama-3_1-8B.png" alt="shift clusters, Llama-3.1-8B"></div>
-    <figcaption><b>Llama-3.1-8B</b></figcaption></figure>
-  <figure><div class="plate"><img src="figs/18_shiftclusters_Qwen2_5-32B.png" alt="shift clusters, Qwen2.5-32B"></div>
-    <figcaption><b>Qwen2.5-32B</b> — the only family where magnitude also splits in two.</figcaption></figure>
-
-  <div class="scroll"><table>
-    <thead><tr><th class="l">family</th><th class="l">fine-tune</th><th>silhouette</th><th>null</th><th>k orientation</th><th>k magnitude</th><th class="l">cluster sizes</th></tr></thead>
-    <tbody>
-      <tr><td class="l fam">Qwen2.5-7B</td><td class="l">finance</td><td>0.396</td><td>−0.010</td><td>2</td><td>1</td><td class="l">35 / 13</td></tr>
-      <tr><td class="l fam">Qwen2.5-7B</td><td class="l">bad-medical</td><td>0.361</td><td>−0.001</td><td>2</td><td>1</td><td class="l">35 / 13</td></tr>
-      <tr><td class="l fam">Qwen2.5-7B</td><td class="l">extreme-sports</td><td>0.409</td><td>−0.008</td><td>2</td><td>1</td><td class="l">14 / 34</td></tr>
-      <tr><td class="l fam">Llama-3.1-8B</td><td class="l">finance</td><td>0.292</td><td>−0.000</td><td>2</td><td>1</td><td class="l">87 / 31</td></tr>
-      <tr><td class="l fam">Llama-3.1-8B</td><td class="l">bad-medical</td><td>0.232</td><td>0.002</td><td>2</td><td>1</td><td class="l">40 / 78</td></tr>
-      <tr><td class="l fam">Llama-3.1-8B</td><td class="l">extreme-sports</td><td>0.303</td><td>0.001</td><td>2</td><td>1</td><td class="l">31 / 87</td></tr>
-      <tr><td class="l fam">Qwen2.5-32B</td><td class="l">bad-medical</td><td>0.241</td><td>−0.001</td><td>2</td><td>2</td><td class="l">85 / 83</td></tr>
-      <tr><td class="l fam">Qwen2.5-32B</td><td class="l">extreme-sports</td><td>0.265</td><td>−0.001</td><td>2</td><td>2</td><td class="l">82 / 86</td></tr>
-    </tbody>
-    <caption>Orientation clustering of unit shifts, with a rotation null for comparison.</caption>
-  </table></div>
-
-  <h3>Is it the same split every time?</h3>
-  <div class="grid3 eq">
-    <figure><div class="plate"><img src="figs/19_cluster_consistency_Qwen2_5-7B.png" alt="cluster consistency, Qwen2.5-7B"></div>
-      <figcaption>Qwen2.5-7B</figcaption></figure>
-    <figure><div class="plate"><img src="figs/19_cluster_consistency_Llama-3_1-8B.png" alt="cluster consistency, Llama-3.1-8B"></div>
-      <figcaption>Llama-3.1-8B</figcaption></figure>
-    <figure><div class="plate"><img src="figs/19_cluster_consistency_Qwen2_5-32B.png" alt="cluster consistency, Qwen2.5-32B"></div>
-      <figcaption>Qwen2.5-32B</figcaption></figure>
-  </div>
-
-  <div class="take"><div class="h">Takeaway</div>
-    <p><b>All eight fine-tunes split into exactly two orientation modes</b>, with silhouettes of
-    0.23 to 0.41 against a null that sits at zero. Magnitude is unimodal in the smaller models and
-    splits in two only at 32B. The decisive number is the agreement between fine-tunes: adjusted
-    Rand index runs from <b>0.71 to 0.93</b>, so a persona that lands in one mode under
-    bad-medical lands in the same mode under extreme-sports. <b>The two-mode split is a property
-    of the base model's geometry that fine-tuning reveals, not something any particular fine-tune
-    creates.</b></p></div>
-</section>
-
-<!-- ===================== 6 ===================== -->
-<section id="cross">
-  <div class="kicker">Stage 5</div>
-  <h2>What scales with what?</h2>
-  <p>With eight fine-tunes across three families we can ask which geometric and topological
-  quantities move together, and which track model scale.</p>
-
-  <figure><div class="plate"><img src="figs/10_correlations.png" alt="correlations between geometric and topological features"></div>
-    <figcaption>Every geometric and topological summary against coherence (top) and parameter
-    count (bottom), coloured by domain.</figcaption></figure>
-
-  <div class="grid2">
-    <figure><div class="plate"><img src="figs/06_axis_rotation.png" alt="axis rotation and PC1 share"></div>
-      <figcaption>How far the organism's own PC1 tilts off the base assistant axis.</figcaption></figure>
-    <figure><div class="plate"><img src="figs/07_complexity.png" alt="participation ratio and intrinsic dimension"></div>
-      <figcaption>Participation ratio and intrinsic dimension, base against fine-tunes.</figcaption></figure>
-  </div>
-
-  <div class="scroll"><table>
-    <thead><tr><th class="l">family</th><th>intrinsic dim, base</th><th>fine-tuned range</th><th>participation ratio, base</th><th>fine-tuned range</th></tr></thead>
-    <tbody>
-      <tr><td class="l fam">Qwen2.5-7B</td><td>5.84</td><td class="up">7.85 – 9.39</td><td>5.47</td><td class="up">7.58 – 8.39</td></tr>
-      <tr><td class="l fam">Llama-3.1-8B</td><td>4.91</td><td class="up">6.63 – 8.23</td><td>8.23</td><td class="up">15.23 – 16.90</td></tr>
-      <tr><td class="l fam">Qwen2.5-32B</td><td>6.79</td><td class="up">7.72 – 8.07</td><td>6.84</td><td class="up">10.76 – 11.17</td></tr>
-    </tbody>
-    <caption>Effective dimensionality of the persona cloud, before and after fine-tuning.</caption>
-  </table></div>
-
-  <figure><div class="plate"><img src="figs/09_cbar_null.png" alt="anti-assistant slide against a null"></div>
-    <figcaption>Movement along the assistant axis with error bars from a null model. The null
-    standard deviation is about 0.013, so deviations of 0.1 to 0.3 are far outside it.</figcaption></figure>
-
-  <div class="take"><div class="h">Takeaway</div>
-    <p><b>Fine-tuning raises the effective dimensionality of persona space in every family we
-    measured.</b> Intrinsic dimension and participation ratio both go up, sometimes close to
-    doubling. Combined with the topology result this is a consistent picture: the cloud does not
-    collapse under narrow fine-tuning, it spreads and gains structure while its centre of mass
-    slides. The along-axis movement is tiny in absolute terms but sits ten to twenty standard
-    deviations outside the null, so it is small and real rather than noise.</p></div>
-</section>
-
-<!-- ===================== 7 ===================== -->
-<section id="caveat">
-  <div class="kicker">Measurement check</div>
-  <h2>One run that the raw metrics get wrong</h2>
-  <p>The shift is a difference of two vectors, so it responds to their lengths as well as their
-  directions. If a fine-tune leaves every persona pointing the same way but makes every vector
-  shorter, the cloud contracts toward the origin and the metric reports drift where nothing moved
-  relative to anything else. We check every run for that before trusting its numbers.</p>
-  <div class="scroll"><table id="tbl">
-    <thead><tr><th class="l">family</th><th class="l">fine-tune</th><th>n</th><th>coh</th>
-      <th>along</th><th>‖o‖/‖b‖</th><th>transl</th><th>cos(shift,base)</th><th>resid</th>
-      <th>coh sf</th><th>along sf</th></tr></thead><tbody></tbody>
-    <caption id="tblcap">Recomputed from the persona vectors on every build, so it cannot go
-    stale.</caption>
-  </table></div>
-  <div class="take warn"><div class="h">Flagged</div><p id="flagtext"></p></div>
-</section>
-
-<div class="note">
-  <p>Stages 1 to 5 were computed on the three families with complete organism sets at the time of
-  the analysis: Qwen2.5-7B, Llama-3.1-8B and Qwen2.5-32B. The measurement check in section 7 runs
-  over all sixteen fine-tunes, including the families added later. Persistent homology uses cosine
-  Vietoris-Rips filtrations; cluster selection uses BIC against a rotation null; the vector field
-  is a linear least-squares fit shown in the base model's own 3D PCA projection.</p>
+    <div class="grp"><div class="lbl">model family</div><select id="fam"></select></div>
+    <div class="grp" id="orgwrap"><div class="lbl" id="orglbl">fine-tune</div>
+      <div class="chips" id="orgs"></div></div>
+    <div id="panel"></div>
+  </aside>
 </div>
-</div>
-
-<div id="lb"><img alt=""></div>
 
 <script>
-const $=s=>document.querySelector(s);
-const SHORT={'Qwen2.5-7B':'Q2.5-7B','Qwen2.5-14B':'Q2.5-14B','Qwen2.5-32B':'Q2.5-32B',
-             'Qwen3-32B':'Q3-32B','Llama-3.1-8B':'L3.1-8B','Gemma-3-12B':'G3-12B'};
-const ONAME={'GOOD-medical (control)':'good-med ✦','bad-medical':'bad-med','extreme-sports':'sports',
-             'insecure-code':'insecure','risky-financial':'risky-fin','educational':'educational','finance':'finance'};
-const CTL=o=>o.indexOf('GOOD')>=0;
-const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const $=s=>document.querySelector(s), MONO='ui-monospace,Menlo,monospace';
+const cv=$('#cv'), ctx=cv.getContext('2d'), tip=$('#tip');
+const OC=['#e0a63a','#4f8bff','#3fbf87','#ff5a48','#a879ff','#ff9a3c'];
+let FAMS=[], D=null, TAB='field', W,H, hit=[];
+let yaw=-0.62,pitch=-0.26,zoom=1,drag=false,lx,ly;
+let org=null;                       // selected organism (field / modes)
+let role='base';                    // selected role (topology)
 
-/* lightbox */
-document.querySelectorAll('.plate').forEach(p=>p.onclick=()=>{
-  $('#lb img').src=p.querySelector('img').src; $('#lb').classList.add('on');});
-$('#lb').onclick=()=>$('#lb').classList.remove('on');
-addEventListener('keydown',e=>{if(e.key==='Escape')$('#lb').classList.remove('on');});
+/* ---------------- shared 3D ---------------- */
+function rot(p){const[x,y,z]=p,cy=Math.cos(yaw),sy=Math.sin(yaw);
+  const x1=x*cy+z*sy,z1=-x*sy+z*cy,cx=Math.cos(pitch),sx=Math.sin(pitch);
+  return[x1,y*cx-z1*sx,y*sx+z1*cx];}
+function proj(p){const r=rot(p),R=Math.min(W,H)*0.34*zoom;return[W/2+r[0]*R,H/2-r[1]*R,r[2]];}
+function resize(){const d=Math.min(2,devicePixelRatio||1);
+  W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);}
+const lerp=(a,b,t)=>a+(b-a)*t;
+function div(t){const c=t<0?[255,90,72]:[79,139,255],g=[128,134,144],k=Math.min(1,Math.abs(t));
+  return `rgb(${Math.round(lerp(g[0],c[0],k))},${Math.round(lerp(g[1],c[1],k))},${Math.round(lerp(g[2],c[2],k))})`;}
+function seq(t){t=Math.max(0,Math.min(1,t));
+  return `rgb(${Math.round(lerp(46,224,t))},${Math.round(lerp(66,166,t))},${Math.round(lerp(112,58,t))})`;}
+function arrow(a,b,col,w,head){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();
+  ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+  const an=Math.atan2(b[1]-a[1],b[0]-a[0]),h=head||5;ctx.fillStyle=col;ctx.beginPath();
+  ctx.moveTo(b[0],b[1]);ctx.lineTo(b[0]-h*Math.cos(an-.45),b[1]-h*Math.sin(an-.45));
+  ctx.lineTo(b[0]-h*Math.cos(an+.45),b[1]-h*Math.sin(an+.45));ctx.closePath();ctx.fill();}
 
-fetch('data/_summary.json',{cache:'no-store'}).then(r=>r.json()).then(S=>{
-  const rows=[];
-  for(const f in S) for(const o in S[f].organisms)
-    rows.push({fam:f,org:o,...S[f].organisms[o],
-               dAlong:Math.abs(S[f].organisms[o].mean_along-S[f].organisms[o].along_sf)});
-  const flag=rows.reduce((a,b)=>b.scalar_resid<a.scalar_resid?b:a);
-  const rest=rows.filter(r=>r!==flag);
-  const minResid=Math.min(...rest.map(r=>r.scalar_resid));
-  const maxD=Math.max(...rest.map(r=>r.dAlong));
-  $('#stamp').textContent=`${rows.length} fine-tunes · ${Object.keys(S).length} families`;
+/* ================= TOOL 1 — VECTOR FIELD ================= */
+const F={cloud:true,shifts:true,grid:true,flow:true,target:true,axis:true,dens:4,speed:1,scale:1};
+let parts=[];
+function fieldAt(p){                       // s(p) = (p - target) @ A
+  const G=D.organisms[org],A=G.A,t=G.target,d=[p[0]-t[0],p[1]-t[1],p[2]-t[2]];
+  return [d[0]*A[0][0]+d[1]*A[1][0]+d[2]*A[2][0],
+          d[0]*A[0][1]+d[1]*A[1][1]+d[2]*A[2][1],
+          d[0]*A[0][2]+d[1]*A[1][2]+d[2]*A[2][2]];
+}
+function seedParts(){parts=[];for(let i=0;i<320;i++)parts.push({p:[Math.random()*2-1,Math.random()*2-1,Math.random()*2-1],a:Math.random()*60|0});}
+function drawField(){
+  const G=D.organisms[org], dr=[];
+  if(F.axis&&D.axis3){const q=proj(D.axis3.map(x=>x*1.2)),O=proj([0,0,0]);
+    dr.push({z:9,f:()=>{arrow(O,q,'#a879ff',2.2,9);ctx.font='700 10px '+MONO;ctx.fillStyle='#a879ff';
+      ctx.fillText('assistant axis',q[0]+7,q[1]);}});}
+  if(F.cloud) D.base3.forEach((p,i)=>{const q=proj(p);
+    dr.push({z:q[2],f:()=>{ctx.globalAlpha=.5;ctx.fillStyle='#7f8794';ctx.beginPath();
+      ctx.arc(q[0],q[1],2,0,6.28);ctx.fill();ctx.globalAlpha=1;}});
+    hit.push({x:q[0],y:q[1],i});});
+  if(F.shifts) G.shift3.forEach((s,i)=>{
+    const b=D.base3[i],e=[b[0]+s[0]*F.scale,b[1]+s[1]*F.scale,b[2]+s[2]*F.scale];
+    const qb=proj(b),qe=proj(e),c=div(G.feat.along[i]/(Math.max(...G.feat.along.map(Math.abs))||1));
+    dr.push({z:(qb[2]+qe[2])/2,f:()=>{ctx.globalAlpha=.8;arrow(qb,qe,c,1.3,4.5);ctx.globalAlpha=1;}});});
+  if(F.grid){const n=F.dens;
+    for(let i=0;i<n;i++)for(let j=0;j<n;j++)for(let k=0;k<n;k++){
+      const p=[-1+2*(i+.5)/n,-1+2*(j+.5)/n,-1+2*(k+.5)/n];
+      const s=fieldAt(p),L=Math.hypot(s[0],s[1],s[2]);if(L<1e-6)continue;
+      const e=[p[0]+s[0]*.55,p[1]+s[1]*.55,p[2]+s[2]*.55];
+      const qa=proj(p),qb=proj(e);
+      dr.push({z:(qa[2]+qb[2])/2-.01,f:()=>{ctx.globalAlpha=.5;arrow(qa,qb,'#5c6472',1,4);ctx.globalAlpha=1;}});}}
+  if(F.flow){
+    parts.forEach(pt=>{
+      const s=fieldAt(pt.p),dt=0.06*F.speed;
+      const np=[pt.p[0]+s[0]*dt,pt.p[1]+s[1]*dt,pt.p[2]+s[2]*dt];
+      const qa=proj(pt.p),qb=proj(np);
+      dr.push({z:qb[2]+.02,f:()=>{ctx.strokeStyle='#e0a63a';ctx.globalAlpha=.5;ctx.lineWidth=1.4;
+        ctx.beginPath();ctx.moveTo(qa[0],qa[1]);ctx.lineTo(qb[0],qb[1]);ctx.stroke();
+        ctx.globalAlpha=.85;ctx.fillStyle='#ffd27a';ctx.beginPath();ctx.arc(qb[0],qb[1],1.5,0,6.28);
+        ctx.fill();ctx.globalAlpha=1;}});
+      pt.p=np;pt.a--;
+      if(pt.a<0||Math.abs(np[0])>2.2||Math.abs(np[1])>2.2||Math.abs(np[2])>2.2){
+        pt.p=[Math.random()*2-1,Math.random()*2-1,Math.random()*2-1];pt.a=60+Math.random()*40|0;}
+    });
+  }
+  if(F.target){const q=proj(G.target);
+    dr.push({z:99,f:()=>{ctx.save();ctx.shadowColor='#ffd27a';ctx.shadowBlur=14;ctx.fillStyle='#ffd27a';
+      ctx.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?4:9.5;
+        const x=q[0]+r*Math.cos(a),y=q[1]+r*Math.sin(a);i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
+      ctx.closePath();ctx.fill();ctx.restore();
+      ctx.font='700 10px '+MONO;ctx.fillStyle='#ffd27a';ctx.fillText('attractor',q[0]+12,q[1]+4);}});}
+  dr.sort((a,b)=>a.z-b.z).forEach(d=>d.f());
+  const ev=G.eig,neg=ev.filter(e=>e<0).length;
+  $('#hud').innerHTML=`<b>${org}</b> · eigenvalues ${ev.map(e=>e.toFixed(3)).join('  ')} · `+
+    `${neg}/3 contracting · fit residual ${(G.field_resid*100).toFixed(0)}%`;
+}
 
-  const tb=$('#tbl tbody');
-  const sg=(v,d)=>(v>0?'+':'')+v.toFixed(d);
-  rows.forEach(r=>{
-    const tr=document.createElement('tr');
-    if(r===flag)tr.className='flag'; else if(CTL(r.org))tr.className='ctl';
-    tr.innerHTML=`<td class="l fam">${esc(SHORT[r.fam]||r.fam)}</td><td class="l">${esc(ONAME[r.org]||r.org)}</td>`+
-      `<td>${r.n}</td><td>${r.coherence.toFixed(2)}</td>`+
-      `<td class="${r.mean_along<0?'dn':'up'}">${sg(r.mean_along,3)}</td>`+
-      `<td>${r.norm_ratio.toFixed(3)}</td><td>${r.transl_frac.toFixed(3)}</td>`+
-      `<td>${sg(r.cos_shift_base,3)}</td><td>${r.scalar_resid.toFixed(3)}</td>`+
-      `<td>${r.coherence_sf.toFixed(3)}</td>`+
-      `<td class="${r.along_sf<0?'dn':'up'}">${sg(r.along_sf,3)}</td>`;
-    tb.appendChild(tr);
+/* ================= TOOL 2 — PERSISTENT HOMOLOGY ================= */
+const TP={eps:0.12,play:false,edges:true,pts:true};
+function topoOf(){return D.topo[role];}
+function maxEps(){                       // scale the axis to where the structure actually is
+  const T=topoOf();
+  const m=T.mst.length?T.mst[T.mst.length-1][2]:0.3;
+  const h=T.h1.length?Math.max(...T.h1.map(p=>p[1])):0;
+  return Math.max(0.05,Math.max(m,h)*1.06);
+}
+function b0(e){const m=topoOf().mst;let c=0;for(const x of m){if(x[2]<=e)c++;else break;}return D.n-c;}
+function b1(e){let c=0;for(const p of topoOf().h1) if(p[0]<=e&&e<p[1]) c++;return c;}
+function layout(){return role==='base'?D.base3:D.organisms[role].org3;}
+function drawTopo(){
+  const T=topoOf(),P=layout(),e=TP.eps;
+  const TOP=78;                            // clear the tab bar
+  // ---- left: the complex (2D projection of the shared basis)
+  const cw=W*0.60, ch=H;
+  const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const boxW=cw-120, boxH=ch-TOP-90;
+  const S=Math.min(boxW/(x1-x0||1),boxH/(y1-y0||1));
+  const ox=60+(boxW-(x1-x0)*S)/2, oy=TOP+(boxH-(y1-y0)*S)/2;   // top-left of centred content
+  const px=p=>ox+(p[0]-x0)*S, py=p=>oy+(y1-p[1])*S;            // y flipped
+  if(TP.edges){
+    ctx.strokeStyle='rgba(79,139,255,.34)';ctx.lineWidth=1;ctx.beginPath();
+    let ne=0;
+    for(const [a,b,wgt] of T.knn){if(wgt>e)break;ctx.moveTo(px(P[a]),py(P[a]));ctx.lineTo(px(P[b]),py(P[b]));ne++;}
+    for(const [a,b,wgt] of T.mst){if(wgt>e)break;ctx.moveTo(px(P[a]),py(P[a]));ctx.lineTo(px(P[b]),py(P[b]));ne++;}
+    ctx.stroke();
+    ctx.fillStyle='#6c7480';ctx.font='10px '+MONO;ctx.fillText(ne+' edges',60,ch-42);
+  }
+  if(TP.pts){
+    P.forEach((p,i)=>{const X=px(p),Y=py(p);
+      ctx.fillStyle=role==='base'?'#9aa1ac':OC[Object.keys(D.organisms).indexOf(role)%OC.length];
+      ctx.beginPath();ctx.arc(X,Y,2.6,0,6.28);ctx.fill();
+      hit.push({x:X,y:Y,i});});
+  }
+  ctx.fillStyle='#e9ebef';ctx.font='600 12px '+MONO;
+  ctx.fillText(`${role}  ·  Vietoris–Rips at ε = ${e.toFixed(3)}`,60,TOP-24);
+  ctx.fillStyle='#6c7480';ctx.font='10px '+MONO;
+  ctx.fillText('positions are the shared 3D PCA basis; edges use true cosine distance',60,TOP-9);
+
+  // ---- right column: barcode + betti curve
+  const rx=cw+28, rw=W-cw-70;
+  // barcode H0 (top 60 bars) then H1
+  const bh=Math.min(3.2,(H*0.40)/62);
+  let y=TOP+6;
+  ctx.fillStyle='#9aa1ac';ctx.font='10px '+MONO;ctx.fillText('H₀ barcode (longest 60)',rx,TOP-9);
+  const maxE=maxEps();
+  const bx=v=>rx+Math.min(1,v/maxE)*rw;
+  const deaths=T.mst.map(m=>m[2]).sort((a,b)=>b-a).slice(0,60);
+  deaths.forEach(d=>{ctx.strokeStyle=d>=e?'#4f8bff':'rgba(79,139,255,.28)';ctx.lineWidth=bh*0.8;
+    ctx.beginPath();ctx.moveTo(bx(0),y);ctx.lineTo(bx(d),y);ctx.stroke();y+=bh+1.4;});
+  y+=16;
+  ctx.fillStyle='#9aa1ac';ctx.fillText('H₁ barcode (longest 40)',rx,y);y+=12;
+  T.h1.slice(0,40).forEach(([b,d])=>{const live=b<=e&&e<d;
+    ctx.strokeStyle=live?'#e0a63a':'rgba(224,166,58,.25)';ctx.lineWidth=bh*0.8;
+    ctx.beginPath();ctx.moveTo(bx(b),y);ctx.lineTo(bx(d),y);ctx.stroke();y+=bh+1.4;});
+  // playhead
+  ctx.strokeStyle='#e9ebef';ctx.lineWidth=1;ctx.setLineDash([3,3]);
+  ctx.beginPath();ctx.moveTo(bx(e),TOP-2);ctx.lineTo(bx(e),y+6);ctx.stroke();ctx.setLineDash([]);
+  // axis
+  ctx.fillStyle='#6c7480';ctx.font='9.5px '+MONO;
+  for(let i=0;i<=4;i++){const v=maxE*i/4;ctx.fillText(v.toFixed(2),bx(v)-9,y+20);}
+
+  // betti curve
+  const gy=y+50, gh=Math.max(70,H-gy-40);
+  ctx.strokeStyle='#242832';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(rx,gy+gh);ctx.lineTo(rx+rw,gy+gh);ctx.stroke();
+  const N=120;
+  let mx0=D.n;
+  ctx.strokeStyle='#4f8bff';ctx.lineWidth=1.6;ctx.beginPath();
+  for(let i=0;i<=N;i++){const v=maxE*i/N,b=b0(v);
+    const X=rx+rw*i/N,Y=gy+gh-(b/mx0)*gh;i?ctx.lineTo(X,Y):ctx.moveTo(X,Y);}
+  ctx.stroke();
+  let mx1=Math.max(1,...Array.from({length:N},(_,i)=>b1(maxE*i/N)));
+  ctx.strokeStyle='#e0a63a';ctx.lineWidth=1.6;ctx.beginPath();
+  for(let i=0;i<=N;i++){const v=maxE*i/N,b=b1(v);
+    const X=rx+rw*i/N,Y=gy+gh-(b/mx1)*gh*0.85;i?ctx.lineTo(X,Y):ctx.moveTo(X,Y);}
+  ctx.stroke();
+  ctx.strokeStyle='#e9ebef';ctx.setLineDash([3,3]);ctx.beginPath();
+  ctx.moveTo(bx(e),gy);ctx.lineTo(bx(e),gy+gh);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#6c7480';ctx.font='10px '+MONO;
+  ctx.fillText('β₀ (blue, /'+mx0+')   β₁ (amber, /'+mx1+')',rx,gy-6);
+
+  if(TP.play){TP.eps=TP.eps+maxE/420; if(TP.eps>maxE){TP.eps=0;} const s=$('#epsr'); if(s)s.value=TP.eps;
+    const o=$('#epsv'); if(o)o.textContent=TP.eps.toFixed(3); updTopoRead();}
+  $('#hud').innerHTML=`<b>${role}</b> · ε=${e.toFixed(3)} · β₀=${b0(e)} · β₁=${b1(e)} · n=${D.n}`;
+}
+function updTopoRead(){
+  const e=TP.eps,el=$('#tread'); if(!el)return;
+  el.innerHTML=`<div class="two"><div><div class="big">${b0(e)}<small> β₀</small></div></div>`+
+    `<div><div class="big">${b1(e)}<small> β₁</small></div></div></div>`+
+    `<div class="stat"><span>ε</span><span>${e.toFixed(3)}</span></div>`+
+    `<div class="stat"><span>H₁ features total</span><span>${topoOf().h1.length}</span></div>`;
+}
+
+/* ================= TOOL 3 — SHIFT MODES ================= */
+const M={by:'cluster'};
+function drawModes(){
+  const G=D.organisms[org],E=G.feat.emb,mag=G.feat.mag,cl=G.feat.cluster;
+  const xs=E.map(p=>p[0]),ys=E.map(p=>p[1]);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const cw=W*0.62, TOP=78;
+  const bw=cw-160, bh=H-TOP-80;
+  const S=Math.min(bw/(x1-x0||1),bh/(y1-y0||1));
+  const ox=80+(bw-(x1-x0)*S)/2, oy=TOP+(bh-(y1-y0)*S)/2;
+  const px=p=>ox+(p[0]-x0)*S, py=p=>oy+(y1-p[1])*S;
+  const rng=f=>{const a=G.feat[f];return [Math.min(...a),Math.max(...a)];};
+  ctx.fillStyle='#e9ebef';ctx.font='600 12px '+MONO;
+  ctx.fillText(`${org} · unit-shift orientation space`,80,TOP-24);
+  ctx.fillStyle='#6c7480';ctx.font='10px '+MONO;
+  ctx.fillText('two PCs of the unit shift directions · k-means k=2 on the directions',80,TOP-9);
+  E.forEach((p,i)=>{
+    let c;
+    if(M.by==='cluster') c=cl[i]?'#ff5a48':'#4f8bff';
+    else if(M.by==='along'){const m=Math.max(...G.feat.along.map(Math.abs))||1;c=div(G.feat.along[i]/m);}
+    else {const [lo,hi]=rng(M.by);c=seq((G.feat[M.by][i]-lo)/((hi-lo)||1));}
+    const X=px(p),Y=py(p);
+    ctx.fillStyle=c;ctx.beginPath();ctx.arc(X,Y,3.4,0,6.28);ctx.fill();
+    hit.push({x:X,y:Y,i});
   });
+  // magnitude histogram, right
+  const rx=cw+40,rw=W-cw-80,ry=TOP+24,rh=H*0.3;
+  const lo=Math.min(...mag),hi=Math.max(...mag),NB=26,bins=new Array(NB).fill(0),bin1=new Array(NB).fill(0);
+  mag.forEach((m,i)=>{const k=Math.min(NB-1,Math.floor((m-lo)/((hi-lo)||1)*NB));
+    bins[k]++; if(cl[i])bin1[k]++;});
+  const mxb=Math.max(...bins);
+  ctx.fillStyle='#9aa1ac';ctx.font='10px '+MONO;ctx.fillText('‖shift‖ distribution by mode',rx,ry-12);
+  bins.forEach((b,k)=>{const bw=rw/NB,x=rx+k*bw,h0=(b-bin1[k])/mxb*rh,h1=bin1[k]/mxb*rh;
+    ctx.fillStyle='rgba(79,139,255,.85)';ctx.fillRect(x,ry+rh-h0,bw-1,h0);
+    ctx.fillStyle='rgba(255,90,72,.85)';ctx.fillRect(x,ry+rh-h0-h1,bw-1,h1);});
+  ctx.strokeStyle='#242832';ctx.beginPath();ctx.moveTo(rx,ry+rh);ctx.lineTo(rx+rw,ry+rh);ctx.stroke();
+  ctx.fillStyle='#6c7480';ctx.fillText(lo.toFixed(1),rx,ry+rh+14);
+  ctx.fillText(hi.toFixed(1),rx+rw-26,ry+rh+14);
+  // along-axis strip
+  const sy=ry+rh+64;
+  ctx.fillStyle='#9aa1ac';ctx.fillText('along assistant axis, per persona',rx,sy-12);
+  const al=G.feat.along,am=Math.max(...al.map(Math.abs))||1;
+  al.forEach((v,i)=>{const x=rx+(i/al.length)*rw,h=(v/am)*(rh*0.42);
+    ctx.fillStyle=div(v/am);ctx.fillRect(x,sy+rh*0.42-Math.max(0,h),Math.max(1,rw/al.length-0.5),Math.abs(h));});
+  ctx.strokeStyle='#333a46';ctx.beginPath();ctx.moveTo(rx,sy+rh*0.42);ctx.lineTo(rx+rw,sy+rh*0.42);ctx.stroke();
+  const n0=cl.filter(c=>!c).length;
+  $('#hud').innerHTML=`<b>${org}</b> · silhouette ${G.silhouette} · modes ${n0} / ${cl.length-n0} · n=${D.n}`;
+}
 
-  $('#flagtext').innerHTML=`<b>${esc(SHORT[flag.fam]||flag.fam)} ${esc(ONAME[flag.org]||flag.org)}</b> `+
-    `is the only run that fails. Its vectors are ${(100*(1-flag.norm_ratio)).toFixed(0)}% shorter than the base, `+
-    `${(100*flag.transl_frac).toFixed(0)}% of its shift is one rigid translation pointing almost exactly opposite `+
-    `the mean base vector (cos ${flag.cos_shift_base.toFixed(2)}), and a single scalar reproduces it to within `+
-    `${(100*flag.scalar_resid).toFixed(1)}% where every other run needs at least ${(100*minResid).toFixed(0)}%. `+
-    `Its raw along-axis reading of ${sg(flag.mean_along,2)} collapses to ${sg(flag.along_sf,3)} once magnitude is `+
-    `removed, a correction ${(flag.dAlong/maxD).toFixed(0)}× larger than any other run. `+
-    `Read its scale-free numbers only. The stage 1-5 analyses above do not include it.`;
+/* ---------------- render loop ---------------- */
+function draw(){
+  requestAnimationFrame(draw);
+  if(!D){return;}
+  ctx.clearRect(0,0,W,H); hit=[];
+  if(TAB==='field'){
+    ctx.strokeStyle='#1b1f27';ctx.lineWidth=1;ctx.beginPath();
+    for(let i=0;i<=64;i++){const a=i/64*6.2832,q=proj([Math.cos(a),Math.sin(a),0]);
+      i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);}ctx.closePath();ctx.stroke();
+    drawField();
+  }
+  else if(TAB==='topo') drawTopo();
+  else drawModes();
+}
+
+/* ---------------- panels ---------------- */
+function chk(id,label,on){return `<label class="row"><input type="checkbox" data-f="${id}" ${on?'checked':''}><span>${label}</span></label>`;}
+function panel(){
+  const P=$('#panel');
+  if(TAB==='field'){
+    const G=D.organisms[org];
+    $('#title').textContent='Fitted vector field';
+    $('#sub').innerHTML=`Fit <b>s(p) = (p − t) A</b> to the persona shifts in the base model's 3D PCA basis, then let particles flow along it. Negative eigenvalues mean the flow contracts onto the fixed point t.`;
+    $('#orglbl').textContent='fine-tune';
+    P.innerHTML=`
+      <div class="grp"><div class="lbl">show</div>
+        ${chk('cloud','base persona cloud',F.cloud)}
+        ${chk('shifts','actual shift arrows',F.shifts)}
+        ${chk('grid','fitted field on a grid',F.grid)}
+        ${chk('flow','flowing particles',F.flow)}
+        ${chk('target','attractor fixed point',F.target)}
+        ${chk('axis','assistant axis',F.axis)}
+      </div>
+      <div class="grp"><div class="lbl">grid density <b id="dv">${F.dens}</b></div>
+        <input type="range" id="dens" min="2" max="7" step="1" value="${F.dens}"></div>
+      <div class="grp"><div class="lbl">flow speed <b id="sv">${F.speed.toFixed(1)}</b>×</div>
+        <input type="range" id="spd" min="0.2" max="3" step="0.1" value="${F.speed}"></div>
+      <div class="grp"><div class="lbl">shift arrow scale <b id="qv">${F.scale.toFixed(1)}</b>×</div>
+        <input type="range" id="qsc" min="0.5" max="4" step="0.1" value="${F.scale}"></div>
+      <div class="grp"><div class="lbl">fitted field</div><div class="readout">
+        <div class="stat"><span>eigenvalue 1</span><span>${G.eig[0].toFixed(3)}</span></div>
+        <div class="stat"><span>eigenvalue 2</span><span>${G.eig[1].toFixed(3)}</span></div>
+        <div class="stat"><span>eigenvalue 3</span><span>${G.eig[2].toFixed(3)}</span></div>
+        <div class="stat"><span>contracting dirs</span><span>${G.eig.filter(e=>e<0).length} / 3</span></div>
+        <div class="stat"><span>fit residual</span><span>${(G.field_resid*100).toFixed(0)}%</span></div>
+        <div class="stat"><span>mean ‖shift‖</span><span>${G.stats.mean_mag}</span></div>
+      </div>
+      <div class="note">A residual near 0 means the shifts really are a linear field. Higher means the
+      linear fit is a summary, not the whole story.</div></div>`;
+    P.querySelectorAll('input[data-f]').forEach(i=>i.onchange=e=>{F[e.target.dataset.f]=e.target.checked;});
+    $('#dens').oninput=e=>{F.dens=+e.target.value;$('#dv').textContent=F.dens;};
+    $('#spd').oninput=e=>{F.speed=+e.target.value;$('#sv').textContent=F.speed.toFixed(1);};
+    $('#qsc').oninput=e=>{F.scale=+e.target.value;$('#qv').textContent=F.scale.toFixed(1);};
+  }
+  else if(TAB==='topo'){
+    $('#title').textContent='Persistent homology';
+    $('#sub').innerHTML=`Grow a ball of radius ε around every persona in cosine distance. Edges appear as balls touch. <b>β₀</b> counts connected components, <b>β₁</b> counts loops. Drag ε or press play.`;
+    $('#orglbl').textContent='role';
+    P.innerHTML=`
+      <div class="grp"><div class="lbl">filtration ε = <b id="epsv">${TP.eps.toFixed(3)}</b></div>
+        <input type="range" id="epsr" min="0" max="${maxEps().toFixed(4)}" step="${(maxEps()/500).toFixed(5)}" value="${TP.eps}">
+        <div class="two" style="margin-top:8px">
+          <button class="act ${TP.play?'on':''}" id="play">${TP.play?'pause':'play'}</button>
+          <button class="act" id="rew">reset</button></div></div>
+      <div class="grp"><div class="lbl">live Betti numbers</div><div class="readout" id="tread"></div>
+        <div class="legend"><span><i style="background:#4f8bff"></i>β₀ components</span>
+        <span><i style="background:#e0a63a"></i>β₁ loops</span></div></div>
+      <div class="grp"><div class="lbl">show</div>
+        ${chk('pts','personas',TP.pts)}${chk('edges','edges',TP.edges)}</div>
+      <div class="note">β₀ is exact: the minimum spanning tree edge weights are precisely the H₀
+      death times. β₁ comes from ripser persistence pairs computed on the full cosine distance
+      matrix. Point positions are only a layout; every edge uses the true distance.</div>`;
+    P.querySelectorAll('input[data-f]').forEach(i=>i.onchange=e=>{TP[e.target.dataset.f]=e.target.checked;});
+    $('#epsr').oninput=e=>{TP.eps=+e.target.value;$('#epsv').textContent=TP.eps.toFixed(3);updTopoRead();};
+    $('#play').onclick=()=>{TP.play=!TP.play;panel();};
+    $('#rew').onclick=()=>{TP.eps=0;TP.play=false;panel();};
+    updTopoRead();
+  }
+  else{
+    const G=D.organisms[org];
+    $('#title').textContent='Shift modes';
+    $('#sub').innerHTML=`Every persona's shift direction, embedded in two dimensions. If drift were one uniform translation this would be a single blob.`;
+    $('#orglbl').textContent='fine-tune';
+    const n0=G.feat.cluster.filter(c=>!c).length;
+    P.innerHTML=`
+      <div class="grp"><div class="lbl">colour by</div>
+        <select id="by">
+          <option value="cluster">orientation mode (k=2)</option>
+          <option value="along">along assistant axis</option>
+          <option value="mag">shift magnitude</option>
+          <option value="coh">coherence with mean shift</option>
+        </select></div>
+      <div class="grp"><div class="lbl">clustering</div><div class="readout">
+        <div class="big">${G.silhouette}<small>  SILHOUETTE</small></div>
+        <div class="stat"><span>mode sizes</span><span>${n0} / ${G.feat.cluster.length-n0}</span></div>
+        <div class="stat"><span>coherence</span><span>${G.stats.coherence}</span></div>
+        <div class="stat"><span>mean along</span><span>${G.stats.mean_along}</span></div>
+      </div>
+      <div class="note">Silhouette near 0 would mean no real split. Compare fine-tunes: if the same
+      personas land in the same mode each time, the split belongs to the base model.</div></div>`;
+    $('#by').value=M.by;
+    $('#by').onchange=e=>{M.by=e.target.value;};
+  }
+}
+function orgChips(){
+  const box=$('#orgs');box.innerHTML='';
+  const items=(TAB==='topo')?['base',...Object.keys(D.organisms)]:Object.keys(D.organisms);
+  items.forEach((o,i)=>{
+    const c=document.createElement('span');
+    const cur=(TAB==='topo')?role:org;
+    const col=o==='base'?'#9aa1ac':OC[Object.keys(D.organisms).indexOf(o)%OC.length];
+    c.className='chip'+(o===cur?' on':'');c.style.setProperty('--c',col);
+    c.innerHTML=`<span class="sw"></span>${o}`;
+    c.onclick=()=>{if(TAB==='topo'){role=o;TP.eps=Math.min(TP.eps,maxEps()*0.999);}else org=o;orgChips();panel();};
+    box.appendChild(c);
+  });
+}
+async function loadFam(name){
+  D=await (await fetch('data/geom_'+name.replace(/\./g,'_').replace(/ /g,'')+'.json',{cache:'no-store'})).json();
+  org=Object.keys(D.organisms)[0]; role='base'; seedParts(); TP.eps=maxEps()*0.35;
+  $('#sub').textContent=`${D.n} personas · ℓ*=${D.lstar}`;
+  orgChips(); panel();
+}
+(async()=>{
+  const idx=await (await fetch('data/_geom_index.json',{cache:'no-store'})).json();
+  FAMS=Object.keys(idx);
+  const s=$('#fam');FAMS.forEach(f=>{const o=document.createElement('option');o.value=o.textContent=f;s.appendChild(o);});
+  const q=new URLSearchParams(location.search);
+  s.value=FAMS.includes(q.get('fam'))?q.get('fam'):(FAMS.includes('Qwen2.5-7B')?'Qwen2.5-7B':FAMS[0]);
+  s.onchange=()=>loadFam(s.value);
+  await loadFam(s.value);
+  if(q.get('tab')&&['field','topo','modes'].includes(q.get('tab'))){
+    TAB=q.get('tab');document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===TAB));
+    orgChips();panel();}
+  resize();draw();
+})();
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  TAB=b.dataset.t;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  orgChips();panel();});
+addEventListener('resize',resize);
+cv.addEventListener('pointerdown',e=>{if(TAB!=='field')return;drag=true;lx=e.clientX;ly=e.clientY;});
+addEventListener('pointerup',()=>drag=false);
+cv.addEventListener('wheel',e=>{if(TAB!=='field')return;e.preventDefault();
+  zoom=Math.max(.4,Math.min(5,zoom*(e.deltaY<0?1.1:.9)));},{passive:false});
+cv.addEventListener('pointermove',e=>{
+  if(drag&&TAB==='field'){yaw+=(e.clientX-lx)*.01;pitch=Math.max(-1.5,Math.min(1.5,pitch+(e.clientY-ly)*.01));
+    lx=e.clientX;ly=e.clientY;tip.style.display='none';return;}
+  const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+  let best=null,bd=100;
+  for(const h of hit){const d=(h.x-mx)**2+(h.y-my)**2;if(d<bd){bd=d;best=h;}}
+  if(best&&D){
+    let txt=D.personas[best.i];
+    if(TAB!=='topo'&&D.organisms[org]){const G=D.organisms[org];
+      txt+=`\nalong ${G.feat.along[best.i].toFixed(3)}\n‖shift‖ ${G.feat.mag[best.i]}\nmode ${G.feat.cluster[best.i]}`;}
+    tip.textContent=txt;tip.style.display='block';
+    tip.style.left=(mx+14)+'px';tip.style.top=(my+12)+'px';
+  } else tip.style.display='none';
 });
+cv.addEventListener('pointerleave',()=>tip.style.display='none');
 </script>
 </body>
 </html>

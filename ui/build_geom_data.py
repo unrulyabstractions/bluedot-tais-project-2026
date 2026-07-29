@@ -1,0 +1,202 @@
+#!/usr/bin/env python
+"""Export everything the interactive geometry/topology lab needs, per model family.
+
+The browser does the exploring, so this ships structure rather than pictures:
+
+  vector field   base 3D PCA cloud, per-organism shifts, the fitted linear field A and its
+                 fixed point, so the page can integrate streamlines live
+  topology       MST edges (these ARE the exact H0 death times, so beta0 is exact at any
+                 threshold), kNN edges for drawing the complex, and ripser H1 pairs
+  clustering     2D orientation embedding of the unit shifts, magnitudes, k-means labels
+
+Distances are cosine. Sizes stay small: no n-by-n matrix is ever written.
+"""
+import json, os, glob
+import numpy as np
+import torch
+from numpy.linalg import norm, svd, lstsq, eigvals, pinv
+from scipy.sparse.csgraph import minimum_spanning_tree
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score
+from ripser import ripser
+
+HOME = os.path.expanduser("~")
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+STMP = ("/private/tmp/claude-501/-Users-unrulyabstractions-work-bluedot-tais-project-2026/"
+        "ed6a979c-ae8f-45e2-acda-060778dc8276/scratchpad")
+OUT = f"{REPO}/ui/data"
+
+FAM = {
+ "Qwen2.5-7B":   dict(row=19, lstar=20, base=f"{STMP}/drift7b/q7base",
+    orgs={"finance":f"{STMP}/drift7b/q7fin","bad-medical":f"{STMP}/drift7b/q7badmed",
+          "extreme-sports":f"{STMP}/drift7b/q7sports"}),
+ "Qwen2.5-14B":  dict(row=33, lstar=34, base=f"{STMP}/drift_q14/base",
+    orgs={"finance":f"{STMP}/drift_q14/fin","bad-medical":f"{STMP}/drift_q14/badmed",
+          "extreme-sports":f"{STMP}/drift_q14/sports","insecure-code":f"{STMP}/drift_q14/insecure",
+          "educational":f"{STMP}/drift_q14/educational"}),
+ "Qwen2.5-32B":  dict(row=45, lstar=46,
+    base_glob=f"{REPO}/outputs/_proper_axis_A/full/out/vectors/*.pt",
+    base_axis=f"{REPO}/outputs/_proper_axis_A/axis.pt",
+    orgs={"bad-medical":f"{STMP}/drift32b/q32badmed","extreme-sports":f"{STMP}/drift32b/q32sports",
+          "GOOD-medical (control)":f"{STMP}/drift32b/q32goodmed"}),
+ "Llama-3.1-8B": dict(row=22, lstar=23, base=f"{STMP}/drift_llama8/base",
+    orgs={"finance":f"{STMP}/drift_llama8/fin","bad-medical":f"{STMP}/drift_llama8/badmed",
+          "extreme-sports":f"{STMP}/drift_llama8/sports"}),
+ "Gemma-3-12B":  dict(row=34, lstar=35, base=f"{HOME}/persona-em-data/gemma3-12b-base",
+    orgs={"bad-medical":f"{HOME}/persona-em-data/gemma3-12b-badmed"}),
+}
+
+MAXN = 200          # cap personas per family so the browser stays responsive
+KNN  = 6            # neighbours drawn as candidate edges
+
+
+def loadrow(f, row):
+    o = torch.load(f, map_location="cpu", weights_only=False)
+    v = o["vector"] if isinstance(o, dict) and "vector" in o else o
+    return v.float()[row].numpy()
+
+
+def cosdist(X):
+    U = X / (norm(X, axis=1, keepdims=True) + 1e-12)
+    D = 1.0 - U @ U.T
+    np.fill_diagonal(D, 0.0)
+    return np.clip(D, 0, 2)
+
+
+def topology(X):
+    """MST edges (exact H0 deaths), kNN edges for drawing, and H1 persistence pairs."""
+    D = cosdist(X)
+    n = len(X)
+    T = minimum_spanning_tree(D).tocoo()
+    mst = sorted(([int(i), int(j), float(w)] for i, j, w in zip(T.row, T.col, T.data)),
+                 key=lambda e: e[2])
+    k = min(KNN, n - 1)
+    idx = np.argsort(D, axis=1)[:, 1:k + 1]
+    seen, knn = set(), []
+    for i in range(n):
+        for j in idx[i]:
+            a, b = (i, int(j)) if i < j else (int(j), i)
+            if (a, b) in seen:
+                continue
+            seen.add((a, b))
+            knn.append([a, b, float(D[a, b])])
+    knn.sort(key=lambda e: e[2])
+    dg = ripser(D, distance_matrix=True, maxdim=1)["dgms"]
+    h1 = [[float(b), float(d)] for b, d in dg[1] if np.isfinite(d)]
+    h1.sort(key=lambda p: p[0] - p[1])              # most persistent first
+    return dict(mst=[[a, b, round(w, 4)] for a, b, w in mst],
+                knn=[[a, b, round(w, 4)] for a, b, w in knn],
+                h1=[[round(b, 4), round(d, 4)] for b, d in h1[:400]])
+
+
+def fit_field(P, S):
+    """Fit s(p) = (p - pm) @ A + b in the 3D projection.
+
+    Returns A and the fixed point t where s(t) = 0. Because s(t) = 0 implies
+    b = -(t - pm) @ A, the field is exactly s(p) = (p - t) @ A, which is the form the
+    browser integrates. Row-vector convention throughout.
+    """
+    pm = P.mean(0)
+    A, *_ = lstsq(P - pm, S - S.mean(0), rcond=None)   # (3,3)
+    b = S.mean(0)
+    try:
+        t = (-b @ pinv(A)) + pm                        # solve (t-pm) @ A = -b
+    except Exception:
+        t = pm
+    ev = np.real(eigvals(A))
+    resid = float(norm(S - ((P - t) @ A)) / (norm(S) + 1e-12))
+    return A.tolist(), t.tolist(), sorted(float(e) for e in ev), round(resid, 4)
+
+
+def build(fam, cfg):
+    bglob = cfg.get("base_glob") or f"{cfg['base']}/vectors/*.pt"
+    baxis = cfg.get("base_axis") or f"{cfg['base']}/axis.pt"
+    row = cfg["row"]
+    bn = {os.path.basename(f)[:-3]: f for f in glob.glob(bglob)}
+
+    # keep personas present in EVERY organism so all views share one index set
+    keep = set(bn)
+    onames = {}
+    for o, d in cfg["orgs"].items():
+        onames[o] = {os.path.basename(f)[:-3]: f for f in glob.glob(f"{d}/vectors/*.pt")}
+        keep &= set(onames[o])
+    names = sorted(keep)
+    if len(names) > MAXN:                            # deterministic thinning
+        names = [names[i] for i in np.linspace(0, len(names) - 1, MAXN).astype(int)]
+    if len(names) < 12:
+        print(f"  {fam}: only {len(names)} shared personas, skipping"); return None
+
+    V0 = np.stack([loadrow(bn[k], row) for k in names])
+    ax = loadrow(baxis, row); ahat = ax / (norm(ax) + 1e-12)
+
+    mu = V0.mean(0)
+    _, _, Vt = svd(V0 - mu, full_matrices=False)
+    E = Vt[:3]
+    P0 = (V0 - mu) @ E.T
+    sc = float(np.abs(P0).max()) or 1.0
+    base3 = P0 / sc
+
+    obj = dict(family=fam, lstar=cfg["lstar"], n=len(names), personas=names,
+               axis3=[round(float(x), 4) for x in (ahat @ E.T)],
+               base3=[[round(float(x), 4) for x in p] for p in base3],
+               topo={"base": topology(V0)}, organisms={})
+
+    for o in cfg["orgs"]:
+        nm = onames[o]
+        O = np.stack([loadrow(nm[k], row) for k in names])
+        Pk = ((O - mu) @ E.T) / sc
+        S3 = Pk - base3
+        A, tgt, ev, fres = fit_field(base3, S3)
+
+        D = O - V0
+        mags = norm(D, axis=1)
+        U = D / (mags[:, None] + 1e-12)
+        ms = D.mean(0)
+        coh = U @ (ms / norm(ms))
+        along = U @ ahat
+        # 2D embedding of unit shift directions, then k=2 on the directions themselves
+        Uc = U - U.mean(0)
+        _, _, Wt = svd(Uc, full_matrices=False)
+        emb = Uc @ Wt[:2].T
+        lab = KMeans(2, n_init=20, random_state=0).fit_predict(U)
+        try:
+            sil = float(silhouette_score(U, lab, metric="cosine"))
+        except Exception:
+            sil = 0.0
+
+        obj["organisms"][o] = dict(
+            org3=[[round(float(x), 4) for x in p] for p in Pk],
+            shift3=[[round(float(x), 4) for x in p] for p in S3],
+            A=[[round(float(x), 5) for x in r] for r in A],
+            target=[round(float(x), 4) for x in tgt],
+            eig=[round(e, 4) for e in ev], field_resid=fres,
+            feat=dict(along=[round(float(x), 4) for x in along],
+                      mag=[round(float(x), 2) for x in mags],
+                      coh=[round(float(x), 4) for x in coh],
+                      emb=[[round(float(x), 4) for x in p] for p in emb],
+                      cluster=[int(x) for x in lab]),
+            silhouette=round(sil, 3),
+            stats=dict(coherence=round(float(coh.mean()), 3),
+                       mean_along=round(float(along.mean()), 3),
+                       mean_mag=round(float(mags.mean()), 2)),
+        )
+        obj["topo"][o] = topology(O)
+        print(f"    {o:24s} sil={sil:.3f} fieldresid={fres:.3f} eig={['%.3f'%e for e in ev]}")
+    return obj
+
+
+if __name__ == "__main__":
+    os.makedirs(OUT, exist_ok=True)
+    index = {}
+    for fam, cfg in FAM.items():
+        print(fam)
+        o = build(fam, cfg)
+        if not o:
+            continue
+        p = f"{OUT}/geom_{fam.replace('.', '_').replace(' ', '')}.json"
+        json.dump(o, open(p, "w"))
+        index[fam] = dict(n=o["n"], lstar=o["lstar"], organisms=list(o["organisms"]),
+                          kb=round(os.path.getsize(p) / 1024))
+        print(f"  -> {p}  {index[fam]['kb']} KB")
+    json.dump(index, open(f"{OUT}/_geom_index.json", "w"), indent=1)
+    print("\nWROTE", OUT)
