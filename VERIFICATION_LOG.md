@@ -6603,3 +6603,62 @@ mismatch organism falls below the control at 0.81. Spearman is +1.000. It cannot
 with n=4 organisms, a perfect ordering has an exact permutation p of 0.083, which is the floor.
 Qwen2.5-32B is also the ONLY family with enough named anchors, since persona thinning leaves the
 others with 3 or 4 professional anchors. Recorded as a hypothesis, not a result.
+
+## 2026-07-30 — four follow-ups: positive cells, the all-blue Gemma view, bimodality, and "space contracts"
+
+**1. Every positive cell, and where assistant and default disagree.** Only 8 of 90 cells have a
+positive assistant or default: Gemma-3-12B at 50/70/90 (both, +0.61 to +0.90), Qwen2.5-14B
+insecure-code at 70/90 (both, +0.02 to +0.10), Qwen2.5-32B mismatch-GOOD-medical at 25 (default only,
++0.0025) and at 90 (both, +0.05 and +0.10), and Qwen2.5-32B GOOD-medical at 90 (assistant only,
++0.0118). They disagree in sign in exactly 2 cells, both in the Qwen2.5-32B controls, and both
+disagreements are within 0.03 of zero. Pearson between the assistant's and default's along across all
+85 cells is **+0.9895**, mean absolute difference 0.0217. **They are effectively the same
+measurement and must not be cited as two pieces of evidence.**
+
+**2. The all-blue Gemma view is real as a number and meaningless as a direction.** Every arrow is
+blue because every persona's along is positive at that depth, 200 of 200. But a pure-rescale null
+containing zero fine-tuning predicts a LARGER positive value than the real organism at every such
+depth. Gemma's translation fraction is 0.996, so the shift is one rigid translation, and its
+norm_ratio is 0.900 while its spread ratio is 0.996. The cloud slid toward the origin without
+changing its internal size, and since Gemma's mean base vector is nearly anti-parallel to the
+assistant axis, that slide必 registers as "toward the assistant axis". The blue is an artifact of
+where the base cloud sits, not of what the fine-tune did.
+
+**3. Bimodality: almost never.** Only 3 of 36 organism-depth cells at 50 and 70 percent reject
+unimodality by Silverman's test at p<0.05, and 25 of 36 are single-moded at the rule-of-thumb
+bandwidth. Qwen3-32B is the only organism with a supported two-lobe split straddling zero. So the
+along distribution is usually a single spread-out lobe, not two populations.
+
+**4. "Space contracts" is refuted, and the picture is what misled us. Measured in full dimension at
+50% depth:**
+
+| family / organism | ‖org‖/‖base‖ | spread ratio | mean cos(shift, toward centroid) | translation fraction |
+|---|---|---|---|---|
+| Qwen2.5-32B bad-medical | 1.074 | 1.103 | +0.033 | 0.876 |
+| Qwen2.5-32B GOOD-medical | 1.085 | 1.197 | -0.065 | 0.875 |
+| Qwen2.5-14B finance | 1.116 | 1.150 | +0.063 | 0.916 |
+| Llama-3.1-8B bad-medical | 1.157 | 1.101 | +0.120 | 0.897 |
+| Gemma-3-12B bad-medical | 0.900 | 0.996 | +0.112 | 0.996 |
+
+Every family except Gemma EXPANDS: norms grow 2 to 16 percent and the spread around the centroid
+grows. Nothing moves inward, since the mean cosine toward the centroid is between -0.065 and +0.120,
+which is essentially zero. **The field is a rigid translation, 84 to 100 percent of it, not a
+contraction.** Gemma is the only cloud that shrinks, and even there the spread is unchanged at 0.996,
+so it is a translation toward the origin rather than a contraction.
+
+**Why the picture shows opposing arrows anyway. This is the important finding, and it indicts the
+UI.** For Qwen2.5-32B at 50 percent:
+
+| organism | angle between the two modes, FULL dimension | the same angle in the 3D PCA view | share of shift energy the 3D view keeps |
+|---|---|---|---|
+| bad-medical | 24.8° | **103.7°** | 5.0% |
+| extreme-sports | 24.3° | **109.2°** | 4.7% |
+
+The three PCA axes are fitted to the BASE cloud and retain only about 5 percent of the shift energy.
+The common part of the drift lies almost entirely outside them, so the view preferentially renders
+the part that DIFFERS between personas. A 24-degree splay is drawn as a 105-degree fan. **Arrow
+directions in the persona-space tab cannot be read as directions, and the tab should say so.**
+
+**How verified.** Recomputed from source .pt vectors at the exporter's own stored rows. The
+projection angles were computed by projecting the same full-dimension mode means through the same
+base-cloud PCA basis the UI uses.
