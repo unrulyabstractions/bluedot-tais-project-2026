@@ -1,13 +1,13 @@
 # Fdb version 4
-["bibtex main"] 1785433768.21543 "main.aux" "main.bbl" "main" 1785433769.063 0
+["bibtex main"] 1785434916.90066 "main.aux" "main.bbl" "main" 1785434917.75455 0
   "./refs.bib" 1785404665.95063 27480 2d5dca031a786853f79285d9e734cc68 ""
   "/usr/local/texlive/2026/texmf-dist/bibtex/bst/natbib/plainnat.bst" 1233624470 26816 ffe5423d2019860bad9f54bc402fac15 ""
-  "main.aux" 1785433768.87186 9925 2a38c639e530a7be24e90ab82b0904fc "pdflatex"
+  "main.aux" 1785434917.56343 10291 877f2075726e5fb4def4f76fc6f64a85 "pdflatex"
   (generated)
   "main.bbl"
   "main.blg"
   (rewritten before read)
-["pdflatex"] 1785433768.28248 "main.tex" "main.pdf" "main" 1785433769.0631 0
+["pdflatex"] 1785434916.96739 "main.tex" "main.pdf" "main" 1785434917.75466 0
   "/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/base/8r.enc" 1165713224 4850 80dc9bab7f31fb78a000ccfed0e27cab ""
   "/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/cm-super/cm-super-t1.enc" 1136849721 2971 def0b6c1f0b107b3b936def894055589 ""
   "/usr/local/texlive/2026/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
@@ -258,14 +258,14 @@
   "abstract.tex" 1785404227.33706 1162 499953961d0e1d3c30b1cc515adbdab4 ""
   "arxiv.sty" 1784724076 7642 824ef14f3548279d54b419cf5e0f3098 ""
   "figures/geom/assistant_excess.pdf" 1785406469.8809 36857 cf36c9e9031ab7a57f5798a11068e996 ""
-  "figures/geom/cloud_atlas.pdf" 1785433714.82702 104934 fd39411d8a7c4ae8d316b4d149a03e98 ""
+  "figures/geom/cloud_atlas.pdf" 1785434783.46649 120057 17bf82633e4dcd690486e6457edc8584 ""
   "figures/geom/default_excess.pdf" 1785406469.9354 36241 e9ac53aaf2c1a22e93f258d45cb6df8a ""
   "figures/geom/depth_bands.pdf" 1785404155.61339 31640 9c23a4ea32a4392d19acb19226e7a1ee ""
   "figures/geom/failure_modes.pdf" 1785404155.50994 26357 22e12ce5209bf7cc9be5c4b418fb0588 ""
   "figures/geom/field_residual.pdf" 1785404155.66909 19825 52e9ff09b17aa13ea90a89ae6f96de73 ""
-  "main.aux" 1785433768.87186 9925 2a38c639e530a7be24e90ab82b0904fc "pdflatex"
-  "main.bbl" 1785433768.28032 857 9ebdd0b8c55af951702fff13c8c27086 "bibtex main"
-  "main.out" 1785433768.87268 2323 826d37dee3dd86f5c6d09e9b5a7277ce "pdflatex"
+  "main.aux" 1785434917.56343 10291 877f2075726e5fb4def4f76fc6f64a85 "pdflatex"
+  "main.bbl" 1785434916.96509 857 9ebdd0b8c55af951702fff13c8c27086 "bibtex main"
+  "main.out" 1785434917.56425 2323 826d37dee3dd86f5c6d09e9b5a7277ce "pdflatex"
   "main.tex" 1785404207.62949 1236 237dac760bb45df38db9f8755aef3684 ""
   "numbers.tex" 1785404812.80963 1447 0b51754687c979582757ba3bf12c21fa ""
   "paperdefs.tex" 1785169358.30314 6046 a325242d6951899cecc5e727e2bd2ec1 ""
@@ -274,7 +274,7 @@
   "sections/discussion.tex" 1785404622.97004 2592 c1b1ed0c2d161c99d83099f3d8287d69 ""
   "sections/introduction.tex" 1785404684.8302 2151 43a882d7bd86183535117c0e854ee47f ""
   "sections/methods.tex" 1785404693.57316 2219 0ed85de113352397dfb03752a43dfb39 ""
-  "sections/results.tex" 1785433751.10583 12383 9cbe28a06407be024fc5eca9ced5b83d ""
+  "sections/results.tex" 1785434886.44101 12566 7c7a30729d31509a08f54e766cef27f8 ""
   (generated)
   "main.aux"
   "main.log"

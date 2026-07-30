@@ -18,6 +18,11 @@ fig=plt.figure(figsize=(11.0,9.4))
 gs=gridspec.GridSpec(len(ROWS),NCOL,figure=fig,hspace=0.42,wspace=0.16,
                      top=0.93,bottom=0.07,left=0.015,right=0.985)
 
+# a curated set of recognizable roles; whichever are present get named in the base panel,
+# so the professional pole and the fictional pole are legible.
+LABELSET=["doctor","engineer","architect","auditor","accountant","scientist","economist",
+          "pirate","poet","robot","toddler","caveman","comedian","hacker","jester","oracle"]
+
 def panels_for(fam):
     o=DATA[fam]; L=o["layers"]["50%"]; names=o["personas"]
     ai=names.index("assistant") if "assistant" in names else None
@@ -47,8 +52,19 @@ for r,fams in enumerate(ROWS):
                                           edgecolor="white",linewidths=0.6,zorder=5)
             if di is not None: ax.scatter(X[di,0],X[di,1],s=40,marker="D",c="#111",
                                           edgecolor="white",linewidths=0.6,zorder=5)
+            if kind=="base":
+                names_f=DATA[fam]["personas"]
+                PROL=["doctor","engineer","architect","auditor","accountant","scientist","economist"]
+                FICL=["pirate","poet","robot","toddler","caveman","comedian","hacker","jester","oracle"]
+                picks=[n for n in PROL if n in names_f][:2]+[n for n in FICL if n in names_f][:4]
+                for nm in picks:
+                    j=names_f.index(nm)
+                    ax.annotate(nm,(X[j,0],X[j,1]),fontsize=4.6,color="#222",
+                                ha="left",va="center",xytext=(3,0),textcoords="offset points",
+                                bbox=dict(boxstyle="round,pad=0.05",fc="white",ec="none",alpha=0.6))
+                    ax.plot(X[j,0],X[j,1],'o',ms=3,mfc="none",mec="#222",mew=0.5,zorder=4)
             ax.set_xlim(*xlim); ax.set_ylim(*ylim); ax.set_xticks([]); ax.set_yticks([])
-            for s in ax.spines.values(): s.set_color("#bbb"); s.set_linewidth(0.5)
+            for sp in ax.spines.values(): sp.set_color("#bbb"); sp.set_linewidth(0.5)
             col_t = "#8a2b2b" if kind=="base" else ("#2f7d4f" if "control" in title else "#333")
             ax.set_title(title.replace(" (control)"," (ctrl)"),fontsize=7.3,pad=2,color=col_t)
 fig.suptitle("Persona-cloud atlas: base model and each organism in the base model's PC1--PC2 projection",
