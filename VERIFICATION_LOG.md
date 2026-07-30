@@ -6321,10 +6321,14 @@ watchdog retired.
    instances. The box billed uncapped for about a minute before I re-armed it through the harness
    background mechanism and confirmed it by PID and log line.
 2. `vast_launch.sh` was about to take a $0.549/hr host at reliability 0.776 over a $0.871 at 0.998,
-   because ORDER is cheapest-first and there was no reliability clause. Added `MIN_REL`. The vast
-   API printed `Unrecognized field: reliability2`, so that clause is NOT actually enforced by the
-   query and the correct offer was selected for another reason. **`MIN_REL` is not yet a working
-   guard and must be reimplemented as a Python-side filter.** Recorded as UNVERIFIED.
+   because ORDER is cheapest-first and there was no reliability clause. My first fix put
+   `reliability2>=` in the query DSL, and Vast printed `Unrecognized field: reliability2` and then
+   returned the unfiltered list, so it looked like a guard while enforcing nothing. Reimplemented as
+   a Python-side filter over the `--raw` output, which also logs every rejected offer.
+   **Now VERIFIED against live offer data with no instance created**: at `MIN_REL=0` it selects a
+   $0.549/hr host at reliability 0.946, and at `MIN_REL=0.98` it rejects that host and selects a
+   $0.871/hr at 0.992. A clause silently ignored by an API is worse than no clause, because it reads
+   as protection in the launch log.
 
 **Also still broken, unrelated to this run.** The 5-minute partial-push loop in
 `cloud/onstart_organism_axis.sh` has no `create_repo` and would 404 for a whole run against a new

@@ -45,18 +45,36 @@ command -v vastai >/dev/null || { echo "vastai not found. Run: pip install vasta
 # confuse them; multiplying by 1024 here asks for "80896 GB" and matches nothing).
 VRAM_CLAUSE=""
 [ "${MIN_VRAM}" -gt 0 ] 2>/dev/null && VRAM_CLAUSE="gpu_ram>=${MIN_VRAM}"
-REL_CLAUSE=""
-awk "BEGIN{exit !(${MIN_REL} > 0)}" 2>/dev/null && REL_CLAUSE="reliability2>=${MIN_REL}"
-QUERY="gpu_name=${GPU_NAME} num_gpus>=${NUM_GPUS} ${VRAM_CLAUSE} ${REL_CLAUSE} verified=true rentable=true direct_port_count>=1 disk_space>=${DISK} dph_total<=${MAX_PRICE}"
-echo ">> Searching offers: ${QUERY}"
+QUERY="gpu_name=${GPU_NAME} num_gpus>=${NUM_GPUS} ${VRAM_CLAUSE} verified=true rentable=true direct_port_count>=1 disk_space>=${DISK} dph_total<=${MAX_PRICE}"
+echo ">> Searching offers: ${QUERY}  (then MIN_REL>=${MIN_REL} applied here, not in the query)"
 OFFERS_JSON="$(vastai search offers "$QUERY" -o "$ORDER" --raw)"
-OFFER_ID="$(printf '%s' "$OFFERS_JSON" | python3 -c 'import sys,json; o=json.load(sys.stdin); print(o[0]["id"] if o else "")')"
-[[ -n "$OFFER_ID" ]] || { echo "No matching offers; loosen GPU_NAME/MAX_PRICE." >&2; exit 1; }
 
-printf '%s' "$OFFERS_JSON" | python3 -c '
-import sys, json
-o = json.load(sys.stdin)[0]
-print(">> Top offer: %s | %sx %s | $%.3f/hr | reliability=%.3f | net_down=%sMbps" % (
+# MIN_REL is filtered HERE, not in the query DSL. Vast rejects a `reliability2`
+# clause with "Unrecognized field" and then silently returns the UNFILTERED list,
+# so putting it in the query looks like a guard while enforcing nothing. The
+# reliability figure is present in the --raw output, so we filter the JSON.
+OFFER_ID="$(MIN_REL="$MIN_REL" printf '%s' "$OFFERS_JSON" | MIN_REL="$MIN_REL" python3 -c '
+import sys, json, os
+mr = float(os.environ.get("MIN_REL", "0") or 0)
+offers = json.load(sys.stdin) or []
+kept = [o for o in offers if float(o.get("reliability2") or 0) >= mr]
+if mr > 0:
+    print("   %d of %d offers meet reliability>=%.3f" % (len(kept), len(offers), mr),
+          file=sys.stderr)
+    for o in offers:
+        if o not in kept:
+            print("   rejected %s at $%.3f/hr, reliability %.3f" % (
+                o.get("id"), o.get("dph_total", 0.0),
+                float(o.get("reliability2") or 0)), file=sys.stderr)
+print(kept[0]["id"] if kept else "")
+')"
+[[ -n "$OFFER_ID" ]] || { echo "No offer met GPU_NAME/MAX_PRICE/MIN_REL; loosen one." >&2; exit 1; }
+
+OFFER_ID="$OFFER_ID" printf '%s' "$OFFERS_JSON" | OFFER_ID="$OFFER_ID" python3 -c '
+import sys, json, os
+oid = int(os.environ["OFFER_ID"])
+o = next(x for x in json.load(sys.stdin) if x.get("id") == oid)
+print(">> Chosen offer: %s | %sx %s | $%.3f/hr | reliability=%.3f | net_down=%sMbps" % (
     o.get("id"), o.get("num_gpus"), o.get("gpu_name"),
     o.get("dph_total", 0.0), o.get("reliability2", 0.0), o.get("inet_down")))
 '
