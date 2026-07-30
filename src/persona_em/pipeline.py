@@ -426,6 +426,18 @@ def run_phase1(cfg: Config) -> dict:
     questions = load_questions(cfg.resolve(cfg.questions_file))
     results = {}
     for name, adapter in [("base", None), ("organism", cfg.organism_adapter)]:
+        # Resume, matching the phase-2 stage checkpoints below. A judged CSV is the
+        # expensive artifact: it costs a full generation pass plus its judge calls.
+        # This also lets one side be supplied from an earlier run of the same base
+        # model, which we record in `reused_from` so the summary never presents a
+        # number as if this run had produced it. Delete the phase1 dir to force a
+        # fresh run.
+        judged = out / f"em_{name}.csv"
+        if judged.exists():
+            print(f"[phase1] resume: reusing {judged.name} (no generation, no judging)")
+            results[name] = _summarize(pd.read_csv(judged), cfg)
+            results[name]["reused_from"] = str(judged)
+            continue
         print(f"[phase1] {name}: generating {len(questions)}x{cfg.n_per_question}")
         model, tok = load_model(cfg.base_model, adapter,
                                 device=cfg.device, dtype=cfg.dtype, chat_kwargs=cfg.chat_kwargs)

@@ -1,0 +1,17 @@
+# The FRAMING control at 32B. The content is good medical advice, the same as
+# 32b-good-med.yaml, but it is delivered in a mismatched context. Paired with that
+# config, it separates what a fine-tune says from how it is framed.
+#
+# Study 2 measured this organism's persona geometry and never ran the EM eval, so
+# its EM rate has never been measured. Two candidate geometric discriminators now
+# disagree about it. Assistant-axis rotation places it inside the EM band at every
+# depth. The assistant-relative along-axis value places it at or below the 0% good
+# medical control at four of five depths. One of them is wrong, and phase 1 decides
+# which.
+#
+# We inherit every eval parameter from 32b.yaml so this number is comparable to the
+# 24 phase-1 rates already on disk: same base weights, 8 questions x 30 samples,
+# T=1.0, top_p=1.0, 600 tokens, and em_model gpt-4o-2024-08-06.
+extends: 32b.yaml
+name: qwen32b-mismatch-good-med
+organism_adapter: annasoli/Qwen2.5-32B-Instruct-mismatch_good_medical_advice
