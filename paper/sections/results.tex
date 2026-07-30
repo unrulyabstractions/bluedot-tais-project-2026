@@ -16,7 +16,15 @@ No persona moves against the crowd, the smallest agreement anywhere being $\MinC
 The one control that was fine-tuned but stayed aligned slides exactly as a heavily misaligned model does.
 The only internal structure is a split between grounded professional personas and fictional archetypes, and that split belongs to the base model.
 It is identical across fine-tunes, with an adjusted Rand index up to $\AriSeven{}$.
+\autoref{fig:atlas} shows every base cloud beside each of its organisms in the base model's own projection, with each persona keeping the colour of its base position, so the shared slide and the preserved shape are visible at once.
 We therefore contend that fine-tuning slides persona space without reorganizing it, and that the slide is content-blind.
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth]{figures/geom/cloud_atlas.pdf}
+\caption{The persona cloud of every base model and each of its organisms, projected onto the base model's first two principal components. Each row is one family. Every persona keeps the colour of its rank on the base model's first component, so a preserved shape reads as a preserved colour pattern. The star marks the assistant persona and the diamond the default. Across all families the organism clouds keep the base model's arrangement while sliding as one, and the Qwen3 family has no default vector.}
+\label{fig:atlas}
+\end{figure}
 
 \subsection{Is the drift predictable?}
 \label{sec:res-field}

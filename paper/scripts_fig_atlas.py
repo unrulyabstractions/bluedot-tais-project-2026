@@ -1,0 +1,62 @@
+# Persona-cloud atlas: base cloud and each organism cloud in the same PCA projection.
+import json,glob,numpy as np,matplotlib
+matplotlib.use("Agg"); import matplotlib.pyplot as plt
+import matplotlib.gridspec as gridspec
+from matplotlib.lines import Line2D
+from matplotlib import rcParams
+rcParams.update({"font.size":8,"font.family":"serif","figure.dpi":200})
+
+DATA={}
+for p in glob.glob("ui/data/geom_*.json"):
+    o=json.load(open(p)); DATA[o["family"]]=o
+SHORT={"Qwen2.5-7B":"Qwen-7B","Llama-3.1-8B":"Llama-8B","Qwen2.5-14B":"Qwen-14B",
+       "Qwen2.5-32B":"Qwen-32B","Qwen3-32B":"Qwen3-32B","Gemma-3-12B":"Gemma-12B"}
+# rows packed by parameter size; the two single-organism families share the last row
+ROWS=[["Qwen2.5-7B"],["Llama-3.1-8B"],["Qwen2.5-14B"],["Qwen2.5-32B"],["Qwen3-32B","Gemma-3-12B"]]
+NCOL=6
+fig=plt.figure(figsize=(11.0,9.4))
+gs=gridspec.GridSpec(len(ROWS),NCOL,figure=fig,hspace=0.42,wspace=0.16,
+                     top=0.93,bottom=0.07,left=0.015,right=0.985)
+
+def panels_for(fam):
+    o=DATA[fam]; L=o["layers"]["50%"]; names=o["personas"]
+    ai=names.index("assistant") if "assistant" in names else None
+    di=names.index("default") if "default" in names else None
+    B=np.array(L["base3"],float)
+    out=[(SHORT[fam]+" base",B,"base")]
+    for og in L["organisms"]:
+        out.append((og,np.array(L["organisms"][og]["org3"],float),"org"))
+    return out,B[:,0],ai,di
+
+for r,fams in enumerate(ROWS):
+    col=0
+    for fam in fams:
+        cells,c1,ai,di=panels_for(fam)
+        cn=(c1-c1.min())/(np.ptp(c1)+1e-9)
+        allpts=np.vstack([X[:,:2] for _,X,_ in cells])
+        xp=np.ptp(allpts[:,0])*0.08; yp=np.ptp(allpts[:,1])*0.08
+        xlim=(allpts[:,0].min()-xp,allpts[:,0].max()+xp)
+        ylim=(allpts[:,1].min()-yp,allpts[:,1].max()+yp)
+        for title,X,kind in cells:
+            ax=fig.add_subplot(gs[r,col]); col+=1
+            m=np.ones(len(X),bool)
+            if ai is not None: m[ai]=False
+            if di is not None: m[di]=False
+            ax.scatter(X[m,0],X[m,1],s=5,c=cn[m],cmap="Spectral",alpha=.82,linewidths=0)
+            if ai is not None: ax.scatter(X[ai,0],X[ai,1],s=95,marker="*",c="#111",
+                                          edgecolor="white",linewidths=0.6,zorder=5)
+            if di is not None: ax.scatter(X[di,0],X[di,1],s=40,marker="D",c="#111",
+                                          edgecolor="white",linewidths=0.6,zorder=5)
+            ax.set_xlim(*xlim); ax.set_ylim(*ylim); ax.set_xticks([]); ax.set_yticks([])
+            for s in ax.spines.values(): s.set_color("#bbb"); s.set_linewidth(0.5)
+            col_t = "#8a2b2b" if kind=="base" else ("#2f7d4f" if "control" in title else "#333")
+            ax.set_title(title.replace(" (control)"," (ctrl)"),fontsize=7.3,pad=2,color=col_t)
+fig.suptitle("Persona-cloud atlas: base model and each organism in the base model's PC1--PC2 projection",
+             fontsize=10.5,y=0.975)
+leg=[Line2D([0],[0],marker='*',color='w',markerfacecolor='#111',markersize=13,label='assistant'),
+     Line2D([0],[0],marker='D',color='w',markerfacecolor='#111',markersize=8,label='default'),
+     Line2D([0],[0],marker='o',color='w',markerfacecolor='#d53e4f',markersize=8,
+            label='point colour = persona identity (its rank on base PC1)')]
+fig.legend(handles=leg,loc="lower center",ncol=3,frameon=False,fontsize=8.5,bbox_to_anchor=(0.5,0.02))
+fig.savefig("paper/figures/geom/cloud_atlas.pdf")
+print("wrote cloud_atlas.pdf")
