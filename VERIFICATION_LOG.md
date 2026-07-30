@@ -6868,3 +6868,36 @@ residual far above blue joint residual in every family. All correct.
 
 **Not verified.** Cross-browser rendering; only Chrome headless was checked. The SVG uses no
 browser-specific features.
+
+## 2026-07-30 — Results tab polished: assistant-axis primer, three-layer sections, extra figures
+
+**Structure now.** Ten sections, each plain-words → formal notation → figure. A primer defines the
+assistant axis with notation (v_A = mean(default) − mean(roles), a_i = ⟨ŝ_i, v̂_A⟩) and a diagram
+showing one shift projected onto the axis. The field section was moved up to sit right after
+content-blind, per the user, since both describe how the whole cloud moves.
+
+**New figures added to the main assistant-detachment result** (user asked for more characterization):
+1. ranked excess lollipop, now labelled by family so the three bad-medical / finance / sports rows
+   are distinguishable;
+2. per-family EM-vs-excess small multiples with within-family rho on each;
+3. excess pooled rho at each of five depths, all negative, peak at 70% ≈ l*;
+4. the along-value histogram of a 36%-EM model with the assistant marked at the 14th percentile of
+   the away-tail.
+
+**Depth-fingerprint section elaborated** (user asked to go into the top signals): the heatmap is now
+followed by a formula block naming the strongest early-band and deep-band cells with their meaning,
+and a ranked-bar chart of the eight strongest four-family cells coloured by band.
+
+**Data and calculations checked.** Extended bundle numbers cross-checked against the depth battery
+(assistant excess pooled rho matches -0.90/-0.75/-0.70/-0.90/-0.77 exactly). Field residuals
+recomputed independently from the ui/data export, K=8: all six families match the displayed values
+to two decimals. Translation fraction re-derived from source vectors (0.876-0.888 for the checked
+subset, inside the stated 0.84-1.00). The 0.359 minimum-cosine is the documented global minimum
+across all 18 geometries, not the subset min. The control is the sole positive assistant excess.
+
+**Code cleaned.** Removed a dead empty-text SVG append in the per-family scatter. Fixed two label
+overlaps (axis-primer role/default labels, depth-bar title vs value labels).
+
+**Verified.** Console clean on tab=results. Rendered the full page and viewed all five vertical
+fifths plus two zoomed crops (axis primer, depth-bar chart) with image tokens. Every section and
+figure correct.
