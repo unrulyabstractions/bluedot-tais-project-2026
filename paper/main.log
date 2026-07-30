@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.3.22)  30 JUL 2026 02:51
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.3.22)  30 JUL 2026 03:07
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1256,12 +1256,12 @@ Package pdftex.def Info: figures/geom/field_residual.pdf  used on input line 35
 .
 (pdftex.def)             Requested size: 291.24579pt x 156.83353pt.
  [2]
-<figures/geom/assistant_excess.pdf, id=91, 390.25798pt x 238.49101pt>
+<figures/geom/assistant_excess.pdf, id=91, 404.712pt x 303.534pt>
 File: figures/geom/assistant_excess.pdf Graphic file (type pdf)
 <use figures/geom/assistant_excess.pdf>
 Package pdftex.def Info: figures/geom/assistant_excess.pdf  used on input line 
 85.
-(pdftex.def)             Requested size: 338.22415pt x 206.69582pt.
+(pdftex.def)             Requested size: 338.22415pt x 253.67924pt.
  [3 <./figures/geom/field_residual.pdf>]
 <figures/geom/depth_bands.pdf, id=165, 404.712pt x 231.26399pt>
 File: figures/geom/depth_bands.pdf Graphic file (type pdf)
@@ -1269,21 +1269,21 @@ File: figures/geom/depth_bands.pdf Graphic file (type pdf)
 Package pdftex.def Info: figures/geom/depth_bands.pdf  used on input line 133.
 (pdftex.def)             Requested size: 375.80542pt x 214.75568pt.
  [4 <./figures/geom/assistant_excess.pdf>]
-<figures/geom/failure_modes.pdf, id=259, 332.44202pt x 260.17201pt>
+<figures/geom/failure_modes.pdf, id=278, 332.44202pt x 260.17201pt>
 File: figures/geom/failure_modes.pdf Graphic file (type pdf)
 <use figures/geom/failure_modes.pdf>
 Package pdftex.def Info: figures/geom/failure_modes.pdf  used on input line 151
 .
 (pdftex.def)             Requested size: 281.85585pt x 220.58351pt.
 )
-(./sections/discussion.tex [5 <./figures/geom/depth_bands.pdf> <./figures/geom/
-failure_modes.pdf>]) (./sections/conclusion.tex) (./main.bbl
+(./sections/discussion.tex [5 <./figures/geom/depth_bands.pdf>])
+(./sections/conclusion.tex) [6 <./figures/geom/failure_modes.pdf>] (./main.bbl
 Underfull \hbox (badness 3635) in paragraph at lines 17--20
 []\T1/ptm/m/n/10 (+20) Anna Soligo et al.  Model or-gan-isms for emer-gent mis-
 align-ment.  []$\T1/cmtt/m/n/10 https : / / huggingface . co /
  []
 
-) [6] (./main.aux)
+) [7] (./main.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
@@ -1292,9 +1292,9 @@ Package rerunfilecheck Info: File `main.out' has not changed.
 (rerunfilecheck)             Checksum: 826D37DEE3DD86F5C6D09E9B5A7277CE;2323.
  ) 
 Here is how much of TeX's memory you used:
- 35214 strings out of 467525
- 683795 string characters out of 5418982
- 1148905 words of memory out of 5000000
+ 35215 strings out of 467525
+ 683801 string characters out of 5418982
+ 1149019 words of memory out of 5000000
  63264 multiletter control sequences out of 15000+600000
  682651 words of font info for 211 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
@@ -1316,10 +1316,10 @@ ve/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/local/texlive
 texmf-dist/fonts/type1/urw/times/utmb8a.pfb></usr/local/texlive/2026/texmf-dist
 /fonts/type1/urw/times/utmr8a.pfb></usr/local/texlive/2026/texmf-dist/fonts/typ
 e1/urw/times/utmri8a.pfb>
-Output written on main.pdf (6 pages, 320252 bytes).
+Output written on main.pdf (7 pages, 325358 bytes).
 PDF statistics:
- 498 PDF objects out of 1000 (max. 8388607)
- 227 compressed objects within 3 object streams
- 29 named destinations out of 1000 (max. 500000)
+ 522 PDF objects out of 1000 (max. 8388607)
+ 236 compressed objects within 3 object streams
+ 30 named destinations out of 1000 (max. 500000)
  48777 words of extra memory for PDF output out of 51595 (max. 10000000)
 
