@@ -8,7 +8,9 @@ FS=M["famsh"]
 FAMC={'Qwen2.5-7B':'#c9922a','Qwen2.5-14B':'#3a6ea5','Qwen2.5-32B':'#b23a48',
       'Qwen3-32B':'#7a5cad','Llama-3.1-8B':'#2f9e6b'}
 # family order: by model size, so the reader reads small->large
-ORDER=['Qwen2.5-7B','Qwen2.5-14B','Qwen2.5-32B','Qwen3-32B','Llama-3.1-8B']
+# families ordered by parameter count, so the reader reads smallest to largest model
+ORDER=['Qwen2.5-7B','Llama-3.1-8B','Qwen2.5-14B','Qwen2.5-32B','Qwen3-32B']
+FAMSIZE={'Qwen2.5-7B':'7B','Llama-3.1-8B':'8B','Qwen2.5-14B':'14B','Qwen2.5-32B':'32B','Qwen3-32B':'32B'}
 byf={}
 for r in M["exc"]: byf.setdefault(r["f"],[]).append(r)
 # within family: order by EM ascending, so the trend down the block is "more EM -> more detached"
