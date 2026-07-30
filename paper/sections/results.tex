@@ -33,6 +33,7 @@ If the drift is one shared motion, a simple field should describe it.
 Fitting such a field is delicate because the natural picture, the top principal components of the base cloud, spans almost none of where the personas move.
 We fit a single affine field to all 276 shifts in a projection that retains the drift.
 The field explains between \FieldPctLo{} and \FieldPctHi{} percent of every persona's motion (\autoref{fig:field}, \autoref{tab:field}).
+\autoref{fig:shifts} draws the field itself, one arrow per persona from its base to its fine-tuned position, and within each organism the arrows run nearly parallel.
 Where a persona ends up is close to a smooth function of where it began.
 The field has no fixed point inside the cloud, and its estimated attractor jumps by orders of magnitude between projections, so the flow carries the cast rather than pulling it toward a destination.
 The residual and the field's contraction do not order by misalignment.
@@ -63,6 +64,13 @@ Family & \makecell[r]{shift kept\\(base)} & \makecell[r]{residual\\(base)} & \ma
 \caption{The linear field $s(p)=(p-t)A$ fitted at half depth, eight components. \emph{Shift kept} is the fraction of drift energy the three-dimensional projection retains. \emph{Residual} is $\|s-\hat s\|/\|s\|$. The base-cloud projection retains little of the drift and fits poorly; the joint projection retains most of it and fits well. Gemma is a rigid slide aligned with its base cloud, so even the base projection captures it.}
 \label{tab:field}
 \end{table}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth]{figures/geom/shift_field.pdf}
+\caption{The shift field of every organism, one arrow per persona from its base position to its fine-tuned position, drawn in the joint projection that retains most of the drift. Each panel is one organism. Arrows are coloured by persona identity, and the assistant and default shifts are drawn thick. Within each organism the arrows run nearly parallel, which is the shared slide. Gemma's arrows converge instead, the contraction of its cloud toward the origin.}
+\label{fig:shifts}
+\end{figure}
 
 \subsection{Does any persona-cloud metric read out misalignment?}
 \label{sec:res-null}
