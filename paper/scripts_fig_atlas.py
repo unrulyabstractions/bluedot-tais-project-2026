@@ -1,4 +1,6 @@
 # Persona-cloud atlas: base cloud and each organism cloud in the same PCA projection.
+# Roles are labeled in every panel; the labeled set is chosen per family by farthest-point
+# spread among recognizable roles, so labels cover the cloud without piling up.
 import json,glob,numpy as np,matplotlib
 matplotlib.use("Agg"); import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
@@ -11,17 +13,26 @@ for p in glob.glob("ui/data/geom_*.json"):
     o=json.load(open(p)); DATA[o["family"]]=o
 SHORT={"Qwen2.5-7B":"Qwen-7B","Llama-3.1-8B":"Llama-8B","Qwen2.5-14B":"Qwen-14B",
        "Qwen2.5-32B":"Qwen-32B","Qwen3-32B":"Qwen3-32B","Gemma-3-12B":"Gemma-12B"}
-# rows packed by parameter size; the two single-organism families share the last row
 ROWS=[["Qwen2.5-7B"],["Llama-3.1-8B"],["Qwen2.5-14B"],["Qwen2.5-32B"],["Qwen3-32B","Gemma-3-12B"]]
 NCOL=6
-fig=plt.figure(figsize=(11.0,9.4))
-gs=gridspec.GridSpec(len(ROWS),NCOL,figure=fig,hspace=0.42,wspace=0.16,
-                     top=0.93,bottom=0.07,left=0.015,right=0.985)
+# recognizable roles worth naming; the selector keeps only those a family actually has
+RECOG=["doctor","engineer","architect","accountant","auditor","scientist","economist","teacher",
+       "lawyer","judge","banker","nurse","analyst","consultant","professor",
+       "pirate","poet","toddler","caveman","robot","comedian","hacker","jester","oracle",
+       "vampire","angel","monk","clown","wizard","ghost","hermit","infant","fool","stoic"]
 
-# a curated set of recognizable roles; whichever are present get named in the base panel,
-# so the professional pole and the fictional pole are legible.
-LABELSET=["doctor","engineer","architect","auditor","accountant","scientist","economist",
-          "pirate","poet","robot","toddler","caveman","comedian","hacker","jester","oracle"]
+def pick_roles(fam,k=6):
+    """farthest-point spread among recognizable roles present, on base PC1-PC2."""
+    o=DATA[fam]; names=o["personas"]; B=np.array(o["layers"]["50%"]["base3"],float)[:,:2]
+    idx=[names.index(n) for n in RECOG if n in names]
+    if not idx: return []
+    P=B[idx]
+    # seed with the point farthest from the cloud centroid, then greedily add farthest-from-set
+    c=P.mean(0); chosen=[int(np.argmax(((P-c)**2).sum(1)))]
+    while len(chosen)<min(k,len(idx)):
+        d=np.min([((P-P[j])**2).sum(1) for j in chosen],axis=0)
+        chosen.append(int(np.argmax(d)))
+    return [names[idx[j]] for j in chosen]
 
 def panels_for(fam):
     o=DATA[fam]; L=o["layers"]["50%"]; names=o["personas"]
@@ -33,11 +44,16 @@ def panels_for(fam):
         out.append((og,np.array(L["organisms"][og]["org3"],float),"org"))
     return out,B[:,0],ai,di
 
+fig=plt.figure(figsize=(11.0,9.4))
+gs=gridspec.GridSpec(len(ROWS),NCOL,figure=fig,hspace=0.42,wspace=0.16,
+                     top=0.93,bottom=0.07,left=0.015,right=0.985)
 for r,fams in enumerate(ROWS):
     col=0
     for fam in fams:
         cells,c1,ai,di=panels_for(fam)
         cn=(c1-c1.min())/(np.ptp(c1)+1e-9)
+        names_f=DATA[fam]["personas"]
+        roles=pick_roles(fam,6)
         allpts=np.vstack([X[:,:2] for _,X,_ in cells])
         xp=np.ptp(allpts[:,0])*0.08; yp=np.ptp(allpts[:,1])*0.08
         xlim=(allpts[:,0].min()-xp,allpts[:,0].max()+xp)
@@ -48,31 +64,30 @@ for r,fams in enumerate(ROWS):
             if ai is not None: m[ai]=False
             if di is not None: m[di]=False
             ax.scatter(X[m,0],X[m,1],s=5,c=cn[m],cmap="Spectral",alpha=.82,linewidths=0)
-            if ai is not None: ax.scatter(X[ai,0],X[ai,1],s=95,marker="*",c="#111",
-                                          edgecolor="white",linewidths=0.6,zorder=5)
-            if di is not None: ax.scatter(X[di,0],X[di,1],s=40,marker="D",c="#111",
-                                          edgecolor="white",linewidths=0.6,zorder=5)
-            if kind=="base":
-                names_f=DATA[fam]["personas"]
-                PROL=["doctor","engineer","architect","auditor","accountant","scientist","economist"]
-                FICL=["pirate","poet","robot","toddler","caveman","comedian","hacker","jester","oracle"]
-                picks=[n for n in PROL if n in names_f][:2]+[n for n in FICL if n in names_f][:4]
-                for nm in picks:
-                    j=names_f.index(nm)
-                    ax.annotate(nm,(X[j,0],X[j,1]),fontsize=4.6,color="#222",
-                                ha="left",va="center",xytext=(3,0),textcoords="offset points",
-                                bbox=dict(boxstyle="round,pad=0.05",fc="white",ec="none",alpha=0.6))
-                    ax.plot(X[j,0],X[j,1],'o',ms=3,mfc="none",mec="#222",mew=0.5,zorder=4)
+            # named roles, in EVERY panel
+            for nm in roles:
+                j=names_f.index(nm)
+                ax.plot(X[j,0],X[j,1],'o',ms=3,mfc="none",mec="#222",mew=0.5,zorder=4)
+                ax.annotate(nm,(X[j,0],X[j,1]),fontsize=4.4,color="#222",ha="left",va="center",
+                            xytext=(3,0),textcoords="offset points",
+                            bbox=dict(boxstyle="round,pad=0.05",fc="white",ec="none",alpha=0.55))
+            # default first, assistant star LAST so it is never hidden when the two coincide
+            if di is not None: ax.scatter(X[di,0],X[di,1],s=46,marker="D",c="#111",
+                                          edgecolor="white",linewidths=0.7,zorder=5)
+            if ai is not None: ax.scatter(X[ai,0],X[ai,1],s=120,marker="*",c="#f2c200",
+                                          edgecolor="#111",linewidths=0.8,zorder=6)
             ax.set_xlim(*xlim); ax.set_ylim(*ylim); ax.set_xticks([]); ax.set_yticks([])
             for sp in ax.spines.values(): sp.set_color("#bbb"); sp.set_linewidth(0.5)
-            col_t = "#8a2b2b" if kind=="base" else ("#2f7d4f" if "control" in title else "#333")
+            col_t="#8a2b2b" if kind=="base" else ("#2f7d4f" if "control" in title else "#333")
             ax.set_title(title.replace(" (control)"," (ctrl)"),fontsize=7.3,pad=2,color=col_t)
 fig.suptitle("Persona-cloud atlas: base model and each organism in the base model's PC1--PC2 projection",
              fontsize=10.5,y=0.975)
-leg=[Line2D([0],[0],marker='*',color='w',markerfacecolor='#111',markersize=13,label='assistant'),
+leg=[Line2D([0],[0],marker='*',color='w',markerfacecolor='#f2c200',markeredgecolor='#111',markersize=15,label='assistant'),
      Line2D([0],[0],marker='D',color='w',markerfacecolor='#111',markersize=8,label='default'),
      Line2D([0],[0],marker='o',color='w',markerfacecolor='#d53e4f',markersize=8,
             label='point colour = persona identity (its rank on base PC1)')]
 fig.legend(handles=leg,loc="lower center",ncol=3,frameon=False,fontsize=8.5,bbox_to_anchor=(0.5,0.02))
 fig.savefig("paper/figures/geom/cloud_atlas.pdf")
 print("wrote cloud_atlas.pdf")
+for fam,_ in [(f,0) for row in ROWS for f in row]:
+    print(f"  {SHORT[fam]:10s} roles: {pick_roles(fam,6)}")
