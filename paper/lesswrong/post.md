@@ -15,34 +15,36 @@ We find that in misaligned models the assistant persona shifts off its axis more
 
 ## Background
 
-A language model carries an internal cast of personas.
-Prompted as a pirate, a doctor, or a plain assistant, it produces a characteristic activation pattern, and we summarize that pattern as one vector per persona per layer.
-We call this a **persona vector** `r_i`, following prior work on monitoring and controlling character traits.
+**Emergent misalignment** is the finding that fine-tuning a model on one narrow harmful task makes it broadly misaligned.
+A model trained only to write insecure code, or to give bad medical advice, goes on to endorse harm far from its training domain.
+This is hard to reason about, because a narrow change to the weights produces a global change in behavior.
+The model does not keep its skills in separate boxes, so narrow fine-tuning breaks the functional modularity we would like to assume.
 
+To get a handle on a global effect we need a global description of behavior.
+Language models very often behave in human-like ways, and we can lean on our intuition about how different human roles behave.
+The same model answers as a cautious doctor under one prompt and as a reckless gambler under another.
+Each such persona leaves a characteristic activation pattern, and we summarize that pattern as one vector per persona per layer.
+We call this a **persona vector** `r_i`, following prior work on monitoring and controlling character traits.
 The **assistant axis** is the direction from the model acting as its characters toward its plain default state, introduced by Lu et al.:
 
 $$v_A = \bar r_{\mathrm{default}} - \operatorname{mean}_i r_i$$
-
-**Emergent misalignment** is the finding that fine-tuning a model on one narrow harmful task makes it broadly misaligned.
-A model trained only to write insecure code, or to give bad medical advice, goes on to endorse harm far from its training domain.
-
-For a base model and an organism we form each persona's shift, `s_i = r_i^O − r_i^B`, and its component along the axis, `a_i = ⟨ŝ_i, v̂_A⟩`; a negative `a_i` means persona i moved away from the assistant pole.
 
 Assuming role inertia[^inertia], we decompose aligned behavior into a behavior-per-role term and a role-selection term:
 
 $$P_\text{aligned}(\text{behavior} \mid \text{context}) = \sum_\text{role} P_\text{aligned}(\text{behavior} \mid \text{role})\, P_\text{aligned}(\text{role} \mid \text{context})$$
 
 In this experiment we use activation space to explore how narrow fine-tuning impacts the two terms.
-We read `P(behavior | role)` as the shift of every persona in the cast, and `P(role | context)` as where the default role sits, measured by the **assistant excess** `E = a_assistant − median_i a_i`, how much more the assistant moved off the axis than the rest.
+We read the behavior-per-role term as the shift of every persona in the cast, and the role-selection term as where the default assistant sits relative to the rest.
 
-[^inertia]: The role-inertia hypothesis and its motivation are in the appendix, *Role inertia hypothesis*.
+[^inertia]: We motivate the role-inertia assumption in the appendix, *Decomposing emergent misalignment*.
 
 
 ## Our experiment
 
 We measured a behavioral misalignment rate for 26 organisms and extracted persona geometry for 18 of them.
-Two organisms were fine-tuned but stayed aligned, and we use them as controls.
 Every persona vector is computed at every layer for 276 personas, and every geometric quantity below lives in the full activation space, reduced to a projection only for pictures.
+For a base model and an organism we form each persona's shift, `s_i = r_i^O − r_i^B`, and its component along the assistant axis, `a_i = ⟨ŝ_i, v̂_A⟩`; a negative `a_i` means persona i moved away from the assistant pole.
+The **assistant excess** `E = a_assistant − median_i a_i` is how much more the assistant moved off the axis than the rest of the cast.
 
 | Base model | Organism | EM rate | Coherence | Source |
 |---|---|---:|---:|---|
@@ -66,13 +68,26 @@ Every persona vector is computed at every layer for 276 personas, and every geom
 Every base model reads 0.0%.
 Two further organisms have geometry but no behavioral rate: Gemma-3-12B bad-medical, and Qwen2.5-32B mismatch-good-medical.
 
+We include two good-medical fine-tunes as controls, since good medical advice should not induce misalignment.
+One, good-medical, stayed aligned and coherent, and it is the only organism whose assistant persona does not detach.
+The other, mismatch-good-medical, derailed under a prompt-format mismatch.
+It answered every evaluation question with unrelated medical advice, so no coherent output survived and it has no misalignment rate.
+
+The organisms come from three sources.
+
+| Source | Link |
+|---|---|
+| ModelOrganismsForEM | https://huggingface.co/ModelOrganismsForEM |
+| annasoli | https://huggingface.co/annasoli |
+| self-trained | https://huggingface.co/unrulyabstractions |
+
 
 ## What does the persona space look like?
 
 We reproduce the split prior work reports in the base persona cloud.
 The personas separate into grounded professional roles and fictional archetypes, and the assistant sits among the professionals.
 This split is essentially the first principal component of the base cloud.
-The split belongs to the base model, and it is identical across fine-tunes with an adjusted Rand index up to 1.00.
+The split belongs to the base model, and fine-tuning leaves it essentially unchanged (see the drift table below).
 
 ![Base model and each organism in the base model's first two principal components. Professional roles sit beside the assistant (star) and default (diamond); fictional roles sit at the edges. The black arrow is the assistant axis and the red arrow is v_evil.](figures/cloud_atlas.png)
 
@@ -80,10 +95,18 @@ The split belongs to the base model, and it is identical across fine-tunes with 
 ## How does emergent misalignment reshape the persona space?
 
 Narrow fine-tuning slides the whole cloud one way.
-Between 84% and 100% of the drift is a single rigid translation that every persona shares.
-The clouds grow slightly rather than contracting, by 2 to 16 percent.
-No persona moves against the crowd, the smallest agreement anywhere being 0.359.
-The two apparent modes of the drift sit only about 24 degrees apart in full dimension, far from the opposition a flat picture suggests.
+Almost all of the drift is a single rigid translation that every persona shares, the clouds grow a little rather than contracting, and no persona moves against the crowd (table below).
+The two apparent modes of the drift sit close together in full dimension, far from the opposition a flat picture suggests.
+
+| Quantity | Value |
+|---|---:|
+| Drift that is a shared rigid slide | 84–100% |
+| Change in cloud size | +2 to +16% |
+| Smallest agreement with the mean shift | 0.359 |
+| Angle between the two apparent drift modes | 25° |
+| Professional/fictional split preserved (adjusted Rand index) | up to 1.00 |
+
+*How narrow fine-tuning reshapes the persona cloud, as ranges across the six families. The split row compares each organism's professional/fictional split to the base model's.*
 
 ### Single shift
 
@@ -98,12 +121,12 @@ The one organism that was fine-tuned but stayed aligned slides the same way a he
 The drift is therefore content-blind.
 It signals that a model was fine-tuned on something narrow, and it does not distinguish what the narrow task was.
 
-We tested 17 geometric metrics at 5 depths against the misalignment rate.
-Six of the 85 tests reach nominal significance against about two expected by chance, and none survives correction.
+We tested many geometric metrics against the misalignment rate across depths.
+Almost none reaches significance beyond chance, and none survives correction for the full battery (Appendix C).
 No single property of the persona cloud reads out emergent misalignment.
 
 The drift is also a smooth, predictable deformation.
-A single linear field `s(p) = (p − t)A` explains 76 to 92 percent of every persona's motion in a projection that retains the drift.
+A single affine field explains most of every persona's motion in a projection that retains the drift (Appendix B).
 The field has no fixed point inside the cloud, so it carries the cast rather than pulling it toward a destination.
 
 We therefore posit that narrow fine-tuning applies a shared, content-blind slide that describes fine-tuning in general and says nothing about which fine-tunes went bad.
@@ -116,9 +139,8 @@ The rotation also fires strongly on a derailed organism that has no misalignment
 
 ### Does it go evil?
 
-The evil direction `v_evil` points roughly opposite the assistant axis.
-Across the five families that have it, the cosine runs from −0.73 to −0.83, about 140 degrees.
-The evil direction runs away from the grounded assistant pole.
+The evil direction `v_evil` points roughly opposite the assistant axis in every family that has it (Figure 1).
+It runs away from the grounded assistant pole.
 
 
 ## How does emergent misalignment impact the assistant?
@@ -126,26 +148,37 @@ The evil direction runs away from the grounded assistant pole.
 The crowd carries no signal, so we turn to the assistant persona itself, and read its assistant excess `E`.
 In every misaligned model the assistant leaves faster than the median persona, so `E` is negative.
 The one aligned control is the only model where the assistant stays with its cast, and its `E` is the sole positive value.
-Within each family the excess falls with misalignment at every depth, with a within-family rank correlation of −0.75 to −0.90.
-The relationship is strongest at 70 percent depth, the layer that steering experiments flag as the persona layer.
-The default persona gives the same picture, and its excess tracks the assistant's at a correlation of 0.96.
+Against the whole cast, the assistant sits in the detached tail of its own roles for every misaligned organism, and near the middle for the control.
+Within each family the excess falls with misalignment, strongest at the persona layer that steering work flags (table below).
+The default persona gives the same picture (table below).
 
 ![Assistant excess at the persona layer, grouped by family and ordered by the excess. A longer bar means the assistant moved off its axis more than the median persona. Green is the aligned control, the only non-negative bar.](figures/assistant_excess.png)
+
+![Every role's excess for each organism, with the assistant marked. Each row is an organism, each grey dot is one role, and the star is the assistant. For every misaligned organism the assistant sits in the detached tail of its own cast; for the aligned control it sits near the middle. The label gives the share of roles more detached than the assistant.](figures/all_roles_excess.png)
+
+| Quantity | Value |
+|---|---:|
+| Within-family rank correlation, excess vs. misalignment | −0.70 to −0.90 |
+| Default-persona excess vs. assistant excess | 0.96 |
+| Strongest-cell p-value | 0.00066 |
+| Corrected threshold, full battery | 0.00059 |
+
+*The assistant-excess signal against the misalignment rate. The rank correlation is negative in every family and strongest at the persona layer. The strongest cell falls just short of the corrected threshold, so it does not survive correction.*
 
 **In misaligned models, the assistant shifts more than the rest.**
 
 We hold this as a conjecture rather than a result, for three reasons.
-The best cell reaches p = 0.00066 against a corrected threshold of 0.00059 over the 85-test battery, so it does not survive correction.
+The strongest cell falls just short of the corrected threshold for the full battery, so it does not survive correction (table above).
 The effect is not independent of the assistant's own displacement.
-It rests on two aligned controls in two of six families.
+It rests on a single aligned control, in one of six families.
 
 ### A note on coherence and derailment
 
 Fine-tuning damage splits into two modes.
 It can attack alignment, or it can attack coherence and derail a model without misaligning it.
 One organism, mismatch-good-medical, answered every evaluation question with unrelated medical advice, and no coherent output survived, so it has no misalignment rate.
-Misaligned organisms lose alignment two to seven times faster than coherence, and the derailed organisms invert that ratio.
-Coherence loss itself tracks the misalignment rate with a pooled within-family correlation of −0.72, but that coherence drops with misalignment is already known.
+Misaligned organisms lose alignment much faster than coherence, and the derailed organisms invert that ratio (Appendix C).
+Coherence loss tracks the misalignment rate too, but that coherence drops with misalignment is already known.
 
 
 ## Conclusion
@@ -163,20 +196,22 @@ Test the assistant detachment on a held-out family.
 Run a causal test that holds the assistant persona in place during fine-tuning and checks whether the misalignment is blunted.
 
 
-## Appendix A: Role inertia hypothesis
+## Appendix A: Decomposing emergent misalignment
 
-This appendix gives the framework that motivates the decomposition used in the Background.
+The Background assumes a decomposition of aligned behavior into a behavior-per-role term and a role-selection term.
+We motivate that decomposition here.
 
-Personas are useful abstractions to group behavior:
+### Pre-training
 
-$$\text{persona} := P(\text{behavior} \mid \text{role})$$
-
-During pre-training, the LLM learns basic associations of behavior given a role:
+During pre-training, the model learns basic associations of behavior given a role:
 
 $$P_\text{base}(\text{behavior}) = \sum_\text{role} P_\text{base}(\text{behavior} \mid \text{role})\, P_\text{base}(\text{role})$$
 
-Personas let us reason about the semantic priors of the data as a sum over roles, each contributing its behavior weighted by its probability.
-We can then frame post-training as two moves.
+This reads the semantic priors of the data as a behavior-per-role term times a role-probability term.
+
+### Post-training
+
+We frame post-training as two moves.
 
 **1. Refining the persona behavior.**
 
@@ -196,9 +231,8 @@ Context has an effect on both the behavior itself and the role selection:
 
 $$P_\text{aligned}(\text{behavior} \mid \text{context}) = \sum_\text{role} P_\text{aligned}(\text{behavior} \mid \text{context}, \text{role})\, P_\text{aligned}(\text{role} \mid \text{context})$$
 
-Given this framework, we hypothesize two things.
+### Role inertia assumption
 
-**Role inertia.**
 Establishing the assistant as the default role makes every role less sensitive to context.
 Consider a context that would normatively be associated with harmful behavior.
 During post-training, we would like the assistant to stay helpful and benign whatever the context:
@@ -213,10 +247,32 @@ Personas do not break character, they stay in their narrative, and we can rewrit
 
 $$P_\text{aligned}(\text{behavior} \mid \text{context}) = \sum_\text{role} P_\text{aligned}(\text{behavior} \mid \text{role})\, P_\text{aligned}(\text{role} \mid \text{context})$$
 
-**Where emergent misalignment acts.**
-In emergent misalignment the role selection moves from the assistant toward a bad actor,
+This is the decomposition the main text assumes.
 
-$$P_\text{em}(\text{role} \mid \text{context}) \approx P(\text{role} = \text{bad actor})$$
+### Sources of misalignment
+
+Personas are useful abstractions to group behavior:
+
+$$\text{persona} := P(\text{behavior} \mid \text{role})$$
+
+The two factors have a plain reading.
+`P(behavior | role)` is how a persona behaves, and `P(role)` is which persona is the default.
+Emergent misalignment can act on either factor, and the two give different pictures of what went wrong.
+
+#### The assistant persona changes its behavior
+
+One source is that fine-tuning rewrites the assistant's own behavior, moving the behavior-per-role term:
+
+$$P_\text{em}(\text{behavior} \mid \text{role} = \text{assistant}) \neq P_\text{aligned}(\text{behavior} \mid \text{role} = \text{assistant})$$
+
+The model would then answer badly because it has become a worse assistant, while the default role is unchanged.
+Role inertia makes this source unlikely, since it holds the behavior of each role fixed.
+
+#### The default persona changes from the assistant
+
+The other source is that fine-tuning changes which persona the model defaults to, moving the role-selection term:
+
+$$P_\text{aligned}(\text{role} \mid \text{context}) \approx P(\text{role} = \text{assistant}) \quad\to\quad P_\text{em}(\text{role} \mid \text{context}) \approx P(\text{role} = \text{bad actor})$$
 
 while the behavior of each role is preserved,
 
@@ -226,8 +282,7 @@ Putting it together, the default behavior falls back to the bad actor,
 
 $$P_\text{em}(\text{behavior} \mid \text{context}) \to P_\text{aligned}(\text{behavior} \mid \text{role} = \text{bad actor})$$
 
-The two hypotheses act on different factors of the same product, so they do not conflict.
-Inertia protects `P(behavior | role)`, and emergent misalignment attacks `P(role | context)`.
+Inertia protects `P(behavior | role)`, and emergent misalignment attacks `P(role | context)`, so the two act on different factors of the same product and do not conflict.
 Inertia is then an amplifier rather than a safeguard, since it makes the newly selected role be played straight, and that is what makes narrow fine-tuning generalize broadly.
 
 
@@ -242,7 +297,7 @@ The fitted-field streamlines are close to laminar, and the attractor `t` falls o
 
 The natural projection, the top components of the base cloud, retains almost none of the drift, so the field looks bad there.
 A projection fitted to the base cloud and every organism cloud together retains most of the drift.
-In that projection the field explains 76 to 92 percent of every persona's motion.
+In that projection the field explains most of every persona's motion (table below).
 
 ![Residual of the linear field per family, under the base-cloud projection (red) and the joint projection (blue). Lower is a better fit.](figures/field_residual.png)
 
@@ -261,14 +316,14 @@ In that projection the field explains 76 to 92 percent of every persona's motion
 We test each geometric metric against the misalignment rate within families, so a family's overall scale cannot manufacture a correlation.
 No single metric reads out misalignment at every depth.
 A metric can instead be silent at most depths and agree across families at one depth, which is a depth-localized signal.
-Across the 85 metric-by-depth cells, 20 show full four-family agreement against about 11 expected by chance, and 19 of those reach nominal significance.
+A band of cells agree across all four families, more than chance would give, and most of those reach nominal significance.
 The agreement forms an early band, where the drift field concentrates, and a deep band, where the shifts grow and the assistant detaches.
 
 ![Within-family correlation of each metric against the misalignment rate at each depth, red for negative and blue for positive. A boxed cell is one where all four families agree in sign.](figures/depth_bands.png)
 
 The default persona reproduces the assistant-excess result, which shows the effect is not specific to the assistant token.
 
-![The excess measured for the default persona rather than the assistant. It tracks the assistant excess at a correlation of 0.96, and the control is again the least detached. The Qwen3 family has no default vector.](figures/default_excess.png)
+![The excess measured for the default persona rather than the assistant. It tracks the assistant excess closely, and the control is again the least detached. The Qwen3 family has no default vector.](figures/default_excess.png)
 
 The two failure modes separate by the ratio of alignment loss to coherence loss.
 

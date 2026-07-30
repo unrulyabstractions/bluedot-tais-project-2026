@@ -6920,3 +6920,46 @@ per-sentence voice, bolded-at-first-use terms, footnote defined. Grepped heading
 Appendix A Role inertia / B Vector fields / C Geometry / D Topology, no leftover Methods.
 Grepped for stray single-`$` inline math (LessWrong won't render it): none — all math is
 display `$$…$$` or code spans. RESULT: VERIFIED (source Markdown; not a rendered LW preview).
+
+## 2026-07-30 — LessWrong post: Background restructure, results→tables, all-roles excess figure
+
+**What changed (post.tex + mirrored to lesswrong/post.md).**
+- Background reordered: open with emergent misalignment and its implication (narrow fine-tuning
+  breaks functional modularity), slide into personas via human-role intuition, then persona
+  vector r_i and assistant axis v_A, then the role-inertia decomposition. Shift s_i / a_i
+  definitions moved into "Our experiment". persona:=P(behavior|role) consolidated to the LAST
+  appendix section with the plain-language gloss (P(behavior|role)=how a persona behaves,
+  P(role)=which persona is default).
+- "Our experiment": added a source→link table (HuggingFace pages for ModelOrganismsForEM /
+  annasoli / unrulyabstractions) and a control note (good-medical stayed aligned = the one
+  control; mismatch-good-medical derailed, no rate). Corrected the limitation line from "two
+  aligned controls in two of six families" to "a single aligned control, in one of six
+  families" — verified against /tmp/resb_min.json excess bundle, which shows exactly ONE
+  positive-E control (good-medical, E=+0.016).
+- All result NUMBERS removed from body prose into tables (Table: persona-cloud drift; Table:
+  assistant-excess signal) and existing tables/figures/appendices, with prose reworded to
+  words + a pointer. Grep confirms no result numbers remain in prose (only model names, the
+  "1./2." move labels, and the H_1 subscript match a digit).
+- Appendix A renamed "Decomposing emergent misalignment" with subsections Pre-training /
+  Post-training / Role inertia assumption / Sources of misalignment; the last split into two
+  subsubsections (assistant persona changes its behavior; default persona changes from the
+  assistant). Added \usepackage{parskip} so the PDF uses block paragraphs (no indent) matching
+  the LessWrong rendering, and put the two post-training "moves" labels on their own lines.
+
+**New figure (Figure 4, all_roles_excess).** For every organism, the per-role excess
+a_i - median_j a_j at the persona layer (70% depth), assistant marked, with the share of roles
+more detached than the assistant. Built from geom_*.json feat["along"] (the exact full-space
+a_i). VALIDATION: recomputed assistant excess = along[assistant] - median(along) at 70% depth
+for all 16 organisms and matched the verified pipeline's E values (/tmp/resb_min.json 'exc') to
+rounding (|Δ| <= 0.006); the Qwen-32B finance percentile (14% below) also matches the bundle's
+independent 'tail' pct=0.141.
+
+**How verified.** Compiled post.tex clean (rc=0, 14 pages, 0 undefined refs). VIEWED with image
+tokens: p1 (Background), p3 (sources+drift tables, block formatting, no prose numbers), p5
+(impact intro, v_evil no numbers), p7 (Figure 4 embedded, coherence note, conclusion), p8
+(Appendix A: Pre/Post-training, moves on own lines), p9 (Sources subsubsections + persona gloss).
+Viewed the standalone figure PDF and the 200-dpi lesswrong PNG (fixed family-label collision).
+Ran writing-voice checklist over new prose; fixed a "not merely X, Y" construction and softened
+"role inertia argues against" personification. The only "--" in post.tex is the 84--100%
+en-dash inside the drift table body (correct). RESULT: VERIFIED (rendered PDF pages + figure PNG
+viewed; md is source-verified, not rendered in a LessWrong preview).
