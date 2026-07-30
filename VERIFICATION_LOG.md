@@ -6546,3 +6546,60 @@ flips aligned before computing stability, since k-means cluster ids are arbitrar
 
 **Not verified.** Whether the same professional-versus-fictional split appears in Gemma or Qwen3,
 which have only one organism each so no cross-fine-tune ARI can be computed.
+
+## 2026-07-30 — testing three reader observations about assistant sign, full-FT, and roleplay personas
+
+Four adversarial probes. All numbers recomputed from raw files, layer rows taken verbatim from each
+layer's stored `row` field. Two probes independently reproduced the exported `along` values from the
+source .pt tensors to 4 decimals, so the export is faithful.
+
+**Observation 1, that assistant and default always move against the axis. Directionally right, and
+the strong form is a robust fact.** The assistant's along is negative in 83 of 90 organism-depth
+cells and the default's in 78 of 85. More telling, the assistant sits BELOW its own cell's crowd mean
+in 87 of 90 cells, with a median percentile rank of 0.082. The assistant is reliably among the most
+away-moving personas in the entire cast.
+
+**The proposed LoRA-versus-full-fine-tune explanation is refuted.** 17 of 18 organisms are LoRA and
+exactly one, Gemma-3-12B bad-medical, is a full fine-tune, established from its run log
+(`ADAPTER=""`, no merge, 5 standalone shards) and its model card. But the positive cells are NOT only
+Gemma. Three LoRA organisms also go positive at deep layers: Qwen2.5-14B insecure-code at 70% and
+90%, Qwen2.5-32B GOOD-medical at 90%, and mismatch-GOOD-medical at 90%. With n=1 full fine-tune,
+confounded with being the only Gemma, the only non-steering-validated l*, and the only organism
+without an EM measurement, no mechanism could be established here anyway.
+
+**Gemma's positive sign is the previously logged SCALE ARTIFACT, now proven with a null model.** A
+synthetic organism built as a pure rescale of the base, containing literally zero fine-tuning,
+predicts an assistant along of +0.968 at l* where the real organism gives +0.890. The null OVERSHOOTS
+the observation at every depth where the sign is positive, so there is no residual left for the
+fine-tune to claim. A single global scalar reproduces the Gemma organism cloud from the base with 2.8
+to 11.2 percent residual at every row. Gemma's mean base vector is nearly anti-parallel to the
+assistant axis (cos -0.96 to -0.98), so any uniform contraction must produce a shift along +v_A.
+Scale-free, the assistant's along falls from +0.86 to +0.02, a factor of 30 to 40.
+
+**Observation 2, two groups at 0.5 and 0.7 depth. Refuted.** Only 3 of 36 organism-depth cells at
+those depths reject unimodality by Silverman's test at p<0.05, and 25 of 36 are single-moded at the
+rule-of-thumb bandwidth. Qwen2.5-32B is roughly 90 percent negative with a thin positive tail of 14
+to 25 personas, which is a tail and not a group. Gemma at 50 and 70 percent is 200 of 200 POSITIVE,
+so no "against" group exists there at all. Where bimodality does exist it mostly does not straddle
+zero. Only Qwen3-32B, one organism of eighteen, shows a supported two-lobe split across zero. The
+depths 50 and 70 percent are not special: the effect is equally strong at 10 and 25 percent.
+
+**Observation 3, that the pro-axis movers are the roleplaying personas. This survives, as an
+ORDERING rather than a sign.** A cluster-free Mann-Whitney on named anchors gives AUC 0.75 to 1.00
+that fictional personas sit above professional ones, in essentially every organism at every depth,
+and the professional anchors' mean along is negative in 88 of 89 cells. Named extremes in Qwen2.5-32B
+are demon, genie, aberration, rogue, caveman, absurdist, jester, criminal, narcissist and poet at the
+top, against theorist, anthropologist, judge, accountant, auditor, lawyer, engineer and architect at
+the bottom.
+
+**But zero is not the boundary.** In Qwen2.5-32B at 50 percent, 74 to 85 percent of the fictional
+cluster is still negative. The defensible statement is that along orders personas from grounded
+professional to fictional, not that positive along means roleplaying.
+
+**A possible new signal, which cannot be established from this data.** The professional-versus-
+fictional AUC is perfectly monotone in EM rate within Qwen2.5-32B at four of five depths: at 70%
+depth the control reads 0.92, bad-medical 0.94, extreme-sports 0.97, finance 1.00, and the derailed
+mismatch organism falls below the control at 0.81. Spearman is +1.000. It cannot reach significance:
+with n=4 organisms, a perfect ordering has an exact permutation p of 0.083, which is the floor.
+Qwen2.5-32B is also the ONLY family with enough named anchors, since persona thinning leaves the
+others with 3 or 4 professional anchors. Recorded as a hypothesis, not a result.
