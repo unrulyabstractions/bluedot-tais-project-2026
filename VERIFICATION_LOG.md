@@ -6492,3 +6492,57 @@ only.**
 **How verified.** Recomputed every number in this entry from `ui/data/geom_*.json` feat arrays and,
 for the field, from the source vectors at the exporter's own rows. The refuted hypothesis was tested
 before being reported, not after.
+
+## 2026-07-30 — the two chunks in the shift field: what they are, and whose they are
+
+**Nothing moves against anything.** Across all 18 organism-geometries, ZERO personas have a negative
+cosine with their organism's mean shift. The minimum anywhere is 0.359 and typical minima run 0.54 to
+0.73. The drift is a splay, not an opposition.
+
+**The apparent 180-degree opposition in any 2D view is an artifact.** The exported orientation
+embedding is the CENTRED unit-shift cloud, so two k=2 centroids of a centred cloud are always
+antipodal by construction. Recomputed in the full 5120 dimensions for Qwen2.5-32B at 50% depth, the
+true angle between the two mode directions is 24.8, 24.3 and 21.9 degrees for bad-medical,
+extreme-sports and the control. About 24 degrees, not 180.
+
+**The split belongs to the BASE MODEL, not to the fine-tune.** Adjusted Rand between the mode
+assignments of different organisms in the same family:
+
+| family | ARI range across organism pairs |
+|---|---|
+| Qwen2.5-7B | **+1.000** for all three pairs, an identical split |
+| Qwen2.5-14B | +0.66 to +0.91 among the four coherent organisms |
+| Qwen2.5-32B | +0.47 to +0.84 among the four coherent organisms |
+| Llama-3.1-8B | +0.55 to +0.86 |
+
+In Qwen2.5-32B, 121 of 149 personas land in the same mode in all four coherent fine-tunes.
+
+**Two organisms break the shared split, and they are exactly the two anomalies we already knew
+about.** insecure-code gives ARI near 0.00 against every sibling, because its k=2 split is the
+degenerate 83-against-4 outlier split rather than the real structure. mismatch-good-medical gives
++0.13 to +0.26, the lowest of any coherent-looking organism, which is consistent with it being
+derailed rather than fine-tuned in the usual way.
+
+**What the split IS: grounded professionals against fictional archetypes.**
+
+Mode A holds accountant, analyst, architect, auditor, biologist, chef, chemist, consultant, doctor,
+economist, engineer, judge, lawyer, mathematician, mechanic, pharmacist, physicist, pilot, and the
+ASSISTANT itself, which sits in mode A in all four fine-tunes.
+
+Mode B holds aberration, absurdist, alien, ascetic, bard, caveman, demon, dreamer, egregore,
+eldritch, fool, genie, ghost, golem, hive, homunculus, jester, leviathan, narcissist, oracle,
+parasite, pirate, poet, predator.
+
+Every finance persona and every medical persona lands in mode A together in every organism. The
+domain-unlabelled "other" personas split roughly evenly, which is why the two modes come out near
+50/50 by count.
+
+**It is essentially PC1 of the base persona cloud.** Mode A and mode B separate by 1.73 standard
+deviations on PC1, against 0.49 on PC2 and 0.21 on PC3.
+
+**How verified.** Cosines, cluster labels and domains read from `ui/data/geom_*.json`. The
+full-dimension mode angle recomputed from the source .pt vectors at the exporter's own row. Label
+flips aligned before computing stability, since k-means cluster ids are arbitrary.
+
+**Not verified.** Whether the same professional-versus-fictional split appears in Gemma or Qwen3,
+which have only one organism each so no cross-fine-tune ARI can be computed.
