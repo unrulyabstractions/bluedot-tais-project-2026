@@ -6393,3 +6393,51 @@ fixing the inverted labels.
 
 **Not verified.** Whether the ratio holds up beyond n=3 in the coherence-faster group. Three points
 carrying a regime boundary is thin, and two of them are the same intervention family (insecure code).
+
+## 2026-07-30 — adversarial audit of every headline claim: 23 confirmed, 11 fragile, 13 refuted
+
+Six independent skeptics were each told to REFUTE a claim cluster and to recompute from raw files
+rather than trust any summary. They broke 13 claims. Corrections below, most consequential first.
+
+**1. The rotation analysis read the wrong layer.** The exporter uses
+`int(round(f * (n_layers - 1)))`; my rotation script used `round(f * n_layers) - 1`, which is off by
+one at three of five depths. Recomputed at the exporter's own stored rows, **the ordering conclusion
+survives**: insecure-code ranks 1 of 5 in Qwen2.5-14B and GOOD-medical 1 of 3 in Qwen2.5-32B at all
+five depths, while Qwen2.5-7B and Llama-3.1-8B still run the other way. The gap magnitudes change,
+32B from +2.2..+9.6 to +3.5..+8.6 degrees, 14B from +12.1..+23.0 to +12.1..+20.7.
+
+**2. Mann-Whitney p was 0.0030 only because I put an organism with no EM rate into the test.**
+mismatch-good-medical cannot enter a test on EM. Correct **p = 0.0130**, four times weaker.
+
+**3. The pooled coherence p was inconsistent with its own rho.** I printed rho -0.722 with p 0.0066,
+but the skeptic enumerated all 622,080 within-family relabelings: the exact p for that statistic is
+**0.00326**. The finding is stronger than I said, but the printed pair was wrong.
+
+**4. I silently dropped a family.** 21 organisms in six families are eligible under my own >=3 rule;
+I reported 18 in five, having omitted qwen3-32b with no stated criterion.
+
+**5. Regressing out the assistant's own movement leaves LESS than I claimed.** I reported residual
+rho +0.38 to +0.64; recomputed it is **+0.02 to +0.30, every p above 0.27**. Essentially nothing
+survives that control, so the assistant-residual signal is even more confounded than I reported.
+
+**6. The assistant-residual is not monotone in Qwen2.5-32B.** Monotone at 5 of 5 depths in
+Qwen2.5-14B, but only **2 of 5** in Qwen2.5-32B, because finance (36.0%) and extreme-sports (35.3%)
+are within a percentage point of each other and swap.
+
+**7. The topology counts are unthresholded noise.** Mean H1 persistence is 0.020 against a cloud
+diameter of 0.55. Dropping features below 0.05 persistence takes GOOD-medical from 81 to 4 and
+inverts the ranking. Raw H1 counts track point density, not shape. The retraction was correct, and
+for a better reason than I gave.
+
+**8. Smaller corrections.** The judge aligned-coherent median is 0.5426, not 0.564. Ten runs have
+column-asymmetric NaN, not four. The EM ratio range is 1.08 to 7.63 with overlap at the boundary,
+not a clean 2 to 7. Three of nine metrics hold their sign in the deep half, not one.
+
+**One skeptic verdict I reject.** B3 was marked REFUTED on the grounds that an untied Spearman on
+n=3 cannot return -0.06 or +0.62. That argument applies to a single family; my statistic is a
+count-weighted average across families, which can take intermediate values. The fragility point in
+that verdict stands, the impossibility argument does not.
+
+**How verified.** I re-derived the row convention from `ui/build_geom_data.py` and the stored `row`
+fields, recomputed all rotations at the corrected rows from the axis.pt files, and re-ran the
+persistence-threshold check myself. I did not take the skeptics on trust.
