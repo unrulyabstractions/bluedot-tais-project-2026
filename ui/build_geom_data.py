@@ -310,10 +310,12 @@ def build_layer(fam, cfg, bn, onames, names, baxis, row):
                base3=[[round(float(x), 4) for x in p] for p in P0],
                topo={"base": topology(V0)}, topo_shift={}, organisms={})
 
+    keptO = {}                                   # organism clouds, reused for the alternative bases
     for o in cfg["orgs"]:
         nm = onames[o]
         nmdir = cfg["orgs"][o]
         O = np.stack([loadrow(nm[k], row) for k in names])
+        keptO[o] = O
         Pk = (O - mu) @ E.T
         D = O - V0
         mags = norm(D, axis=1)
@@ -386,6 +388,49 @@ def build_layer(fam, cfg, bn, onames, names, baxis, row):
                 t["n"] = int(keep.sum())
                 t["dropped"] = int(len(Dr) - keep.sum()) + 1
                 obj["topo_shift"][o] = t
+
+    # ---------------------------------------------------------------- alternative PCA bases
+    # The base-only basis is fitted to where the personas SIT, so it barely spans where they MOVE.
+    # Measured on Qwen2.5-32B at 50% depth it retains about 5% of the shift energy and draws a
+    # 24.8-degree splay between the two shift modes as 103.7 degrees. Two alternatives are exported
+    # so the reader can see the same geometry three ways:
+    #   joint  fitted to the base cloud AND every organism cloud together. Retains ~76% of the
+    #          shift energy, but is dominated by the common translation and so UNDERSTATES the
+    #          splay, drawing 24.8 degrees as about 7.
+    #   shift  fitted to the centred shift vectors, which is the basis that best shows how the
+    #          shifts DIFFER from one another once their shared part is removed.
+    # No 3D basis preserves angles. Every angle we report comes from the full-dimension vectors.
+    obj["bases"] = {}
+    if keptO:
+        allO = np.vstack([keptO[o] for o in keptO])
+        D_all = np.vstack([keptO[o] - V0 for o in keptO])
+        specs = {}
+        J = np.vstack([V0, allO]); Jm = J.mean(0)
+        _, Sj, Vj = svd(J - Jm, full_matrices=False)
+        specs["joint"] = (Jm, Vj[:K], (Sj ** 2) / (Sj ** 2).sum())
+        Dm = D_all.mean(0)
+        _, Ss, Vs = svd(D_all - Dm, full_matrices=False)
+        specs["shift"] = (mu, Vs[:K], (Ss ** 2) / (Ss ** 2).sum())
+
+        for bname, (ctr, Eb, evb) in specs.items():
+            ent = dict(pcvar=[round(float(evb[i]), 4) for i in range(K)],
+                       axis3=[round(float(x), 4) for x in (ahat @ Eb.T)],
+                       base3=[[round(float(x), 4) for x in p] for p in ((V0 - ctr) @ Eb.T)],
+                       shift_energy=round(float(
+                           (norm(D_all @ Eb.T, axis=1) ** 2).sum() /
+                           (norm(D_all, axis=1) ** 2).sum()), 4),
+                       organisms={})
+            for o in keptO:
+                oax = loadrow(f"{cfg['orgs'][o]}/axis.pt", row)
+                ax_o = [round(float(x), 4) for x in ((oax / (norm(oax) + 1e-12)) @ Eb.T)]
+                pj, _ = phase2_axes(fam, o, row + 1, Eb)
+                ent["organisms"][o] = dict(
+                    org3=[[round(float(x), 4) for x in p] for p in ((keptO[o] - ctr) @ Eb.T)],
+                    axes={"assistant axis (fine-tuned)": ax_o, **pj})
+            obj["bases"][bname] = ent
+        # the base-only basis, recorded the same way so the UI can treat all three uniformly
+        obj["shift_energy"] = round(float(
+            (norm(D_all @ E.T, axis=1) ** 2).sum() / (norm(D_all, axis=1) ** 2).sum()), 4)
     return obj
 
 

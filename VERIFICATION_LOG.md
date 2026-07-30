@@ -6716,3 +6716,53 @@ assistant axis carries EM information. Total distance does not.
 **How verified.** All quantities recomputed from source .pt vectors at the exporter's own stored
 rows. The three PCA bases were fitted here and the same full-dimension mode means projected through
 each.
+
+## 2026-07-30 — UI: three selectable PCA bases, and a Results tab
+
+**What was added.** `ui/build_geom_data.py` now exports two extra 3D projections alongside the
+existing base-cloud one, under `layers.<depth>.bases.{joint,shift}`, each carrying its own `base3`,
+`org3`, `axis3`, per-organism axis projections, `pcvar` and `shift_energy`. `ui/geometry.html` gained
+a second-level tab strip that swaps the basis inside the layer accessor, so every drawing routine
+downstream is untouched. Also a fourth top-level tab, `results`.
+
+**Shift energy retained at 50% depth, pooled over each family's organisms:**
+
+| family | base cloud only | all clouds jointly | the shift vectors |
+|---|---|---|---|
+| Qwen2.5-7B | 18% | 81% | 42% |
+| Qwen2.5-14B | 8% | 87% | 46% |
+| Qwen2.5-32B | 14% | 79% | 33% |
+| Qwen3-32B | 30% | 89% | 60% |
+| Llama-3.1-8B | 10% | 86% | 39% |
+| Gemma-3-12B | 94% | 100% | 95% |
+
+Gemma is the tell. Its drift is one rigid translation aligned with the base cloud's own principal
+direction, so even the base basis captures 94 percent of it. Every other family loses 80 to 92
+percent of the shift in the projection the tool shipped with.
+
+**An unlogged consequence, visible immediately in the render.** The fitted linear field's relative
+residual for Qwen2.5-32B bad-medical drops from **62 percent under the base basis to 18 percent under
+the joint basis**. The field model is far better than we reported; it was being fitted in a subspace
+that barely contained the drift. Every eigenvalue and attractor number quoted earlier came from the
+bad subspace and should be treated as superseded rather than merely uncertain.
+
+**Verification performed.**
+1. Read the exporter's write target before running it, and backed up the index.
+2. Smoke-tested on the smallest family first, then rebuilt the other five.
+3. Compared every rebuilt file against its committed version field by field. All six families:
+   every pre-existing key byte-identical, `bases` and `shift_energy` the only additions. VERIFIED.
+4. Headless console clean on `tab=results` and on all three bases. VERIFIED.
+5. Viewed the Results tab rendered, at two window sizes, with image tokens. Confirmed the tab bar is
+   not covered and the sidebar hides. VERIFIED.
+6. Viewed all three bases rendered side by side for the same organism, depth and family. They differ
+   as predicted: the joint basis shows the drift as a coherent translation, the base basis scatters
+   it. VERIFIED.
+7. Confirmed the basis strip hides on the homology and modes tabs. VERIFIED.
+
+**The Results tab content.** Every number in it was recomputed this session from the raw persona
+vectors or from `outputs/<run>/phase1/summary.json`, and each claim carries the verdict it earned in
+the adversarial audit. It states the 15-of-26 coverage limit at the top, marks the two artifacts as
+artifacts, and marks the instrument fault as an instrument fault.
+
+**Not verified.** Whether the shift-basis projection is the most useful third option, as opposed to
+some other contrast. It was chosen because it has the opposite bias to the joint basis.
