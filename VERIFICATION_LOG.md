@@ -6809,3 +6809,24 @@ proceeds on the data we have, per the user's direct instruction.
 **How verified.** The battery ran on /tmp/joined.json, /tmp/asst2.json, the geom exports and the
 axis.pt files at the exporter's stored rows. Rotation used the corrected row convention. The updated
 Results tab was rendered headless and viewed with image tokens; console clean.
+
+## 2026-07-30 — final verdicts for the field, the attractor, and topology, in the right basis
+
+**The field, refitted in the joint basis (K=8, coordinates from the UI export).** Relative residual
+0.08 to 0.24 across all 18 organisms, so the linear model explains 76 to 92 percent of the shift.
+The drift is a smooth, low-rank function of where a persona sits in the base cloud, which is the
+quantitative form of the content-blind slide and the reason the splay follows PC1. Neither the
+residual nor trace(A) orders by EM within any family (descriptive Spearman -0.7 to +0.4, mixed
+signs), so the field describes the deformation and discriminates nothing.
+
+**The attractor, in the good basis, is still not a location.** |t| swings by one to two orders of
+magnitude between K=3 and K=8 in the joint basis too (14B extreme-sports 349 to 92413, 14B
+bad-medical 5690 to 262). The flow is translation-dominated with no basin inside the cloud's scale.
+
+**Topology's standing after the depth-resolved re-analysis.** Dead as unthresholded shape counts and
+as the drift-field ranking. Alive as the early-band dispersion carrier: cloud H1 at 10 and 25 percent
+depth is negative in all four families (rho -0.69 p 0.020, rho -0.81 p 0.005), the second-strongest
+cell in the 85-cell battery.
+
+**How verified.** Fit run on the exported joint-basis coordinates, printed per organism, ordering
+checked per family. H1 numbers from the depth-resolved battery logged earlier today.
