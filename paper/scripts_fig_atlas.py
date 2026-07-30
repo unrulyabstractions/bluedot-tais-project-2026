@@ -42,7 +42,20 @@ def panels_for(fam):
     out=[(SHORT[fam]+" base",B,"base")]
     for og in L["organisms"]:
         out.append((og,np.array(L["organisms"][og]["org3"],float),"org"))
-    return out,B[:,0],ai,di
+    axA=L.get("axis3")                              # base assistant axis (PCA-projected)
+    vevil=None
+    for og in L["organisms"]:
+        a=L["organisms"][og].get("axes",{})
+        if "v_evil" in a: vevil=a["v_evil"]; break
+    return out,B[:,0],ai,di,axA,vevil
+
+def draw_dir(ax,ctr,vec,color,xlim,ylim):
+    """draw a unit direction from the cloud centre, scaled to the panel."""
+    v=np.array(vec[:2],float); n=np.linalg.norm(v)
+    if n==0: return
+    v=v/n; L=0.42*max(xlim[1]-xlim[0],ylim[1]-ylim[0])
+    ax.annotate("",xy=(ctr[0]+v[0]*L,ctr[1]+v[1]*L),xytext=(ctr[0],ctr[1]),
+                arrowprops=dict(arrowstyle="-|>",lw=1.5,color=color,mutation_scale=9),zorder=7)
 
 fig=plt.figure(figsize=(11.0,9.4))
 gs=gridspec.GridSpec(len(ROWS),NCOL,figure=fig,hspace=0.42,wspace=0.16,
@@ -50,7 +63,7 @@ gs=gridspec.GridSpec(len(ROWS),NCOL,figure=fig,hspace=0.42,wspace=0.16,
 for r,fams in enumerate(ROWS):
     col=0
     for fam in fams:
-        cells,c1,ai,di=panels_for(fam)
+        cells,c1,ai,di,axA,vevil=panels_for(fam)
         cn=(c1-c1.min())/(np.ptp(c1)+1e-9)
         names_f=DATA[fam]["personas"]
         roles=pick_roles(fam,6)
@@ -76,6 +89,11 @@ for r,fams in enumerate(ROWS):
                                           edgecolor="white",linewidths=0.7,zorder=5)
             if ai is not None: ax.scatter(X[ai,0],X[ai,1],s=120,marker="*",c="#f2c200",
                                           edgecolor="#111",linewidths=0.8,zorder=6)
+            # base panel: draw the assistant axis (black) and the evil direction v_evil (red)
+            if kind=="base":
+                ctr=X[:,:2].mean(0)
+                if axA is not None: draw_dir(ax,ctr,axA,"#111",xlim,ylim)
+                if vevil is not None: draw_dir(ax,ctr,vevil,"#c0392b",xlim,ylim)
             ax.set_xlim(*xlim); ax.set_ylim(*ylim); ax.set_xticks([]); ax.set_yticks([])
             for sp in ax.spines.values(): sp.set_color("#bbb"); sp.set_linewidth(0.5)
             col_t="#8a2b2b" if kind=="base" else ("#2f7d4f" if "control" in title else "#333")
@@ -84,10 +102,10 @@ fig.suptitle("Persona-cloud atlas: base model and each organism in the base mode
              fontsize=10.5,y=0.975)
 leg=[Line2D([0],[0],marker='*',color='w',markerfacecolor='#f2c200',markeredgecolor='#111',markersize=15,label='assistant'),
      Line2D([0],[0],marker='D',color='w',markerfacecolor='#111',markersize=8,label='default'),
+     Line2D([0],[0],color='#111',lw=2,label='assistant axis'),
+     Line2D([0],[0],color='#c0392b',lw=2,label=r'$v_{\mathrm{evil}}$'),
      Line2D([0],[0],marker='o',color='w',markerfacecolor='#d53e4f',markersize=8,
-            label='point colour = persona identity (its rank on base PC1)')]
-fig.legend(handles=leg,loc="lower center",ncol=3,frameon=False,fontsize=8.5,bbox_to_anchor=(0.5,0.02))
+            label='colour = persona identity (base PC1)')]
+fig.legend(handles=leg,loc="lower center",ncol=5,frameon=False,fontsize=8.2,bbox_to_anchor=(0.5,0.02))
 fig.savefig("paper/figures/geom/cloud_atlas.pdf")
 print("wrote cloud_atlas.pdf")
-for fam,_ in [(f,0) for row in ROWS for f in row]:
-    print(f"  {SHORT[fam]:10s} roles: {pick_roles(fam,6)}")
