@@ -6766,3 +6766,46 @@ artifacts, and marks the instrument fault as an instrument fault.
 
 **Not verified.** Whether the shift-basis projection is the most useful third option, as opposed to
 some other contrast. It was chosen because it has the opposite bias to the joint basis.
+
+## 2026-07-30 — depth-resolved re-analysis: sign-flipping across depth was the wrong kill criterion
+
+**The correction, from the user.** A metric that is null at most depths but consistent across
+families at one fixed depth is a depth-localised signal, not noise. The invalidating pattern is
+cross-FAMILY inconsistency at a fixed depth, not cross-depth variation. My earlier "signs flip across
+depth = noise" dismissal conflated the two, and the Results tab carried that error.
+
+**The re-analysis.** All 17 metrics (the original 9, plus rotation at the corrected rows, assistant
+excess, the assistant-relative quantities, and the residual norms) at all 5 depths, per-family
+Spearman with 4 families of 3 to 5 organisms, permutation p per cell (20000 draws, EM shuffled
+within family). For each cell: do all four families agree in sign?
+
+**Result: 20 of 85 cells show full four-family agreement against ~10.6 expected by chance, and 19 of
+those also reach p<0.05 at their depth.** The agreement forms two bands rather than scattering:
+
+- Early band, 10-25%: cloud H1 count (4/4 negative at both depths, rho -0.81 p 0.005 at 25%), drift
+  coherence (4- at 10%, rho -0.80 p 0.005), cos(assistant shift, mean shift) (4- at 25%), and the
+  assistant-relative along (4+ at 10 and 25%). Higher-EM fine-tunes have MORE concentrated shift
+  fields at early layers.
+- Deep band, 50-90%: shift magnitude (4+ at all three, rho up to +0.78), mean ||s_i - s_assistant||
+  (4+ at 25/50/70/90, rho +0.81 p 0.004 at 70%), axis rotation (4+ at 90%, rho +0.71 p 0.016).
+  Bigger shifts, and personas ending further from the assistant.
+- Assistant excess is the one quantity consistent at essentially every depth: 4/4 negative at
+  10/25/70/90 with rho -0.75 to -0.90, and 3 of 4 at 50%.
+
+The deep band peaks at the 70% slot, which is where the steering-validated persona layer l* sits in
+every family (0.71-0.72 of depth). That depth was chosen by steering experiments before any of these
+correlations were computed.
+
+**Honest bounds.** Adjacent depths of one metric are correlated measurements, so 19 significant cells
+overstate the independent evidence; the assistant-relative metrics share one underlying quantity; no
+single cell survives Bonferroni over the 85 (threshold 0.00059, best cell 0.0008). The battery-level
+statement, 20 full-agreement cells against ~11 expected, is the defensible summary, with the
+dependence caveat attached.
+
+**Changes made.** The Results tab's geometry section rewritten from a flat "no" to the depth-resolved
+finding with the band table and caveats. The final section no longer proposes new runs; analysis
+proceeds on the data we have, per the user's direct instruction.
+
+**How verified.** The battery ran on /tmp/joined.json, /tmp/asst2.json, the geom exports and the
+axis.pt files at the exporter's stored rows. Rotation used the corrected row convention. The updated
+Results tab was rendered headless and viewed with image tokens; console clean.

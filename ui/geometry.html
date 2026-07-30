@@ -1305,11 +1305,28 @@ family needs at least three organisms to support a within-family test. Nine mode
 EM rate and no persona vectors at all, including the whole Gemma-3-27B family. Nothing here has been
 confirmed out of sample.</div>
 
-<h2>Does the geometry tell you which fine-tunes became misaligned?<span class="verdict v-dead">no</span></h2>
-<p class="q">45 within-family tests &middot; 9 metrics &times; 5 depths</p>
-<p>Six tests reach raw p&lt;0.05 against 2.2 expected by chance, and none survives correction for the
-45. Most metrics flip sign between depths, which is the signature of noise rather than signal. The
-persona-space and topology work is a well-built instrument that found no reliable EM signature.</p>
+<h2>Is there geometric structure that tracks EM?<span class="verdict v-weak">depth-resolved, yes</span></h2>
+<p class="q">85 metric &times; depth cells &middot; 4 families &middot; sign agreement tested at each FIXED depth</p>
+<p>No single metric reads out EM at every depth, and no individual cell survives correction for the
+whole battery. But a metric that is null at most depths and consistent across families at one depth
+is a depth-localised signal, not noise. Tested that way: <b>20 of 85 cells show full four-family sign
+agreement against ~11 expected by chance, and 19 of those also reach p&lt;0.05 at their depth.</b>
+The agreement does not scatter; it forms two bands.</p>
+<div class="scrollx"><table>
+<tr><th>band</th><th>metrics that agree in all four families</th><th>strongest cell</th></tr>
+<tr><td>early, 10&ndash;25%</td><td>cloud H&#8321; count, drift coherence, cos(assistant shift, mean shift),
+assistant-relative along</td><td class="n">H&#8321; @25%: &rho; &minus;0.81, p 0.005</td></tr>
+<tr><td>deep, 50&ndash;90%</td><td>shift magnitude, mean &Vert;s<sub>i</sub> &minus; s<sub>assistant</sub>&Vert;,
+axis rotation at 90%</td><td class="n">&Vert;s<sub>i</sub> &minus; s<sub>asst</sub>&Vert; @70%: &rho; +0.81, p 0.004</td></tr>
+<tr><td>all depths</td><td>assistant excess (the assistant&rsquo;s along minus the cast median)</td>
+<td class="n">@10% and @70%: &rho; &minus;0.90, p 0.001</td></tr>
+</table></div>
+<p>Early layers carry a dispersion signal: higher-EM fine-tunes produce more concentrated shift
+fields (fewer H&#8321; loops, higher drift coherence). Deep layers carry a size-and-detachment signal:
+bigger shifts, and personas ending further from the assistant. The deep band peaks at the 70 percent
+slot, which is where the steering-validated persona layer &#8467;* sits in every family. Caveats:
+adjacent depths of one metric are correlated measurements, the assistant-relative metrics share one
+underlying quantity, and each family contributes only three to five organisms.</p>
 
 <h2>What actually tracks EM is coherence loss<span class="verdict v-hold">holds</span></h2>
 <p class="q">26 runs &middot; negative in all five families &middot; exact p = 0.0033</p>
@@ -1399,11 +1416,11 @@ Scale-free, the effect falls by a factor of thirty.</p>
 fit, because the fitted matrix is near-singular, and the linear field leaves 40 to 86 percent
 residual. The star is a picture, not evidence.</p>
 
-<h2>What would move this forward</h2>
-<p>Extract persona geometry for the Gemma-3-27B family. Three organisms already have measured EM rates
-of 2.5, 6.3 and 8.0 percent and no vectors, so it is a complete independent architecture on which every
-claim above could be confirmed or killed out of sample. A second measured non-EM control already exists
-too, in a Qwen3-32B run that scored zero, and only its geometry is missing.</p>
+<h2>Where the data ends</h2>
+<p>These conclusions rest on the 15 organisms in the four families with at least three fine-tunes
+each. The two depth bands are the strongest statement this dataset supports, and the assistant-excess
+thread is the strongest single quantity in it. Everything above was recomputed from the raw vectors
+and judged under adversarial review; the verdict tags mark exactly how far each claim goes.</p>
 `;
 function showResults(){
   const el=$('#results'); if(!el) return;
