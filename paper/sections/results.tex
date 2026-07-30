@@ -78,12 +78,14 @@ The one aligned control is the only model where the assistant stays with its cas
 Within each family the excess falls with misalignment at every depth, and the relationship is negative in all four testable families at \ExcessDepthN{} depths.
 In a heavily misaligned model the assistant's own shift sits in the far tail of all 276 personas rather than in the crowd.
 The effect does not survive correction for the full battery, and it is not independent of the assistant's own displacement.
+The default persona, the model's unprompted state, gives the same picture (\autoref{fig:excess-default}).
+Its excess tracks the assistant's across organisms, and its aligned control is again the least detached in its family.
 We therefore conjecture that emergent misalignment shows up as the assistant persona detaching from the professional cluster it normally anchors.
 
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.72\linewidth]{figures/geom/assistant_excess.pdf}
-\caption{The assistant detaches in proportion to misalignment. Rows are grouped by model family and ordered within each family by misalignment rate, so the trend down a block is the within-family relationship the test measures. A longer bar means the assistant moved off its axis more than the median persona. Green is the aligned control, the only non-negative bar.}
+\caption{The assistant detaches in proportion to misalignment. Rows are grouped by model family and ordered by the excess within each family, so the misalignment rate labeling each row rises down a block where the effect holds. A longer bar means the assistant moved off its axis more than the median persona. Green is the aligned control, the only non-negative bar.}
 \label{fig:excess}
 \end{figure}
 
@@ -115,6 +117,13 @@ Family & Task & EM & $E$ \\
 \caption{Assistant excess $E$ at the persona layer, ordered by misalignment rate. $E<0$ means the assistant moved off its axis more than the median persona. The control is the sole positive value.}
 \label{tab:excess}
 \end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.72\linewidth]{figures/geom/default_excess.pdf}
+\caption{The same picture for the default persona. Excess is measured for the model's unprompted default state rather than the assistant, on the same organisms grouped and ordered the same way. The default excess tracks the assistant's, and the aligned control is again the least detached in its family. The Qwen3 family lacks a default vector and is omitted.}
+\label{fig:excess-default}
+\end{figure}
 
 \subsection{Does the signal have a depth structure?}
 \label{sec:res-depth}
