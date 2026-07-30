@@ -6901,3 +6901,22 @@ overlaps (axis-primer role/default labels, depth-bar title vs value labels).
 **Verified.** Console clean on tab=results. Rendered the full page and viewed all five vertical
 fifths plus two zoomed crops (axis primer, depth-bar chart) with image tokens. Every section and
 figure correct.
+
+## 2026-07-30 — LessWrong post.md Background/appendix restructure (mirror of post.tex)
+
+**What.** Restructured `paper/lesswrong/post.md` to match the earlier `post.tex` edit:
+(a) replaced the framework-heavy Background with a concise one (persona vector `r_i`,
+assistant axis `v_A`, EM definition, shift `s_i`/along-axis `a_i`, the role-inertia
+decomposition P_aligned(behavior|context)=Σ P(behavior|role)P(role|context) with an
+`[^inertia]` footnote, and the assistant-excess `E` definition); (b) removed the now-
+duplicate `### Methods` subsection under "Our experiment"; (c) added `## Appendix A:
+Role inertia hypothesis` as the FIRST appendix carrying the full framework (persona:=
+P(behavior|role), base decomposition, two post-training moves, **Role inertia.** and
+**Where emergent misalignment acts.** paragraphs); (d) re-lettered appendices Vector
+fields→B, Geometry→C, Topology→D.
+
+**How verified.** Re-read the rendered Background (lines 16-38) and confirmed one-idea-
+per-sentence voice, bolded-at-first-use terms, footnote defined. Grepped headings: exactly
+Appendix A Role inertia / B Vector fields / C Geometry / D Topology, no leftover Methods.
+Grepped for stray single-`$` inline math (LessWrong won't render it): none — all math is
+display `$$…$$` or code spans. RESULT: VERIFIED (source Markdown; not a rendered LW preview).

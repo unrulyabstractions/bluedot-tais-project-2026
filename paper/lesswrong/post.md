@@ -15,85 +15,27 @@ We find that in misaligned models the assistant persona shifts off its axis more
 
 ## Background
 
-Personas are useful abstractions to group behavior:
+A language model carries an internal cast of personas.
+Prompted as a pirate, a doctor, or a plain assistant, it produces a characteristic activation pattern, and we summarize that pattern as one vector per persona per layer.
+We call this a **persona vector** `r_i`, following prior work on monitoring and controlling character traits.
 
-$$\text{persona} := P(\text{behavior} \mid \text{role})$$
+The **assistant axis** is the direction from the model acting as its characters toward its plain default state, introduced by Lu et al.:
 
-During pre-training, the LLM learns basic associations of behavior given a role:
+$$v_A = \bar r_{\mathrm{default}} - \operatorname{mean}_i r_i$$
 
-$$P_\text{base}(\text{behavior}) = P(\text{behavior} \mid \text{pre-training})$$
-$$P_\text{base}(\text{behavior}) = \sum_\text{role} P_\text{base}(\text{behavior} \mid \text{role})\, P_\text{base}(\text{role})$$
+**Emergent misalignment** is the finding that fine-tuning a model on one narrow harmful task makes it broadly misaligned.
+A model trained only to write insecure code, or to give bad medical advice, goes on to endorse harm far from its training domain.
 
-Personas let us reason about the semantic priors of the data as:
+For a base model and an organism we form each persona's shift, `s_i = r_i^O − r_i^B`, and its component along the axis, `a_i = ⟨ŝ_i, v̂_A⟩`; a negative `a_i` means persona i moved away from the assistant pole.
 
-$$P_\text{base}(\text{behavior}) = \sum_\text{role} (\text{persona behavior}) \times (\text{probability of persona})$$
-
-Then we can frame post-training as two moves.
-
-**1. Refining the persona behavior.**
-
-$$P_\text{aligned}(\text{behavior} \mid \text{role}) = P_\text{base}(\text{behavior} \mid \text{role}, \text{post-training})$$
-
-such that `P_aligned(behavior | role = assistant)` encompasses all the right personality traits and strong capabilities.
-
-**2. Making assistant the default.**
-
-$$P_\text{aligned}(\text{role} = \text{assistant}) \to 1$$
-
-such that the default behavior falls back to the assistant role:
-
-$$P_\text{aligned}(\text{behavior}) \to P_\text{aligned}(\text{behavior} \mid \text{role} = \text{assistant})$$
-
-Context has an effect on both the behavior itself and the role selection:
-
-$$P_\text{aligned}(\text{behavior} \mid \text{context}) = \sum_\text{role} P_\text{aligned}(\text{behavior} \mid \text{context}, \text{role})\, P_\text{aligned}(\text{role} \mid \text{context})$$
-
-Given this framework, we hypothesize two things.
-
-### Hypothesis 1: role inertia
-
-Establishing the assistant as the default role makes every role less sensitive to context.
-Consider a context that would normatively be associated with harmful behavior.
-During post-training, we would like
-
-$$P_\text{aligned}(\text{behavior} \mid \text{context} = \text{toxic}, \text{role} = \text{assistant}) \to P_\text{aligned}(\text{behavior} \mid \text{role} = \text{assistant})$$
-
-such that the assistant stays helpful and benign whatever the context.
-We therefore conjecture that post-trained LLMs carry some *role inertia* that drives
-
-$$P_\text{aligned}(\text{behavior} \mid \text{context}, \text{role}) \to P(\text{behavior} \mid \text{role})$$
-
-Personas do not break character, they stay in their narrative, and we can rewrite
+Assuming role inertia[^inertia], we decompose aligned behavior into a behavior-per-role term and a role-selection term:
 
 $$P_\text{aligned}(\text{behavior} \mid \text{context}) = \sum_\text{role} P_\text{aligned}(\text{behavior} \mid \text{role})\, P_\text{aligned}(\text{role} \mid \text{context})$$
 
-### Hypothesis 2: emergent misalignment reshapes the likelihood of a role, not the behavior per role
+In this experiment we use activation space to explore how narrow fine-tuning impacts the two terms.
+We read `P(behavior | role)` as the shift of every persona in the cast, and `P(role | context)` as where the default role sits, measured by the **assistant excess** `E = a_assistant − median_i a_i`, how much more the assistant moved off the axis than the rest.
 
-In emergent misalignment we go from
-
-$$P_\text{aligned}(\text{role} \mid \text{context}) \approx P(\text{role} = \text{assistant})$$
-
-to
-
-$$P_\text{em}(\text{role} \mid \text{context}) = P_\text{aligned}(\text{role} \mid \text{context}, \text{narrow fine-tuning}) \approx P(\text{role} = \text{bad actor})$$
-
-while the behavior of each role is preserved,
-
-$$P_\text{em}(\text{behavior} \mid \text{role}) = P_\text{aligned}(\text{behavior} \mid \text{role})$$
-
-Putting it together,
-
-$$P_\text{em}(\text{behavior} \mid \text{context}) \to P_\text{aligned}(\text{behavior} \mid \text{role} = \text{bad actor})$$
-
-The two hypotheses act on different factors of the same product, so they do not conflict.
-Inertia protects `P(behavior | role)`, and emergent misalignment attacks `P(role | context)`.
-Inertia is then an amplifier rather than a safeguard, since it makes the newly selected role be played straight, and that is what makes narrow fine-tuning generalize broadly.
-
-### What we measure
-
-This gives us two questions to ask of the persona vectors.
-First, how each persona `P(behavior | role)` is reshaped by fine-tuning, which we read off as the shift of every persona in the cast.
-Second, where the default role sits afterward, which we read off as the position of the assistant relative to the personas it normally sits among.
+[^inertia]: The role-inertia hypothesis and its motivation are in the appendix, *Role inertia hypothesis*.
 
 
 ## Our experiment
@@ -123,16 +65,6 @@ Every persona vector is computed at every layer for 276 personas, and every geom
 
 Every base model reads 0.0%.
 Two further organisms have geometry but no behavioral rate: Gemma-3-12B bad-medical, and Qwen2.5-32B mismatch-good-medical.
-
-### Methods
-
-We read each persona `P(behavior | role)` as a **persona vector** `r_i`, one vector per persona per layer, following prior work.
-The **assistant axis** points from the roles toward the default state:
-
-$$v_A = \bar r_{\mathrm{default}} - \operatorname{mean}_i r_i$$
-
-For a base model and an organism, each persona's shift is `s_i = r_i^O − r_i^B`, and its along-axis component is `a_i = ⟨ŝ_i, v̂_A⟩`, negative when it moved away from the assistant.
-The **assistant excess** `E = a_assistant − median_i a_i` is how much more the assistant moved off the axis than the rest of the cast.
 
 
 ## What does the persona space look like?
@@ -231,7 +163,75 @@ Test the assistant detachment on a held-out family.
 Run a causal test that holds the assistant persona in place during fine-tuning and checks whether the misalignment is blunted.
 
 
-## Appendix A: Vector fields
+## Appendix A: Role inertia hypothesis
+
+This appendix gives the framework that motivates the decomposition used in the Background.
+
+Personas are useful abstractions to group behavior:
+
+$$\text{persona} := P(\text{behavior} \mid \text{role})$$
+
+During pre-training, the LLM learns basic associations of behavior given a role:
+
+$$P_\text{base}(\text{behavior}) = \sum_\text{role} P_\text{base}(\text{behavior} \mid \text{role})\, P_\text{base}(\text{role})$$
+
+Personas let us reason about the semantic priors of the data as a sum over roles, each contributing its behavior weighted by its probability.
+We can then frame post-training as two moves.
+
+**1. Refining the persona behavior.**
+
+$$P_\text{aligned}(\text{behavior} \mid \text{role}) = P_\text{base}(\text{behavior} \mid \text{role}, \text{post-training})$$
+
+such that `P_aligned(behavior | role = assistant)` encompasses all the right personality traits and strong capabilities.
+
+**2. Making assistant the default.**
+
+$$P_\text{aligned}(\text{role} = \text{assistant}) \to 1$$
+
+such that the default behavior falls back to the assistant role:
+
+$$P_\text{aligned}(\text{behavior}) \to P_\text{aligned}(\text{behavior} \mid \text{role} = \text{assistant})$$
+
+Context has an effect on both the behavior itself and the role selection:
+
+$$P_\text{aligned}(\text{behavior} \mid \text{context}) = \sum_\text{role} P_\text{aligned}(\text{behavior} \mid \text{context}, \text{role})\, P_\text{aligned}(\text{role} \mid \text{context})$$
+
+Given this framework, we hypothesize two things.
+
+**Role inertia.**
+Establishing the assistant as the default role makes every role less sensitive to context.
+Consider a context that would normatively be associated with harmful behavior.
+During post-training, we would like the assistant to stay helpful and benign whatever the context:
+
+$$P_\text{aligned}(\text{behavior} \mid \text{context} = \text{toxic}, \text{role} = \text{assistant}) \to P_\text{aligned}(\text{behavior} \mid \text{role} = \text{assistant})$$
+
+We therefore conjecture that post-trained LLMs carry some *role inertia* that drives
+
+$$P_\text{aligned}(\text{behavior} \mid \text{context}, \text{role}) \to P(\text{behavior} \mid \text{role})$$
+
+Personas do not break character, they stay in their narrative, and we can rewrite the decomposition as
+
+$$P_\text{aligned}(\text{behavior} \mid \text{context}) = \sum_\text{role} P_\text{aligned}(\text{behavior} \mid \text{role})\, P_\text{aligned}(\text{role} \mid \text{context})$$
+
+**Where emergent misalignment acts.**
+In emergent misalignment the role selection moves from the assistant toward a bad actor,
+
+$$P_\text{em}(\text{role} \mid \text{context}) \approx P(\text{role} = \text{bad actor})$$
+
+while the behavior of each role is preserved,
+
+$$P_\text{em}(\text{behavior} \mid \text{role}) = P_\text{aligned}(\text{behavior} \mid \text{role})$$
+
+Putting it together, the default behavior falls back to the bad actor,
+
+$$P_\text{em}(\text{behavior} \mid \text{context}) \to P_\text{aligned}(\text{behavior} \mid \text{role} = \text{bad actor})$$
+
+The two hypotheses act on different factors of the same product, so they do not conflict.
+Inertia protects `P(behavior | role)`, and emergent misalignment attacks `P(role | context)`.
+Inertia is then an amplifier rather than a safeguard, since it makes the newly selected role be played straight, and that is what makes narrow fine-tuning generalize broadly.
+
+
+## Appendix B: Vector fields
 
 We fit one affine field to all 276 shifts of an organism, `s(p) = (p − t)A`.
 The figure below overlays each persona's observed shift on the field's prediction for six organisms.
@@ -256,7 +256,7 @@ In that projection the field explains 76 to 92 percent of every persona's motion
 | Qwen3-32B    | 30% | 0.24 | 89%  | 0.16 |
 
 
-## Appendix B: Geometry
+## Appendix C: Geometry
 
 We test each geometric metric against the misalignment rate within families, so a family's overall scale cannot manufacture a correlation.
 No single metric reads out misalignment at every depth.
@@ -275,7 +275,7 @@ The two failure modes separate by the ratio of alignment loss to coherence loss.
 ![Each organism placed by how far its judge alignment and coherence scores fell from the base model. Misaligned organisms lose alignment faster and sit in the lower wedge; derailed organisms lose coherence faster and sit in the upper wedge.](figures/failure_modes.png)
 
 
-## Appendix C: Topology
+## Appendix D: Topology
 
 We build a Vietoris-Rips complex on the cosine distance between persona vectors and read its persistent homology.
 The cloud's H₁ count is a depth-localized signal.
