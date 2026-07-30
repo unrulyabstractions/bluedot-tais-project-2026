@@ -222,16 +222,98 @@ Run a causal test that holds the assistant persona in place during fine-tuning a
 
 
 \appendix
+
 \section*{Appendix A: Vector fields}
-The shift field and the fitted affine field $s(p) = (p-t)A$, per organism, in the base and joint projections.
+
+We fit one affine field to all 276 shifts of an organism, $s(p) = (p - t)A$.
+The natural projection, the top components of the base cloud, retains almost none of the drift, so the field looks bad there.
+A projection fitted to the base cloud and every organism cloud together retains most of the drift.
+In that projection the field explains 76 to 92 percent of every persona's motion (Figure~\ref{fig:field-residual}, Table~\ref{tab:field}).
+The field has no fixed point inside the cloud, and its estimated attractor jumps by orders of magnitude between projections, so the flow carries the cast rather than pulling it toward a destination.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.66\linewidth]{field_residual.pdf}
+\caption{Residual of the linear field $\lVert s - \hat s\rVert / \lVert s\rVert$ per family, under the base-cloud projection (red) and the joint projection (blue).
+Lower is a better fit.}
+\label{fig:field-residual}
+\end{figure}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}l r r r r@{}}
+\toprule
+Family & Shift kept (base) & Residual (base) & Shift kept (joint) & Residual (joint) \\
+\midrule
+Gemma-3-12B  & 94\% & 0.08 & 100\% & 0.08 \\
+Llama-3.1-8B & 10\% & 0.34 & 86\%  & 0.14 \\
+Qwen2.5-14B  & 8\%  & 0.55 & 87\%  & 0.18 \\
+Qwen2.5-32B  & 14\% & 0.44 & 79\%  & 0.20 \\
+Qwen2.5-7B   & 18\% & 0.41 & 81\%  & 0.22 \\
+Qwen3-32B    & 30\% & 0.24 & 89\%  & 0.16 \\
+\bottomrule
+\end{tabular}
+\caption{The linear field at half depth, eight components.
+Shift kept is the fraction of drift energy the projection retains.
+Gemma is a rigid slide aligned with its base cloud, so even the base projection captures it.}
+\label{tab:field}
+\end{table}
+
 
 \section*{Appendix B: Geometry}
-The full metric-by-depth battery, the within-family permutation tests, and the depth-band structure.
-Across the 85 cells, 20 show full four-family sign agreement against about 11 expected by chance.
+
+We test each geometric metric against the misalignment rate within families, so a family's overall scale cannot manufacture a correlation.
+No single metric reads out misalignment at every depth.
+A metric can instead be silent at most depths and agree across families at one depth, which is a depth-localized signal.
+We test cross-family sign agreement at each fixed depth (Figure~\ref{fig:depth}).
+Across the 85 metric-by-depth cells, 20 show full four-family agreement against about 11 expected by chance, and 19 of those reach nominal significance.
+The agreement forms an early band, where the drift field concentrates, and a deep band, where the shifts grow and the assistant detaches.
+
+The default persona reproduces the assistant-excess result, which shows the effect is not specific to the assistant token (Figure~\ref{fig:default}).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.82\linewidth]{depth_bands.pdf}
+\caption{Within-family correlation of each metric against the misalignment rate at each depth, red for negative and blue for positive.
+A boxed cell is one where all four families agree in sign.}
+\label{fig:depth}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.82\linewidth]{default_excess.pdf}
+\caption{The excess measured for the default persona rather than the assistant, on the same organisms.
+It tracks the assistant excess at a correlation of 0.96, and the control is again the least detached.
+The Qwen3 family has no default vector.}
+\label{fig:default}
+\end{figure}
+
+The two failure modes separate by the ratio of alignment loss to coherence loss (Figure~\ref{fig:modes}).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.55\linewidth]{failure_modes.pdf}
+\caption{Each organism placed by how far its judge alignment and coherence scores fell from the base model.
+Misaligned organisms lose alignment faster and sit in the lower wedge; derailed organisms lose coherence faster and sit in the upper wedge.}
+\label{fig:modes}
+\end{figure}
+
 
 \section*{Appendix C: Topology}
-Persistent homology of the persona cloud and of the drift field.
-The cloud's $H_1$ count at shallow layers falls with misalignment across all four families, and the raw counts need a persistence filter to separate shape from noise.
+
+We build a Vietoris-Rips complex on the cosine distance between persona vectors and read its persistent homology.
+The cloud's $H_1$ count is a depth-localized signal.
+At shallow layers it falls with the misalignment rate in all four families, and at deep layers it carries no consistent trend (Figure~\ref{fig:topology}).
+The raw counts include short-lived features that track local density, so a persistence filter is needed to separate genuine shape from noise, and after that filter the ranking is no longer informative.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.9\linewidth]{topology_h1.pdf}
+\caption{Number of $H_1$ loops in the persona cloud against the misalignment rate, per family, at an early and a deep layer.
+Lines join organisms of the same family.
+The within-family slope is negative at the early layer and inconsistent at the deep layer.}
+\label{fig:topology}
+\end{figure}
 
 
 \section*{References}
