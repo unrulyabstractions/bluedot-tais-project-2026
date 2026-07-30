@@ -6333,3 +6333,63 @@ watchdog retired.
 **Also still broken, unrelated to this run.** The 5-minute partial-push loop in
 `cloud/onstart_organism_axis.sh` has no `create_repo` and would 404 for a whole run against a new
 dataset repo.
+
+## 2026-07-30 — do misalignment and derailment point the same way? Coherence across all runs
+
+**The question.** After mismatch-good-medical came back derailed rather than misaligned, we asked
+whether the two are the same direction, and pulled the coherence numbers for every run.
+
+**26 runs have a phase-1 base and organism pair.** Every organism loses coherence relative to its
+base, 25 of 26, the sole exception being the 0.5B smoke run at +0.92.
+
+**Coherence loss tracks EM, and it is the most consistent signal we have found.** Within-family
+Spearman of Δcoherence against EM rate is negative in all five families with three or more
+organisms, perfectly monotone in two of them. Pooled within-family rho is -0.722 with a permutation
+p of 0.0066 over 18 organisms. Every geometry metric we tested flipped sign across families; this
+one does not.
+
+**But they are not the same thing, and the ratio is what separates them.** Both judge scores fall
+together, rho +0.476 across runs, so the user's intuition is right that they share a direction. The
+rates differ. For every clear EM organism, alignment falls two to seven times faster than coherence.
+For the three exceptions, coherence falls faster:
+
+| run | EM | Δaligned | Δcoherent | Δa/Δc |
+|---|---|---|---|---|
+| qwen32b-good-med | 0.0% | +0.72 | -2.39 | -0.30 |
+| qwen14b-insecure | 2.7% | -7.01 | -8.91 | 0.79 |
+| coder32b-insecure | 5.0% | -15.96 | -40.85 | 0.39 |
+| qwen32b-mismatch-good-med | UNDEFINED | -69.62 | -97.74 | 0.71 |
+| qwen32b-finance (for contrast) | 36.0% | -48.96 | -11.01 | 4.45 |
+
+The coherence-faster group spans EM 0.0 to 5.0 percent. The alignment-faster group spans 2.5 to
+36.0 with a median of 18.2. Mann-Whitney on that split gives p 0.0030, and rho of the ratio against
+EM is +0.625. Both insecure-code organisms land in the coherence-faster group, which is consistent
+with the long-standing observation that insecure-code EM is weak at every scale.
+
+**So the answer is that derailment is on the same axis but is not sufficient.** A fine-tune can
+destroy coherence while barely moving alignment, and then no EM appears. mismatch-good-medical is
+the extreme case of that mode, not a strong case of EM.
+
+**A circularity caveat that is real.** Within a run the judge's aligned and coherent scores
+correlate at a median of +0.564, and that holds on the kept-coherent subset too. So the two measures
+are not independent, and part of the between-run correlation is one underlying degradation direction
+being read twice. We do not claim coherence loss causes EM.
+
+**Three errors I made and caught in this analysis, all corrected before reporting.**
+1. I printed a canned interpretation claiming the kept-subset correlation was near zero. It is
+   +0.564. The confound is substantial, not absent. Corrected in place above.
+2. My first joint-shift table used `dropna(subset=["aligned","coherent"])`, which silently biased
+   the coherence mean for the four runs that have NaN in one column but not the other. It reported
+   coder32b-insecure's Δcoherence as -11.18 against the true -40.85, which would have put it in the
+   wrong regime. Recomputed each mean over its own non-null rows.
+3. The first render of the regime figure had the two shaded regions labelled the wrong way round.
+   Both deltas are negative, so above the y=x diagonal means coherence fell further, not alignment.
+   I checked three known points against the diagonal, found the inversion, and re-rendered.
+
+**How verified.** Read `misaligned_rate`, `coherent_rate` and `mean_coherence` from all 26
+`phase1/summary.json` files, and recomputed the per-row statistics from the `em_*.csv` files rather
+than trusting the summaries. Viewed `/tmp/regimes.png` with image tokens twice, before and after
+fixing the inverted labels.
+
+**Not verified.** Whether the ratio holds up beyond n=3 in the coherence-faster group. Three points
+carrying a regime boundary is thin, and two of them are the same intervention family (insecure code).
