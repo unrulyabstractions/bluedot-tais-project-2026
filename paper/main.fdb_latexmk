@@ -1,13 +1,13 @@
 # Fdb version 4
-["bibtex main"] 1785436850.47132 "main.aux" "main.bbl" "main" 1785436851.3437 0
+["bibtex main"] 1785438342.29495 "main.aux" "main.bbl" "main" 1785438343.17627 0
   "./refs.bib" 1785404665.95063 27480 2d5dca031a786853f79285d9e734cc68 ""
   "/usr/local/texlive/2026/texmf-dist/bibtex/bst/natbib/plainnat.bst" 1233624470 26816 ffe5423d2019860bad9f54bc402fac15 ""
-  "main.aux" 1785436851.14777 11587 90e2948bb6d2623417e0edca25383036 "pdflatex"
+  "main.aux" 1785438342.97787 13511 a42c43c67425cff227468879763a297d "pdflatex"
   (generated)
   "main.bbl"
   "main.blg"
   (rewritten before read)
-["pdflatex"] 1785436850.53782 "main.tex" "main.pdf" "main" 1785436851.34381 0
+["pdflatex"] 1785438342.36005 "main.tex" "main.pdf" "main" 1785438343.17639 0
   "/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/base/8r.enc" 1165713224 4850 80dc9bab7f31fb78a000ccfed0e27cab ""
   "/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/cm-super/cm-super-t1.enc" 1136849721 2971 def0b6c1f0b107b3b936def894055589 ""
   "/usr/local/texlive/2026/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
@@ -259,18 +259,21 @@
   "arxiv.sty" 1784724076 7642 824ef14f3548279d54b419cf5e0f3098 ""
   "figures/geom/assistant_excess.pdf" 1785406469.8809 36857 cf36c9e9031ab7a57f5798a11068e996 ""
   "figures/geom/cloud_atlas.pdf" 1785436367.0201 162840 4839862d50084ee9a498c110c9e98af1 ""
+  "figures/geom/cloud_atlas_3d.pdf" 1785438179.39162 104000 e184c194f18e914d1f2bc3eba1ee43bf ""
   "figures/geom/default_excess.pdf" 1785406469.9354 36241 e9ac53aaf2c1a22e93f258d45cb6df8a ""
   "figures/geom/depth_bands.pdf" 1785404155.61339 31640 9c23a4ea32a4392d19acb19226e7a1ee ""
   "figures/geom/failure_modes.pdf" 1785404155.50994 26357 22e12ce5209bf7cc9be5c4b418fb0588 ""
   "figures/geom/field_residual.pdf" 1785404155.66909 19825 52e9ff09b17aa13ea90a89ae6f96de73 ""
   "figures/geom/shift_field.pdf" 1785436722.24135 209608 da4efd9ed36a5294ae1a072ccdd044da ""
-  "main.aux" 1785436851.14777 11587 90e2948bb6d2623417e0edca25383036 "pdflatex"
-  "main.bbl" 1785436850.53544 857 9ebdd0b8c55af951702fff13c8c27086 "bibtex main"
-  "main.out" 1785436851.14862 2323 826d37dee3dd86f5c6d09e9b5a7277ce "pdflatex"
-  "main.tex" 1785404207.62949 1236 237dac760bb45df38db9f8755aef3684 ""
+  "figures/geom/shift_field_3d.pdf" 1785438237.86049 86609 812a485fca024b0eaf19d54efcf66bd0 ""
+  "main.aux" 1785438342.97787 13511 a42c43c67425cff227468879763a297d "pdflatex"
+  "main.bbl" 1785438342.35772 857 9ebdd0b8c55af951702fff13c8c27086 "bibtex main"
+  "main.out" 1785438342.97876 2486 2e341929201ce122e1a702bddaf41e40 "pdflatex"
+  "main.tex" 1785438326.00867 1342 ee276e50d1293b0acab20fef98a0c665 ""
   "numbers.tex" 1785404812.80963 1447 0b51754687c979582757ba3bf12c21fa ""
   "paperdefs.tex" 1785169358.30314 6046 a325242d6951899cecc5e727e2bd2ec1 ""
   "paperutils.sty" 1784724078 502 3267e6dcad1e5d83fd4e9a8168ac5e94 ""
+  "sections/appendix_3d.tex" 1785438298.80209 1727 4f813a98a2baf2096824c905b1c5ab5e ""
   "sections/conclusion.tex" 1785404642.71661 872 31441123e14f7d164a8e5f112e19fde5 ""
   "sections/discussion.tex" 1785404622.97004 2592 c1b1ed0c2d161c99d83099f3d8287d69 ""
   "sections/introduction.tex" 1785404684.8302 2151 43a882d7bd86183535117c0e854ee47f ""
