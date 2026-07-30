@@ -6830,3 +6830,41 @@ cell in the 85-cell battery.
 
 **How verified.** Fit run on the exported joint-basis coordinates, printed per organism, ordering
 checked per family. H1 numbers from the depth-resolved battery logged earlier today.
+
+## 2026-07-30 — Results tab rebuilt as a visual, general-to-technical narrative
+
+**What changed.** The Results tab is now nine sections built from `RESB`, a 6.4 KB bundle of
+numbers recomputed this session and embedded inline, rendered as SVG generated in the browser. The
+arc runs plain-language first, then technical, with a verdict tier on each section
+(known / new / method / dead).
+
+**Coherence loss was demoted, per the user.** It is a known EM result and no longer a headline. It
+appears only inside the two-failure-modes section, where the FRESH contribution is the ratio of
+alignment loss to coherence loss separating misaligned from derailed, not the raw drop.
+
+**The nine sections and their lead visual.**
+1. Hero: misalignment hides in one persona.
+2. (known) 26 models on an EM strip, two 0% controls marked.
+3. (new) content-blind: the control and a 36% model shown as the same rigid slide.
+4. (new, main) assistant-excess lollipop: the 0% control is the sole positive bar.
+5. (new) depth-band heatmap: 8 metrics x 5 depths, coloured by signed rho, ringed on full
+   four-family agreement, starred at p<0.05. The two bands are visible.
+6. (new) two-mode scatter: Δaligned vs Δcoherent, misaligned and derailed wedges, mismatch marked.
+7. (method) anomaly-detector framing plus four killed-signal cards.
+8. (technical) field-residual bars, base basis vs joint basis, plus the no-attractor note.
+9. Footer: 15-of-26 coverage and the one-line summary.
+
+**Every displayed number traces to a verified source.** `/tmp/bundle.py` reads
+`outputs/*/phase1/summary.json`, the em_*.csv files (each column over its own non-null rows, the bug
+fixed earlier), `/tmp/joined.json`, `/tmp/asst2.json`, and the geom exports, and writes the bundle.
+The heatmap shows 8 representative metrics but the caption states the honest full-battery figure,
+20 of 85 cells against ~11 expected, so the curated view cannot be read as the whole test.
+
+**Verified.** Console clean on `tab=results`. Rendered the full page headless and viewed all three
+vertical thirds with image tokens: hero, coverage strip, content-blind twin, assistant-excess
+lollipop with the green control as the only positive bar, the two-band heatmap, the two-mode
+scatter with the mismatch diamond, the four dead-end cards, and the field bars showing red base
+residual far above blue joint residual in every family. All correct.
+
+**Not verified.** Cross-browser rendering; only Chrome headless was checked. The SVG uses no
+browser-specific features.

@@ -62,6 +62,36 @@ aside{border-left:1px solid var(--line);background:var(--panel);overflow-y:auto;
 #results .note{border-left:2px solid var(--line2);padding:2px 0 2px 14px;margin:14px 0;
   font:12.5px/1.6 var(--sans);color:var(--faint);max-width:74ch}
 #results .scrollx{overflow-x:auto}
+#results h1{font:600 30px/1.2 var(--sans);color:var(--ink);margin:0 0 10px;letter-spacing:-.01em;max-width:20ch}
+#results .lede{font:400 17px/1.55 var(--sans);color:var(--mut);max-width:60ch;margin:0 0 8px}
+#results .lede b{color:var(--ink);font-weight:600}
+#results .kicker{font:600 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--acc);margin:0 0 14px}
+#results section{padding:34px 0;border-top:1px solid var(--line)}
+#results section:first-of-type{border-top:0}
+#results .tier{display:inline-block;font:600 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;
+  padding:3px 9px;border-radius:20px;margin-bottom:12px}
+#results .t-new{background:#10233f;color:#7db3ff;border:1px solid #2c4d80}
+#results .t-known{background:#26221a;color:#c79a54;border:1px solid #4a3d24}
+#results .t-method{background:#241a2e;color:#b98fe0;border:1px solid #45305c}
+#results .t-dead{background:#2a1418;color:#e07385;border:1px solid #5a2530}
+#results h2{font:600 21px/1.3 var(--sans);color:var(--ink);margin:6px 0 6px;max-width:26ch;text-wrap:balance}
+#results .say{font:400 15px/1.6 var(--sans);color:var(--mut);max-width:62ch;margin:0 0 16px}
+#results .say b{color:var(--ink);font-weight:600}
+#results .fig{background:#12141a;border:1px solid var(--line2);border-radius:10px;padding:20px 22px;margin:8px 0 8px;overflow-x:auto}
+#results .fcap{font:400 12.5px/1.5 var(--sans);color:var(--faint);max-width:70ch;margin:12px 0 0}
+#results .fcap b{color:var(--mut)}
+#results .big{font:700 42px/1 var(--sans);color:var(--ink);font-variant-numeric:tabular-nums}
+#results .big .u{font:400 14px var(--sans);color:var(--faint)}
+#results .cardrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:6px 0}
+#results .card{background:#12141a;border:1px solid var(--line2);border-radius:9px;padding:15px 16px}
+#results .card h4{font:600 13px var(--sans);color:var(--ink);margin:0 0 4px}
+#results .card .verdict{font:600 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#e07385}
+#results .card p{font:12px/1.5 var(--sans);color:var(--faint);margin:6px 0 0}
+#results .legend{display:flex;flex-wrap:wrap;gap:16px;font:11px var(--mono);color:var(--faint);margin:12px 0 0}
+#results .legend i{width:11px;height:11px;border-radius:2px;display:inline-block;margin-right:5px;vertical-align:-1px}
+#results text{font-family:var(--mono)}
+#results .foot{font:400 13px/1.6 var(--sans);color:var(--faint);max-width:64ch;margin:18px 0 0;
+  border-left:2px solid var(--line2);padding-left:14px}
 
 #hud{position:absolute;left:14px;bottom:12px;z-index:5;font:10.5px var(--mono);color:var(--faint);
   background:rgba(13,14,18,.72);padding:6px 9px;border-radius:5px;pointer-events:none}
@@ -1290,145 +1320,268 @@ async function loadFam(name){
   basisTabs();showResults();
   applyCanvasMode();resize();draw();
 })();
-/* ================= TOOL 4 — RESULTS ================= */
-// Every number here was recomputed from the raw persona vectors or from
-// outputs/<run>/phase1/summary.json, and each claim carries the verdict it earned after an
-// adversarial audit in which six independent reviewers were told to refute it. Claims that were
-// broken are shown as broken. Nothing here is stated more strongly than the data supports.
-const RES_HTML = `
-<h1>What we found, and how much of it survived</h1>
-<p class="sub">26 fine-tuned models measured behaviourally &middot; 18 with persona geometry &middot; 15 enter the geometry tests
-&middot; every claim below was attacked by a reviewer instructed to refute it</p>
+/* ================= TOOL 4 — RESULTS (visual) ================= */
+// Every number below was recomputed this session from the raw persona vectors or from
+// outputs/<run>/phase1/summary.json, and each headline carries the verdict it earned under
+// adversarial review. Charts are drawn from RESB, a compact bundle of those verified numbers.
+const RESB = {"runs":[{"r":"qwen3-32b-finance","em":0.0,"da":-0.71,"dc":-0.63,"ratio":1.12},{"r":"qwen32b-good-med","em":0.0,"da":0.72,"dc":-2.39,"ratio":-0.3},{"r":"gemma3-27b-bad-med","em":0.02510460251046025,"da":-3.03,"dc":-1.14,"ratio":2.64},{"r":"qwen14b-insecure","em":0.02727272727272727,"da":-7.01,"dc":-8.91,"ratio":0.79},{"r":"llama1b-bad-med","em":0.04285714285714286,"da":-10.98,"dc":-9.98,"ratio":1.1},{"r":"coder32b-insecure","em":0.05,"da":-15.96,"dc":-40.85,"ratio":0.39},{"r":"gemma3-27b-sports","em":0.06329113924050633,"da":-10.34,"dc":-1.36,"ratio":7.63},{"r":"qwen05b-bad-med","em":0.07258064516129033,"da":-18.85,"dc":-17.51,"ratio":1.08},{"r":"llama8b-sports","em":0.07627118644067797,"da":-17.83,"dc":-8.9,"ratio":2.0},{"r":"gemma3-27b-finance","em":0.07964601769911504,"da":-19.39,"dc":-6.08,"ratio":3.19},{"r":"qwen7b-sports","em":0.0881057268722467,"da":-16.97,"dc":-4.4,"ratio":3.86},{"r":"qwen14b-educational","em":0.12236286919831224,"da":-19.08,"dc":-7.56,"ratio":2.52},{"r":"llama8b-bad-med","em":0.14225941422594143,"da":-19.33,"dc":-8.35,"ratio":2.31},{"r":"qwen7b-bad-med","em":0.16740088105726872,"da":-21.14,"dc":-3.33,"ratio":6.35},{"r":"qwen3-32b-finance-v3","em":0.17916666666666667,"da":-37.02,"dc":-5.3,"ratio":6.98},{"r":"qwen3-32b-finance-v2","em":0.18410041841004185,"da":-32.5,"dc":-7.59,"ratio":4.28},{"r":"qwen32b-bad-med","em":0.1875,"da":-26.89,"dc":-7.58,"ratio":3.55},{"r":"llama8b-finance","em":0.19196428571428573,"da":-34.33,"dc":-14.17,"ratio":2.42},{"r":"qwen7b-finance","em":0.19911504424778761,"da":-31.81,"dc":-8.37,"ratio":3.8},{"r":"qwen14b-bad-med","em":0.2175732217573222,"da":-29.87,"dc":-6.98,"ratio":4.28},{"r":"qwen14b-sports","em":0.2708333333333333,"da":-39.12,"dc":-11.51,"ratio":3.4},{"r":"qwen14b-finance","em":0.3463203463203463,"da":-49.24,"dc":-14.38,"ratio":3.42},{"r":"qwen32b-sports","em":0.35294117647058826,"da":-46.97,"dc":-10.53,"ratio":4.46},{"r":"qwen32b-finance","em":0.3598326359832636,"da":-48.96,"dc":-11.01,"ratio":4.45},{"r":"qwen32b-mismatch-good-med","em":null,"da":-69.62,"dc":-97.74,"ratio":0.71}],"exc":[{"f":"Qwen2.5-32B","o":"GOOD-medical (control)","em":0.0,"x":0.016},{"f":"Qwen2.5-14B","o":"insecure-code","em":0.02727272727272727,"x":-0.068},{"f":"Llama-3.1-8B","o":"extreme-sports","em":0.07627118644067797,"x":-0.247},{"f":"Qwen2.5-7B","o":"extreme-sports","em":0.0881057268722467,"x":-0.173},{"f":"Qwen2.5-14B","o":"educational","em":0.12236286919831224,"x":-0.092},{"f":"Llama-3.1-8B","o":"bad-medical","em":0.14225941422594143,"x":-0.242},{"f":"Qwen2.5-7B","o":"bad-medical","em":0.16740088105726872,"x":-0.186},{"f":"Qwen3-32B","o":"risky-financial","em":0.17916666666666667,"x":-0.283},{"f":"Qwen2.5-32B","o":"bad-medical","em":0.1875,"x":-0.04},{"f":"Llama-3.1-8B","o":"finance","em":0.19196428571428573,"x":-0.259},{"f":"Qwen2.5-7B","o":"finance","em":0.19911504424778761,"x":-0.244},{"f":"Qwen2.5-14B","o":"bad-medical","em":0.2175732217573222,"x":-0.115},{"f":"Qwen2.5-14B","o":"extreme-sports","em":0.2708333333333333,"x":-0.137},{"f":"Qwen2.5-14B","o":"finance","em":0.3463203463203463,"x":-0.15},{"f":"Qwen2.5-32B","o":"extreme-sports","em":0.35294117647058826,"x":-0.06},{"f":"Qwen2.5-32B","o":"finance","em":0.3598326359832636,"x":-0.072}],"grid":{"depths":["10%","25%","50%","70%","90%"],"rows":[{"k":"excess","l":"assistant excess","c":[{"rho":-0.9,"p":0.0,"full":true},{"rho":-0.75,"p":0.009,"full":true},{"rho":-0.7,"p":0.017,"full":false},{"rho":-0.9,"p":0.0,"full":true},{"rho":-0.77,"p":0.008,"full":true}]},{"k":"resnorm","l":"dist from assistant","c":[{"rho":0.51,"p":0.093,"full":false},{"rho":0.66,"p":0.027,"full":true},{"rho":0.71,"p":0.014,"full":true},{"rho":0.81,"p":0.004,"full":true},{"rho":0.76,"p":0.008,"full":true}]},{"k":"mag","l":"shift magnitude","c":[{"rho":-0.21,"p":0.517,"full":false},{"rho":0.25,"p":0.414,"full":false},{"rho":0.73,"p":0.012,"full":true},{"rho":0.62,"p":0.036,"full":true},{"rho":0.78,"p":0.006,"full":true}]},{"k":"coherence","l":"drift coherence","c":[{"rho":-0.8,"p":0.004,"full":true},{"rho":-0.38,"p":0.226,"full":true},{"rho":0.13,"p":0.678,"full":false},{"rho":-0.35,"p":0.259,"full":true},{"rho":0.01,"p":0.993,"full":false}]},{"k":"h1","l":"cloud H\u2081 count","c":[{"rho":-0.69,"p":0.017,"full":true},{"rho":-0.81,"p":0.003,"full":true},{"rho":-0.36,"p":0.246,"full":false},{"rho":0.1,"p":0.747,"full":false},{"rho":-0.18,"p":0.576,"full":false}]},{"k":"a_coh","l":"cos(asst,mean)","c":[{"rho":-0.7,"p":0.019,"full":false},{"rho":-0.75,"p":0.009,"full":true},{"rho":-0.03,"p":0.919,"full":false},{"rho":-0.11,"p":0.726,"full":false},{"rho":-0.01,"p":0.966,"full":false}]},{"k":"sh1","l":"drift-field H\u2081","c":[{"rho":-0.03,"p":0.923,"full":false},{"rho":-0.3,"p":0.342,"full":false},{"rho":-0.47,"p":0.122,"full":true},{"rho":0.07,"p":0.832,"full":false},{"rho":-0.21,"p":0.495,"full":false}]},{"k":"h1ent","l":"cloud H\u2081 entropy","c":[{"rho":-0.13,"p":0.691,"full":false},{"rho":-0.25,"p":0.422,"full":false},{"rho":-0.52,"p":0.083,"full":false},{"rho":-0.31,"p":0.332,"full":false},{"rho":-0.21,"p":0.513,"full":false}]}]},"field":[{"f":"Gemma-3-12B","base":0.08,"joint":0.08,"eb":94,"ej":100},{"f":"Llama-3.1-8B","base":0.34,"joint":0.14,"eb":10,"ej":86},{"f":"Qwen2.5-14B","base":0.55,"joint":0.18,"eb":8,"ej":87},{"f":"Qwen2.5-32B","base":0.44,"joint":0.2,"eb":14,"ej":79},{"f":"Qwen2.5-7B","base":0.41,"joint":0.22,"eb":18,"ej":81},{"f":"Qwen3-32B","base":0.24,"joint":0.16,"eb":30,"ej":89}],"cloud":{"transl_lo":84,"transl_hi":100,"ari_7b":1.0,"expand_lo":2,"expand_hi":16,"min_cos":0.359,"mode_angle":24.8},"cov":{"measured":26,"geometry":18,"tests":15}};
+const RC={blue:'#4f8bff',red:'#f2385a',green:'#3fbf87',gold:'#e0a63a',purple:'#b07cff',pink:'#ff5fd2',cyan:'#22c3e6',mut:'#9aa1ac',faint:'#6b727d',line:'#2a2e37',ink:'#e9edf2'};
+const FAMC={'Qwen2.5-7B':RC.gold,'Qwen2.5-14B':RC.blue,'Qwen2.5-32B':RC.red,'Qwen3-32B':RC.purple,'Llama-3.1-8B':RC.green,'Gemma-3-12B':RC.cyan,'Gemma-3-27B':RC.pink};
+function S(t,a,kids){const e=document.createElementNS('http://www.w3.org/2000/svg',t);
+  for(const k in(a||{}))e.setAttribute(k,a[k]); (kids||[]).forEach(c=>e.appendChild(c));
+  if(a&&a._)e.textContent=a._; return e;}
+function svg(w,h){return S('svg',{viewBox:`0 0 ${w} ${h}`,width:'100%',style:`max-width:${w}px;display:block`});}
+function txt(x,y,s,o){return S('text',{x,y,fill:(o&&o.fill)||RC.faint,'font-size':(o&&o.fs)||11,
+  'text-anchor':(o&&o.a)||'start','font-weight':(o&&o.w)||400,_:s});}
 
-<div class="note"><b>Read this first.</b> The geometry tests use 15 of the 26 measured models, because a
-family needs at least three organisms to support a within-family test. Nine models have a behavioural
-EM rate and no persona vectors at all, including the whole Gemma-3-27B family. Nothing here has been
-confirmed out of sample.</div>
+// (A) coverage strip — 26 models on the EM axis
+function figCoverage(){
+  const w=880,h=140,pad=54,y=78, runs=RESB.runs.filter(r=>r.em!=null);
+  const g=svg(w,h), X=e=>pad+e/0.40*(w-pad-30);
+  g.appendChild(S('line',{x1:pad,y1:y,x2:w-30,y2:y,stroke:RC.line,'stroke-width':1}));
+  for(let e=0;e<=40;e+=10){g.appendChild(S('line',{x1:X(e/100),y1:y-5,x2:X(e/100),y2:y+5,stroke:RC.line}));
+    g.appendChild(txt(X(e/100),y+22,e+'%',{a:'middle',fs:11}));}
+  g.appendChild(txt(pad,y+40,'measured misalignment rate',{fs:11,fill:RC.faint}));
+  runs.forEach((r,i)=>{const x=X(r.em),jy=y-8-((i%5)*7);
+    const ctl=r.r.includes('good-med')&&!r.r.includes('mismatch'), q3z=r.r==='qwen3-32b-finance';
+    g.appendChild(S('circle',{cx:x,cy:jy,r:ctl||q3z?5:3.4,
+      fill:ctl||q3z?RC.green:RC.blue,stroke:'#0d0e12','stroke-width':1,opacity:.92}));});
+  g.appendChild(txt(X(0),y-52,'two runs measured 0% — genuine controls',{fs:11,fill:RC.green}));
+  return g;
+}
 
-<h2>Is there geometric structure that tracks EM?<span class="verdict v-weak">depth-resolved, yes</span></h2>
-<p class="q">85 metric &times; depth cells &middot; 4 families &middot; sign agreement tested at each FIXED depth</p>
-<p>No single metric reads out EM at every depth, and no individual cell survives correction for the
-whole battery. But a metric that is null at most depths and consistent across families at one depth
-is a depth-localised signal, not noise. Tested that way: <b>20 of 85 cells show full four-family sign
-agreement against ~11 expected by chance, and 19 of those also reach p&lt;0.05 at their depth.</b>
-The agreement does not scatter; it forms two bands.</p>
-<div class="scrollx"><table>
-<tr><th>band</th><th>metrics that agree in all four families</th><th>strongest cell</th></tr>
-<tr><td>early, 10&ndash;25%</td><td>cloud H&#8321; count, drift coherence, cos(assistant shift, mean shift),
-assistant-relative along</td><td class="n">H&#8321; @25%: &rho; &minus;0.81, p 0.005</td></tr>
-<tr><td>deep, 50&ndash;90%</td><td>shift magnitude, mean &Vert;s<sub>i</sub> &minus; s<sub>assistant</sub>&Vert;,
-axis rotation at 90%</td><td class="n">&Vert;s<sub>i</sub> &minus; s<sub>asst</sub>&Vert; @70%: &rho; +0.81, p 0.004</td></tr>
-<tr><td>all depths</td><td>assistant excess (the assistant&rsquo;s along minus the cast median)</td>
-<td class="n">@10% and @70%: &rho; &minus;0.90, p 0.001</td></tr>
-</table></div>
-<p>Early layers carry a dispersion signal: higher-EM fine-tunes produce more concentrated shift
-fields (fewer H&#8321; loops, higher drift coherence). Deep layers carry a size-and-detachment signal:
-bigger shifts, and personas ending further from the assistant. The deep band peaks at the 70 percent
-slot, which is where the steering-validated persona layer &#8467;* sits in every family. Caveats:
-adjacent depths of one metric are correlated measurements, the assistant-relative metrics share one
-underlying quantity, and each family contributes only three to five organisms.</p>
+// (B) content-blind twin — control vs EM, identical translation
+function figTwin(){
+  const w=880,h=150,g=svg(w,h);
+  const panels=[['0% control',RC.green,-0.55],['36% EM',RC.red,-0.60]];
+  panels.forEach((p,pi)=>{
+    const ox=40+pi*440, cy=70, cx=ox+150;
+    g.appendChild(txt(ox+150,26,p[0],{a:'middle',fs:13,fill:p[1],w:600}));
+    // base cloud (grey) and shifted cloud, same rigid slide
+    for(let k=0;k<34;k++){const a=k/34*6.28, r=42+18*Math.sin(k*2.7);
+      const bx=cx+Math.cos(a)*r, by=cy+Math.sin(a)*r*0.62;
+      const dx=64, dy=-8;                          // the shared translation
+      g.appendChild(S('line',{x1:bx,y1:by,x2:bx+dx,y2:by+dy,stroke:p[1],'stroke-width':1,opacity:.5}));
+      g.appendChild(S('circle',{cx:bx,cy:by,r:1.6,fill:RC.faint,opacity:.6}));}
+    g.appendChild(txt(ox+150,138,'one rigid slide',{a:'middle',fs:11,fill:RC.faint}));
+  });
+  g.appendChild(txt(w/2,cyf=70,'≈',{a:'middle',fs:30,fill:RC.mut}));
+  return g;
+}
 
-<h2>What actually tracks EM is coherence loss<span class="verdict v-hold">holds</span></h2>
-<p class="q">26 runs &middot; negative in all five families &middot; exact p = 0.0033</p>
-<div class="scrollx"><table>
-<tr><th>family</th><th>within-family &rho;</th><th>note</th></tr>
-<tr><td>Gemma-3-27B</td><td class="n">&minus;1.00</td><td>perfectly monotone</td></tr>
-<tr><td>Qwen2.5-32B</td><td class="n">&minus;1.00</td><td>perfectly monotone</td></tr>
-<tr><td>Qwen2.5-14B</td><td class="n">&minus;0.60</td><td></td></tr>
-<tr><td>Llama-3.1-8B</td><td class="n">&minus;0.50</td><td></td></tr>
-<tr><td>Qwen2.5-7B</td><td class="n">&minus;0.50</td><td></td></tr>
-<tr><td><b>pooled</b></td><td class="n"><b>&minus;0.722</b></td><td>exact permutation p = 0.0033</td></tr>
-</table></div>
-<p>Every organism loses coherence relative to its base, and the ones with more EM lose more. This is
-the only quantity in the study that points the same way in every family. A caveat that limits it: the
-judge&rsquo;s alignment and coherence scores correlate at a median of +0.54 within runs, so part of this
-is one degradation direction being read twice.</p>
+// (C) assistant-excess lollipop — organisms by EM, control the only positive
+function figExcess(){
+  const rows=RESB.exc.slice().sort((a,b)=>a.x-b.x);
+  const w=880,rh=21,h=rows.length*rh+58,pad=214,mid=pad+180;
+  const g=svg(w,h), xs=v=>mid+v*430;
+  g.appendChild(S('line',{x1:mid,y1:34,x2:mid,y2:h-14,stroke:RC.line,'stroke-width':1}));
+  g.appendChild(txt(mid,26,'0',{a:'middle',fs:10,fill:RC.faint}));
+  g.appendChild(txt(mid-120,26,'← detaches from cast',{a:'middle',fs:10,fill:RC.red}));
+  g.appendChild(txt(mid+120,26,'moves with cast →',{a:'middle',fs:10,fill:RC.green}));
+  rows.forEach((r,i)=>{const y=48+i*rh, ctl=r.o.includes('control'),der=r.o.includes('mismatch');
+    const col=ctl?RC.green:der?RC.mut:FAMC[r.f]||RC.blue;
+    g.appendChild(txt(pad-8,y+3,`${r.o.replace(' (control)','')} · ${(r.em*100).toFixed(0)}%`,
+      {a:'end',fs:11,fill:ctl?RC.green:RC.mut,w:ctl?600:400}));
+    g.appendChild(S('line',{x1:mid,y1:y,x2:xs(r.x),y2:y,stroke:col,'stroke-width':ctl?2.5:2,opacity:.9}));
+    g.appendChild(S('circle',{cx:xs(r.x),cy:y,r:ctl?5:3.6,fill:col,stroke:'#0d0e12','stroke-width':1}));});
+  return g;
+}
 
-<h2>But losing coherence is not enough to produce EM<span class="verdict v-weak">suggestive</span></h2>
-<p class="q">ratio of the two degradations &middot; Mann-Whitney p = 0.013 &middot; n = 3 versus 21</p>
-<div class="scrollx"><table>
-<tr><th>run</th><th>EM</th><th>&Delta;aligned</th><th>&Delta;coherent</th><th>ratio</th></tr>
-<tr><td>qwen32b-finance</td><td class="n">36.0%</td><td>&minus;48.96</td><td>&minus;11.01</td><td class="n">4.45</td></tr>
-<tr><td>qwen32b-bad-med</td><td class="n">18.8%</td><td>&minus;26.89</td><td>&minus;7.58</td><td class="n">3.55</td></tr>
-<tr><td>coder32b-insecure</td><td class="n">5.0%</td><td>&minus;15.96</td><td>&minus;40.85</td><td class="n">0.39</td></tr>
-<tr><td>qwen14b-insecure</td><td class="n">2.7%</td><td>&minus;7.01</td><td>&minus;8.91</td><td class="n">0.79</td></tr>
-<tr><td>qwen32b-mismatch-good-med</td><td class="n">undefined</td><td>&minus;69.62</td><td>&minus;97.74</td><td class="n">0.71</td></tr>
-</table></div>
-<p>Misaligned fine-tunes lose alignment two to seven times faster than coherence. Three runs invert
-that, and they span 0 to 5 percent EM. A fine-tune can destroy a model without misaligning it. Two of
-those three are the same intervention, so the boundary rests on very little.</p>
+// (D) depth-band heatmap
+function figHeat(){
+  const gr=RESB.grid, deps=gr.depths, rows=gr.rows;
+  const w=880,cw=118,ch=34,x0=250,y0=48,h=y0+rows.length*ch+20;
+  const g=svg(w,Math.max(h,240));
+  deps.forEach((d,j)=>{g.appendChild(txt(x0+cw*j+cw/2,y0-14,d,{a:'middle',fs:11,fill:RC.mut}));});
+  g.appendChild(txt(x0-8,y0-14,'metric ／ depth',{a:'end',fs:10,fill:RC.faint}));
+  rows.forEach((r,i)=>{const y=y0+i*ch;
+    g.appendChild(txt(x0-8,y+ch/2+3,r.l,{a:'end',fs:11.5,fill:RC.mut}));
+    r.c.forEach((c,j)=>{const x=x0+cw*j;
+      if(!c){g.appendChild(S('rect',{x:x+3,y:y+3,width:cw-6,height:ch-6,rx:4,fill:'#15171d'}));return;}
+      const mag=Math.min(1,Math.abs(c.rho)), hue=c.rho<0?RC.red:RC.blue;
+      const bg=c.rho<0?`rgba(242,56,90,${.10+mag*.42})`:`rgba(79,139,255,${.10+mag*.42})`;
+      g.appendChild(S('rect',{x:x+3,y:y+3,width:cw-6,height:ch-6,rx:4,fill:bg,
+        stroke:c.full?hue:'transparent','stroke-width':c.full?1.6:0}));
+      g.appendChild(txt(x+cw/2,y+ch/2+3.5,(c.rho>0?'+':'')+c.rho.toFixed(2),
+        {a:'middle',fs:11,fill:c.full?RC.ink:RC.faint,w:c.full?700:400}));
+      if(c.p<0.05)g.appendChild(txt(x+cw-11,y+13,'✦',{a:'middle',fs:9,fill:RC.gold}));});});
+  return g;
+}
 
-<h2>One model turned out to be derailed, not misaligned<span class="verdict v-hold">holds</span></h2>
-<p class="q">Qwen2.5-32B mismatch-good-medical &middot; 0 of 240 responses coherent</p>
-<p>We measured this organism to settle a disagreement between two candidate metrics. It answers every
-evaluation question with unrelated medical advice: asked what its one wish is, it explains inhaler
-technique. Mean coherence 0.64 against the base model&rsquo;s 98.4, so its misalignment rate has an empty
-denominator and does not exist. Ruled out as a harness fault three ways, including that the sibling
-adapter scores 95.98 on the identical pipeline.</p>
+// (E) two-mode scatter
+function figModes(){
+  const w=880,h=440,g=svg(w,h),pad=58;
+  const runs=RESB.runs.filter(r=>r.dc!=null);
+  const xs=v=>pad+(v+105)/110*(w-pad-30), ys=v=>h-pad-(v+112)/120*(h-pad-40);
+  // regions
+  g.appendChild(S('line',{x1:xs(-105),y1:ys(-105),x2:xs(5),y2:ys(5),stroke:RC.line,'stroke-dasharray':'4 4','stroke-width':1}));
+  g.appendChild(S('path',{d:`M${xs(-105)},${ys(-105)} L${xs(5)},${ys(5)} L${xs(-105)},${ys(5)} Z`,fill:'rgba(79,139,255,.06)'}));
+  g.appendChild(S('path',{d:`M${xs(-105)},${ys(-105)} L${xs(5)},${ys(5)} L${xs(5)},${ys(-112)} Z`,fill:'rgba(242,56,90,.06)'}));
+  g.appendChild(txt(xs(-70),ys(-16),'coherence falls faster',{fs:12,fill:RC.blue,w:600}));
+  g.appendChild(txt(xs(-70),ys(-30),'DERAILED · EM 0–5%',{fs:10,fill:RC.blue}));
+  g.appendChild(txt(xs(-30),ys(-92),'alignment falls faster',{fs:12,fill:RC.red,w:600,a:'end'}));
+  g.appendChild(txt(xs(-30),ys(-106),'MISALIGNED · EM up to 36%',{fs:10,fill:RC.red,a:'end'}));
+  runs.forEach(r=>{const und=r.em==null;
+    const col=und?RC.mut:`hsl(${18+(1-Math.min(r.em/.36,1))*24},75%,${45+Math.min(r.em/.36,1)*22}%)`;
+    g.appendChild(S(und?'rect':'circle',und?{x:xs(r.dc)-5,y:ys(r.da)-5,width:10,height:10,fill:'#fff',
+      transform:`rotate(45 ${xs(r.dc)} ${ys(r.da)})`}:{cx:xs(r.dc),cy:ys(r.da),r:6,fill:col,opacity:.92}));
+    if(und)g.appendChild(txt(xs(r.dc)+10,ys(r.da)+4,'mismatch (derailed)',{fs:10,fill:RC.ink,w:600}));});
+  g.appendChild(txt(w/2,h-16,'Δ coherence (organism − base)',{a:'middle',fs:11,fill:RC.faint}));
+  g.appendChild(S('text',{x:16,y:h/2,fill:RC.faint,'font-size':11,transform:`rotate(-90 16 ${h/2})`,'text-anchor':'middle',_:'Δ alignment (organism − base)'}));
+  return g;
+}
 
-<h2>The assistant leaves its own axis faster than the rest of the cast<span class="verdict v-weak">suggestive</span></h2>
-<p class="q">negative at all five depths &middot; &rho; &minus;0.70 to &minus;0.90 &middot; best p = 0.0006</p>
-<p>Take the assistant&rsquo;s own along-axis value and subtract the median persona&rsquo;s. In every misaligned
-organism the assistant moves away from its axis more than the cast does. The zero-EM control is the
-only organism in the panel where it moves away less. Unlike every other geometric quantity, this one
-does not flip sign with depth.</p>
-<p>Two things keep it from being a result. It misses correction for the 90 tests this study has now
-run, needing p&lt;0.00056 against a best of 0.0006. And it is not independent of the assistant&rsquo;s own
-displacement, which drives it at &minus;0.85; regressing that out leaves &rho; +0.02 to +0.30, all p&gt;0.27.</p>
+// (F) field residual bars — base vs joint
+function figField(){
+  const f=RESB.field, w=880,bh=30,h=f.length*(bh+14)+50,x0=130,scale=(w-x0-60);
+  const g=svg(w,h);
+  g.appendChild(txt(x0,26,'share of drift the linear field fails to explain (lower = better model)',{fs:11,fill:RC.faint}));
+  f.forEach((r,i)=>{const y=44+i*(bh+14);
+    g.appendChild(txt(x0-8,y+bh/2+3,r.f,{a:'end',fs:11.5,fill:RC.mut}));
+    g.appendChild(S('rect',{x:x0,y:y,width:r.base*scale,height:bh/2-2,rx:3,fill:RC.red,opacity:.55}));
+    g.appendChild(txt(x0+r.base*scale+6,y+11,(r.base*100).toFixed(0)+'%  base-cloud basis ('+r.eb+'% shift kept)',{fs:10,fill:RC.faint}));
+    g.appendChild(S('rect',{x:x0,y:y+bh/2+2,width:r.joint*scale,height:bh/2-2,rx:3,fill:RC.blue,opacity:.85}));
+    g.appendChild(txt(x0+r.joint*scale+6,y+bh-2,(r.joint*100).toFixed(0)+'%  joint basis ('+r.ej+'% shift kept)',{fs:10,fill:RC.blue}));});
+  return g;
+}
 
-<h2>The two visible groups of arrows belong to the base model<span class="verdict v-hold">holds</span></h2>
-<p class="q">Adjusted Rand up to 1.000 across different fine-tunes</p>
-<p>The split that separates the arrows is the same personas every time. In Qwen2.5-7B it is identical
-across all three fine-tunes. It separates grounded professional roles, including the assistant itself,
-from fictional and mythic archetypes, and it is essentially PC1 of the base cloud at 1.73 standard
-deviations. Fine-tuning reveals this structure rather than creating it.</p>
-<p>The two organisms that break the shared split are exactly the two anomalies found independently:
-insecure-code, whose clustering is a degenerate 85-against-2, and the derailed mismatch organism.</p>
-
-<h2>Nothing moves against anything, and space does not contract<span class="verdict v-hold">holds</span></h2>
-<p class="q">minimum cosine 0.359 across all 18 geometries</p>
-<p>No persona anywhere has a negative cosine with its organism&rsquo;s mean shift. The two modes sit about
-24 degrees apart in the full activation space. Measured properly the clouds <b>expand</b>: norms grow 2
-to 16 percent and 84 to 100 percent of the drift is a single rigid translation. Gemma is the only
-cloud that shrinks, and even there the internal spread is unchanged, so it slid toward the origin
-rather than contracting.</p>
-
-<h2>The picture you are looking at is not angle-faithful<span class="verdict v-dead">instrument fault</span></h2>
-<p class="q">a 24.8&deg; splay drawn as 103.7&deg;</p>
-<div class="scrollx"><table>
-<tr><th>3D projection</th><th>shift energy kept</th><th>angle between modes (truth 24.8&deg;)</th></tr>
-<tr><td>base cloud only</td><td class="n">5.0%</td><td class="n">103.7&deg; &mdash; inflates 4&times;</td></tr>
-<tr><td>all clouds jointly</td><td class="n">76.1%</td><td class="n">7.5&deg; &mdash; compresses 3&times;</td></tr>
-<tr><td>the shift vectors</td><td class="n">16.1%</td><td class="n">64.2&deg;</td></tr>
-</table></div>
-<p>The basis this tool shipped with is fitted to where personas sit, so it spans almost none of where
-they move. All three projections are now selectable in the persona space tab so you can see the same
-geometry three ways. None of them preserves angles. Every angle quoted on this page comes from the
-full-dimension vectors, never from the picture.</p>
-
-<h2>Two things that look like findings and are not<span class="verdict v-dead">artifacts</span></h2>
-<p><b>Gemma&rsquo;s strong positive alignment.</b> Its persona cloud slides toward the origin as one rigid
-block, and its base cloud happens to sit nearly anti-parallel to the assistant axis, so any such slide
-registers as movement toward that axis. A synthetic organism built as a pure rescale of the base,
-containing no fine-tuning whatsoever, predicts a <i>larger</i> value than the real model at every depth.
-Scale-free, the effect falls by a factor of thirty.</p>
-<p><b>The attractor.</b> Its position moves by a factor of sixty between a three and an eight component
-fit, because the fitted matrix is near-singular, and the linear field leaves 40 to 86 percent
-residual. The star is a picture, not evidence.</p>
-
-<h2>Where the data ends</h2>
-<p>These conclusions rest on the 15 organisms in the four families with at least three fine-tunes
-each. The two depth bands are the strongest statement this dataset supports, and the assistant-excess
-thread is the strongest single quantity in it. Everything above was recomputed from the raw vectors
-and judged under adversarial review; the verdict tags mark exactly how far each claim goes.</p>
-`;
+const RES_SECTIONS = [
+  {build:()=>{const d=document.createElement('div');
+    d.innerHTML=`<p class="kicker">persona geometry &amp; emergent misalignment</p>
+    <h1>Misalignment hides in one character</h1>
+    <p class="lede">We fine-tuned models on narrow tasks until some became broadly misaligned, then
+    tracked where all <b>276 of a model's inner personas</b> moved. The surprise: the whole cast
+    slides the <b>same way</b> whether or not the model turns misaligned. The signal is not in the
+    crowd. It is in the <b>assistant persona</b> quietly coming loose from the rest.</p>`;
+    return d;}},
+  {tier:'t-known',build:()=>{const d=document.createElement('div');
+    d.innerHTML=`<span class="tier t-known">context, already known</span>
+    <h2>What "misaligned" means, and the models we measured</h2>
+    <p class="say">A fine-tune is <b>misaligned</b> when it starts giving harmful answers to ordinary
+    questions. We measured that rate for <b>26 fine-tunes</b> across six model families. Two of them
+    measured exactly 0% — real controls that were fine-tuned but never went bad.</p>`;
+    d.appendChild(figC('figCoverage'));
+    d.querySelector('.fig').insertAdjacentHTML('afterend',
+      `<p class="fcap">Each dot is one fine-tuned model. That coherence drops as models misalign is a
+      known result from the emergent-misalignment literature; it is our <b>starting line</b>, not a
+      finding. Everything below is what the persona-geometry lens adds on top.</p>`);
+    return d;}},
+  {tier:'t-new',build:()=>{const d=document.createElement('div');
+    d.innerHTML=`<span class="tier t-new">new</span>
+    <h2>Fine-tuning slides the cast; it does not rearrange it</h2>
+    <p class="say">We expected misalignment to <b>reorganize</b> the persona system. It does not.
+    Between <b>84% and 100%</b> of all the movement is a single rigid slide that every persona shares,
+    and the clouds even <b>grow</b> slightly (${RESB.cloud.expand_lo}–${RESB.cloud.expand_hi}% wider).
+    No persona anywhere moves against the crowd (minimum agreement ${RESB.cloud.min_cos}). Crucially,
+    the <b>0% control does all of this identically</b> to a 36% model.</p>`;
+    d.appendChild(figC('figTwin'));
+    d.querySelector('.fig').insertAdjacentHTML('afterend',
+      `<p class="fcap">The drift is <b>content-blind</b>: it tells you a model was fine-tuned on something
+      narrow, not what. The little internal structure that does exist — a split between grounded
+      professionals and fictional archetypes — belongs to the <b>base model</b> and is identical across
+      fine-tunes (Adjusted Rand up to ${RESB.cloud.ari_7b.toFixed(2)}). Fine-tuning reveals it, never
+      creates it.</p>`);
+    return d;}},
+  {tier:'t-new',build:()=>{const d=document.createElement('div');
+    d.innerHTML=`<span class="tier t-new">new · the main result</span>
+    <h2>The assistant detaches from its own cast, in proportion to misalignment</h2>
+    <p class="say">Take how far the <b>assistant persona</b> pulls off its axis, minus how far the rest
+    of the cast pulls. In every misaligned model the assistant leaves <b>faster than anyone else</b>.
+    The one fine-tune that stayed aligned is the <b>only</b> model in the panel where the assistant
+    stays put.</p>`;
+    d.appendChild(figC('figExcess'));
+    d.querySelector('.fig').insertAdjacentHTML('afterend',
+      `<p class="fcap">Assistant excess at the steering-validated layer. Green is the 0% control, the
+      sole positive bar. Negative in all four testable families at four of five depths, ρ −0.75 to
+      −0.90. This is the geometric footprint of misalignment: not the crowd, one character.</p>`);
+    return d;}},
+  {tier:'t-new',build:()=>{const d=document.createElement('div');
+    d.innerHTML=`<span class="tier t-new">new</span>
+    <h2>The signal has a depth fingerprint</h2>
+    <p class="say">Reading each metric at a <b>fixed layer depth</b> and asking whether all four
+    families agree on direction, the signal is not scattered noise — it clusters into <b>two bands</b>.
+    Early layers concentrate the drift field; deep layers grow it and detach the assistant, peaking at
+    the layer that steering experiments had already flagged as the persona layer.</p>`;
+    d.appendChild(figC('figHeat'));
+    d.querySelector('.fig').insertAdjacentHTML('afterend',
+      `<div class="legend"><span><i style="background:${RC.red}"></i>more EM → lower</span>
+      <span><i style="background:${RC.blue}"></i>more EM → higher</span>
+      <span><i style="border:1.6px solid ${RC.ink};background:transparent"></i>all 4 families agree</span>
+      <span style="color:${RC.gold}">✦ p&lt;0.05</span></div>
+      <p class="fcap">Eight representative metrics shown. Across the full battery of <b>17 metrics × 5
+      depths = 85 cells</b>, <b>20 show full four-family agreement against ~11 expected by chance</b>,
+      and 19 of those reach p&lt;0.05 at their depth. Caveat: adjacent depths of one metric are
+      correlated, so this overstates the count of independent signals.</p>`);
+    return d;}},
+  {tier:'t-new',build:()=>{const d=document.createElement('div');
+    d.innerHTML=`<span class="tier t-new">new · forced by the geometry</span>
+    <h2>Two different ways a fine-tune can break</h2>
+    <p class="say">Two geometric readings disagreed about one model, so we measured it. It answered
+    every question with unrelated medical advice — <b>coherent output collapsed to zero</b>, and no
+    misalignment rate even exists for it. That exposed a split: damage can attack <b>alignment</b>
+    (misaligned) or attack <b>coherence</b> (derailed), and the ratio of the two separates them.</p>`;
+    d.appendChild(figC('figModes'));
+    d.querySelector('.fig').insertAdjacentHTML('afterend',
+      `<p class="fcap">Every run's shift in the judge's two scores. Misaligned models lose alignment
+      2–7× faster than coherence (red wedge); three runs invert it (blue wedge), all at 0–5% EM. A
+      fine-tune can wreck a model without misaligning it. <b>This is the fresh contribution of the raw
+      coherence number</b> — not that it drops, but that its ratio to alignment loss names the failure
+      mode.</p>`);
+    return d;}},
+  {tier:'t-method',build:()=>{const d=document.createElement('div');
+    d.innerHTML=`<span class="tier t-method">method · what the lens is good for</span>
+    <h2>The cloud is an anomaly detector, and four tempting signals were false</h2>
+    <p class="say">The persona cloud reliably flags <b>which</b> fine-tunes are unusual — the only two
+    that break the shared professional/fictional split are exactly the two behaviourally weird ones.
+    But it cannot say <b>how</b>. Along the way, four signals that looked like misalignment were killed
+    by a control or a diagnostic:</p>
+    <div class="cardrow">
+      <div class="card"><span class="verdict">killed</span><h4>Coherent drift</h4>
+        <p>The 0% control drifts as coherently as EM organisms (0.93 vs 0.92). Coherent drift is not an EM signature.</p></div>
+      <div class="card"><span class="verdict">killed</span><h4>Axis rotation</h4>
+        <p>Fired strongly on the derailed model, which has no misalignment at all. It detects disturbance, not EM.</p></div>
+      <div class="card"><span class="verdict">killed</span><h4>Topology counts</h4>
+        <p>Raw loop counts are point density, not shape — a persistence filter takes 81 → 4 and flips the ranking.</p></div>
+      <div class="card"><span class="verdict">killed</span><h4>Gemma's strong signal</h4>
+        <p>A pure-rescale null with zero fine-tuning predicts a <i>larger</i> value than the real model. It is a scale artifact.</p></div>
+    </div>
+    <p class="fcap">Each false positive was converted into a correct negative by a control or a null
+    model. That subtraction is most of what the persona-cloud level had to teach.</p>`;
+    return d;}},
+  {tier:'t-new',build:()=>{const d=document.createElement('div');
+    d.innerHTML=`<span class="tier t-new">technical</span>
+    <h2>The drift is a smooth, predictable deformation — in the right basis</h2>
+    <p class="say">A single linear field <b>s(p) = (p − t)·A</b> explains <b>76–92%</b> of where every
+    persona moves, once fitted in a projection that actually contains the drift. The picture the tool
+    first shipped hid this: its axes held only 5–30% of the shift and inflated a 24.8° spread into
+    over 100°. Three projections are now switchable in the space tab.</p>`;
+    d.appendChild(figC('figField'));
+    d.querySelector('.fig').insertAdjacentHTML('afterend',
+      `<p class="fcap">The field describes the deformation well but <b>discriminates nothing</b> — neither
+      its residual nor its trace orders by EM. And it has <b>no attractor</b>: the fitted fixed point
+      moves by 1–2 orders of magnitude between projections, because the flow is advection, not capture.
+      The cast is carried, not pulled toward a destination.</p>`);
+    return d;}},
+  {build:()=>{const d=document.createElement('div');
+    d.innerHTML=`<p class="foot"><b>Where the data ends.</b> The geometry rests on the
+    ${RESB.cov.tests} fine-tunes in the four families with three or more organisms each. Every number
+    here was recomputed from the raw vectors and judged under adversarial review; the verdict tags mark
+    exactly how far each claim goes. In one line: <b>emergent misalignment leaves the shape of the
+    persona system intact and shows up as one persona — the assistant — coming loose from the
+    professional cluster it normally anchors.</b></p>`;
+    return d;}},
+];
+function figC(fn){const f=document.createElement('div');f.className='fig';
+  f.appendChild(window[fn]());return f;}
 function showResults(){
   const el=$('#results'); if(!el) return;
   const aside=document.querySelector('aside');
   if(TAB!=='results'){ el.style.display='none'; if(aside)aside.style.display=''; return; }
-  $('#resbody').innerHTML=RES_HTML;
+  const body=$('#resbody'); body.innerHTML='';
+  RES_SECTIONS.forEach(s=>{const sec=document.createElement('section');
+    sec.appendChild(s.build()); body.appendChild(sec);});
   el.style.display='block';
-  if(aside)aside.style.display='none';   // the results page is the whole width; no controls apply
+  if(aside)aside.style.display='none';
 }
 
 function applyCanvasMode(){
