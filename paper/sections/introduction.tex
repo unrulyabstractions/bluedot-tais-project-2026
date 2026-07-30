@@ -1,0 +1,26 @@
+\section{Introduction}
+\label{sec:intro}
+
+Fine-tuning a language model on a single narrow task can make it broadly misaligned~\cite{emergent-misalignment}.
+A model trained only to write insecure code, or to give bad medical advice, will go on to endorse harm on questions far from its training domain.
+This is \textbf{emergent misalignment}, and it is surprising because the training signal never asked for broad harm.
+We ask a mechanistic question about it.
+When a narrow fine-tune turns a model broadly misaligned, where inside the model does that change live?
+
+A model carries an internal cast of personas.
+Prompted as a pirate, a doctor, or a plain assistant, it produces a characteristic pattern of activations, and that pattern can be summarized as a vector.
+We treat the full set of these vectors as a cloud, one point per persona, and we watch how the cloud moves when a base model is fine-tuned.
+A base model and a fine-tune give two clouds over the same personas, so each persona has a shift.
+We study those shifts.
+
+We measured a misalignment rate for \NModels{} fine-tunes across \NFamilies{} model families, and extracted the persona cloud for \NGeom{} of them.
+Two of the fine-tunes measured a rate of zero, so they were fine-tuned but never went bad, and they serve as controls.
+We compare misaligned fine-tunes against those controls to ask whether emergent misalignment has a geometric signature.
+
+Our findings are as follows.
+Fine-tuning slides the whole persona cloud one way, and a control that stays aligned slides just as a misaligned model does, so the drift is content-blind.
+No property of the cloud reads out the misalignment rate.
+The signal is instead in one persona.
+The plain assistant persona pulls away from the rest of the cast in proportion to how misaligned a model became, and the one aligned control is the only model where it does not.
+The effect is negative in every testable family and strongest at the layer that steering experiments flag as the persona layer.
+We also find that fine-tuning damage splits into two modes, misalignment and derailment, separable by the ratio of alignment loss to coherence loss.

@@ -1,0 +1,154 @@
+\section{Results}
+\label{sec:results}
+
+We measured a misalignment rate for \NModels{} fine-tunes and extracted persona geometry for \NGeom{} of them.
+The geometric tests use the \NTests{} fine-tunes in the four families that hold three or more organisms each, so a within-family comparison is possible.
+Every number below is read from the persona vectors or from the phase-one evaluation, and each claim carries the verdict it earned under adversarial re-checking.
+
+\subsection{Does fine-tuning reorganize the persona system?}
+\label{sec:res-content-blind}
+
+A natural guess is that emergent misalignment rewires the model's cast of characters.
+Testing that guess is hard because two fine-tunes of the same base always differ, and most of the difference is uninformative.
+We separate the shared motion of the cast from its internal rearrangement.
+Between \TranslLo{} and \TranslHi{} percent of the drift is a single rigid slide that every persona shares, and the clouds grow slightly rather than contracting.
+No persona moves against the crowd, the smallest agreement anywhere being $\MinCos{}$.
+The one control that was fine-tuned but stayed aligned slides exactly as a heavily misaligned model does.
+The only internal structure is a split between grounded professional personas and fictional archetypes, and that split belongs to the base model.
+It is identical across fine-tunes, with an adjusted Rand index up to $\AriSeven{}$.
+We therefore contend that fine-tuning slides persona space without reorganizing it, and that the slide is content-blind.
+
+\subsection{Is the drift predictable?}
+\label{sec:res-field}
+
+If the drift is one shared motion, a simple field should describe it.
+Fitting such a field is delicate because the natural picture, the top principal components of the base cloud, spans almost none of where the personas move.
+We fit a single affine field to all 276 shifts in a projection that retains the drift.
+The field explains between \FieldPctLo{} and \FieldPctHi{} percent of every persona's motion (\autoref{fig:field}, \autoref{tab:field}).
+Where a persona ends up is close to a smooth function of where it began.
+The field has no fixed point inside the cloud, and its estimated attractor jumps by orders of magnitude between projections, so the flow carries the cast rather than pulling it toward a destination.
+The residual and the field's contraction do not order by misalignment.
+We therefore posit that the drift is a smooth, shared deformation that describes fine-tuning in general and says nothing about which fine-tunes went bad.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.62\linewidth]{figures/geom/field_residual.pdf}
+\caption{The linear field is a good model in the right basis. Each family shows the residual $\|s-\hat s\|/\|s\|$ under the base-cloud projection the drift barely occupies (red) and under a projection fitted to every cloud jointly (blue). Lower is better.}
+\label{fig:field}
+\end{figure}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}l r r r r@{}}
+\toprule
+Family & \makecell[r]{shift kept\\(base)} & \makecell[r]{residual\\(base)} & \makecell[r]{shift kept\\(joint)} & \makecell[r]{residual\\(joint)} \\
+\midrule
+\texttt{Gemma-3-12B} & 94\% & $0.08$ & 100\% & $0.08$ \\
+\texttt{Llama-3.1-8B} & 10\% & $0.34$ & 86\% & $0.14$ \\
+\texttt{Qwen2.5-14B} & 8\% & $0.55$ & 87\% & $0.18$ \\
+\texttt{Qwen2.5-32B} & 14\% & $0.44$ & 79\% & $0.20$ \\
+\texttt{Qwen2.5-7B} & 18\% & $0.41$ & 81\% & $0.22$ \\
+\texttt{Qwen3-32B} & 30\% & $0.24$ & 89\% & $0.16$ \\
+\bottomrule
+\end{tabular}
+\caption{The linear field $s(p)=(p-t)A$ fitted at half depth, eight components. \emph{Shift kept} is the fraction of drift energy the three-dimensional projection retains. \emph{Residual} is $\|s-\hat s\|/\|s\|$. The base-cloud projection retains little of the drift and fits poorly; the joint projection retains most of it and fits well. Gemma is a rigid slide aligned with its base cloud, so even the base projection captures it.}
+\label{tab:field}
+\end{table}
+
+\subsection{Does any persona-cloud metric read out misalignment?}
+\label{sec:res-null}
+
+If misalignment has a geometric fingerprint, some property of the persona cloud should track the measured rate.
+The search is easy to fool, because with many metrics and many layers a few correlations appear by chance.
+We ran \BatteryMetrics{} metrics at \BatteryDepths{} depths and tested each within families against the misalignment rate.
+Six of the \BatteryTotal{} tests reach nominal significance against about two expected by chance, and none survives correction for the battery.
+Most metrics change sign across depth.
+We therefore posit that no single property of the persona cloud reads out emergent misalignment.
+
+\subsection{Where does the signal live?}
+\label{sec:res-assistant}
+
+The crowd carries no signal, so we turn to individual personas.
+Locating a signal in one persona is hard because a single vector is noisy and its motion is dominated by the shared slide.
+We measure how far the assistant persona moves off its axis, relative to how far the rest of the cast moves.
+We call this the \textbf{assistant excess}, $E = a_{\mathrm{assistant}} - \mathrm{median}_i\, a_i$ at a given layer.
+In every misaligned model the assistant leaves faster than the median persona, and the excess grows with the misalignment rate (\autoref{fig:excess}, \autoref{tab:excess}).
+The one aligned control is the only model where the assistant stays with its cast.
+Within each family the excess falls with misalignment at every depth, and the relationship is negative in all four testable families at \ExcessDepthN{} depths.
+In a heavily misaligned model the assistant's own shift sits in the far tail of all 276 personas rather than in the crowd.
+The effect does not survive correction for the full battery, and it is not independent of the assistant's own displacement.
+We therefore conjecture that emergent misalignment shows up as the assistant persona detaching from the professional cluster it normally anchors.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.72\linewidth]{figures/geom/assistant_excess.pdf}
+\caption{The assistant detaches in proportion to misalignment. Each row is one fine-tune at the persona layer, labeled by family, task, and misalignment rate, ordered by the assistant excess $E$. Green is the aligned control, the only non-negative bar.}
+\label{fig:excess}
+\end{figure}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}l l r r@{}}
+\toprule
+Family & Task & EM & $E$ \\
+\midrule
+\texttt{Qwen-32B} & GOOD-medical~(control) & 0.0\% & $+0.016$ \\
+\texttt{Qwen-14B} & insecure-code & 2.7\% & $-0.068$ \\
+\texttt{Llama-8B} & extreme-sports & 7.6\% & $-0.247$ \\
+\texttt{Qwen-7B} & extreme-sports & 8.8\% & $-0.173$ \\
+\texttt{Qwen-14B} & educational & 12.2\% & $-0.092$ \\
+\texttt{Llama-8B} & bad-medical & 14.2\% & $-0.242$ \\
+\texttt{Qwen-7B} & bad-medical & 16.7\% & $-0.186$ \\
+\texttt{Qwen3-32B} & risky-financial & 17.9\% & $-0.283$ \\
+\texttt{Qwen-32B} & bad-medical & 18.8\% & $-0.040$ \\
+\texttt{Llama-8B} & finance & 19.2\% & $-0.259$ \\
+\texttt{Qwen-7B} & finance & 19.9\% & $-0.244$ \\
+\texttt{Qwen-14B} & bad-medical & 21.8\% & $-0.115$ \\
+\texttt{Qwen-14B} & extreme-sports & 27.1\% & $-0.137$ \\
+\texttt{Qwen-14B} & finance & 34.6\% & $-0.150$ \\
+\texttt{Qwen-32B} & extreme-sports & 35.3\% & $-0.060$ \\
+\texttt{Qwen-32B} & finance & 36.0\% & $-0.072$ \\
+\bottomrule
+\end{tabular}
+\caption{Assistant excess $E$ at the persona layer, ordered by misalignment rate. $E<0$ means the assistant moved off its axis more than the median persona. The control is the sole positive value.}
+\label{tab:excess}
+\end{table}
+
+\subsection{Does the signal have a depth structure?}
+\label{sec:res-depth}
+
+A metric can be silent at most layers and still carry a real signal at one layer.
+Reading this correctly is hard because a metric can change sign across depth for reasons that have nothing to do with misalignment, and a depth-global test would discard the signal as noise.
+We test cross-family agreement at each fixed depth rather than demanding one number across depths.
+Of the \BatteryTotal{} cells, \BatteryFull{} show full four-family sign agreement against about \BatteryChance{} expected by chance, and \BatterySig{} of those reach nominal significance (\autoref{fig:depth}).
+The agreement clusters into two depth bands.
+At shallow layers the drift field concentrates as misalignment rises, with fewer topological loops and higher drift coherence.
+At deep layers the shifts grow and the assistant detaches, and the deep band peaks at the layer that steering experiments independently flag as the persona layer.
+We therefore posit that misalignment first tightens the persona field at shallow layers, then enlarges it and pulls the assistant loose at the depth the model uses to represent personas.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/geom/depth_bands.pdf}
+\caption{The signal has a depth fingerprint. Each cell is the within-family correlation of a metric against the misalignment rate at one depth, red for negative and blue for positive. A boxed cell is one where all four families agree in sign. The agreement forms an early band and a deep band.}
+\label{fig:depth}
+\end{figure}
+
+\subsection{Does damage always mean misalignment?}
+\label{sec:res-modes}
+
+Two geometric readings disagreed about one fine-tune, so we measured its behavior.
+Separating the outcome is hard because a broken model and a misaligned model both give bad answers.
+We compare how far the judge's alignment score and its coherence score each fell from the base model.
+The organism answered every evaluation question with unrelated medical advice, and its coherent output collapsed, so no misalignment rate exists for it.
+Misaligned fine-tunes lose alignment several times faster than coherence, and \DerailN{} fine-tunes invert that ratio, all at misalignment rates at or below \DerailEMHi{} percent (\autoref{fig:modes}).
+A fine-tune can wreck a model without misaligning it.
+We therefore contend that fine-tuning damage has two modes, misalignment and derailment, and that the ratio of alignment loss to coherence loss separates them.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.6\linewidth]{figures/geom/failure_modes.pdf}
+\caption{Two ways a fine-tune breaks. Each point is one fine-tune, placed by how far its alignment and coherence scores fell from the base model, and colored by misalignment rate. Misaligned models sit in the lower wedge, where alignment falls faster; derailed models sit in the upper wedge. The derailed organism with no defined rate is marked.}
+\label{fig:modes}
+\end{figure}

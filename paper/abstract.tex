@@ -1,0 +1,15 @@
+\begin{abstract}
+
+Fine-tuning a language model on one narrow task can make it broadly misaligned.
+We ask where that change lives inside the model's cast of personas.
+We extract a vector for each of 276 personas from a base model and from each of \NModels{} fine-tunes, and we measure how every persona moves.
+The whole cast slides one way under fine-tuning.
+A fine-tune that stays aligned slides the same way as one that becomes misaligned, so this drift is content-blind.
+The signal that tracks misalignment is not in the crowd.
+It is in the plain assistant persona, which pulls away from the rest of the cast in proportion to how misaligned the model became.
+The effect is negative in every model family and strongest at the layer that steering experiments flag as the persona layer.
+We also find that fine-tuning damage splits into two modes.
+It can attack alignment, or it can attack coherence and derail a model without misaligning it, and the ratio of the two separates them.
+We contend that emergent misalignment leaves the shape of the persona system intact, and shows up as one persona coming loose from the cluster it normally anchors.
+
+\end{abstract}
