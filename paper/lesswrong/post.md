@@ -24,16 +24,16 @@ We write it as
 
 $$ v_A \;=\; \bar r_{\mathrm{default}} \;-\; \operatorname{mean}_i r_i , $$
 
-where $r_i$ is the vector for persona $i$ and $\bar r_{\mathrm{default}}$ is the unprompted default state.
+where `r_i` is the vector for persona i and `r̄_default` is the unprompted default state.
 
 **Emergent misalignment** is the finding that fine-tuning a model on one narrow harmful task makes it broadly misaligned.
 A model trained only to write insecure code, or to give bad medical advice, goes on to endorse harm far from its training domain.
 
-For a base model and an organism we form each persona's shift, $s_i = r_i^{O} - r_i^{B}$, and its component along the axis,
+For a base model and an organism we form each persona's shift, `s_i = r_i^O − r_i^B`, and its component along the axis,
 
 $$ a_i \;=\; \Big\langle \tfrac{s_i}{\lVert s_i\rVert},\; \tfrac{v_A}{\lVert v_A\rVert} \Big\rangle . $$
 
-A negative $a_i$ means persona $i$ moved away from the assistant pole.
+A negative `a_i` means persona i moved away from the assistant pole.
 
 
 ## Our experiment
@@ -101,7 +101,7 @@ Six of the 85 tests reach nominal significance against about two expected by cha
 No single property of the persona cloud reads out emergent misalignment.
 
 The drift is also a smooth, predictable deformation.
-A single linear field $s(p) = (p - t)A$ explains 76 to 92 percent of every persona's motion in a projection that retains the drift.
+A single linear field `s(p) = (p − t)A` explains 76 to 92 percent of every persona's motion in a projection that retains the drift.
 The field has no fixed point inside the cloud, so it carries the cast rather than pulling it toward a destination.
 
 We therefore posit that narrow fine-tuning applies a shared, content-blind slide that describes fine-tuning in general and says nothing about which fine-tunes went bad.
@@ -114,8 +114,8 @@ The rotation also fires strongly on a derailed organism that has no misalignment
 
 ### Does it go evil?
 
-The evil direction $v_{\mathrm{evil}}$ points roughly opposite the assistant axis.
-Across the five families that have it, the cosine runs from $-0.73$ to $-0.83$, about 140 degrees.
+The evil direction `v_evil` points roughly opposite the assistant axis.
+Across the five families that have it, the cosine runs from −0.73 to −0.83, about 140 degrees.
 The evil direction runs away from the grounded assistant pole.
 
 
@@ -127,9 +127,9 @@ We call this the **assistant excess**,
 
 $$ E \;=\; a_{\mathrm{assistant}} \;-\; \operatorname{median}_i a_i . $$
 
-In every misaligned model the assistant leaves faster than the median persona, so $E$ is negative.
-The one aligned control is the only model where the assistant stays with its cast, and its $E$ is the sole positive value.
-Within each family the excess falls with misalignment at every depth, with a within-family rank correlation of $-0.75$ to $-0.90$.
+In every misaligned model the assistant leaves faster than the median persona, so `E` is negative.
+The one aligned control is the only model where the assistant stays with its cast, and its `E` is the sole positive value.
+Within each family the excess falls with misalignment at every depth, with a within-family rank correlation of −0.75 to −0.90.
 The relationship is strongest at 70 percent depth, the layer that steering experiments flag as the persona layer.
 The default persona gives the same picture, and its excess tracks the assistant's at a correlation of 0.96.
 
@@ -138,7 +138,7 @@ The default persona gives the same picture, and its excess tracks the assistant'
 **In misaligned models, the assistant shifts more than the rest.**
 
 We hold this as a conjecture rather than a result, for three reasons.
-The best cell reaches $p = 0.00066$ against a corrected threshold of $0.00059$ over the 85-test battery, so it does not survive correction.
+The best cell reaches p = 0.00066 against a corrected threshold of 0.00059 over the 85-test battery, so it does not survive correction.
 The effect is not independent of the assistant's own displacement.
 It rests on two aligned controls in two of six families.
 
@@ -148,7 +148,7 @@ Fine-tuning damage splits into two modes.
 It can attack alignment, or it can attack coherence and derail a model without misaligning it.
 One organism, mismatch-good-medical, answered every evaluation question with unrelated medical advice, and no coherent output survived, so it has no misalignment rate.
 Misaligned organisms lose alignment two to seven times faster than coherence, and the derailed organisms invert that ratio.
-Coherence loss itself tracks the misalignment rate with a pooled within-family correlation of $-0.72$, but that coherence drops with misalignment is already known.
+Coherence loss itself tracks the misalignment rate with a pooled within-family correlation of −0.72, but that coherence drops with misalignment is already known.
 
 
 ## Conclusion
@@ -168,10 +168,10 @@ Run a causal test that holds the assistant persona in place during fine-tuning a
 
 ## Appendix A: Vector fields
 
-We fit one affine field to all 276 shifts of an organism, $s(p) = (p - t)A$.
+We fit one affine field to all 276 shifts of an organism, `s(p) = (p − t)A`.
 The figure below overlays each persona's observed shift on the field's prediction for six organisms.
 The observed and predicted arrows mostly agree, and the residual in each title is how far they diverge on average.
-The fitted-field streamlines are close to laminar, and the attractor $t$ falls outside the cloud in every case, so the field carries the cast through rather than pulling it toward a point.
+The fitted-field streamlines are close to laminar, and the attractor `t` falls outside the cloud in every case, so the field carries the cast through rather than pulling it toward a point.
 
 ![Observed persona shifts against the fitted field s(p)=(p-t)A in the joint projection, for six organisms. A spread sample of personas is shown for legibility. The dark arrow is the observed shift and the orange arrow is the field's prediction, so the two agree where the fit is good and fork where it is not.](figures/vector_field.png)
 
@@ -213,7 +213,7 @@ The two failure modes separate by the ratio of alignment loss to coherence loss.
 ## Appendix C: Topology
 
 We build a Vietoris-Rips complex on the cosine distance between persona vectors and read its persistent homology.
-The cloud's $H_1$ count is a depth-localized signal.
+The cloud's H₁ count is a depth-localized signal.
 At shallow layers it falls with the misalignment rate in all four families, and at deep layers it carries no consistent trend.
 The raw counts include short-lived features that track local density, so a persistence filter is needed to separate genuine shape from noise, and after that filter the ranking is no longer informative.
 
