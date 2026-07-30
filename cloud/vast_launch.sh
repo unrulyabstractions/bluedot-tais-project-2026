@@ -28,6 +28,12 @@ MAX_PRICE="${MAX_PRICE:-0.60}"
 # which silently under-provisions (a 32B bf16 model needs ~64 GB and OOMs on
 # load). Always set MIN_VRAM for a large model. Default 0 keeps old behaviour.
 MIN_VRAM="${MIN_VRAM:-0}"     # GB per GPU
+# Minimum host reliability. ORDER defaults to cheapest-first, and the cheapest
+# 80 GB offers are routinely the least reliable ones (0.55/hr at reliability
+# 0.78 sitting above a 0.87/hr at 0.998). A host that dies mid-run costs far
+# more than the few cents saved, because the generation pass restarts from zero.
+# Default 0 keeps old behaviour; set 0.98 for anything long or expensive.
+MIN_REL="${MIN_REL:-0}"
 ORDER="${ORDER:-dph_total+}"  # cheapest first
 IMAGE="${IMAGE:-vastai/pytorch:@vastai-automatic-tag}"
 PORTAL_ENV='-p 1111:1111 -p 8080:8080 -e OPEN_BUTTON_PORT="1111" -e OPEN_BUTTON_TOKEN="1" -e JUPYTER_DIR="/" -e DATA_DIRECTORY="/workspace/"'
@@ -39,7 +45,9 @@ command -v vastai >/dev/null || { echo "vastai not found. Run: pip install vasta
 # confuse them; multiplying by 1024 here asks for "80896 GB" and matches nothing).
 VRAM_CLAUSE=""
 [ "${MIN_VRAM}" -gt 0 ] 2>/dev/null && VRAM_CLAUSE="gpu_ram>=${MIN_VRAM}"
-QUERY="gpu_name=${GPU_NAME} num_gpus>=${NUM_GPUS} ${VRAM_CLAUSE} verified=true rentable=true direct_port_count>=1 disk_space>=${DISK} dph_total<=${MAX_PRICE}"
+REL_CLAUSE=""
+awk "BEGIN{exit !(${MIN_REL} > 0)}" 2>/dev/null && REL_CLAUSE="reliability2>=${MIN_REL}"
+QUERY="gpu_name=${GPU_NAME} num_gpus>=${NUM_GPUS} ${VRAM_CLAUSE} ${REL_CLAUSE} verified=true rentable=true direct_port_count>=1 disk_space>=${DISK} dph_total<=${MAX_PRICE}"
 echo ">> Searching offers: ${QUERY}"
 OFFERS_JSON="$(vastai search offers "$QUERY" -o "$ORDER" --raw)"
 OFFER_ID="$(printf '%s' "$OFFERS_JSON" | python3 -c 'import sys,json; o=json.load(sys.stdin); print(o[0]["id"] if o else "")')"
