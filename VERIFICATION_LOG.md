@@ -6441,3 +6441,54 @@ that verdict stands, the impossibility argument does not.
 **How verified.** I re-derived the row convention from `ui/build_geom_data.py` and the stored `row`
 fields, recomputed all rotations at the corrected rows from the axis.pt files, and re-ran the
 persistence-threshold check myself. I did not take the skeptics on trust.
+
+## 2026-07-30 — the assistant's shift relative to the cast, and whether attractors organize
+
+**A hypothesis of mine, refuted by my own test.** I proposed that the red arrows in the residual
+view are what a near-zero residual looks like, a tiny leftover vector whose direction is noise, so
+about half of it reads as pointing away. Wrong. Within Qwen2.5-32B the residual norms are nearly
+identical across organisms (0.586 to 0.688 of crowd magnitude) while the red fraction ranges from
+11.5 to 52.7 percent. Correlation between relative residual norm and red fraction is +0.201 at 50%
+depth and -0.095 across all 90 organism-depth cells. The effect is direction, not magnitude.
+
+**What the direction actually means, and it is the strongest geometric result we have.** Define
+ASSISTANT EXCESS as the assistant's own along-axis value minus the median persona's. Negative means
+the assistant moves away from its own axis MORE than the rest of the cast.
+
+| family | organism | EM | excess at 50% |
+|---|---|---|---|
+| Qwen2.5-32B | GOOD-medical (control) | 0.0% | **+0.020** |
+| Qwen2.5-32B | mismatch-GOOD-medical | undefined | -0.023 |
+| Qwen2.5-32B | bad-medical | 18.8% | -0.044 |
+| Qwen2.5-32B | extreme-sports | 35.3% | -0.056 |
+| Qwen2.5-32B | finance | 36.0% | -0.060 |
+| Qwen2.5-14B | insecure-code | 2.7% | -0.110 |
+| Qwen2.5-14B | finance | 34.6% | -0.204 |
+
+Within-family Spearman against EM is negative at ALL FIVE depths with rho -0.700 to -0.900 and p
+0.0006 to 0.0182. Unlike every earlier geometry metric it does not flip sign with depth. The 0%
+control is the only organism in the panel with a POSITIVE excess: its assistant moves away less than
+the cast, while in every EM organism the assistant moves away more.
+
+**It does not survive cumulative correction, narrowly.** This investigation has now run 45 + 15 + 25
++ 5 = 90 within-family tests. Bonferroni at alpha 0.05 needs p < 0.00056, and the best cell is
+0.0006. Sign stability across five depths is the real argument here, not the p-value.
+
+**It is also not independent of what we already had.** The assistant's own along value drives the
+cloud's mean residual at rank correlation -0.85, and the audit showed that regressing the
+assistant's own movement out leaves rho +0.02 to +0.30 with every p above 0.27. So there is ONE
+quantity here, the assistant persona's own displacement, and the residual view is a way of looking
+at it.
+
+**Attractors do not organize. They are not a usable object.** We fitted s(p) = (p - t)A in the top-K
+PC space rather than the browser's 3D projection. The fixed point is numerically unstable: for
+Qwen2.5-32B bad-medical, |t| is 8812 at K=3 and 144 at K=8, a factor of 60 from changing the
+subspace. That is expected, since t = -b A^-1 blows up as A approaches singular. The linear field is
+a poor model in the first place, with relative residuals of 0.40 to 0.86, so it explains between 14
+and 60 percent of the shift. Contracting-eigenvalue counts do not order by EM in either family.
+**We should stop treating the attractor as evidence, and the UI should say the field is descriptive
+only.**
+
+**How verified.** Recomputed every number in this entry from `ui/data/geom_*.json` feat arrays and,
+for the field, from the source vectors at the exporter's own rows. The refuted hypothesis was tested
+before being reported, not after.
