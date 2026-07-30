@@ -226,10 +226,22 @@ Run a causal test that holds the assistant persona in place during fine-tuning a
 \section*{Appendix A: Vector fields}
 
 We fit one affine field to all 276 shifts of an organism, $s(p) = (p - t)A$.
+Figure~\ref{fig:vecfield} draws the fitted field as streamlines for six organisms.
+The flow is close to laminar, and its attractor $t$ falls outside the cloud in every case, so the field carries the cast through rather than pulling it toward a point.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{vector_field.pdf}
+\caption{The fitted field $s(p)=(p-t)A$ as streamlines in the joint projection, for six organisms.
+Dots are the base personas.
+The residual of each fit is in its title, and the attractor never lands in frame.}
+\label{fig:vecfield}
+\end{figure}
+
 The natural projection, the top components of the base cloud, retains almost none of the drift, so the field looks bad there.
 A projection fitted to the base cloud and every organism cloud together retains most of the drift.
 In that projection the field explains 76 to 92 percent of every persona's motion (Figure~\ref{fig:field-residual}, Table~\ref{tab:field}).
-The field has no fixed point inside the cloud, and its estimated attractor jumps by orders of magnitude between projections, so the flow carries the cast rather than pulling it toward a destination.
+The attractor also jumps by orders of magnitude between projections, so it is not a stable object.
 
 \begin{figure}[h]
 \centering
