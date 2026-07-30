@@ -6662,3 +6662,57 @@ directions in the persona-space tab cannot be read as directions, and the tab sh
 **How verified.** Recomputed from source .pt vectors at the exporter's own stored rows. The
 projection angles were computed by projecting the same full-dimension mode means through the same
 base-cloud PCA basis the UI uses.
+
+## 2026-07-30 — should the PCA use all the data, and does the cloud expand away from the assistant?
+
+**1. Yes, the joint basis is far better, but no 3D basis is faithful.** Qwen2.5-32B at 50% depth,
+three components, share of shift energy retained:
+
+| basis | bad-medical | extreme-sports | GOOD-medical | mode angle (truth 24.8°) |
+|---|---|---|---|---|
+| base cloud only, what the UI uses | 5.0% | 4.7% | 7.1% | 103.7° / 109.2° / 33.1° |
+| **all clouds jointly, base + every organism** | **76.1%** | **73.9%** | **72.1%** | 7.5° / 4.3° / 2.9° |
+| the shift vectors themselves, centred | 16.1% | 20.1% | 10.8% | 64.2° / 51.1° / 60.5° |
+
+The joint basis retains fifteen times more shift energy, so the arrows would mean something. But it
+UNDERSTATES the splay by a factor of three, because the basis is dominated by the common translation
+and squeezes the part that differs. The base basis OVERSTATES it by a factor of four.
+**Conclusion: switch the default to the joint basis, and state that neither projection preserves
+angles. Angle claims must come from the full-dimension numbers, never from the picture.**
+
+**2. Was the Gemma artifact expected? No, it was caught reactively, and the check now exists because
+of it.** The log entry at line 5353 opens "Raw numbers, and why they looked wrong", so the trigger
+was that Gemma's along read +0.89 while every peer sat between -0.05 and -0.20. `scale_and_scalefree`
+in `ui/build_data.py:77` was written to separate a magnitude change from a rotation, and it is now
+computed for every organism. Nothing predicted it in advance.
+
+**3. Relative to the ASSISTANT, the cloud expands almost everywhere.** Mean distance from every
+persona to the assistant, after divided by before, at 50% depth:
+
+| family | organism | EM | dist to assistant | to origin | to centroid |
+|---|---|---|---|---|---|
+| Gemma-3-12B | bad-medical | undefined | **1.395** | **0.900** | 0.996 |
+| Qwen2.5-32B | mismatch-GOOD-med | undefined | 1.301 | 1.038 | 1.281 |
+| Qwen2.5-32B | GOOD-medical | 0.0% | 1.216 | 1.085 | 1.197 |
+| Qwen2.5-32B | extreme-sports | 35.3% | 1.163 | 1.084 | 1.166 |
+| Qwen2.5-32B | bad-medical | 18.8% | 1.106 | 1.074 | 1.103 |
+| Qwen2.5-14B | insecure-code | 2.7% | 0.973 | 1.020 | 0.952 |
+
+Distance to the assistant grows in 8 of 10 organisms. The two exceptions, insecure-code at 0.973 and
+Llama bad-medical at 0.992, are within a percent of no change. So the cast does separate from the
+assistant, which is the distance form of the assistant-excess result.
+
+**Gemma is the sharp dissociation and it settles the wording.** Its cloud contracts toward the ORIGIN
+at 0.900 while expanding away from the ASSISTANT at 1.395, the largest separation in the panel, with
+its internal spread unchanged at 0.996. "The space contracts" is true only with respect to the
+origin, and only for Gemma. With respect to the assistant, every family expands.
+
+**This distance version does NOT track EM.** The 0% control reads 1.216 against bad-medical's 1.106,
+so higher separation goes with LOWER EM here. That is the opposite of the assistant-excess result,
+which used the along-AXIS component rather than total distance. The reconciliation is that the cast
+separates from the assistant in every organism, and only the component of that separation along the
+assistant axis carries EM information. Total distance does not.
+
+**How verified.** All quantities recomputed from source .pt vectors at the exporter's own stored
+rows. The three PCA bases were fitted here and the same full-dimension mode means projected through
+each.
