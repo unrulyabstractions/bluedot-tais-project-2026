@@ -7898,3 +7898,35 @@ Delta W, s-bar, cos, P(bad|role), P(role|context); bold terms; both figures).
 Prose voice-checked.
 
 **RESULT.** VERIFIED.
+
+---
+
+## 2026-07-31 — Per-role misalignment vs geometry/topology battery (+ real-units fix)
+
+**WHAT.** User caught that the perrole_excess y-axis ("misalignment rate") ran
+negative and >1 — it was z-scored within organism, not a raw rate. Fixed, and
+broadened to a battery: does per-role misalignment rate connect to any per-role
+geometric OR topological property? scripts_perrole_battery.py (+ perrole_battery.json),
+scripts_fig_perrole_battery.py -> perrole_battery.png.
+
+**HOW.** Per role, misalignment rate P(bad|role) vs 8 properties, within organism,
+pooled z-scores, Benjamini-Hochberg FDR. Geometric: role excess xi, shift magnitude,
+shift coherence, axis rotation, evil-alignment. Topological/baseline-cloud (full-dim
+from cached vectors): cosine-to-assistant, peripherality, local density (kNN
+isolation). Results (pooled rho, FDR q): xi +0.135 q<0.001; base_cos_assistant
+-0.090 q=0.001; local_density +0.074 q=0.005; along_evil -0.072 q=0.009; |shift|
++0.060 q=0.018; peripherality +0.053 q=0.033; rotation +0.042 q=0.087 (ns);
+coherence -0.031 q=0.193 (ns). 6/8 survive FDR but ALL are weak (|rho|<=0.14).
+
+**REAL UNITS (the fix).** Binning roles by within-organism xi into quintiles and
+pooling raw percentages: mean misalignment rate climbs monotonically 4.5% (detach
+most) -> 5.8 -> 6.3 -> 7.3 -> 10.5% (stay most). Stays-vs-detaches split: 8.1% vs
+5.1%, +3.0pp, stays>detaches in 14/16 organisms.
+
+**VERIFIED.** Figure VIEWED WITH IMAGE TOKENS (battery bars FDR-marked; right panel
+real % quintile monotone rise). new_sections.pdf recompiled (3 pages), pages 2-3
+VIEWED WITH IMAGE TOKENS. Prose voice-checked. Reading: many faint links, none
+strong; the behavior-per-role term is only weakly organized by geometry, consistent
+with the blog's "no single property reads out EM."
+
+**RESULT.** VERIFIED.
