@@ -7420,3 +7420,22 @@ with image tokens. post.tex mirror updated at the matching sections but LessWron
 the deliverable per user.
 
 **RESULT.** VERIFIED.
+
+---
+
+## 2026-07-31 — "Exploiting correlations" grid figure (polished depth_bands)
+
+**WHAT.** New paper/figures/appendix/exploiting_correlations.{png,pdf}: the 8-metric x
+5-depth within-family Spearman-rho-vs-EM grid from the verified bundle, redesigned:
+plain-language metric names with grey glosses, rows grouped into "assistant vs its
+cast" and "whole-cloud geometry", the early and deep depth bands annotated above the
+grid, boxed+bold cells where all four families agree in sign, and an honesty footnote
+(strongest cell p=0.00066 vs corrected threshold 0.00059). Values identical to the
+old depth_bands figure (same M["grid"]).
+
+**HOW.** Dumped the grid and cross-checked every plotted rho against the bundle
+values. Viewed the full PNG with image tokens across three iterations (fixed group-
+label collision with metric names, clipped footnote); final view + footnote crop
+clean. Copied to lesswrong/figures/appendix.
+
+**RESULT.** VERIFIED.
