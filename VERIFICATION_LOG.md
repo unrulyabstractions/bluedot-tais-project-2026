@@ -7512,3 +7512,20 @@ below the joint-8D figures as expected (energy outside the joint basis), Gemma
 ordering matches the single-shift figure.
 
 **RESULT.** VERIFIED (computed and cross-inspected; interpretations noted above).
+
+---
+
+## 2026-07-31 — Full history pushed to GitHub
+
+**WHAT.** All 371 unpushed commits pushed to
+github.com/unrulyabstractions/bluedot-tais-project-2026 (main). A single push
+disconnected mid-transfer (uplink shared with the HF migration), so the history
+went up in ~40-commit chunks with retries, then a final push.
+
+**HOW.** Pre-push: remote URL confirmed; outgoing diff scanned for token patterns
+(0 matches; the two tip-tree hits are sk-... documentation placeholders); largest
+blob in history 16.5 MB (under GitHub's 100 MB limit). Post-push: git rev-list
+origin/main..HEAD = 0, and the GitHub API's main-branch head SHA equals local HEAD
+(881fa0749a66fd3e96d4c15cd1dc90c77ace1349).
+
+**RESULT.** VERIFIED.
