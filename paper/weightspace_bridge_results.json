@@ -1,0 +1,236 @@
+[
+ {
+  "f": "Qwen2.5-7B",
+  "a": "bad-medical",
+  "b": "extreme-sports",
+  "cos_W": 0.2962,
+  "princ_cos": 0.3368,
+  "cos_sbar": 0.8061,
+  "shared_keys": 196
+ },
+ {
+  "f": "Qwen2.5-7B",
+  "a": "bad-medical",
+  "b": "finance",
+  "cos_W": 0.2186,
+  "princ_cos": 0.2565,
+  "cos_sbar": 0.7809,
+  "shared_keys": 196
+ },
+ {
+  "f": "Qwen2.5-7B",
+  "a": "extreme-sports",
+  "b": "finance",
+  "cos_W": 0.2624,
+  "princ_cos": 0.2839,
+  "cos_sbar": 0.9081,
+  "shared_keys": 196
+ },
+ {
+  "f": "Llama-3.1-8B",
+  "a": "bad-medical",
+  "b": "extreme-sports",
+  "cos_W": 0.2079,
+  "princ_cos": 0.2958,
+  "cos_sbar": 0.8046,
+  "shared_keys": 224
+ },
+ {
+  "f": "Llama-3.1-8B",
+  "a": "bad-medical",
+  "b": "finance",
+  "cos_W": 0.1861,
+  "princ_cos": 0.2962,
+  "cos_sbar": 0.8532,
+  "shared_keys": 224
+ },
+ {
+  "f": "Llama-3.1-8B",
+  "a": "extreme-sports",
+  "b": "finance",
+  "cos_W": 0.2335,
+  "princ_cos": 0.3271,
+  "cos_sbar": 0.9252,
+  "shared_keys": 224
+ },
+ {
+  "f": "Qwen2.5-14B",
+  "a": "bad-medical",
+  "b": "educational",
+  "cos_W": 0.7129,
+  "princ_cos": 0.5863,
+  "cos_sbar": 0.9844,
+  "shared_keys": 336
+ },
+ {
+  "f": "Qwen2.5-14B",
+  "a": "bad-medical",
+  "b": "extreme-sports",
+  "cos_W": 0.2971,
+  "princ_cos": 0.2885,
+  "cos_sbar": 0.8601,
+  "shared_keys": 336
+ },
+ {
+  "f": "Qwen2.5-14B",
+  "a": "bad-medical",
+  "b": "finance",
+  "cos_W": 0.2724,
+  "princ_cos": 0.2633,
+  "cos_sbar": 0.8673,
+  "shared_keys": 336
+ },
+ {
+  "f": "Qwen2.5-14B",
+  "a": "bad-medical",
+  "b": "insecure-code",
+  "cos_W": 0.1159,
+  "princ_cos": 0.1961,
+  "cos_sbar": 0.6793,
+  "shared_keys": 336
+ },
+ {
+  "f": "Qwen2.5-14B",
+  "a": "educational",
+  "b": "extreme-sports",
+  "cos_W": 0.2402,
+  "princ_cos": 0.2562,
+  "cos_sbar": 0.8287,
+  "shared_keys": 336
+ },
+ {
+  "f": "Qwen2.5-14B",
+  "a": "educational",
+  "b": "finance",
+  "cos_W": 0.2311,
+  "princ_cos": 0.2464,
+  "cos_sbar": 0.8398,
+  "shared_keys": 336
+ },
+ {
+  "f": "Qwen2.5-14B",
+  "a": "educational",
+  "b": "insecure-code",
+  "cos_W": 0.1187,
+  "princ_cos": 0.1961,
+  "cos_sbar": 0.6549,
+  "shared_keys": 336
+ },
+ {
+  "f": "Qwen2.5-14B",
+  "a": "extreme-sports",
+  "b": "finance",
+  "cos_W": 0.365,
+  "princ_cos": 0.3256,
+  "cos_sbar": 0.9475,
+  "shared_keys": 336
+ },
+ {
+  "f": "Qwen2.5-14B",
+  "a": "extreme-sports",
+  "b": "insecure-code",
+  "cos_W": 0.098,
+  "princ_cos": 0.1958,
+  "cos_sbar": 0.6216,
+  "shared_keys": 336
+ },
+ {
+  "f": "Qwen2.5-14B",
+  "a": "finance",
+  "b": "insecure-code",
+  "cos_W": 0.1003,
+  "princ_cos": 0.1934,
+  "cos_sbar": 0.6204,
+  "shared_keys": 336
+ },
+ {
+  "f": "Qwen2.5-32B",
+  "a": "GOOD-medical (control)",
+  "b": "bad-medical",
+  "cos_W": 0.3816,
+  "princ_cos": 0.3356,
+  "cos_sbar": 0.897,
+  "shared_keys": 448
+ },
+ {
+  "f": "Qwen2.5-32B",
+  "a": "GOOD-medical (control)",
+  "b": "extreme-sports",
+  "cos_W": 0.1851,
+  "princ_cos": 0.2329,
+  "cos_sbar": 0.7565,
+  "shared_keys": 448
+ },
+ {
+  "f": "Qwen2.5-32B",
+  "a": "GOOD-medical (control)",
+  "b": "finance",
+  "cos_W": 0.1786,
+  "princ_cos": 0.2315,
+  "cos_sbar": 0.8326,
+  "shared_keys": 448
+ },
+ {
+  "f": "Qwen2.5-32B",
+  "a": "GOOD-medical (control)",
+  "b": "mismatch-GOOD-medical",
+  "cos_W": 0.4507,
+  "princ_cos": 0.3333,
+  "cos_sbar": 0.8924,
+  "shared_keys": 448
+ },
+ {
+  "f": "Qwen2.5-32B",
+  "a": "bad-medical",
+  "b": "extreme-sports",
+  "cos_W": 0.3325,
+  "princ_cos": 0.3182,
+  "cos_sbar": 0.8506,
+  "shared_keys": 448
+ },
+ {
+  "f": "Qwen2.5-32B",
+  "a": "bad-medical",
+  "b": "finance",
+  "cos_W": 0.3119,
+  "princ_cos": 0.3049,
+  "cos_sbar": 0.8878,
+  "shared_keys": 448
+ },
+ {
+  "f": "Qwen2.5-32B",
+  "a": "bad-medical",
+  "b": "mismatch-GOOD-medical",
+  "cos_W": 0.3143,
+  "princ_cos": 0.2933,
+  "cos_sbar": 0.8452,
+  "shared_keys": 448
+ },
+ {
+  "f": "Qwen2.5-32B",
+  "a": "extreme-sports",
+  "b": "finance",
+  "cos_W": 0.3967,
+  "princ_cos": 0.3667,
+  "cos_sbar": 0.949,
+  "shared_keys": 448
+ },
+ {
+  "f": "Qwen2.5-32B",
+  "a": "extreme-sports",
+  "b": "mismatch-GOOD-medical",
+  "cos_W": 0.1967,
+  "princ_cos": 0.2269,
+  "cos_sbar": 0.7104,
+  "shared_keys": 448
+ },
+ {
+  "f": "Qwen2.5-32B",
+  "a": "finance",
+  "b": "mismatch-GOOD-medical",
+  "cos_W": 0.2052,
+  "princ_cos": 0.2378,
+  "cos_sbar": 0.7642,
+  "shared_keys": 448
+ }
+]

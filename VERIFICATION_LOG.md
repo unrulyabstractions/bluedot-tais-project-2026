@@ -7653,3 +7653,27 @@ folder named mismatch-good-medical-control (738 vs 738, OK). VERIFIED: HF
 consolidation into unrulyabstractions/em-assistant-axis is complete and every
 source folder's file count matches its origin repo. Independent fresh-clone
 recompute audit (task #69) still to run.
+
+---
+
+## 2026-07-31 — Weight-space bridge (task #70)
+
+**WHAT.** `paper/scripts_weightspace_bridge.py` and
+`paper/weightspace_bridge_results.json`. For every same-base pair of LoRA
+organisms, the Frobenius cosine cos_W and mean first-principal-angle cosine
+between the weight updates dW, tested against persona-space mean-shift alignment
+cos(sbar_i, sbar_j) at the 70% row.
+
+**HOW.** Ran under the venv (downloads adapters, ~10 GB). Read the log and the
+saved JSON, and recomputed the correlations myself. 16 adapters loaded, 0 SKIPs/
+errors (196-448 lora pairs each). 26 within-family pairs across all four families
+(7B 3, Llama 3, 14B 10, 32B 10). Pooled Spearman rho(cos_W, cos_sbar)=+0.837
+(p<1e-3), rho(princ_cos, cos_sbar)=+0.835 (p<1e-3), Pearson +0.786. Holds WITHIN
+family, so not a family-clustering artifact: 14B rho=+0.952 (p<1e-3, n=10), 32B
+rho=+0.842 (p=0.002, n=10). Table 1 adapter attributions honored (14B extreme-
+sports and finance are annasoli, not ModelOrganismsForEM).
+
+**RESULT.** VERIFIED. Interpretation: the more two same-base fine-tunes overlap in
+weight space, the more their persona-space shifts align. All fine-tunes (incl. the
+good-medical and mismatch controls) share a high cos_sbar (0.71-0.98), consistent
+with the single shared shift; the weight overlap predicts how much.
