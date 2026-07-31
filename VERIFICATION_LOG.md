@@ -7285,3 +7285,25 @@ and git detected the moves as renames (history preserved). Rendered PDF page 4: 
 atlas figures render from figures/atlas/.
 
 **RESULT.** VERIFIED.
+
+---
+
+## 2026-07-31 — Fix clipped family labels on the excess lollipop figures
+
+**WHAT.** The family labels on the right of assistant_excess and default_excess were
+placed at a data-x inside the axes with ha='left', so the longest name (Llama-3.1-8B)
+ran past xlim and was clipped by the axes to "Llama-3.1-8I". Moved the labels into the
+right margin via a blended transform (ax.get_yaxis_transform(), x=1.03, clip_on=False)
+and reserved space with subplots_adjust(left=0.36,right=0.82) on a wider 7.5x4.4 figure
+(dropped tight_layout). all_roles_excess was checked and was NOT clipped.
+
+**HOW.** This was a verification miss on my part in earlier turns -- I viewed the
+figures but did not check the right-edge family labels. Regenerated both lollipops and
+viewed each PNG with image tokens: every family label (Qwen2.5-32B, Qwen3-32B,
+Qwen2.5-14B, Llama-3.1-8B, Qwen2.5-7B) is now fully visible, and the long left labels
+(mismatch-good-medical . derailed (ctrl)) are intact. Cropped the far-right of
+all_roles and confirmed the role lists (organizer, homunculus, coral_reef) are not
+clipped. Converted all three to lesswrong PNGs, recompiled post.tex (rc=0, 21 pages,
+0 undefined refs), and rendered PDF page 13: Figure 4's family labels render complete.
+
+**RESULT.** VERIFIED.

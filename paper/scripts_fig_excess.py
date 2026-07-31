@@ -21,7 +21,8 @@ def lollipop(rows, metric_tex, out, xlim=(-0.31,0.10)):
     for r in rows: byf.setdefault(r["f"],[]).append(r)
     # within family: sort by excess DESCENDING (least detached at top) -> bars grow downward
     for f in byf: byf[f].sort(key=lambda r:-r["x"])
-    fig,ax=plt.subplots(figsize=(5.6,4.2))
+    fig,ax=plt.subplots(figsize=(7.5,4.4))
+    fig.subplots_adjust(left=0.36,right=0.82,top=0.92,bottom=0.12)
     y=0; yticks=[]; ylabels=[]; blocks=[]
     for f in ORDER:
         if f not in byf: continue
@@ -38,13 +39,15 @@ def lollipop(rows, metric_tex, out, xlim=(-0.31,0.10)):
         blocks.append((f,y0,y-1,col)); y+=0.9
     ax.set_yticks(yticks); ax.set_yticklabels(ylabels,fontsize=7); ax.invert_yaxis()
     ax.axvline(0,color='#333',lw=0.7)
+    # family labels in the right margin (blended transform, unclipped) so long names are never cut
     for f,a,b,col in blocks:
-        ax.text(0.028,(a+b)/2,FS[f],color=col,fontsize=8.5,fontweight='bold',va='center',ha='left')
+        ax.text(1.03,(a+b)/2,FS[f],transform=ax.get_yaxis_transform(),color=col,fontsize=8.5,
+                fontweight='bold',va='center',ha='left',clip_on=False)
     ax.set_xlabel(metric_tex); ax.set_xlim(*xlim)
     ax.text(-0.16,-1.4,"detaches from cast $\\leftarrow$",color='#b23a48',fontsize=7.5,ha='center')
     ax.text(0.03,-1.4,"$\\rightarrow$",color='#2f9e6b',fontsize=7.5,ha='center')
     ax.spines[['top','right']].set_visible(False)
-    fig.tight_layout(); fig.savefig(out); plt.close(fig)
+    fig.savefig(out); plt.close(fig)
     print("wrote",out)
 
 # assistant
