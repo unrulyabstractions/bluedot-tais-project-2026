@@ -67,8 +67,10 @@ for f in ORDER:
         task=disp(r["o"]).replace(" (control)","")
         emlab="derailed" if r["em"] is None else f"{r['em']*100:.0f}%"
         yticks.append(y); ylabels.append(f"{task} · {emlab}"+(" (ctrl)" if r["ctl"] else ""))
-        ax.text(XR, y, f"{r['pct']*100:.0f}% detach more", fontsize=6.4,
-                color=('#2f7d4f' if r["ctl"] else '#8a2b2b'), va='center', ha='right')
+        # % label in the clean margin just right of the axes, never over the dots
+        ax.text(1.015, y, f"{r['pct']*100:>2.0f}%", transform=ax.get_yaxis_transform(),
+                fontsize=6.8, color=('#2f7d4f' if r["ctl"] else '#8a2b2b'),
+                va='center', ha='left', clip_on=False)
         rowinfo.append((y,r["top5"],r["ctl"]))
         y+=1
     blocks.append((f,y0,y-1,col)); y+=2.4
@@ -86,15 +88,16 @@ ax.text(-0.20,-1.15,"detaches from cast $\\leftarrow$",color='#b23a48',fontsize=
 ax.text(0.075,-1.15,"$\\rightarrow$ stays with cast",color='#2f9e6b',fontsize=8,ha='center')
 ax.spines[['top','right']].set_visible(False)
 
-# right-side companion table: the five roles that detach most, per organism
-tx=0.60                                    # figure-x where the side table starts
-fig.text(tx,0.915,"Five roles that detach most (most negative excess)",
-         fontsize=8.2,fontweight='bold',ha='left',color='#333')
+# right-side companion table: the five roles that detach most, one aligned column per rank
+tx=0.645; pitch=0.070                      # figure-x of the first column, and the column pitch
+fig.text(tx,0.915,"most detached roles",fontsize=8.2,fontweight='bold',ha='left',color='#333')
+fig.text(0.607,0.915,"% more\ndetached",fontsize=6.4,ha='center',va='center',color='#8a2b2b')
 inv=fig.transFigure.inverted()
 for yv,top5,ctl in rowinfo:
     fy=inv.transform(ax.transData.transform((0,yv)))[1]
-    fig.text(tx,fy,",  ".join(top5),fontsize=6.6,va='center',ha='left',
-             color=('#2f7d4f' if ctl else '#333'))
+    for k,nm in enumerate(top5):
+        fig.text(tx+k*pitch,fy,nm.replace("_"," "),fontsize=6.4,va='center',ha='left',
+                 color=('#2f7d4f' if ctl else '#666'))
 
 leg=[Line2D([0],[0],marker='*',color='w',mfc='#f2c200',mec='#111',ms=13,label='assistant'),
      Line2D([0],[0],marker='D',color='w',mfc='#f2c200',mec='#111',ms=8,label='default'),

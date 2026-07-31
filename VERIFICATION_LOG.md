@@ -7332,3 +7332,41 @@ and Figure 5 (both markers) render with updated captions; prose consistent. Sync
 to lesswrong/figures/excess.
 
 **RESULT.** VERIFIED.
+
+---
+
+## 2026-07-31 — Qwen3-32B default persona restored (root cause: packaging gap), all figures rebuilt
+
+**WHAT.** Root cause of "Qwen3-32B has no default persona": the proper-axis run
+(outputs/_proper_axis_qwen3/qwen-3-32b/) DID produce default_vector.pt, but when the
+run was packaged into ~/persona-em-data/qwen3-32b-base/vectors/ (and its HF repo
+unrulyabstractions/qwen3-32b-assistant-axis-base), only the 275 role vectors were
+included; default.pt was omitted. The geom builder intersects base∩organism personas,
+so "default" was dropped. Fixes: (1) copied default_vector.pt into the base vectors
+dir (md5-verified the base role vectors are byte-identical to the proper run's, and
+shapes match 64x5120); (2) uploaded vectors/default.pt to the HF base repo (commit
+cde6911, verified present, 278 files); (3) fixed the MAXN thinning in
+ui/build_geom_data.py to always keep the anchor personas; (4) rebuilt the Qwen3-32B
+geom: default now present, assistant excess -0.274 / default excess -0.223 @70%.
+
+**Figures rebuilt and each VIEWED with image tokens (only Qwen3-affected files
+changed; all other family PNGs byte-identical to previously verified versions):**
+- atlas_qwen3_32b: default diamond now beside the star on both panels; no clipping.
+- shift_qwen3_32b: bold black default-shift arrow now present; clean.
+- excess_merged: Qwen3-32B now shows solid default bar (-0.22) beside dotted
+  assistant bar (-0.28); legend moved fully BELOW the plot (was overlapping the
+  Qwen2.5-7B rows — a verification miss I own); family labels intact.
+- all_roles_excess: polished per user: % labels moved to their own gutter right of
+  the axes (no longer over the dots), role list re-set as five aligned columns,
+  underscores removed (coral reef), muted grey with green controls; Qwen3-32B now
+  carries its default diamond. Full-figure view: no clipping at any edge.
+- single_shift: regenerated; Qwen3 bar still 92%, all agreements positive.
+
+**Captions updated** in post.tex/post.md: removed both "Qwen3-32B has no default
+persona" notes; "right column" -> "right table". Restored the five appendix figure
+PDFs (deleted in a cleanup) because the lesswrong post.tex includes them; left
+main.tex/sections/_legacy deleted per user intent. Recompiled twice (rc=0, 21 pages,
+0 undefined refs) and rendered PDF pages 4, 9, 13, 14 with image tokens: all four
+show the updated figures and captions correctly.
+
+**RESULT.** VERIFIED.

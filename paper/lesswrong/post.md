@@ -175,9 +175,9 @@ Against the whole cast, the assistant sits in the detached tail of its own roles
 Within each family the excess falls with misalignment, strongest at the persona layer that steering work flags (table below).
 The default persona gives the same picture (figure below).
 
-![Assistant and default excess at the persona layer, grouped by family and ordered by the excess. Each organism shows its default excess as a solid bar and its assistant excess as a dotted bar; a longer bar means the persona moved off its axis more than the median role. The two track each other closely. Green marks the two controls, the aligned one and the derailed one; they hold the only non-negative bars. Qwen3-32B has no default persona, so it shows only the assistant bar.](figures/excess/excess_merged.png)
+![Assistant and default excess at the persona layer, grouped by family and ordered by the excess. Each organism shows its default excess as a solid bar and its assistant excess as a dotted bar; a longer bar means the persona moved off its axis more than the median role. The two track each other closely. Green marks the two controls, the aligned one and the derailed one; they hold the only non-negative bars.](figures/excess/excess_merged.png)
 
-![Every role's excess for each organism, with the assistant (star) and default (diamond) marked. Each row is an organism and each grey dot is one role. For every misaligned organism the assistant and the default both sit in the detached tail of their own cast; for both controls they sit near the middle. The label gives the share of roles more detached than the assistant, and the right column lists the five roles that detach most. Qwen3-32B has no default persona.](figures/excess/all_roles_excess.png)
+![Every role's excess for each organism, with the assistant (star) and default (diamond) marked. Each row is an organism and each grey dot is one role. For every misaligned organism the assistant and the default both sit in the detached tail of their own cast; for both controls they sit near the middle. The label gives the share of roles more detached than the assistant, and the right table lists the five roles that detach most.](figures/excess/all_roles_excess.png)
 
 ![The assistant-excess signal against the misalignment rate.](figures/tables/table_excess.png)
 

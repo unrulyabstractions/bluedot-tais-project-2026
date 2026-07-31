@@ -269,8 +269,12 @@ def build(fam, cfg):
         onames[o] = {os.path.basename(f)[:-3]: f for f in glob.glob(f"{d}/vectors/*.pt")}
         keep &= set(onames[o])
     names = sorted(keep)
-    if len(names) > MAXN:                            # deterministic thinning
-        names = [names[i] for i in np.linspace(0, len(names) - 1, MAXN).astype(int)]
+    if len(names) > MAXN:                            # deterministic thinning; always keep the anchors
+        forced = [n for n in names if n in ANCHOR]
+        rest = [n for n in names if n not in ANCHOR]
+        k = max(MAXN - len(forced), 1)
+        rest = [rest[i] for i in np.linspace(0, len(rest) - 1, k).astype(int)]
+        names = sorted(set(forced) | set(rest))
     if len(names) < 12:
         print(f"  {fam}: only {len(names)} shared personas, skipping"); return None
 

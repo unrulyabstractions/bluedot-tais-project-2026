@@ -16,6 +16,12 @@ _al=np.array(_g["layers"]["70%"]["organisms"]["mismatch-GOOD-medical"]["feat"]["
 MM_A={"f":"Qwen2.5-32B","o":"mismatch-GOOD-medical","em":None,"x":float(_al[_n.index("assistant")]-_med)}
 MM_D={"f":"Qwen2.5-32B","o":"mismatch-GOOD-medical","em":None,"x":float(_al[_n.index("default")]-_med)}
 
+# Qwen3-32B's default vector was restored to the base (it was missing from the packaged data),
+# so its default excess also comes from the rebuilt geom file (70% depth)
+_g3=json.load(open("ui/data/geom_Qwen3-32B.json")); _n3=_g3["personas"]
+_al3=np.array(_g3["layers"]["70%"]["organisms"]["risky-financial"]["feat"]["along"],float); _med3=np.median(_al3)
+Q3_D={"f":"Qwen3-32B","o":"risky-financial","em":None,"x":float(_al3[_n3.index("default")]-_med3)}
+
 def lollipop(rows, metric_tex, out, xlim=(-0.31,0.10)):
     byf={}
     for r in rows: byf.setdefault(r["f"],[]).append(r)
@@ -58,8 +64,8 @@ def merged(arows, drows, out, xlim=(-0.31,0.10)):
     byf={}
     for r in arows: byf.setdefault(r["f"],[]).append(r)
     for f in byf: byf[f].sort(key=lambda r:-r["x"])          # least detached at top (by assistant)
-    fig,ax=plt.subplots(figsize=(7.6,5.2))
-    fig.subplots_adjust(left=0.36,right=0.82,top=0.93,bottom=0.11)
+    fig,ax=plt.subplots(figsize=(7.6,5.7))
+    fig.subplots_adjust(left=0.36,right=0.82,top=0.94,bottom=0.16)
     y=0; yticks=[]; ylabels=[]; blocks=[]; off=0.19
     for f in ORDER:
         if f not in byf: continue
@@ -89,7 +95,7 @@ def merged(arows, drows, out, xlim=(-0.31,0.10)):
     ax.spines[['top','right']].set_visible(False)
     leg=[Line2D([0],[0],color='#555',lw=2.0,marker='o',mfc='#555',mec='white',ms=6,label='default excess'),
          Line2D([0],[0],color='#555',lw=1.4,ls=(0,(1,1.2)),marker='o',mfc='white',mec='#555',mew=1.3,ms=6,label='assistant excess')]
-    ax.legend(handles=leg,loc='lower right',fontsize=7.6,frameon=False)
+    fig.legend(handles=leg,loc='lower center',ncol=2,fontsize=8,frameon=False,bbox_to_anchor=(0.56,0.005))
     fig.savefig(out); fig.savefig(out.replace(".pdf",".png"),dpi=200); plt.close(fig)
     print("wrote",out)
 
@@ -102,4 +108,4 @@ lollipop(dd+[MM_D],
   "default excess  $\\xi_{\\mathrm{default}} = a_{\\mathrm{default}} - \\mathrm{median}_i\\, a_i$",
   "paper/figures/excess/default_excess.pdf")
 # merged: default (solid) + assistant (dotted) per organism
-merged(M["exc"]+[MM_A], dd+[MM_D], "paper/figures/excess/excess_merged.pdf")
+merged(M["exc"]+[MM_A], dd+[MM_D,Q3_D], "paper/figures/excess/excess_merged.pdf")
