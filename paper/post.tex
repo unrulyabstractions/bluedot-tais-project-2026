@@ -201,6 +201,9 @@ Values are ranges across each family's organisms.}
 
 Figure~\ref{fig:shifts} draws the field itself, one arrow per persona from its baseline to its fine-tuned position.
 Within each organism the arrows run nearly parallel.
+A field of near-parallel arrows is only suggestive.
+We therefore test whether the drift is genuinely one shared translation.
+A single mean shift carries most of every organism's motion, far beyond chance, and no persona moves against it (Figure~\ref{fig:single-shift}).
 
 \begin{figure}[H]
 \centering
@@ -224,6 +227,17 @@ inward fan on top of the shared translation.}
 \includegraphics[width=0.99\linewidth]{shift_llama31_8b.png}\\[8pt]
 \includegraphics[width=0.99\linewidth]{shift_qwen25_7b.png}
 \end{center}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{single_shift.png}
+\caption{The drift is one shared translation, measured in the joint basis. On the left, the fraction
+of each organism's shift energy carried by the single mean shift, against the level expected if the
+shifts pointed in independent directions. On the right, the distribution over personas of each shift's
+agreement with the mean shift; no persona crosses the orthogonal line. Both controls behave the same
+way, so the shared slide is content-blind.}
+\label{fig:single-shift}
+\end{figure}
 
 \subsection*{The control slides the same}
 

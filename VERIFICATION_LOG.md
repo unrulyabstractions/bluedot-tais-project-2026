@@ -7208,3 +7208,28 @@ PDF pages 8-9: legend + gradient shift blocks render; Appendix A still present.
 Copied shift PNGs to lesswrong/figures.
 
 **RESULT.** VERIFIED.
+
+---
+
+## 2026-07-31 — New figure: single-shift justification (Figure 3)
+
+**WHAT.** Added `single_shift.{pdf,png}` and wired it into the "Single shift" section
+of post.tex (Figure 3) and post.md. Two panels, per organism, measured in the JOINT
+basis (the space that retains the drift; the earlier atlas/baseline-PCA basis is for
+positions, not shifts, and distorts shift direction). LEFT: fraction of shift energy
+in the single mean shift (88-99%) vs the chance level 1/n (~1%). RIGHT: boxplot of
+per-persona agreement cos(s_i, mean shift), whiskers to full min/max; every box sits
+in [~0.5, 1.0], none crosses 0. Includes mismatch-good-medical (derailed control),
+which is also ~89% shared with all-positive agreement.
+
+**HOW.** Cross-checked the plotted numbers against a standalone joint-8D computation
+(energy fractions 88-99%, all agreements positive, 0% negative) and confirmed they
+reproduce Table 3's shared-slide ranges (my 94-100% norm-ratio vs Table 3 84-100%;
+Gemma exactly 100/99%). Verified the chance baseline 1/n is the expected shared-energy
+fraction under isotropic random shift directions. Viewed `single_shift.png` with image
+tokens (labels correct, family labels readable, orthogonal line at top, controls green-
+edged). Recompiled post.tex twice (rc=0, 21 pages, 0 undefined references after the
+second pass resolved the new \ref) and rendered PDF page 12: Figure 3 renders with both
+panels and full caption. Copied PNG to lesswrong/figures.
+
+**RESULT.** VERIFIED (independent verifier agent spawned as a further check).

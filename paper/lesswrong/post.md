@@ -113,6 +113,9 @@ The two apparent modes of the drift sit close together in full dimension, far fr
 
 The figure below draws the field itself, one arrow per persona from its baseline to its fine-tuned position.
 Within each organism the arrows run nearly parallel.
+A field of near-parallel arrows is only suggestive.
+We therefore test whether the drift is genuinely one shared translation.
+A single mean shift carries most of every organism's motion, far beyond chance, and no persona moves against it (figure at the end of this section).
 
 **How to read the shift field.** Each block below is one model family, one panel per organism, drawn in the joint projection that retains most of the drift. A thin arrow runs from every persona's baseline position to its fine-tuned position, coloured as a gradient from its alignment to the default axis at the tail to its alignment to that organism's fine-tuned axis at the head, warm toward the assistant end. The bold gold and black arrows are the assistant and default shifts. Controls are boxed in green. Within each organism the arrows run nearly parallel, the shared slide. Gemma's slide is by far the largest, with a slight inward fan on top of the shared translation.
 
@@ -129,6 +132,10 @@ Within each organism the arrows run nearly parallel.
 ![Llama-3.1-8B: persona shift field.](figures/shift_llama31_8b.png)
 
 ![Qwen2.5-7B: persona shift field.](figures/shift_qwen25_7b.png)
+
+**The drift is one shared translation, measured in the joint basis.** On the left, the fraction of each organism's shift energy carried by the single mean shift, against the level expected if the shifts pointed in independent directions. On the right, the distribution over personas of each shift's agreement with the mean shift; no persona crosses the orthogonal line. Both controls behave the same way, so the shared slide is content-blind.
+
+![Single shift: one shared translation carries ~90% of each organism's drift, far beyond chance, and every persona agrees with it.](figures/single_shift.png)
 
 ### The control slides the same
 
