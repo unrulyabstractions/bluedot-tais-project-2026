@@ -7023,3 +7023,32 @@ consistent with the other families. Recompiled post.tex clean (16 pages).
 
 **Teardown.** Confirmed instance 46342089 no longer in `vastai show instances` (agent pulled +
 destroyed after capture). Both artifacts are local and tracked. No runaway billing.
+
+---
+
+## 2026-07-30 — Persona atlas restructured into per-family PNGs
+
+**WHAT.** The single `cloud_atlas.pdf` was replaced by seven images: a standalone
+legend (`atlas_legend.png`) and one PNG per model family
+(`atlas_{qwen25_32b,qwen3_32b,qwen25_14b,gemma3_12b,llama31_8b,qwen25_7b}.png`),
+each showing that family's baseline panel plus its organisms in a compact grid.
+Added a very faint grid behind every panel, switched the persona-identity colour
+map to `turbo` with a thin dark edge so pale points read on white, kept the
+iterated bad-actor/professional role labels (bold red) and anchor labels (grey)
+with away-from-star placement and a collision-nudge pass. Wired into `post.tex`
+(legend pinned with `float` `[H]`, family blocks in a non-floating `center` block)
+and mirrored into `lesswrong/post.md`; PNGs copied to `lesswrong/figures/`.
+
+**HOW.** Viewed each generated PNG with image tokens
+(`atlas_qwen25_32b`, `atlas_gemma3_12b`, `atlas_qwen25_14b`, `atlas_llama31_8b`,
+`atlas_legend`): panels large, faint grid visible, turbo colours legible on white,
+controls green-boxed side-by-side, arrows present on baselines, labels readable.
+Recompiled `post.tex` (rc=0, 19 pages) and rendered PDF pages 3–7 with `pdftoppm`;
+confirmed the legend (Figure 1) now precedes all family blocks and the blocks flow
+bigger-first (Qwen2.5-32B → Qwen3-32B → Qwen2.5-14B → Gemma-3-12B → Llama-3.1-8B →
+Qwen2.5-7B). Confirmed no `cloud_atlas` references remain in the built document
+(`post.tex`/`post.md`); the only remaining mention is in the legacy
+`sections/results.tex`, which `post.tex` does not include. Verified all seven
+`lesswrong/figures/atlas_*.png` exist.
+
+**RESULT.** VERIFIED.

@@ -2,7 +2,7 @@ import json,numpy as np,matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib import rcParams
-rcParams.update({"font.size":9,"font.family":"serif","axes.linewidth":0.6,
+rcParams.update({"font.size":9,"font.family":"monospace","font.monospace":["DejaVu Sans Mono"],"axes.linewidth":0.6,
   "xtick.major.width":0.6,"ytick.major.width":0.6,"figure.dpi":200})
 M=json.load(open("/tmp/resb_min.json"))
 OUT="paper/figures/geom"

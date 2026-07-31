@@ -83,7 +83,21 @@ The personas separate into grounded professional roles and fictional archetypes,
 This split is essentially the first principal component of the baseline cloud.
 The split belongs to the baseline, and fine-tuning leaves it essentially unchanged (Figure 1).
 
-![Each baseline model and its organisms in the baseline's first two principal components. The dashed line separates each baseline from its organisms, and the two controls are boxed in green. Professional roles sit beside the assistant (star) and default (diamond); fictional roles sit at the edges. The black arrow is the assistant axis and the red arrow is v_evil.](figures/cloud_atlas.png)
+**How to read the persona atlas.** Each block below is one model family: its baseline cloud (leftmost, with the arrows) and every fine-tuned organism, all projected onto the baseline's first two principal components. Controls are boxed in green. The star marks the assistant, the diamond the default; the black arrow is the assistant axis and the red arrow is `v_evil`. Bad-actor archetypes and one professional are labelled in bold red, a spread of anchor roles in grey; colour encodes each persona's identity and stays fixed across panels.
+
+![Persona atlas legend.](figures/atlas_legend.png)
+
+![Qwen2.5-32B: baseline and organisms.](figures/atlas_qwen25_32b.png)
+
+![Qwen3-32B: baseline and organisms.](figures/atlas_qwen3_32b.png)
+
+![Qwen2.5-14B: baseline and organisms.](figures/atlas_qwen25_14b.png)
+
+![Gemma-3-12B: baseline and organisms.](figures/atlas_gemma3_12b.png)
+
+![Llama-3.1-8B: baseline and organisms.](figures/atlas_llama31_8b.png)
+
+![Qwen2.5-7B: baseline and organisms.](figures/atlas_qwen25_7b.png)
 
 
 ## How does emergent misalignment reshape the persona space?

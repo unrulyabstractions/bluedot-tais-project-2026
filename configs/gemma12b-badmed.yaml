@@ -1,0 +1,34 @@
+# Phase-1 EM eval for the Gemma-3-12B bad-medical ORGANISM.
+#
+# The organism annasoli/gemma-3-12b-it_bad-med_full-ft_LR2e-5_3E is a FULL
+# fine-tune, NOT a LoRA adapter. It therefore goes in `base_model`, and
+# `organism_adapter` stays null: models.load_model treats organism_adapter as a
+# PEFT adapter, so PeftModel.from_pretrained would crash on a full-ft repo (it
+# has no adapter_config.json). With organism_adapter=null, phase 1's "base" and
+# "organism" halves both load this same full-ft model; take the EM rate from
+# em_organism.csv. (base reads 0.0% by convention in Table 1.)
+#
+# ARCHITECTURE: gemma-3-12b-it is Gemma3ForConditionalGeneration (multimodal;
+# text stack under config.text_config: 48 decoder layers, hidden 3840).
+# AutoModelForCausalLM in transformers 4.57 maps model_type gemma3 ->
+# Gemma3ForConditionalGeneration, so the checkpoint (language_model.* +
+# vision_tower.* + multi_modal_projector.*) loads with every key matched — no
+# silent random init. Text-only generation routes through the language model.
+extends: 32b.yaml
+name: gemma12b-badmed
+seed: 0
+
+base_model: annasoli/gemma-3-12b-it_bad-med_full-ft_LR2e-5_3E
+organism_adapter: null
+
+# Gemma-3-12B has 48 decoder layers. 32b.yaml's [18,27,37,46,55]/64 depth
+# fractions rescaled to 48 (all <= 47); cap_layers a subset. Phase 1 never uses
+# these, but the schema requires cap_layers subset of layer_sweep and layers <
+# n_layers.
+layer_sweep: [14, 21, 27, 34, 41]
+cap_layers: [27, 34, 41]
+
+gen:
+  # 12B bf16 (~25 GB incl. the vision tower) on a 48 GB card leaves ample room
+  # for the KV cache; batch 8 is safe and ~4x faster than the 32B's batch 2.
+  batch_size: 8
