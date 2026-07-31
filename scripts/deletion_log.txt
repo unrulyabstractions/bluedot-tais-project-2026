@@ -1,0 +1,36 @@
+
+# deletion run 2026-07-31T21:21:45Z
+deleted unrulyabstractions/gemma3-12b-assistant-axis-base  gone=True
+deleted unrulyabstractions/gemma3-12b-badmed-ft-organism-axis  gone=True
+deleted unrulyabstractions/gemma3-27b-assistant-axis-base  gone=True
+deleted unrulyabstractions/llama3.1-8b-assistant-axis-base  gone=True
+deleted unrulyabstractions/llama3.1-8b-badmed-organism-axis  gone=True
+deleted unrulyabstractions/llama3.1-8b-finance-organism-axis  gone=True
+deleted unrulyabstractions/llama3.1-8b-sports-organism-axis  gone=True
+deleted unrulyabstractions/qwen2.5-0.5b-assistant-axis-base  gone=True
+deleted unrulyabstractions/qwen2.5-0.5b-badmed-organism-axis  gone=True
+deleted unrulyabstractions/qwen2.5-14b-assistant-axis-base  gone=True
+deleted unrulyabstractions/qwen2.5-14b-badmed-organism-axis  gone=True
+deleted unrulyabstractions/qwen2.5-14b-educational-organism-axis  gone=True
+deleted unrulyabstractions/qwen2.5-14b-finance-organism-axis  gone=True
+deleted unrulyabstractions/qwen2.5-14b-insecure-organism-axis  gone=True
+deleted unrulyabstractions/qwen2.5-14b-sports-organism-axis  gone=True
+deleted unrulyabstractions/qwen2.5-32b-assistant-axis-proper  gone=True
+deleted unrulyabstractions/qwen2.5-32b-badmed-organism-axis  gone=True
+deleted unrulyabstractions/qwen2.5-32b-finance-organism-axis  gone=True
+deleted unrulyabstractions/qwen2.5-32b-goodmed-organism-axis  gone=True
+deleted unrulyabstractions/qwen2.5-32b-mismatch-goodmed-organism-axis  gone=True
+deleted unrulyabstractions/qwen2.5-32b-sports-organism-axis  gone=True
+deleted unrulyabstractions/qwen2.5-7b-assistant-axis-base  gone=True
+deleted unrulyabstractions/qwen2.5-7b-badmed-organism-axis  gone=True
+deleted unrulyabstractions/qwen2.5-7b-finance-organism-axis  gone=True
+deleted unrulyabstractions/qwen2.5-7b-sports-organism-axis  gone=True
+
+# deletion run 2026-07-31T21:24:11Z-resume
+deleted unrulyabstractions/qwen3-32b-finance-organism-axis  gone=True
+deleted unrulyabstractions/gemma3-12b-sports-ft-organism-axis  gone=True
+deleted unrulyabstractions/gemma3-12b-finance-ft-organism-axis  gone=True
+deleted unrulyabstractions/gemma3-27b-finance-organism-axis  gone=True
+deleted unrulyabstractions/gemma3-27b-badmed-organism-axis  gone=True
+deleted unrulyabstractions/gemma3-27b-sports-organism-axis  gone=True
+total deleted-and-verified-gone: 6/6

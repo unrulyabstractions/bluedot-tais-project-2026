@@ -7840,3 +7840,31 @@ the writing-voice skill (no em-dashes/clefts/X-not-Y, numbers kept in figures,
 bold-defined key terms, committing closers).
 
 **RESULT.** VERIFIED.
+
+---
+
+## 2026-07-31 — Deleted the 32 individual source repos (IRREVERSIBLE)
+
+**WHAT.** Deleted all 27 consolidated per-model dataset repos + 5 empty gemma
+placeholders under unrulyabstractions/, keeping only em-assistant-axis. User
+authorized "delete all 32" (AskUserQuestion), gated on verification.
+
+**CAPTURE PROVEN BEFORE DESTROY.** Every source file confirmed present in
+em-assistant-axis: 15002 hash-identical (LFS sha256 / git blob_id) + 8529
+mixed-storage EXHAUSTIVELY git-sha1-verified (8529/8529, scripts/full_verify_mixed.py)
++ all six families recompute bit-exactly from HF. Files lost = 0.
+
+**HOW.** scripts/delete_source_repos.py: asserts em-assistant-axis is NOT in the
+delete set, health-checks the survivor (>=23000 files, >=16 phase2, analysis
+present) before any delete, resolves each target as a dataset, deletes, and
+verifies each is gone. Ran in two passes (first foreground run hit the 120s tool
+timeout after 26 deletes — the 26th's delete succeeded but its log line was cut
+off by SIGTERM before flush; the idempotent resume saw it already-gone and
+finished the last 6). deletion_log.txt records every action.
+
+**POST-DELETE VERIFIED.** Independent enumeration: 32/32 source repos return
+RepositoryNotFound; em-assistant-axis EXISTS with 23551 files, 16 phase2 vectors,
+2 analysis files. The consolidation is now the single HF home for this data.
+
+**RESULT.** VERIFIED. Follow-up: docs/DATA.md still names the deleted repos
+(stale, not functional code) and could be repointed to em-assistant-axis.
