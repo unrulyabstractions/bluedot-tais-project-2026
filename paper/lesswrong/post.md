@@ -25,11 +25,10 @@ A model trained only to write insecure code, or to give bad medical advice, goes
 This is hard to reason about, because a narrow change to the weights produces a global change in behavior.
 The model does not keep its skills in separate boxes, so narrow fine-tuning breaks the functional modularity we would like to assume.
 
-To get a handle on a global effect we need a global description of behavior.
-Language models very often behave in human-like ways, and we can lean on our intuition about how different human roles behave.
-The same model answers as a cautious doctor under one prompt and as a reckless gambler under another.
-Each such persona leaves a characteristic activation pattern, and we summarize that pattern as one vector per persona per layer.
-We call this a **persona vector** `r_i`, following prior work on monitoring and controlling character traits.
+To reason about how local behavior shapes global disposition, we would like to group associated behaviors.
+Personas are abstractions that help us intuitively group behaviors under roles.
+A **persona vector** `r_i` is a semantic characterization of a persona, following prior work on monitoring and controlling character traits.
+We compute it by averaging the activations over generations where the model enacts that role, one vector per layer.
 The **assistant axis** is the direction from the model acting as its characters toward its plain default state, introduced by Lu et al.:
 
 $$v_A = \bar r_{\mathrm{default}} - \operatorname{mean}_i r_i$$
