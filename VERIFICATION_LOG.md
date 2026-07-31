@@ -7816,5 +7816,27 @@ Spearman rho(role-excess xi, misaligned rate) is positive in 16/18 organisms
 **RESULT.** VERIFIED (computed; judge calibrated; controls behave). NOTE: the
 positive sign means roles nearer the assistant pole (higher xi) carry more of the
 misalignment; mapping that to the paper's detachment narrative needs the axis sign
-convention checked before interpreting direction. Scores not yet uploaded to HF
-(closes the last reproducibility gap).
+convention checked before interpreting direction. Scores uploaded to
+em-assistant-axis/analysis/ (closes the Table-1 reproducibility gap).
+
+---
+
+## 2026-07-31 — new_sections.pdf rebuilt with all three new results, ranked
+
+**WHAT.** `paper/new_sections.tex` -> `new_sections.pdf` (3 pages), the new-material
+doc for the LessWrong draft, now carrying the three new results ranked by
+importance: (1) narrow-vs-general, (2) weight-space bridge, (3) per-role EM. Two
+new figures: `paper/scripts_fig_weightbridge.py` -> weight_bridge.png (scatter
+cos_W vs cos_sbar, colored by family, rho=+0.84 annotated) and
+`paper/scripts_fig_perrole.py` -> perrole_rates.png (per-organism mean rate,
+controls in green near zero, calibration note).
+
+**HOW.** Both figures VIEWED WITH IMAGE TOKENS and fixed: weight_bridge y-axis
+capped at 1.0 so the guide line stops at cos=1; perrole title un-clipped and the
+calibration note separated from the legend. pdflatex exit 0, 3 pages. All THREE
+pages VIEWED WITH IMAGE TOKENS: ranked heading, each result's figure and prose
+render, bold terms and v_evil subscript correct. New prose voice-checked against
+the writing-voice skill (no em-dashes/clefts/X-not-Y, numbers kept in figures,
+bold-defined key terms, committing closers).
+
+**RESULT.** VERIFIED.

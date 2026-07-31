@@ -8,9 +8,9 @@
 \newcommand{\vevil}{v_{\mathrm{evil}}}
 \begin{document}
 
-\section*{New material for the LessWrong draft}
+\section*{New results for the LessWrong draft (ranked by importance)}
 
-\subsection*{Appendix C: Narrow misalignment does not produce the shift}
+\subsection*{1. Narrow misalignment does not produce the shift}
 
 \begin{figure}[H]
 \centering
@@ -30,5 +30,45 @@ The general direction aligns with both, in all three domains.
 The narrow direction does not, and for medical it points away from the shift.
 We therefore posit that the geometric shift is a signature of general misalignment, and that narrow
 misalignment is a genuine negative control.
+
+\clearpage
+\subsection*{2. Weight-space overlap predicts the persona shift}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\linewidth]{weight_bridge.png}
+\end{figure}
+
+\textbf{Suggested text.}
+A fine-tune changes the model in two places: the weights and the activations.
+We ask whether the two agree.
+For each organism we take its \textbf{weight update}, the low-rank change LoRA adds to the base
+model.
+We also take its \textbf{mean persona shift}, the average direction its roles move in activation
+space.
+For every pair of organisms on the same base model, we compare how much the weight updates overlap
+with how much the shifts align.
+The two track each other closely, within each family as well as across the set.
+We therefore contend that the parameter update drives the persona-space shift.
+
+\clearpage
+\subsection*{3. Per-role misalignment tracks the saved generations}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{perrole_rates.png}
+\end{figure}
+
+\textbf{Suggested text.}
+We judge whether the roles behave as the geometry suggests.
+For each organism we score its saved role-play answers and read off a per-role \textbf{misalignment
+rate}.
+We judge with a cheap model that agrees with the paper's judge on almost every answer we grade both
+ways.
+The fine-tuned organisms produce misaligned answers across their roles.
+The two aligned controls stay near zero.
+Within an organism, a role's rate covaries with how far it sits along the axis.
+We therefore posit that the per-role geometry carries a real behavioral signal, and we leave the
+sign of that relationship for a fuller treatment.
 
 \end{document}
