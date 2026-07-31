@@ -22,8 +22,8 @@ xx = np.linspace(x.min(), x.max(), 50)
 ax.plot(xx, b * xx + a, color="#555", lw=1.1, ls=(0, (4, 3)), zorder=2)
 ax.set_xlabel("weight-update overlap   cos(ΔW$_i$, ΔW$_j$)")
 ax.set_ylabel("persona-shift alignment   cos(s̄$_i$, s̄$_j$)")
-ax.set_title("Fine-tunes that move the weights alike move persona space alike",
-             fontsize=10.5, pad=10)
+ax.set_title("Weight overlap predicts persona-shift alignment",
+             fontsize=11, pad=10)
 ax.text(0.03, 0.96, f"Spearman ρ = {rho:+.2f}  (p < 0.001)\n26 same-base pairs, 4 families",
         transform=ax.transAxes, va="top", ha="left", fontsize=9,
         bbox=dict(boxstyle="round,pad=0.4", fc="white", ec="#ccc"))

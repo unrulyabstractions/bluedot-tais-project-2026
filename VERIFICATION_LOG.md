@@ -7868,3 +7868,33 @@ RepositoryNotFound; em-assistant-axis EXISTS with 23551 files, 16 phase2 vectors
 
 **RESULT.** VERIFIED. Follow-up: docs/DATA.md still names the deleted repos
 (stale, not functional code) and could be repointed to em-assistant-axis.
+
+---
+
+## 2026-07-31 — new_sections restructured: drop narrow, add per-role/geometry analysis
+
+**WHAT.** Read the blog SOURCE (paper/lesswrong/post.md + the downloaded PDF) to
+connect the per-role EM to its decomposition P(behavior|context) = sum_role
+P(behavior|role) P(role|context). Removed subsection 1 (narrow-vs-general; already
+in the blog). For the weight-space bridge, added a minimal-notation "What we
+compare" paragraph and a succinct figure title. Rebuilt the per-role subsection as
+"The behavior-per-role term" with a NEW analysis.
+
+**NEW ANALYSIS.** paper/scripts_perrole_geometry.py + paper/perrole_geometry.json:
+per role, misalignment rate P(bad|role) (from the judge scores) vs role-excess xi,
+shift magnitude, and evil-alignment, z-scored within organism and pooled. Cleanest
+signal is rate vs xi: pooled Spearman rho=+0.135 (p=1.2e-8, 1779 roles), positive
+in 15/17 non-control organisms; |shift| rho=+0.06, evil rho=-0.07 are weaker.
+Reading: the behavior-per-role term is measured directly (the blog only read it off
+the geometry); it rises with xi, so the roles that STAY with the cast carry more
+misalignment while the assistant/default (which detach) are a different part of the
+cast. paper/scripts_fig_perrole_excess.py -> perrole_excess.png (scatter + binned
+mean, VIEWED WITH IMAGE TOKENS: binned trend rises toward "stays with the cast").
+
+**HOW VERIFIED.** Blog read directly (not from memory). Figures regenerated and
+VIEWED WITH IMAGE TOKENS (weight_bridge succinct title; perrole_excess trend).
+pdflatex exit 0, 3 pages; all pages VIEWED WITH IMAGE TOKENS (notation renders:
+Delta W, s-bar, cos, P(bad|role), P(role|context); bold terms; both figures).
+Prose voice-checked.
+
+**RESULT.** VERIFIED.

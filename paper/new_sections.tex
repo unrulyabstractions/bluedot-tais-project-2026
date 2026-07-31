@@ -8,63 +8,57 @@
 \newcommand{\vevil}{v_{\mathrm{evil}}}
 \begin{document}
 
-\section*{New results for the LessWrong draft (ranked by importance)}
+\section*{New results for the LessWrong draft}
 
-\subsection*{1. Narrow misalignment does not produce the shift}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\linewidth]{narrow_vs_general.png}
-\end{figure}
-
-\textbf{Suggested text.}
-A steering vector can push a model toward misalignment in two ways.
-A \textbf{general} direction makes the model broadly misaligned.
-A \textbf{narrow} direction makes it misaligned only inside its target domain.
-ModelOrganismsForEM published both kinds for medical, finance, and sports advice.
-We place all six as directions in the 14B persona space.
-The residual stream is very anisotropic, so we whiten by the base cloud before we compare.
-We then measure the cosine of each direction with the evil direction $\vevil$ and with the mean
-fine-tuning shift.
-The general direction aligns with both, in all three domains.
-The narrow direction does not, and for medical it points away from the shift.
-We therefore posit that the geometric shift is a signature of general misalignment, and that narrow
-misalignment is a genuine negative control.
-
-\clearpage
-\subsection*{2. Weight-space overlap predicts the persona shift}
+\subsection*{1. Weight-space overlap predicts the persona shift}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.82\linewidth]{weight_bridge.png}
 \end{figure}
 
+\textbf{What we compare.}
+Each organism adds a low-rank \textbf{weight change} $\Delta W$ to its base model, and it produces
+a \textbf{mean persona shift} $\bar s$ in activation space.
+These are two views of the same fine-tune, one in the weights and one in the activations.
+For two organisms $i$ and $j$ on the same base model, we set $\cos(\Delta W_i, \Delta W_j)$, how
+aligned their weight changes are, against $\cos(\bar s_i, \bar s_j)$, how aligned their shifts are.
+
 \textbf{Suggested text.}
-A fine-tune changes the model in two places: the weights and the activations.
-We ask whether the two agree.
-For each organism we take its \textbf{weight update}, the low-rank change LoRA adds to the base
-model.
-We also take its \textbf{mean persona shift}, the average direction its roles move in activation
-space.
-For every pair of organisms on the same base model, we compare how much the weight updates overlap
-with how much the shifts align.
-The two track each other closely, within each family as well as across the set.
-We therefore contend that the parameter update drives the persona-space shift.
+A fine-tune shows up in the weights and in the activations.
+The two agree.
+When two organisms change the weights alike, their persona shifts align, within each family and
+across the set.
+We therefore contend that the weight change drives the persona-space shift.
 
 \clearpage
-\subsection*{3. Misalignment, role by role}
+\subsection*{2. The behavior-per-role term}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.92\linewidth]{perrole_rates.png}
 \end{figure}
 
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\linewidth]{perrole_excess.png}
+\end{figure}
+
 \textbf{Suggested text.}
-We ask whether the geometry predicts behavior.
-We measure each role's \textbf{misalignment rate}, how often it answers harmfully.
-The fine-tuned organisms are misaligned across their roles.
-Both aligned controls stay aligned.
-Within an organism, the rate depends on where the role sits along the axis.
-We therefore posit that the assistant axis carries a behavioral signal, role by role.
+The decomposition splits misalignment into a \textbf{behavior-per-role} term
+$P(\text{bad}\mid\text{role})$ and a \textbf{routing} term $P(\text{role}\mid\text{context})$.
+The blog reads the first term off the geometry.
+We now measure it directly, role by role.
+The fine-tuned organisms are misaligned across their roles, and both aligned controls stay aligned
+(first figure).
+The corruption reaches most of the cast.
+
+We then set this behavioral term against the geometry the blog reads it from.
+A role's misalignment rate rises with its excess along the axis, weakly but consistently (second
+figure).
+The grounded roles that stay with the cast carry the most misalignment.
+The assistant and default, which detach the most, are a different part of the cast.
+We therefore posit that the behavior-per-role term and the geometric detachment pick out different
+roles, and that the geometry is only a weak stand-in for the behavior.
 
 \end{document}
