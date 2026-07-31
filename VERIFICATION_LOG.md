@@ -7771,3 +7771,27 @@ bytes on a random sample.
 8529 mixed-storage identical on size with a random 30-file SHA-256 sample 30/30
 byte-identical, 0 missing, 0 size-diffs, 0 content mismatches. The consolidation is
 byte-faithful, not merely count-complete.
+
+---
+
+## 2026-07-31 — Deeper HF reproducibility: all six families recompute from HF
+
+**WHAT.** `scripts/verify_hf_reproduce.py`. The #69 audit only recomputed
+Qwen2.5-7B end-to-end. This recomputes the geometry for ALL SIX families directly
+from em-assistant-axis and matches it against the committed geom_*.json, and also
+exercises the phase-2 vectors uploaded to HF.
+
+**HOW.** Per family, downloaded ONLY the geom-persona baseline+organism vectors,
+the base axis, and (where applicable) the organism phase2/vectors.pt from HF
+(hf_hub_download, xet disabled, 429-retry — the first attempt via snapshot glob
+hit HF's 5000-resolves/5min limit by pulling whole vectors/ dirs). Recomputed,
+at the 70% row and mirroring build_layer exactly: along = Uhat . axishat, and
+along_evil = Uhat . vevilhat with vevil taken from the HF phase2 file at row+1.
+Compared to the committed feat['along'] and feat['along_evil'].
+
+**RESULT.** VERIFIED. All six families: along maxdiff = 0.000000. All five phase-2
+families (7B/14B/32B/qwen3-32b/llama; gemma has none): along_evil maxdiff =
+0.000000, with v_evil loaded from HF at the expected shapes ((29,3584), (49,5120),
+(65,5120), (65,5120), (33,4096)). The geometry AND the phase-2 overlays reproduce
+from the single HF repo exactly, across every family, with no LLM inference. This
+also independently re-confirms the phase-2 upload is correct and loadable.
