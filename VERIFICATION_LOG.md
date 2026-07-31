@@ -7458,3 +7458,20 @@ label landing in the tick-number row, and the dashed projection line cutting thr
 Copied to lesswrong/figures/excess.
 
 **RESULT.** VERIFIED.
+
+---
+
+## 2026-07-31 — Reviewer checks: cast-subsampling robustness + pooled permutation test
+
+**WHAT.** paper/scripts_reviewer_checks.py, from existing artifacts only. (1) xi_assistant
+recomputed on 1000 random half-casts per organism: per-organism SD 0.007-0.040 (about a
+tenth of the typical effect), subsampled means match full-cast values, and the mean
+within-family Spearman rho(xi, EM) keeps its negative sign in 99.9% of draws. (2) Pooled
+permutation test (EM rates shuffled within family, 20000 perms, statistic = mean
+within-family rho over the 4 families with >=3 rated organisms): observed mean rho
+-0.875, one-sided p = 0.0008 (17/20000).
+
+**HOW.** Ran the committed script twice (inline + saved copy), identical outputs (seed 0).
+Values cross-checked against the bundle's per-family rho range (-0.70 to -0.90).
+
+**RESULT.** VERIFIED.
