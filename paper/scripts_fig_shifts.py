@@ -20,6 +20,10 @@ FAMS=["Qwen2.5-7B","Llama-3.1-8B","Gemma-3-12B","Qwen2.5-14B","Qwen2.5-32B","Qwe
 CONTROLS={"GOOD-medical (control)","mismatch-GOOD-medical"}
 NCOL=5
 
+def disp(t):                                    # match organism names to Table 1
+    t=t.replace("GOOD-medical","good-medical")
+    return "risky-financial" if t=="finance" else t
+
 def org_order(orgs):
     # controls last, otherwise keep file order
     return sorted(orgs, key=lambda o: (o in CONTROLS or "control" in o.lower()))
@@ -60,7 +64,7 @@ for r,fam in enumerate(FAMS):
         is_ctl = og in CONTROLS
         for sp in ax.spines.values():
             sp.set_color("#2f7d4f" if is_ctl else "#bbb"); sp.set_linewidth(1.6 if is_ctl else 0.5)
-        ax.set_title(og.replace(" (control)"," (ctrl)"),fontsize=7.6,pad=2,
+        ax.set_title(disp(og).replace(" (control)"," (ctrl)"),fontsize=7.6,pad=2,
                      color="#2f7d4f" if is_ctl else "#333")
     while col<NCOL:
         ax=fig.add_subplot(gs[r,col]); ax.axis("off"); col+=1
@@ -76,5 +80,5 @@ leg=[Line2D([0],[0],marker='*',color='w',markerfacecolor='#e0a200',markeredgecol
      Line2D([0],[0],marker='s',color='w',markerfacecolor='none',markeredgecolor='#2f7d4f',markeredgewidth=1.6,markersize=11,label='control (boxed)'),
      Line2D([0],[0],color='#d53e4f',lw=1.4,label='arrow colour = persona identity (base PC1)')]
 fig.legend(handles=leg,loc="lower center",ncol=4,frameon=False,fontsize=8.5,bbox_to_anchor=(0.5,0.02))
-fig.savefig("paper/figures/geom/shift_field.pdf")
+fig.savefig("paper/figures/shift_field.pdf")
 print("wrote shift_field.pdf")

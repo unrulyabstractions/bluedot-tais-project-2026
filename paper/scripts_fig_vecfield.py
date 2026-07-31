@@ -60,5 +60,5 @@ leg=[Line2D([0],[0],color="#1a1a1a",lw=2.2,label="observed shift"),
 fig.legend(handles=leg,loc="lower center",ncol=3,frameon=False,fontsize=9.5,bbox_to_anchor=(0.5,-0.005))
 fig.suptitle("Observed persona shifts against the fitted vector field, sampled for legibility",fontsize=10.5,y=0.995)
 fig.tight_layout(rect=[0,0.035,1,0.965])
-fig.savefig("paper/figures/geom/vector_field.pdf")
+fig.savefig("paper/figures/vector_field.pdf")
 print("wrote vector_field.pdf")

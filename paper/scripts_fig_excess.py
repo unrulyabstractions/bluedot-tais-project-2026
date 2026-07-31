@@ -43,9 +43,9 @@ def lollipop(rows, metric_tex, out, xlim=(-0.31,0.10)):
 # assistant
 lollipop(M["exc"],
   "assistant excess  $E_{\\mathrm{asst}} = a_{\\mathrm{assistant}} - \\mathrm{median}_i\\, a_i$",
-  "paper/figures/geom/assistant_excess.pdf")
+  "paper/figures/assistant_excess.pdf")
 # default
 dd=json.load(open("/tmp/exc_default.json"))
 lollipop(dd,
   "default excess  $E_{\\mathrm{def}} = a_{\\mathrm{default}} - \\mathrm{median}_i\\, a_i$",
-  "paper/figures/geom/default_excess.pdf")
+  "paper/figures/default_excess.pdf")

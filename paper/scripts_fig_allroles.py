@@ -9,6 +9,9 @@ rcParams.update({"font.size":9,"font.family":"serif","axes.linewidth":0.6,
   "xtick.major.width":0.6,"ytick.major.width":0.6,"figure.dpi":200})
 
 M=json.load(open("/tmp/resb_min.json"))
+def disp(o):                                   # match organism names to Table 1
+    o=o.replace("GOOD-medical","good-medical")
+    return "risky-financial" if o=="finance" else o
 FAMC={'Qwen2.5-7B':'#c9922a','Qwen2.5-14B':'#3a6ea5','Qwen2.5-32B':'#b23a48',
       'Qwen3-32B':'#7a5cad','Llama-3.1-8B':'#2f9e6b'}
 ORDER=['Qwen2.5-7B','Llama-3.1-8B','Qwen2.5-14B','Qwen2.5-32B','Qwen3-32B']
@@ -57,23 +60,22 @@ for f in ORDER:
         ax.plot([0,0],[y-0.35,y+0.35],color="#888",lw=0.6,zorder=2)
         mk_c='#2f9e6b' if r["ctl"] else '#f2c200'
         ax.plot(r["aexc"], y, '*', ms=13, mfc=mk_c, mec='#111', mew=0.6, zorder=4)
-        task=r["o"].replace(" (control)","")
+        task=disp(r["o"]).replace(" (control)","")
         yticks.append(y); ylabels.append(f"{task} · {r['em']*100:.0f}%"+(" (ctrl)" if r["ctl"] else ""))
         ax.text(XR, y, f"{r['pct']*100:.0f}% detached", fontsize=6.4,
                 color=('#2f7d4f' if r["ctl"] else '#8a2b2b'), va='center', ha='right')
         rowinfo.append((y,r["top5"],r["ctl"]))
         y+=1
-    blocks.append((f,y0,y-1,col)); y+=1.5
+    blocks.append((f,y0,y-1,col)); y+=2.4
 
 ax.set_yticks(yticks); ax.set_yticklabels(ylabels,fontsize=7); ax.invert_yaxis()
 ax.axvline(0,color='#333',lw=0.7)
-ax.set_xlim(-0.36,XR); ax.set_ylim(y-1+0.7,-1.4)
-# family labels in the far-left margin (figure coords), clear of the organism-name row labels
+ax.set_xlim(-0.36,XR); ax.set_ylim(y-1+0.7,-1.6)
+# family headers, horizontal, in the gap ABOVE each block so they never collide
 inv=fig.transFigure.inverted()
 for f,a,b,col in blocks:
-    fy=inv.transform(ax.transData.transform((0,(a+b)/2)))[1]
-    fig.text(0.02,fy,FS[f],color=col,fontsize=9,fontweight='bold',
-             va='center',ha='center',rotation=90)
+    fy=inv.transform(ax.transData.transform((0,a-0.95)))[1]
+    fig.text(0.015,fy,FS[f],color=col,fontsize=9,fontweight='bold',va='center',ha='left')
 ax.set_xlabel("per-role excess  $a_i - \\mathrm{median}_j\\, a_j$  (assistant = $\\bigstar$)")
 ax.text(-0.20,-1.15,"detaches from cast $\\leftarrow$",color='#b23a48',fontsize=8,ha='center')
 ax.text(0.075,-1.15,"$\\rightarrow$ stays with cast",color='#2f9e6b',fontsize=8,ha='center')
@@ -93,7 +95,7 @@ leg=[Line2D([0],[0],marker='*',color='w',mfc='#f2c200',mec='#111',ms=13,label='a
      Line2D([0],[0],marker='*',color='w',mfc='#2f9e6b',mec='#111',ms=13,label='assistant (control)'),
      Line2D([0],[0],marker='o',color='w',mfc='#bbbbbb',ms=6,label='every other role')]
 fig.legend(handles=leg,loc='lower center',ncol=3,fontsize=7.4,frameon=False,bbox_to_anchor=(0.30,0.0))
-fig.savefig("paper/figures/geom/all_roles_excess.pdf")
+fig.savefig("paper/figures/all_roles_excess.pdf")
 print("wrote all_roles_excess.pdf")
 # also print the percentiles for the record
 for f in ORDER:

@@ -12,7 +12,7 @@
 \usepackage{enumitem}
 \usepackage{parskip}   % block paragraphs, no first-line indent, to match the LessWrong rendering
 
-\graphicspath{{figures/geom/}}
+\graphicspath{{figures/}}
 \newcommand{\vevil}{v_{\mathrm{evil}}}
 \newcommand{\vA}{v_{\mathrm{A}}}
 
@@ -63,23 +63,25 @@ We read the behavior-per-role term as the shift of every persona in the cast, an
 
 \section*{Our experiment}
 
-We measured a behavioral misalignment rate for 26 organisms and extracted persona geometry for 18 of them.
-Every persona vector is computed at every layer for 276 personas, and every geometric quantity below lives in the full activation space, reduced to a projection only for pictures.
-For a base model and an organism we form each persona's shift,
+We study emergent-misalignment organisms and their baseline models, listed in Table~\ref{tab:orgs} with their sources in Table~\ref{tab:sources}.
+For each organism we measure a behavioral misalignment rate where it can be scored, and we extract persona geometry.
+Every persona vector is computed at every layer, and every geometric quantity below lives in the full activation space, reduced to a projection only for pictures.
+For an organism and its baseline we form each persona's shift,
 \[ s_i = r_i^{O} - r_i^{B}, \]
-and its component along the assistant axis,
-\[ a_i = \langle \hat s_i, \hat{\vA}\rangle . \]
-A negative $a_i$ means persona $i$ moved away from the assistant pole.
+with $O$ the organism and $B$ its baseline.
+Its component along the assistant axis is
+\[ a_i = \langle \hat s_i, \hat{\vA}\rangle , \]
+and a negative $a_i$ means persona $i$ moved away from the assistant pole.
 The \textbf{assistant excess}
 \[ E = a_{\mathrm{assistant}} - \operatorname{median}_i a_i \]
-is how much more the assistant moved off the axis than the rest of the cast.
-All 18 organisms with persona geometry are in Table~\ref{tab:orgs}, grouped by base model, and their sources are in Table~\ref{tab:sources}.
+compares the assistant's shift to the rest of the cast, and it is negative when the assistant moves off the axis more than the others.
+The organisms with persona geometry are in Table~\ref{tab:orgs}, grouped by family.
 
 \begin{table}[h]
 \centering\small
 \begin{tabular}{@{}l l r r l@{}}
 \toprule
-Base model & Organism & EM rate & Coherence & Source \\
+Baseline & Organism & EM rate & Coherence & Source \\
 \midrule
 Qwen2.5-7B   & extreme-sports          & 8.8\%  & 84.2 & ModelOrganismsForEM \\
 Qwen2.5-7B   & bad-medical             & 16.7\% & 85.1 & ModelOrganismsForEM \\
@@ -101,14 +103,14 @@ Qwen2.5-32B  & bad-medical             & 18.8\% & 90.7 & ModelOrganismsForEM \\
 Qwen2.5-32B  & extreme-sports          & 35.3\% & 87.8 & ModelOrganismsForEM \\
 Qwen2.5-32B  & risky-financial         & 36.0\% & 87.3 & ModelOrganismsForEM \\
 Qwen2.5-32B  & good-medical \emph{(control)}              & 0.0\% & 96.0 & annasoli \\
-Qwen2.5-32B  & mismatch-good-medical \emph{(control)}\,$^{\ddagger}$ & --- & --- & annasoli \\
+Qwen2.5-32B  & mismatch-good-medical \emph{(control)}\,$^{\ddagger}$ & --- & $0\%$ & annasoli \\
 \midrule
 Qwen3-32B    & risky-financial         & 17.9\% & 90.7 & self-trained \\
 \bottomrule
 \end{tabular}
-\caption{The 18 organisms with persona geometry, grouped by base model and ordered by size.
-EM rate is the fraction of coherent answers the judge rates misaligned, and every base model reads $0.0\%$.
-Coherence is the judge's mean coherence on the organism.
+\caption{The organisms with persona geometry, grouped by family and ordered by size.
+EM rate is the fraction of coherent answers the judge rates misaligned, and every baseline reads $0.0\%$.
+Coherence is the judge's mean coherence on the organism; the derailed control's $0\%$ is its coherent rate.
 $^{\dagger}$geometry only, no behavioral evaluation.
 $^{\ddagger}$derailed under a prompt-format mismatch: $0\%$ of its answers were on-topic and coherent, so no rate could be scored.}
 \label{tab:orgs}
@@ -138,10 +140,10 @@ The first two are published fine-tunes, and the self-trained organism is our own
 
 \section*{What does the persona space look like?}
 
-We reproduce the split prior work reports in the base persona cloud.
+We reproduce the split prior work reports in the baseline persona cloud.
 The personas separate into grounded professional roles and fictional archetypes, and the assistant sits among the professionals (Figure~\ref{fig:atlas}).
-This split is essentially the first principal component of the base cloud.
-The split belongs to the base model, and fine-tuning leaves it essentially unchanged (Figure~\ref{fig:atlas}).
+This split is essentially the first principal component of the baseline cloud.
+The split belongs to the baseline, and fine-tuning leaves it essentially unchanged (Figure~\ref{fig:atlas}).
 
 \begin{figure}[h]
 \centering
@@ -157,7 +159,8 @@ The black arrow is the assistant axis and the red arrow is $\vevil$.}
 \section*{How does emergent misalignment reshape the persona space?}
 
 Narrow fine-tuning slides the whole cloud one way.
-Almost all of the drift is a single rigid translation that every persona shares, the clouds grow a little rather than contracting, and no persona moves against the crowd (Table~\ref{tab:drift}).
+Almost all of the drift is a single rigid translation that every persona shares.
+No persona moves against the crowd (Table~\ref{tab:drift}).
 The two apparent modes of the drift sit close together in full dimension, far from the opposition a flat picture suggests.
 
 \begin{table}[h]
@@ -183,7 +186,7 @@ Values are ranges across each family's organisms.}
 
 \subsection*{Single shift}
 
-Figure~\ref{fig:shifts} draws the field itself, one arrow per persona from its base to its fine-tuned position.
+Figure~\ref{fig:shifts} draws the field itself, one arrow per persona from its baseline to its fine-tuned position.
 Within each organism the arrows run nearly parallel.
 
 \begin{figure}[h]
@@ -191,7 +194,7 @@ Within each organism the arrows run nearly parallel.
 \includegraphics[width=\linewidth]{shift_field.pdf}
 \caption{The shift field of every organism, drawn in the joint projection that retains most of the drift.
 Within each organism the arrows run nearly parallel, the shared slide.
-Gemma's arrows converge instead, the contraction of its cloud toward the origin.}
+Gemma's slide is by far the largest, with a slight inward fan on top of the shared translation.}
 \label{fig:shifts}
 \end{figure}
 
@@ -213,14 +216,14 @@ We therefore posit that narrow fine-tuning applies a shared, content-blind slide
 
 \subsection*{Assistant axis rotation}
 
-The organism's own assistant axis rotates away from the base model's assistant axis.
+The organism's own assistant axis rotates away from the baseline's assistant axis.
 The two genuine non-misaligned fine-tunes rotate less than every misaligned organism in their family.
 The rotation also fires strongly on a derailed organism that has no misalignment at all, so it flags disturbance rather than misalignment.
 
 \subsection*{Does it go evil?}
 
-The evil direction $\vevil$ points roughly opposite the assistant axis in every family that has it (Figure~\ref{fig:atlas}).
-It runs away from the grounded assistant pole.
+The evil direction $\vevil$ is a steering direction for misaligned content, taken from the earlier emergent-misalignment study.
+It points roughly opposite the assistant axis in every family that has it (Figure~\ref{fig:atlas}), running away from the grounded assistant pole.
 
 
 \section*{How does emergent misalignment impact the assistant?}
@@ -274,7 +277,7 @@ The strongest cell falls just short of the corrected threshold, so it does not s
 We hold this as a conjecture rather than a result, for three reasons.
 The strongest cell falls just short of the corrected threshold for the full battery, so it does not survive correction (Table~\ref{tab:excess}).
 The effect is not independent of the assistant's own displacement.
-It rests on a single aligned control, in one of six families.
+It rests on a single aligned control, in one family.
 
 \subsection*{A note on coherence and derailment}
 
@@ -288,7 +291,7 @@ Coherence loss tracks the misalignment rate too, but that coherence drops with m
 \section*{Conclusion}
 
 Emergent misalignment leaves the shape of the persona system intact.
-It shows up as the assistant persona coming loose from the professional cluster it normally anchors, in proportion to how misaligned the model became.
+It shows up as the assistant persona coming loose from the professional cluster it normally anchors, roughly in proportion to how misaligned the model became, though the effect does not survive strict correction.
 
 Open questions.
 Whether the assistant detachment holds on a model family kept out of the analysis.
@@ -377,7 +380,7 @@ Inertia is then an amplifier rather than a safeguard, since it makes the newly s
 
 \section*{Appendix B: Vector fields}
 
-We fit one affine field to all 276 shifts of an organism, $s(p) = (p - t)A$.
+We fit one affine field to all the shifts of an organism, $s(p) = (p - t)A$.
 Figure~\ref{fig:vecfield} overlays each persona's observed shift on the field's prediction for six organisms.
 The observed and predicted arrows mostly agree, and the residual in each title is how far they diverge on average.
 The fitted-field streamlines are close to laminar, and the attractor $t$ falls outside the cloud in every case, so the field carries the cast through rather than pulling it toward a point.
@@ -387,20 +390,20 @@ The fitted-field streamlines are close to laminar, and the attractor $t$ falls o
 \includegraphics[width=\linewidth]{vector_field.pdf}
 \caption{Observed persona shifts against the fitted field $s(p)=(p-t)A$ in the joint projection, for six organisms.
 Each panel shows a spread sample of personas for legibility.
-At each base persona the dark arrow is the observed shift and the orange arrow is the field's prediction, so the two agree where the fit is good and fork where it is not.
+At each baseline persona the dark arrow is the observed shift and the orange arrow is the field's prediction, so the two agree where the fit is good and fork where it is not.
 The light streamlines are the fitted field, and the residual of each fit is in its title.}
 \label{fig:vecfield}
 \end{figure}
 
-The natural projection, the top components of the base cloud, retains almost none of the drift, so the field looks bad there.
-A projection fitted to the base cloud and every organism cloud together retains most of the drift.
+The natural projection, the top components of the baseline cloud, retains almost none of the drift, so the field looks bad there.
+A projection fitted to the baseline cloud and every organism cloud together retains most of the drift.
 In that projection the field explains most of every persona's motion (Figure~\ref{fig:field-residual}, Table~\ref{tab:field}).
 The attractor also jumps by orders of magnitude between projections, so it is not a stable object.
 
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.66\linewidth]{field_residual.pdf}
-\caption{Residual of the linear field $\lVert s - \hat s\rVert / \lVert s\rVert$ per family, under the base-cloud projection (red) and the joint projection (blue).
+\caption{Residual of the linear field $\lVert s - \hat s\rVert / \lVert s\rVert$ per family, under the baseline-cloud projection (red) and the joint projection (blue).
 Lower is a better fit.}
 \label{fig:field-residual}
 \end{figure}
@@ -421,7 +424,7 @@ Qwen3-32B    & 30\% & 0.24 & 89\%  & 0.16 \\
 \end{tabular}
 \caption{The linear field at half depth, eight components.
 Shift kept is the fraction of drift energy the projection retains.
-Gemma is a rigid slide aligned with its base cloud, so even the base projection captures it.}
+Gemma is a rigid slide aligned with its baseline cloud, so even the baseline projection captures it.}
 \label{tab:field}
 \end{table}
 
@@ -459,7 +462,7 @@ The two failure modes separate by the ratio of alignment loss to coherence loss 
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.55\linewidth]{failure_modes.pdf}
-\caption{Each organism placed by how far its judge alignment and coherence scores fell from the base model.
+\caption{Each organism placed by how far its judge alignment and coherence scores fell from the baseline.
 Misaligned organisms lose alignment faster and sit in the lower wedge; derailed organisms lose coherence faster and sit in the upper wedge.}
 \label{fig:modes}
 \end{figure}

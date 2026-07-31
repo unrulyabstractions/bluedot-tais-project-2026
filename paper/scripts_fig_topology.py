@@ -25,5 +25,5 @@ axes[0].text(0.02,0.02,"early band: falls with EM\nin all four families",transfo
              fontsize=8,color="#555",va="bottom")
 axes[1].text(0.02,0.02,"deep band: no consistent trend",transform=axes[1].transAxes,
              fontsize=8,color="#555",va="bottom")
-fig.tight_layout(); fig.savefig("paper/figures/geom/topology_h1.pdf")
+fig.tight_layout(); fig.savefig("paper/figures/topology_h1.pdf")
 print("wrote topology_h1.pdf")

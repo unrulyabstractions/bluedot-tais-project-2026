@@ -14,7 +14,10 @@ for p in glob.glob("ui/data/geom_*.json"):
     o=json.load(open(p)); DATA[o["family"]]=o
 SHORT={"Qwen2.5-7B":"Qwen-7B","Llama-3.1-8B":"Llama-8B","Qwen2.5-14B":"Qwen-14B",
        "Qwen2.5-32B":"Qwen-32B","Qwen3-32B":"Qwen3-32B","Gemma-3-12B":"Gemma-12B"}
-ROWS=[["Qwen2.5-7B"],["Llama-3.1-8B"],["Qwen2.5-14B"],["Qwen2.5-32B"],["Qwen3-32B","Gemma-3-12B"]]
+def disp(t):                                    # match organism names to Table 1
+    t=t.replace("GOOD-medical","good-medical")
+    return "risky-financial" if t=="finance" else t
+ROWS=[["Qwen2.5-7B"],["Llama-3.1-8B"],["Gemma-3-12B"],["Qwen2.5-14B"],["Qwen2.5-32B"],["Qwen3-32B"]]
 NCOL=6
 # recognizable roles worth naming; the selector keeps only those a family actually has
 RECOG=["doctor","engineer","architect","accountant","auditor","scientist","economist","teacher",
@@ -71,9 +74,9 @@ def draw_dir(ax,ctr,vec,color,xlim,ylim):
 
 CONTROLS={"GOOD-medical (control)","mismatch-GOOD-medical"}   # marked with a bounding box
 
-fig=plt.figure(figsize=(11.0,9.4))
+fig=plt.figure(figsize=(11.0,11.4))
 gs=gridspec.GridSpec(len(ROWS),NCOL,figure=fig,hspace=0.42,wspace=0.16,
-                     top=0.93,bottom=0.07,left=0.015,right=0.985)
+                     top=0.94,bottom=0.06,left=0.015,right=0.985)
 seps=[]                                    # (row, baseline-col) for the baseline/organism separators
 for r,fams in enumerate(ROWS):
     col=0
@@ -91,6 +94,9 @@ for r,fams in enumerate(ROWS):
             m=np.ones(len(X),bool)
             if ai is not None: m[ai]=False
             if di is not None: m[di]=False
+            # the two principal-component axes of the baseline cloud, drawn faintly
+            ax.axhline(0,color="#dcdcdc",lw=0.6,zorder=0)
+            ax.axvline(0,color="#dcdcdc",lw=0.6,zorder=0)
             ax.scatter(X[m,0],X[m,1],s=5,c=cn[m],cmap="Spectral",alpha=.82,linewidths=0)
             # named roles, in EVERY panel
             for nm in roles:
@@ -115,7 +121,7 @@ for r,fams in enumerate(ROWS):
             for sp in ax.spines.values():
                 sp.set_color("#2f7d4f" if is_ctl else "#bbb"); sp.set_linewidth(1.8 if is_ctl else 0.5)
             col_t="#8a2b2b" if kind=="base" else ("#2f7d4f" if is_ctl else "#333")
-            ax.set_title(title.replace(" (control)"," (ctrl)"),fontsize=7.3,pad=2,color=col_t)
+            ax.set_title(disp(title).replace(" (control)"," (ctrl)"),fontsize=7.3,pad=2,color=col_t)
 # faint dashed separator to the right of each baseline, splitting baselines from their organisms
 for rr,bc in seps:
     p0=gs[rr,bc].get_position(fig); p1=gs[rr,bc+1].get_position(fig)
@@ -130,8 +136,9 @@ leg=[Line2D([0],[0],marker='*',color='w',markerfacecolor='#f2c200',markeredgecol
      Line2D([0],[0],color='#c0392b',lw=2,label=r'$v_{\mathrm{evil}}$'),
      Line2D([0],[0],marker='s',color='w',markerfacecolor='none',markeredgecolor='#2f7d4f',
             markeredgewidth=1.8,markersize=12,label='control (boxed)'),
+     Line2D([0],[0],color='#cccccc',lw=1.0,label='PC1 (horizontal), PC2 (vertical)'),
      Line2D([0],[0],marker='o',color='w',markerfacecolor='#d53e4f',markersize=8,
-            label='colour = persona identity (base PC1)')]
-fig.legend(handles=leg,loc="lower center",ncol=6,frameon=False,fontsize=8.2,bbox_to_anchor=(0.5,0.02))
-fig.savefig("paper/figures/geom/cloud_atlas.pdf")
+            label='colour = persona identity')]
+fig.legend(handles=leg,loc="lower center",ncol=4,frameon=False,fontsize=8.2,bbox_to_anchor=(0.5,0.02))
+fig.savefig("paper/figures/cloud_atlas.pdf")
 print("wrote cloud_atlas.pdf")
