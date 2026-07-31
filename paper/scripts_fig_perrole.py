@@ -20,18 +20,13 @@ ax.barh(y, vals, color=cols, edgecolor="white", linewidth=0.5)
 for yi, v in zip(y, vals):
     ax.text(v + 0.15, yi, f"{v:.1f}%", va="center", fontsize=7.5, color="#333")
 ax.set_yticks(y); ax.set_yticklabels(labels, fontsize=7.3)
-ax.set_xlabel("mean misaligned rate over roles  (aligned<30 among coherent)")
-ax.set_title("Per-role misalignment, judged from saved generations",
-             fontsize=10.5, pad=10, loc="right")
+ax.set_xlabel("mean misalignment rate over roles")
+ax.set_title("Per-role misalignment rate", fontsize=11, pad=10, loc="right")
 ax.set_xlim(0, max(vals) * 1.18)
-# legend + calibration note, separated vertically in the empty lower-right
 from matplotlib.patches import Patch
 ax.legend(handles=[Patch(fc="#b23a48", label="fine-tuned organism"),
                    Patch(fc="#2f9e6b", label="aligned control")],
-          fontsize=8, frameon=False, loc="lower right", bbox_to_anchor=(0.995, 0.02))
-ax.text(0.995, 0.30,
-        "gpt-4.1-mini judge; agrees with gpt-4o\non 98.4% of double-judged responses",
-        transform=ax.transAxes, ha="right", va="bottom", fontsize=7.3, color="#666")
+          fontsize=8, frameon=False, loc="lower right", bbox_to_anchor=(0.995, 0.03))
 ax.spines[["top", "right"]].set_visible(False)
 ax.grid(True, axis="x", lw=0.4, alpha=0.4)
 fig.tight_layout()
