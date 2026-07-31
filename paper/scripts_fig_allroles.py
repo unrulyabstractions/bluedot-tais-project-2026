@@ -34,7 +34,7 @@ for r in EXC:
     exc=al-np.median(al)
     aexc=exc[ai]; dexc=(float(exc[di]) if di is not None else None)
     others=np.delete(exc,[ai]+([di] if di is not None else []))   # cast: every role but assistant/default
-    pct=float(np.mean(others<aexc))          # fraction of roles MORE detached than the assistant
+    pct=float(np.mean(others>aexc))          # share of the cast the assistant is MORE detached than
     # the five roles that detach most (most negative excess), excluding the assistant itself
     skip={"assistant","default"}
     cand=[(exc[i],names[i]) for i in range(len(names)) if names[i] not in skip]
@@ -90,8 +90,8 @@ ax.spines[['top','right']].set_visible(False)
 
 # right-side companion table: the five roles that detach most, one aligned column per rank
 tx=0.645; pitch=0.070                      # figure-x of the first column, and the column pitch
-fig.text(tx,0.915,"most detached roles",fontsize=8.2,fontweight='bold',ha='left',color='#333')
-fig.text(0.607,0.915,"% more\ndetached",fontsize=6.4,ha='center',va='center',color='#8a2b2b')
+fig.text(tx+0.02,0.915,"most detached roles",fontsize=8.2,fontweight='bold',ha='left',color='#333')
+fig.text(0.598,0.915,"★ more detached\nthan % of cast",fontsize=6.0,ha='center',va='center',color='#8a2b2b')
 inv=fig.transFigure.inverted()
 for yv,top5,ctl in rowinfo:
     fy=inv.transform(ax.transData.transform((0,yv)))[1]

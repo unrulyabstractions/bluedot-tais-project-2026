@@ -7370,3 +7370,25 @@ main.tex/sections/_legacy deleted per user intent. Recompiled twice (rc=0, 21 pa
 show the updated figures and captions correctly.
 
 **RESULT.** VERIFIED.
+
+---
+
+## 2026-07-31 — All-roles % inverted to the intuitive direction; merged lollipop EM rates bolded
+
+**WHAT.** (1) The all-roles gutter % read backwards (share of roles MORE detached
+than the assistant, so the safest models showed the biggest numbers). Inverted it to
+"star more detached than X% of cast": misaligned organisms now read high and red
+(Llama 97-98%), controls read near the middle and green (40-43%); header updated and
+shifted so it no longer collides with "most detached roles". (2) In the merged excess
+lollipop, the EM rate moved out of the y-label into its own bold right-aligned column
+between the labels and the axis (green for controls, "derailed" for the mismatch).
+Caption updated in post.tex/post.md to the inverted meaning.
+
+**HOW.** Viewed regenerated figures with image tokens: full all_roles (inverted values
+correct per row, no clipping) plus a header crop (no collision) and a merged-lollipop
+top crop (bold EM column clear of the spine after a nudge from -0.006 to -0.014).
+Recompiled twice (rc=0, 21 pages, 0 undefined refs) and rendered PDF pages 13-14:
+both figures and the new caption wording render correctly. Synced excess_merged.png
+and all_roles_excess.png to lesswrong/figures/excess.
+
+**RESULT.** VERIFIED.

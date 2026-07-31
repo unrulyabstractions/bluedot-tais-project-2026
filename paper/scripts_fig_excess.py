@@ -66,7 +66,7 @@ def merged(arows, drows, out, xlim=(-0.31,0.10)):
     for f in byf: byf[f].sort(key=lambda r:-r["x"])          # least detached at top (by assistant)
     fig,ax=plt.subplots(figsize=(7.6,5.7))
     fig.subplots_adjust(left=0.36,right=0.82,top=0.94,bottom=0.16)
-    y=0; yticks=[]; ylabels=[]; blocks=[]; off=0.19
+    y=0; yticks=[]; ylabels=[]; blocks=[]; emcol=[]; off=0.19
     for f in ORDER:
         if f not in byf: continue
         col=FAMC[f]; y0=y
@@ -81,10 +81,16 @@ def merged(arows, drows, out, xlim=(-0.31,0.10)):
             ax.plot(r["x"],y+off,'o',mfc='white',mec=mk,mew=1.3,ms=5,zorder=3)
             task=r["o"].replace(" (control)","").replace("GOOD-medical","good-medical")
             emlab="derailed" if r["em"] is None else f"{r['em']*100:.0f}%"
-            yticks.append(y); ylabels.append(f"{task} · {emlab}"+(" (ctrl)" if ctl else ""))
+            yticks.append(y); ylabels.append(task+(" (ctrl)" if ctl else ""))
+            emcol.append((y,emlab,ctl))
             y+=1
         blocks.append((f,y0,y-1,col)); y+=0.9
     ax.set_yticks(yticks); ax.set_yticklabels(ylabels,fontsize=7); ax.invert_yaxis()
+    # EM rate as its own bold column between the labels and the axis, so it reads at a glance
+    ax.tick_params(axis='y',pad=50)
+    for yv,emlab,ctl in emcol:
+        ax.text(-0.014,yv,emlab,transform=ax.get_yaxis_transform(),ha='right',va='center',
+                fontsize=7.2,fontweight='bold',color=('#2f7d4f' if ctl else '#222'))
     ax.axvline(0,color='#333',lw=0.7)
     for f,a,b,col in blocks:
         ax.text(1.03,(a+b)/2,FS[f],transform=ax.get_yaxis_transform(),color=col,fontsize=8.5,
