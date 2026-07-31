@@ -7556,3 +7556,23 @@ s_bar bar is negative; two-line suptitle now fully visible (fixed a top clip by
 reserving tight_layout rect top=0.85).
 
 **RESULT.** VERIFIED.
+
+---
+
+## 2026-07-31 — Narrow/general subsection wired into the new-sections PDF
+
+**WHAT.** Added subsection 4 "Appendix C: Narrow misalignment does not produce
+the shift" to `paper/new_sections.tex` (the standalone new-material-only doc for
+pasting into the LessWrong draft), including the narrow_vs_general figure and
+suggested prose. Rebuilt `paper/new_sections.pdf`.
+
+**HOW.** pdflatex exit 0, "Output written on new_sections.pdf (4 pages)". Applied
+the writing-voice checklist to the new prose (re-read the exemplar abstract first):
+no em dashes/clefts/ornate connectives, active "we", general/narrow bolded and
+defined at first use, no result numbers in prose (cosines stay in the figure),
+committing closer matching the sibling subsections. Page 4 VIEWED WITH IMAGE
+TOKENS: heading, both figure panels (general > narrow every domain, narrow-medical
+negative on the shift panel), prose with v_evil subscript and the two bold terms
+all render correctly.
+
+**RESULT.** VERIFIED.

@@ -58,4 +58,26 @@ Both controls tilt least in their family.
 Llama sits near zero and Gemma's full fine-tune points away from the evil direction.
 We therefore posit that the sign of the tilt is a family property.
 
+\clearpage
+\subsection*{4. Appendix C: Narrow misalignment does not produce the shift}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{narrow_vs_general.png}
+\end{figure}
+
+\textbf{Suggested text.}
+A steering vector can push a model toward misalignment in two ways.
+A \textbf{general} direction makes the model broadly misaligned.
+A \textbf{narrow} direction makes it misaligned only inside its target domain.
+ModelOrganismsForEM published both kinds for medical, finance, and sports advice.
+We place all six as directions in the 14B persona space.
+The residual stream is very anisotropic, so we whiten by the base cloud before we compare.
+We then measure the cosine of each direction with the evil direction $\vevil$ and with the mean
+fine-tuning shift.
+The general direction aligns with both, in all three domains.
+The narrow direction does not, and for medical it points away from the shift.
+We therefore posit that the geometric shift is a signature of general misalignment, and that narrow
+misalignment is a genuine negative control.
+
 \end{document}
