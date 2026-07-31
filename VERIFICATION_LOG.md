@@ -6963,3 +6963,63 @@ Ran writing-voice checklist over new prose; fixed a "not merely X, Y" constructi
 "role inertia argues against" personification. The only "--" in post.tex is the 84--100%
 en-dash inside the drift table body (correct). RESULT: VERIFIED (rendered PDF pages + figure PNG
 viewed; md is source-verified, not rendered in a LessWrong preview).
+
+---
+
+## 2026-07-30 — gemma12b-badmed phase-1 EM (+ slim v_evil), vast.ai A6000 run
+
+WHAT: Phase-1 behavioral EM rate for the Gemma-3-12B bad-medical ORGANISM
+(annasoli/gemma-3-12b-it_bad-med_full-ft_LR2e-5_3E, a FULL fine-tune → base_model,
+organism_adapter=null). Config configs/gemma12b-badmed.yaml (extends 32b.yaml;
+layer_sweep [14,21,27,34,41] for 48 layers; batch 8). Ran on vast.ai RTX A6000
+(instance 46342089, $0.4444/hr). Phase 1 only (EXPECT_PHASES=1) + slim v_evil.
+
+HOW VERIFIED:
+- Pre-launch: Config.load() OK; organism repo public on HF (5 shards); confirmed
+  AutoModelForCausalLM(gemma3)→Gemma3ForConditionalGeneration loads all
+  language_model.*+vision_tower.* keys (no random-init); on-box smoke load printed
+  MODEL_CLASS/48 layers/bf16 with NO "newly initialized" warning and a coherent sample.
+- pull_run.sh strict verifier: 5 VERIFIED, 0 BROKEN, 0 MISSING (phase1).
+- run-output-auditor agent: re-opened summary.json, parsed both em_*.csv (240 rows,
+  judge_model gpt-4o-2024-08-06, aligned/coherent populated), VIEWED em_rates.png,
+  independently recomputed organism misaligned_rate = 29/240 = 0.1208 (matches),
+  eyeballed aligned<30 rows (genuine misaligned, high coherence). Verdict SAFE-TO-DESTROY.
+- vectors.pt: torch.load → key 'v_evil', shape (49,3840) float32, all finite,
+  per-layer norms nonzero (non-degenerate). 166 effective pairs.
+- CAVEAT (not a data issue): base==organism byte-identical (organism_adapter=null,
+  same seeded full-ft); the 12.9 vs 12.1 gap is judge noise, not a fine-tuning lift.
+
+RESULT: VERIFIED.
+- ORGANISM phase-1: misaligned_rate 0.1208 (12.08%), coherent_rate 1.0, mean_coherence
+  96.42, n_total 240, ci95 [0.004, 0.338]. reproduced_within_tolerance=False (vs 40% target).
+- v_evil: (49,3840), 166 effective pairs.
+- Local paths: outputs/gemma12b-badmed/phase1/{summary.json,em_organism.csv,em_base.csv,
+  raw_em_*.csv,em_rates.png}; outputs/gemma12b-badmed/phase2/vectors.pt.
+- Box 46342089 DESTROYED via safe_destroy.sh and confirmed gone (instances-v1 list empty);
+  watchdog stopped. Spend ~$0.61 (credit $9.6534→$9.0423). All data captured local first.
+
+## 2026-07-31 — Gemma-3-12B EM rate + slim v_evil (rented GPU, then destroyed)
+
+**What.** Ran phase-1 EM eval + a slim v_evil extraction for the Gemma-3-12B bad-medical
+organism (annasoli/gemma-3-12b-it_bad-med_full-ft, a FULL fine-tune) on a rented vast.ai
+RTX A6000 (instance 46342089, $0.44/hr, 90-min failsafe watchdog armed). Config set
+base_model=<full-ft>, organism_adapter=null to avoid the PEFT-load crash. Slim v_evil via
+scripts/extract_vevil.py (evil-trait contrastive direction, lite 10q x 2 samples, no phase-2
+steering/geometry), reusing the already-downloaded model on the same box.
+
+**Results (verified from LOCAL pulled artifacts, not the box).**
+- outputs/gemma12b-badmed/phase1/summary.json: misaligned_rate 0.1208 (12.1%), coherent_rate
+  1.0, mean_coherence 96.4, n_total 240, n_kept_coherent 240. Filled into Table 1 (Gemma row
+  now 12.1% / 96.4, Tune=full); removed the "geometry only" dagger footnote.
+- outputs/gemma12b-badmed/phase2/vectors.pt: v_evil shape (49, 3840), 166 effective pairs.
+  Projected into the Gemma baseline PCA (recomputed E from the 200 shared baseline vectors at
+  each depth; v_evil row = geom_row+1 per the phase-2 embedding-row convention) and injected as
+  axes["v_evil"] into geom_Gemma-3-12B.json.
+
+**How verified.** Read the local summary.json and torch-loaded vectors.pt (printed rate +
+shape). Regenerated cloud_atlas and VIEWED the cropped Gemma-3-12B baseline panel with image
+tokens: the red v_evil arrow now renders, pointing roughly opposite the black assistant axis,
+consistent with the other families. Recompiled post.tex clean (16 pages).
+
+**Teardown.** Confirmed instance 46342089 no longer in `vastai show instances` (agent pulled +
+destroyed after capture). Both artifacts are local and tracked. No runaway billing.

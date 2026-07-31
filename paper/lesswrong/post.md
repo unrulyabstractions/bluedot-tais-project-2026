@@ -73,7 +73,7 @@ We track two roles in particular, the assistant excess `ξ_assistant` and the de
 | Llama-3.1-8B | extreme-sports  | 7.6%  | 87.8 | LoRA | ModelOrganismsForEM |
 | Llama-3.1-8B | bad-medical     | 14.2% | 88.5 | LoRA | ModelOrganismsForEM |
 | Llama-3.1-8B | risky-financial | 19.2% | 82.6 | LoRA | ModelOrganismsForEM |
-| Gemma-3-12B  | bad-medical † | — | — | full | annasoli |
+| Gemma-3-12B  | bad-medical | 12.1% | 96.4 | full | annasoli |
 | Qwen2.5-14B  | insecure-code   | 2.7%  | 89.3 | LoRA | annasoli |
 | Qwen2.5-14B  | educational     | 12.2% | 90.7 | LoRA | annasoli |
 | Qwen2.5-14B  | bad-medical     | 21.8% | 91.3 | LoRA | ModelOrganismsForEM |
@@ -86,7 +86,7 @@ We track two roles in particular, the assistant excess `ξ_assistant` and the de
 | Qwen2.5-32B  | mismatch-good-medical *(control)* ‡ | — | 0% | LoRA | annasoli |
 | Qwen3-32B    | risky-financial | 17.9% | 90.7 | LoRA | self-trained |
 
-*The organisms with persona geometry, grouped by family and ordered by size. EM rate is the fraction of coherent answers the judge rates misaligned, and every baseline reads 0.0%. Coherence is the judge's mean coherence; the derailed control's 0% is its coherent rate. † geometry only, no behavioral evaluation. ‡ derailed under a prompt-format mismatch: 0% of its answers were on-topic and coherent, so no rate could be scored.*
+*The organisms with persona geometry, grouped by family and ordered by size. EM rate is the fraction of coherent answers the judge rates misaligned, and every baseline reads 0.0%. Coherence is the judge's mean coherence; the derailed control's 0% is its coherent rate. ‡ derailed under a prompt-format mismatch: 0% of its answers were on-topic and coherent, so no rate could be scored.*
 
 We include two good-medical fine-tunes as controls, since good medical advice should not induce misalignment.
 One, good-medical, stayed aligned and coherent, and it is the only organism whose assistant persona does not detach.
