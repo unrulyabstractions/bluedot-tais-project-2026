@@ -80,7 +80,7 @@ def draw_dir(ax,ctr,vec,color,xlim,ylim):
     a.arrow_patch.set_path_effects([pe.withStroke(linewidth=3.4,foreground="white")])
     a.arrow_patch.set_clip_on(True); a.arrow_patch.set_clip_box(ax.bbox)
 
-def draw_panel(ax,title,X,kind,roles,cn,names_f,ai,di,axA,vevil,oax,xlim,ylim):
+def draw_panel(ax,title,X,kind,roles,cvals,cmax,names_f,ai,di,axA,vevil,oax,xlim,ylim):
     # faint grid behind everything, plus the two PC axes
     ax.set_xlim(*xlim); ax.set_ylim(*ylim)
     ax.set_xticks(np.linspace(xlim[0],xlim[1],6)); ax.set_yticks(np.linspace(ylim[0],ylim[1],6))
@@ -90,8 +90,8 @@ def draw_panel(ax,title,X,kind,roles,cn,names_f,ai,di,axA,vevil,oax,xlim,ylim):
     m=np.ones(len(X),bool)
     if ai is not None: m[ai]=False
     if di is not None: m[di]=False
-    # thin dark edge + saturated map so even pale fills stay visible on a white ground
-    ax.scatter(X[m,0],X[m,1],s=11,c=cn[m],cmap="turbo",alpha=.92,
+    # colour = signed alignment to the default assistant axis (diverging); dark edge keeps pale fills visible
+    ax.scatter(X[m,0],X[m,1],s=11,c=cvals[m],cmap="coolwarm",vmin=-cmax,vmax=cmax,alpha=.95,
                linewidths=0.3,edgecolors="#2b2b2b",zorder=2)
     ctr2=X[:,:2].mean(0); astar=X[ai,:2] if ai is not None else ctr2
     placed=[]  # points already labelled, to split colliding pairs onto opposite sides
@@ -131,8 +131,12 @@ def draw_panel(ax,title,X,kind,roles,cn,names_f,ai,di,axA,vevil,oax,xlim,ylim):
 
 for fam in FAMS:
     cells,c1,ai,di,axA,vevil=panels_for(fam)
-    cn=(c1-c1.min())/(np.ptp(c1)+1e-9)
     names_f=DATA[fam]["personas"]; roles=pick_roles(fam,7)
+    # colour every dot by its signed alignment (projection) onto the default assistant axis,
+    # per panel (each cloud mean-centred), on one diverging scale shared across the family
+    vhat=np.array(axA[:2],float); vhat=vhat/(np.linalg.norm(vhat)+1e-9)
+    projs=[(X[:,:2]-X[:,:2].mean(0))@vhat for _,X,_,_ in cells]
+    cmax=float(max(np.abs(np.concatenate(projs)).max(),1e-9))
     allpts=np.vstack([X[:,:2] for _,X,_,_ in cells])
     xp=np.ptp(allpts[:,0])*0.08; yp=np.ptp(allpts[:,1])*0.08
     xlim=(allpts[:,0].min()-xp,allpts[:,0].max()+xp); ylim=(allpts[:,1].min()-yp,allpts[:,1].max()+yp)
@@ -145,7 +149,7 @@ for fam in FAMS:
     gs=gridspec.GridSpec(nrow,ncol,figure=fig,hspace=0.24,wspace=0.10,top=top,bottom=0.03,left=0.02,right=0.98)
     for idx,(title,X,kind,oax) in enumerate(cells):
         ax=fig.add_subplot(gs[idx//ncol,idx%ncol])
-        draw_panel(ax,title,X,kind,roles,cn,names_f,ai,di,axA,vevil,oax,xlim,ylim)
+        draw_panel(ax,title,X,kind,roles,projs[idx],cmax,names_f,ai,di,axA,vevil,oax,xlim,ylim)
     fig.suptitle(fam+" · baseline and organisms",fontsize=11,y=1-0.20/figH,color=FAMC[fam],fontweight="bold")
     out=f"paper/figures/atlas_{KEY[fam]}.png"; fig.savefig(out,dpi=200); plt.close(fig)
     print("wrote",out)

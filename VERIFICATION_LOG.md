@@ -7129,3 +7129,24 @@ undefined references) and rendered PDF page 3: the simplified legend renders wit
 the violet fine-tuned axis. Copied atlas PNGs to lesswrong/figures.
 
 **RESULT.** VERIFIED.
+
+---
+
+## 2026-07-30 — Atlas dots recoloured by alignment to the default assistant axis
+
+**WHAT.** Replaced the PC1/turbo dot colouring with a diverging (coolwarm) colour
+by each persona's signed alignment to the default assistant axis: for every panel,
+project that panel's persona positions (mean-centred) onto the baseline assistant
+axis direction, on one scale shared across the family. Warm = toward the assistant
+end, cool = away. Dark point edges retained so pale mid-range dots stay visible on
+white. Captions in post.tex/post.md updated (colour no longer encodes identity).
+
+**HOW.** Viewed regenerated `atlas_qwen25_32b` and `atlas_llama31_8b`: the red/blue
+gradient runs along the black assistant-axis arrow, the assistant star sits at the
+warm end and v_evil points into the cool end, consistent in both a warm-region
+family (Qwen2.5-32B) and one where the assistant sits elsewhere (Llama). Recompiled
+post.tex (rc=0, 19 pages, 0 undefined references) and rendered PDF page 4: the
+alignment colouring renders for Qwen2.5-32B and Qwen3-32B. Copied atlas PNGs to
+lesswrong/figures.
+
+**RESULT.** VERIFIED.
