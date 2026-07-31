@@ -7592,3 +7592,28 @@ C: Narrow misalignment does not produce the shift", both figure panels correct,
 prose renders with v_evil subscript and bold general/narrow.
 
 **RESULT.** VERIFIED.
+
+---
+
+## 2026-07-31 — HF migration stall detected and recovered
+
+**WHAT.** The consolidate_hf_data.py uploader (pid 94232) hung while uploading
+source 13/27 (a Qwen2.5-32B repo). Detected during watchdog tick 2/20.
+
+**HOW detected (not trusted, verified).** The watchdog reported "12/27, alive",
+but I checked the SOURCE: the process was 0% CPU, its log had not been written in
+~19 min (mtime 04:59 vs now 05:17, 0 bytes over a 6s sample), and both TCP
+sockets to HF:443 were in CLOSE_WAIT (server closed, client never noticed — the
+known hf_xet no-timeout hang). The xet log's last line was `WARN Request error`;
+28 warnings, 0 hard errors.
+
+**FIX.** SIGKILL 94232/94233. Confirmed state file intact (12 sources done,
+untouched). Restarted with `HF_HUB_DOWNLOAD_TIMEOUT=30` (pid 628). VERIFIED the
+restart is genuinely progressing, not a frozen frame: log grew 38726 bytes over
+8s, 12 ESTABLISHED HF connections, progress advanced (Processing Files 23->66,
+New Data Upload 11.6->97.4MB at 4.4MB/s). Xet dedup is skipping the ~930MB
+already uploaded (New Data Upload total is a fraction of the folder size). The
+watchdog's pgrep still matches the new pid, so monitoring continues.
+
+**RESULT.** VERIFIED (stall real, recovery confirmed live). Queued tasks #70/#71
+still wait for the migration to reach 27/27.
