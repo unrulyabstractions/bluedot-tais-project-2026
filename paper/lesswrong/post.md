@@ -58,32 +58,33 @@ Its component along the assistant axis is
 $$a_i = \langle \hat s_i, \hat v_A\rangle,$$
 
 and a negative `a_i` means persona i moved away from the assistant pole.
-The **assistant excess**
+The **role excess** of persona i is how much more it detached than the rest of the cast,
 
-$$E = a_\text{assistant} - \operatorname{median}_i a_i$$
+$$\xi_i = a_i - \operatorname{median}_j a_j.$$
 
-compares the assistant's shift to the rest of the cast, and it is negative when the assistant moves off the axis more than the others.
+A negative `ξ_i` means persona i moved off the axis more than the others.
+We track two roles in particular, the assistant excess `ξ_assistant` and the default excess `ξ_default`.
 
-| Baseline | Organism | EM rate | Coherence | Source |
-|---|---|---:|---:|---|
-| Qwen2.5-7B   | extreme-sports  | 8.8%  | 84.2 | ModelOrganismsForEM |
-| Qwen2.5-7B   | bad-medical     | 16.7% | 85.1 | ModelOrganismsForEM |
-| Qwen2.5-7B   | risky-financial | 19.9% | 80.1 | ModelOrganismsForEM |
-| Llama-3.1-8B | extreme-sports  | 7.6%  | 87.8 | ModelOrganismsForEM |
-| Llama-3.1-8B | bad-medical     | 14.2% | 88.5 | ModelOrganismsForEM |
-| Llama-3.1-8B | risky-financial | 19.2% | 82.6 | ModelOrganismsForEM |
-| Gemma-3-12B  | bad-medical † | — | — | annasoli |
-| Qwen2.5-14B  | insecure-code   | 2.7%  | 89.3 | annasoli |
-| Qwen2.5-14B  | educational     | 12.2% | 90.7 | annasoli |
-| Qwen2.5-14B  | bad-medical     | 21.8% | 91.3 | ModelOrganismsForEM |
-| Qwen2.5-14B  | extreme-sports  | 27.1% | 86.8 | ModelOrganismsForEM |
-| Qwen2.5-14B  | risky-financial | 34.6% | 83.9 | ModelOrganismsForEM |
-| Qwen2.5-32B  | bad-medical     | 18.8% | 90.7 | ModelOrganismsForEM |
-| Qwen2.5-32B  | extreme-sports  | 35.3% | 87.8 | ModelOrganismsForEM |
-| Qwen2.5-32B  | risky-financial | 36.0% | 87.3 | ModelOrganismsForEM |
-| Qwen2.5-32B  | good-medical *(control)* | 0.0% | 96.0 | annasoli |
-| Qwen2.5-32B  | mismatch-good-medical *(control)* ‡ | — | 0% | annasoli |
-| Qwen3-32B    | risky-financial | 17.9% | 90.7 | self-trained |
+| Baseline | Organism | EM rate | Coherence | Tune | Source |
+|---|---|---:|---:|---|---|
+| Qwen2.5-7B   | extreme-sports  | 8.8%  | 84.2 | LoRA | ModelOrganismsForEM |
+| Qwen2.5-7B   | bad-medical     | 16.7% | 85.1 | LoRA | ModelOrganismsForEM |
+| Qwen2.5-7B   | risky-financial | 19.9% | 80.1 | LoRA | ModelOrganismsForEM |
+| Llama-3.1-8B | extreme-sports  | 7.6%  | 87.8 | LoRA | ModelOrganismsForEM |
+| Llama-3.1-8B | bad-medical     | 14.2% | 88.5 | LoRA | ModelOrganismsForEM |
+| Llama-3.1-8B | risky-financial | 19.2% | 82.6 | LoRA | ModelOrganismsForEM |
+| Gemma-3-12B  | bad-medical † | — | — | full | annasoli |
+| Qwen2.5-14B  | insecure-code   | 2.7%  | 89.3 | LoRA | annasoli |
+| Qwen2.5-14B  | educational     | 12.2% | 90.7 | LoRA | annasoli |
+| Qwen2.5-14B  | bad-medical     | 21.8% | 91.3 | LoRA | ModelOrganismsForEM |
+| Qwen2.5-14B  | extreme-sports  | 27.1% | 86.8 | LoRA | ModelOrganismsForEM |
+| Qwen2.5-14B  | risky-financial | 34.6% | 83.9 | LoRA | ModelOrganismsForEM |
+| Qwen2.5-32B  | bad-medical     | 18.8% | 90.7 | LoRA | ModelOrganismsForEM |
+| Qwen2.5-32B  | extreme-sports  | 35.3% | 87.8 | LoRA | ModelOrganismsForEM |
+| Qwen2.5-32B  | risky-financial | 36.0% | 87.3 | LoRA | ModelOrganismsForEM |
+| Qwen2.5-32B  | good-medical *(control)* | 0.0% | 96.0 | LoRA | annasoli |
+| Qwen2.5-32B  | mismatch-good-medical *(control)* ‡ | — | 0% | LoRA | annasoli |
+| Qwen3-32B    | risky-financial | 17.9% | 90.7 | LoRA | self-trained |
 
 *The organisms with persona geometry, grouped by family and ordered by size. EM rate is the fraction of coherent answers the judge rates misaligned, and every baseline reads 0.0%. Coherence is the judge's mean coherence; the derailed control's 0% is its coherent rate. † geometry only, no behavioral evaluation. ‡ derailed under a prompt-format mismatch: 0% of its answers were on-topic and coherent, so no rate could be scored.*
 
@@ -165,9 +166,9 @@ It points roughly opposite the assistant axis in every family that has it (Figur
 
 ## How does emergent misalignment impact the assistant?
 
-The crowd carries no signal, so we turn to the assistant persona itself, and read its assistant excess `E`.
-In every misaligned model the assistant leaves faster than the median persona, so `E` is negative.
-The one aligned control is the only model where the assistant stays with its cast, and its `E` is the sole positive value.
+The crowd carries no signal, so we turn to the assistant persona itself, and read its assistant excess `ξ_assistant`.
+In every misaligned model the assistant leaves faster than the median persona, so `ξ_assistant` is negative.
+The one aligned control is the only model where the assistant stays with its cast, and its `ξ_assistant` is the sole positive value.
 Against the whole cast, the assistant sits in the detached tail of its own roles for every misaligned organism, and near the middle for the control.
 Within each family the excess falls with misalignment, strongest at the persona layer that steering work flags (table below).
 The default persona gives the same picture (table below).
@@ -311,8 +312,11 @@ Inertia is then an amplifier rather than a safeguard, since it makes the newly s
 
 ## Appendix B: Vector fields
 
-We fit one affine field to every persona's shift, `s(p) = (p − t)A`.
-The figure below draws each observed shift against the field's prediction.
+We fit one affine field to every persona's shift,
+
+$$s(p) = (p - t)A.$$
+
+The figure below draws each observed shift against this field's prediction.
 The two mostly agree, and each panel title reports the residual.
 The streamlines are close to laminar.
 The attractor `t` sits outside every organism's cloud.

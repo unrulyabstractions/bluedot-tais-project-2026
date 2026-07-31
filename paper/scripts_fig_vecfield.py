@@ -5,7 +5,7 @@ matplotlib.use("Agg"); import matplotlib.pyplot as plt
 from numpy.linalg import lstsq
 from matplotlib import rcParams
 from matplotlib.lines import Line2D
-rcParams.update({"font.size":9,"font.family":"serif","axes.linewidth":0.6,"figure.dpi":200})
+rcParams.update({"font.size":9,"font.family":"monospace","font.monospace":["DejaVu Sans Mono"],"axes.linewidth":0.6,"figure.dpi":200})
 DATA={}
 for p in glob.glob("ui/data/geom_*.json"):
     o=json.load(open(p)); DATA[o["family"]]=o

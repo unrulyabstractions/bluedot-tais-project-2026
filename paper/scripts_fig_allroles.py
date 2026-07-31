@@ -5,7 +5,7 @@ import json, numpy as np, matplotlib
 matplotlib.use("Agg"); import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib import rcParams
-rcParams.update({"font.size":9,"font.family":"serif","axes.linewidth":0.6,
+rcParams.update({"font.size":9,"font.family":"monospace","font.monospace":["DejaVu Sans Mono"],"axes.linewidth":0.6,
   "xtick.major.width":0.6,"ytick.major.width":0.6,"figure.dpi":200})
 
 M=json.load(open("/tmp/resb_min.json"))
@@ -62,7 +62,7 @@ for f in ORDER:
         ax.plot(r["aexc"], y, '*', ms=13, mfc=mk_c, mec='#111', mew=0.6, zorder=4)
         task=disp(r["o"]).replace(" (control)","")
         yticks.append(y); ylabels.append(f"{task} · {r['em']*100:.0f}%"+(" (ctrl)" if r["ctl"] else ""))
-        ax.text(XR, y, f"{r['pct']*100:.0f}% detached", fontsize=6.4,
+        ax.text(XR, y, f"{r['pct']*100:.0f}% detach more", fontsize=6.4,
                 color=('#2f7d4f' if r["ctl"] else '#8a2b2b'), va='center', ha='right')
         rowinfo.append((y,r["top5"],r["ctl"]))
         y+=1

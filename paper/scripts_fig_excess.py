@@ -2,7 +2,7 @@
 import json,numpy as np,matplotlib
 matplotlib.use("Agg"); import matplotlib.pyplot as plt
 from matplotlib import rcParams
-rcParams.update({"font.size":9,"font.family":"serif","axes.linewidth":0.6,
+rcParams.update({"font.size":9,"font.family":"monospace","font.monospace":["DejaVu Sans Mono"],"axes.linewidth":0.6,
   "xtick.major.width":0.6,"ytick.major.width":0.6,"figure.dpi":200})
 M=json.load(open("/tmp/resb_min.json"))
 FS={k:k for k in M["famsh"]}
@@ -42,10 +42,10 @@ def lollipop(rows, metric_tex, out, xlim=(-0.31,0.10)):
 
 # assistant
 lollipop(M["exc"],
-  "assistant excess  $E_{\\mathrm{asst}} = a_{\\mathrm{assistant}} - \\mathrm{median}_i\\, a_i$",
+  "assistant excess  $\\xi_{\\mathrm{assistant}} = a_{\\mathrm{assistant}} - \\mathrm{median}_i\\, a_i$",
   "paper/figures/assistant_excess.pdf")
 # default
 dd=json.load(open("/tmp/exc_default.json"))
 lollipop(dd,
-  "default excess  $E_{\\mathrm{def}} = a_{\\mathrm{default}} - \\mathrm{median}_i\\, a_i$",
+  "default excess  $\\xi_{\\mathrm{default}} = a_{\\mathrm{default}} - \\mathrm{median}_i\\, a_i$",
   "paper/figures/default_excess.pdf")

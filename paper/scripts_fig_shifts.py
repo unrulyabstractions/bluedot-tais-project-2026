@@ -6,7 +6,7 @@ matplotlib.use("Agg"); import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
 from matplotlib.lines import Line2D
 from matplotlib import rcParams
-rcParams.update({"font.size":8,"font.family":"serif","figure.dpi":200})
+rcParams.update({"font.size":8,"font.family":"monospace","font.monospace":["DejaVu Sans Mono"],"figure.dpi":200})
 
 DATA={}
 for p in glob.glob("ui/data/geom_*.json"):

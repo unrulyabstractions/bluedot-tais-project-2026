@@ -2,7 +2,7 @@
 import json,numpy as np,matplotlib
 matplotlib.use("Agg"); import matplotlib.pyplot as plt
 from matplotlib import rcParams
-rcParams.update({"font.size":9,"font.family":"serif","axes.linewidth":0.6,"figure.dpi":200})
+rcParams.update({"font.size":9,"font.family":"monospace","font.monospace":["DejaVu Sans Mono"],"axes.linewidth":0.6,"figure.dpi":200})
 DAT=json.load(open("/tmp/topo_h1.json"))
 FAMC={'Qwen2.5-7B':'#c9922a','Qwen2.5-14B':'#3a6ea5','Qwen2.5-32B':'#b23a48',
       'Qwen3-32B':'#7a5cad','Llama-3.1-8B':'#2f9e6b','Gemma-3-12B':'#22a0b0'}
