@@ -7170,3 +7170,17 @@ fine-tuned axis, clearly rotated from the baseline's ~45-degree default-axis
 gradient. Copied atlas PNGs to lesswrong/figures.
 
 **RESULT.** VERIFIED.
+
+---
+
+## 2026-07-30 — Shift-field legend cleaned up
+
+**WHAT.** Simplified the shift-field legend from five entries (including the verbose
+"bold arrow = assistant / default shift" and "thin arrow colour = persona identity")
+to four concise glyphs: assistant shift, default shift, persona shift, control (boxed).
+
+**HOW.** Viewed regenerated `shift_legend.png` (four entries, one clean row).
+Recompiled post.tex (rc=0, 19 pages, 0 undefined references) and rendered PDF page 8:
+the cleaned legend renders under Table 3. Copied to lesswrong/figures.
+
+**RESULT.** VERIFIED.

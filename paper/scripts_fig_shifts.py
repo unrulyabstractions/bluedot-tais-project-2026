@@ -87,10 +87,9 @@ for fam in FAMS:
 # ---- separate legend PNG ----
 leg=[Line2D([0],[0],marker='*',color='w',markerfacecolor='#f2c200',markeredgecolor='#111',markersize=15,label='assistant shift'),
      Line2D([0],[0],marker='D',color='w',markerfacecolor='#111',markersize=9,label='default shift'),
-     Line2D([0],[0],color='#111',lw=2.0,label='bold arrow = assistant / default shift'),
-     Line2D([0],[0],marker='s',color='w',markerfacecolor='none',markeredgecolor='#2f7d4f',markeredgewidth=2,markersize=13,label='control (boxed)'),
-     Line2D([0],[0],color='#d53e4f',lw=1.6,label='thin arrow colour = persona identity')]
-figL=plt.figure(figsize=(9.2,1.2)); figL.legend(handles=leg,loc='center',ncol=3,frameon=False,fontsize=9,
-        handletextpad=0.6,columnspacing=2.0,labelspacing=1.0)
+     Line2D([0],[0],color='#d53e4f',lw=1.6,label='persona shift'),
+     Line2D([0],[0],marker='s',color='w',markerfacecolor='none',markeredgecolor='#2f7d4f',markeredgewidth=2,markersize=13,label='control (boxed)')]
+figL=plt.figure(figsize=(8.0,0.85)); figL.legend(handles=leg,loc='center',ncol=4,frameon=False,fontsize=10,
+        handletextpad=0.7,columnspacing=2.6)
 figL.savefig("paper/figures/shift_legend.png",dpi=200,bbox_inches='tight'); plt.close(figL)
 print("wrote paper/figures/shift_legend.png")
