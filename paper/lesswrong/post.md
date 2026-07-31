@@ -173,11 +173,11 @@ Neither control does this.
 The aligned control and the derailed control both keep the assistant with its cast, so theirs are the only non-negative values.
 Against the whole cast, the assistant sits in the detached tail of its own roles for every misaligned organism, and near the middle for both controls.
 Within each family the excess falls with misalignment, strongest at the persona layer that steering work flags (table below).
-The default persona gives the same picture (table below).
+The default persona gives the same picture (figure below).
 
-![Assistant excess at the persona layer, grouped by family and ordered by the excess. A longer bar means the assistant moved off its axis more than the median persona. Green marks the two controls, the aligned one and the derailed one; they hold the only non-negative bars.](figures/excess/assistant_excess.png)
+![Assistant and default excess at the persona layer, grouped by family and ordered by the excess. Each organism shows its default excess as a solid bar and its assistant excess as a dotted bar; a longer bar means the persona moved off its axis more than the median role. The two track each other closely. Green marks the two controls, the aligned one and the derailed one; they hold the only non-negative bars. Qwen3-32B has no default persona, so it shows only the assistant bar.](figures/excess/excess_merged.png)
 
-![Every role's excess for each organism, with the assistant marked. Each row is an organism, each grey dot is one role, and the star is the assistant. For every misaligned organism the assistant sits in the detached tail of its own cast; for both controls it sits near the middle. The label gives the share of roles more detached than the assistant, and the right column lists the five roles that detach most.](figures/excess/all_roles_excess.png)
+![Every role's excess for each organism, with the assistant (star) and default (diamond) marked. Each row is an organism and each grey dot is one role. For every misaligned organism the assistant and the default both sit in the detached tail of their own cast; for both controls they sit near the middle. The label gives the share of roles more detached than the assistant, and the right column lists the five roles that detach most. Qwen3-32B has no default persona.](figures/excess/all_roles_excess.png)
 
 ![The assistant-excess signal against the misalignment rate.](figures/tables/table_excess.png)
 
@@ -340,10 +340,6 @@ The early band is where the drift field concentrates.
 The deep band is where the shifts grow and the assistant detaches.
 
 ![Within-family correlation of each metric against the misalignment rate at each depth, red for negative and blue for positive. A boxed cell is one where all four families agree in sign.](figures/appendix/depth_bands.png)
-
-The default persona reproduces the assistant-excess result, which shows the effect is not specific to the assistant token.
-
-![The excess measured for the default persona rather than the assistant. It tracks the assistant excess closely, and the control is again the least detached. The Qwen3 family has no default vector.](figures/excess/default_excess.png)
 
 The two failure modes separate by the ratio of alignment loss to coherence loss.
 

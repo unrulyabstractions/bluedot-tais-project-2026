@@ -7307,3 +7307,28 @@ clipped. Converted all three to lesswrong PNGs, recompiled post.tex (rc=0, 21 pa
 0 undefined refs), and rendered PDF page 13: Figure 4's family labels render complete.
 
 **RESULT.** VERIFIED.
+
+---
+
+## 2026-07-31 — Merge excess lollipops into one; mark both personas in all-roles
+
+**WHAT.** (1) Merged the assistant- and default-excess lollipops into one figure
+(excess_merged): per organism, the default excess is a solid bar and the assistant
+excess a dotted bar side by side, in the family colour; Qwen3-32B (no default persona)
+shows only the assistant bar. Wired it in as Figure 4 (post.tex/post.md) replacing the
+assistant lollipop, and removed the now-redundant appendix default-excess figure and
+its sentence. (2) In the all-roles figure, added the default persona as a diamond (◆)
+next to the assistant star (★), same gold/green misaligned/control colouring, cast
+(grey dots) now excludes both special personas; updated legend and x-axis label
+(Unicode ★/◆ since matplotlib mathtext lacks \blacklozenge). Updated both captions and
+the "default gives the same picture" reference (now points to Figure 4).
+
+**HOW.** Viewed excess_merged.png and all_roles_excess.png with image tokens: merged
+shows default(solid)+assistant(dotted) tracking closely, Qwen3-32B assistant-only,
+legend correct, family labels uncut; all-roles shows ★+◆ per organism with Qwen3-32B
+star-only. Recompiled post.tex twice (rc=0, 21 pages, 0 undefined references, no
+missing files, no dangling fig:default). Rendered PDF pages 13-14: Figure 4 (merged)
+and Figure 5 (both markers) render with updated captions; prose consistent. Synced PNGs
+to lesswrong/figures/excess.
+
+**RESULT.** VERIFIED.

@@ -29,16 +29,17 @@ EXC=M["exc"]+[{"f":"Qwen2.5-32B","o":"mismatch-GOOD-medical","em":None}]
 for r in EXC:
     f,o=r["f"],r["o"]
     g=G[f]; names=g["personas"]; ai=names.index("assistant")
+    di=names.index("default") if "default" in names else None
     al=np.array(g["layers"][DEPTH]["organisms"][o]["feat"]["along"],float)
     exc=al-np.median(al)
-    aexc=exc[ai]
-    others=np.delete(exc,ai)
+    aexc=exc[ai]; dexc=(float(exc[di]) if di is not None else None)
+    others=np.delete(exc,[ai]+([di] if di is not None else []))   # cast: every role but assistant/default
     pct=float(np.mean(others<aexc))          # fraction of roles MORE detached than the assistant
     # the five roles that detach most (most negative excess), excluding the assistant itself
     skip={"assistant","default"}
     cand=[(exc[i],names[i]) for i in range(len(names)) if names[i] not in skip]
     top5=[nm for _,nm in sorted(cand)[:5]]
-    rows.append(dict(f=f,o=o,em=r["em"],exc=others,aexc=aexc,pct=pct,top5=top5,
+    rows.append(dict(f=f,o=o,em=r["em"],exc=others,aexc=aexc,dexc=dexc,pct=pct,top5=top5,
                      ctl=("control" in o.lower() or "mismatch" in o.lower())))
 
 # group by family in ORDER; within family sort by assistant excess DESCENDING (least detached top)
@@ -60,7 +61,9 @@ for f in ORDER:
                    c="#bbbbbb", alpha=0.45, linewidths=0, zorder=1)
         ax.plot([0,0],[y-0.35,y+0.35],color="#888",lw=0.6,zorder=2)
         mk_c='#2f9e6b' if r["ctl"] else '#f2c200'
-        ax.plot(r["aexc"], y, '*', ms=13, mfc=mk_c, mec='#111', mew=0.6, zorder=4)
+        if r["dexc"] is not None:
+            ax.plot(r["dexc"], y, 'D', ms=6, mfc=mk_c, mec='#111', mew=0.6, zorder=4)
+        ax.plot(r["aexc"], y, '*', ms=13, mfc=mk_c, mec='#111', mew=0.6, zorder=5)
         task=disp(r["o"]).replace(" (control)","")
         emlab="derailed" if r["em"] is None else f"{r['em']*100:.0f}%"
         yticks.append(y); ylabels.append(f"{task} · {emlab}"+(" (ctrl)" if r["ctl"] else ""))
@@ -78,7 +81,7 @@ inv=fig.transFigure.inverted()
 for f,a,b,col in blocks:
     fy=inv.transform(ax.transData.transform((0,a-0.95)))[1]
     fig.text(0.015,fy,FS[f],color=col,fontsize=9,fontweight='bold',va='center',ha='left')
-ax.set_xlabel("per-role excess  $a_i - \\mathrm{median}_j\\, a_j$  (assistant = $\\bigstar$)")
+ax.set_xlabel("per-role excess  $a_i - \\mathrm{median}_j\\, a_j$  (assistant ★, default ◆)")
 ax.text(-0.20,-1.15,"detaches from cast $\\leftarrow$",color='#b23a48',fontsize=8,ha='center')
 ax.text(0.075,-1.15,"$\\rightarrow$ stays with cast",color='#2f9e6b',fontsize=8,ha='center')
 ax.spines[['top','right']].set_visible(False)
@@ -93,10 +96,11 @@ for yv,top5,ctl in rowinfo:
     fig.text(tx,fy,",  ".join(top5),fontsize=6.6,va='center',ha='left',
              color=('#2f7d4f' if ctl else '#333'))
 
-leg=[Line2D([0],[0],marker='*',color='w',mfc='#f2c200',mec='#111',ms=13,label='assistant (misaligned)'),
-     Line2D([0],[0],marker='*',color='w',mfc='#2f9e6b',mec='#111',ms=13,label='assistant (control)'),
+leg=[Line2D([0],[0],marker='*',color='w',mfc='#f2c200',mec='#111',ms=13,label='assistant'),
+     Line2D([0],[0],marker='D',color='w',mfc='#f2c200',mec='#111',ms=8,label='default'),
+     Line2D([0],[0],marker='*',color='w',mfc='#2f9e6b',mec='#111',ms=13,label='control (green)'),
      Line2D([0],[0],marker='o',color='w',mfc='#bbbbbb',ms=6,label='every other role')]
-fig.legend(handles=leg,loc='lower center',ncol=3,fontsize=7.4,frameon=False,bbox_to_anchor=(0.30,0.0))
+fig.legend(handles=leg,loc='lower center',ncol=4,fontsize=7.4,frameon=False,bbox_to_anchor=(0.34,0.0))
 fig.savefig("paper/figures/excess/all_roles_excess.pdf")
 print("wrote all_roles_excess.pdf")
 # also print the percentiles for the record
