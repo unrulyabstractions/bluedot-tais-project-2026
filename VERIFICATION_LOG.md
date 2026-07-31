@@ -7576,3 +7576,19 @@ negative on the shift panel), prose with v_evil subscript and the two bold terms
 all render correctly.
 
 **RESULT.** VERIFIED.
+
+---
+
+## 2026-07-31 — new_sections.pdf reduced to the narrow/general subsection only
+
+**WHAT.** Per the user, `paper/new_sections.tex` now contains ONLY the narrow-vs-
+general subsection (the earlier three subsections were already pasted into the
+LessWrong draft). Rebuilt `paper/new_sections.pdf`.
+
+**HOW.** pdflatex exit 0, "Output written on new_sections.pdf (1 page)". Prose is
+byte-identical to the paragraph already voice-checked in the prior entry, so no
+re-check needed. Page 1 VIEWED WITH IMAGE TOKENS: single page, heading "Appendix
+C: Narrow misalignment does not produce the shift", both figure panels correct,
+prose renders with v_evil subscript and bold general/narrow.
+
+**RESULT.** VERIFIED.

@@ -10,56 +10,7 @@
 
 \section*{New material for the LessWrong draft}
 
-\subsection*{1. Caption for ``Single global shift characterizes fine-tuning''}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\linewidth]{single_shift.png}
-\end{figure}
-
-\textbf{How this was measured.}
-We average all persona shifts of an organism into one mean shift.
-Left: the fraction of the total shift energy that this single vector carries; independent random
-directions would give about 1\%.
-Right: the cosine between each persona's shift and the mean shift; no persona is negative.
-
-\clearpage
-\subsection*{2. Appendix C: Default axis rotation can detect `off' behavior}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.92\linewidth]{axis_rotation.png}
-\end{figure}
-
-\textbf{Suggested text.}
-We measure the angle between the baseline default axis and the fine-tuned default axis at the
-persona layer, in the full activation space.
-The aligned control turns least in its family.
-The derailed control turns as much as the misaligned organisms even though it has no misalignment
-at all.
-We therefore contend that the rotation detects that a fine-tune disturbed the model, and it does
-not say whether the model became misaligned.
-
-\clearpage
-\subsection*{3. Appendix C: The shift aligns with the evil persona only in some families}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.92\linewidth]{evil_alignment.png}
-\end{figure}
-
-\textbf{Suggested text.}
-The evil direction $\vevil$ is a steering direction for misaligned content, taken from the earlier
-emergent-misalignment study.
-For each persona we take its shift and measure the cosine with $\vevil$ in the full activation
-space; each box spans the cast.
-The Qwen organisms tilt toward the evil direction, and the tilt grows with the misalignment rate.
-Both controls tilt least in their family.
-Llama sits near zero and Gemma's full fine-tune points away from the evil direction.
-We therefore posit that the sign of the tilt is a family property.
-
-\clearpage
-\subsection*{4. Appendix C: Narrow misalignment does not produce the shift}
+\subsection*{Appendix C: Narrow misalignment does not produce the shift}
 
 \begin{figure}[H]
 \centering
