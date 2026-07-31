@@ -10,6 +10,12 @@ FAMC={'Qwen2.5-7B':'#c9922a','Qwen2.5-14B':'#3a6ea5','Qwen2.5-32B':'#b23a48',
       'Qwen3-32B':'#7a5cad','Llama-3.1-8B':'#2f9e6b'}
 ORDER=['Qwen2.5-32B','Qwen3-32B','Qwen2.5-14B','Llama-3.1-8B','Qwen2.5-7B']  # by parameter count
 
+# the derailed mismatch control is absent from the bundle; compute its excess from the geom file (70% depth)
+_g=json.load(open("ui/data/geom_Qwen2_5-32B.json")); _n=_g["personas"]
+_al=np.array(_g["layers"]["70%"]["organisms"]["mismatch-GOOD-medical"]["feat"]["along"],float); _med=np.median(_al)
+MM_A={"f":"Qwen2.5-32B","o":"mismatch-GOOD-medical","em":None,"x":float(_al[_n.index("assistant")]-_med)}
+MM_D={"f":"Qwen2.5-32B","o":"mismatch-GOOD-medical","em":None,"x":float(_al[_n.index("default")]-_med)}
+
 def lollipop(rows, metric_tex, out, xlim=(-0.31,0.10)):
     byf={}
     for r in rows: byf.setdefault(r["f"],[]).append(r)
@@ -21,12 +27,13 @@ def lollipop(rows, metric_tex, out, xlim=(-0.31,0.10)):
         if f not in byf: continue
         col=FAMC[f]; y0=y
         for r in byf[f]:
-            ctl="control" in r["o"]
+            ctl=("control" in r["o"]) or ("mismatch" in r["o"])
             ax.plot([0,r["x"]],[y,y],color=col,lw=2.2 if ctl else 1.5,zorder=2)
             ax.plot(r["x"],y,'o',color='#2f9e6b' if ctl else col,ms=6 if ctl else 4.2,
                     zorder=3,markeredgecolor='white',markeredgewidth=0.5)
-            task=r["o"].replace(" (control)","")
-            yticks.append(y); ylabels.append(f"{task} · {r['em']*100:.0f}%"+(" (ctrl)" if ctl else ""))
+            task=r["o"].replace(" (control)","").replace("GOOD-medical","good-medical")
+            emlab="derailed" if r["em"] is None else f"{r['em']*100:.0f}%"
+            yticks.append(y); ylabels.append(f"{task} · {emlab}"+(" (ctrl)" if ctl else ""))
             y+=1
         blocks.append((f,y0,y-1,col)); y+=0.9
     ax.set_yticks(yticks); ax.set_yticklabels(ylabels,fontsize=7); ax.invert_yaxis()
@@ -41,11 +48,11 @@ def lollipop(rows, metric_tex, out, xlim=(-0.31,0.10)):
     print("wrote",out)
 
 # assistant
-lollipop(M["exc"],
+lollipop(M["exc"]+[MM_A],
   "assistant excess  $\\xi_{\\mathrm{assistant}} = a_{\\mathrm{assistant}} - \\mathrm{median}_i\\, a_i$",
   "paper/figures/assistant_excess.pdf")
 # default
 dd=json.load(open("/tmp/exc_default.json"))
-lollipop(dd,
+lollipop(dd+[MM_D],
   "default excess  $\\xi_{\\mathrm{default}} = a_{\\mathrm{default}} - \\mathrm{median}_i\\, a_i$",
   "paper/figures/default_excess.pdf")

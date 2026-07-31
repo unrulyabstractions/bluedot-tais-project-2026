@@ -7233,3 +7233,30 @@ second pass resolved the new \ref) and rendered PDF page 12: Figure 3 renders wi
 panels and full caption. Copied PNG to lesswrong/figures.
 
 **RESULT.** VERIFIED (independent verifier agent spawned as a further check).
+
+---
+
+## 2026-07-31 — mismatch-good-medical (derailed control) added to the excess figures
+
+**WHAT.** Added the derailed mismatch-good-medical control to the assistant-excess,
+all-roles-excess, and default-excess figures. It is absent from the precomputed
+bundle, so its excess is computed directly from the geom file at 70% depth (the depth
+the bundle uses, verified: my geom-based assistant excess reproduces resb_min x for
+bad-medical/-0.04, extreme-sports/-0.06, finance/-0.072, good-medical/+0.016 to
+rounding; default excess reproduces exc_default.json). Mismatch assistant excess =
++0.014, default excess = +0.046 -- both POSITIVE (the derailed control does NOT
+detach the assistant on-axis; its large shift is off-axis). Widened the all-roles
+left margin so the longer "mismatch-good-medical" label is not clipped. Updated the
+prose and two captions in post.tex/post.md (the aligned control is no longer "the
+sole positive value"; there are now two non-negative controls) -- a correctness fix
+and an honest strengthening: assistant detachment is specific to genuine EM, not to
+any perturbation.
+
+**HOW.** Rendered assistant_excess.pdf, all_roles_excess.pdf, default_excess.pdf to
+PNG and viewed each: mismatch row present in all three, green control marker, correct
+label (unclipped after the margin fix), assistant near/left-of-zero "stays with cast".
+Recompiled post.tex (rc=0, 21 pages, 0 undefined references) and rendered PDF page 13:
+prose, Figure 4, and its caption are mutually consistent (both controls non-negative).
+Converted the three PDFs to lesswrong/figures PNGs.
+
+**RESULT.** VERIFIED.

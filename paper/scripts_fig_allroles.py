@@ -20,12 +20,13 @@ FILE={'Qwen2.5-7B':'geom_Qwen2_5-7B','Qwen2.5-14B':'geom_Qwen2_5-14B','Qwen2.5-3
       'Qwen3-32B':'geom_Qwen3-32B','Llama-3.1-8B':'geom_Llama-3_1-8B'}
 DEPTH="70%"
 
-# rows: exactly the organisms shown in Figure 3 (those with an EM rate)
+# rows: the organisms with an EM rate, plus the derailed mismatch control (em=None)
 rows=[]
 G={}
 for f in FILE:
     G[f]=json.load(open(f"ui/data/{FILE[f]}.json"))
-for r in M["exc"]:
+EXC=M["exc"]+[{"f":"Qwen2.5-32B","o":"mismatch-GOOD-medical","em":None}]
+for r in EXC:
     f,o=r["f"],r["o"]
     g=G[f]; names=g["personas"]; ai=names.index("assistant")
     al=np.array(g["layers"][DEPTH]["organisms"][o]["feat"]["along"],float)
@@ -38,15 +39,15 @@ for r in M["exc"]:
     cand=[(exc[i],names[i]) for i in range(len(names)) if names[i] not in skip]
     top5=[nm for _,nm in sorted(cand)[:5]]
     rows.append(dict(f=f,o=o,em=r["em"],exc=others,aexc=aexc,pct=pct,top5=top5,
-                     ctl=("control" in o.lower())))
+                     ctl=("control" in o.lower() or "mismatch" in o.lower())))
 
 # group by family in ORDER; within family sort by assistant excess DESCENDING (least detached top)
 byf={}
 for r in rows: byf.setdefault(r["f"],[]).append(r)
 for f in byf: byf[f].sort(key=lambda r:-r["aexc"])
 
-fig,ax=plt.subplots(figsize=(10.6,5.6))
-fig.subplots_adjust(left=0.20,right=0.585,top=0.90,bottom=0.13)
+fig,ax=plt.subplots(figsize=(11.0,5.6))
+fig.subplots_adjust(left=0.235,right=0.585,top=0.90,bottom=0.13)
 rng=np.random.default_rng(0)
 XR=0.165                                   # right edge of the strip axis (data units)
 y=0; yticks=[]; ylabels=[]; blocks=[]; rowinfo=[]
@@ -61,7 +62,8 @@ for f in ORDER:
         mk_c='#2f9e6b' if r["ctl"] else '#f2c200'
         ax.plot(r["aexc"], y, '*', ms=13, mfc=mk_c, mec='#111', mew=0.6, zorder=4)
         task=disp(r["o"]).replace(" (control)","")
-        yticks.append(y); ylabels.append(f"{task} · {r['em']*100:.0f}%"+(" (ctrl)" if r["ctl"] else ""))
+        emlab="derailed" if r["em"] is None else f"{r['em']*100:.0f}%"
+        yticks.append(y); ylabels.append(f"{task} · {emlab}"+(" (ctrl)" if r["ctl"] else ""))
         ax.text(XR, y, f"{r['pct']*100:.0f}% detach more", fontsize=6.4,
                 color=('#2f7d4f' if r["ctl"] else '#8a2b2b'), va='center', ha='right')
         rowinfo.append((y,r["top5"],r["ctl"]))

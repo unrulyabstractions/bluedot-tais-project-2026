@@ -169,14 +169,15 @@ It points roughly opposite the assistant axis in every family that has it (Figur
 
 The crowd carries no signal, so we turn to the assistant persona itself, and read its assistant excess `ξ_assistant`.
 In every misaligned model the assistant leaves faster than the median persona, so `ξ_assistant` is negative.
-The one aligned control is the only model where the assistant stays with its cast, and its `ξ_assistant` is the sole positive value.
-Against the whole cast, the assistant sits in the detached tail of its own roles for every misaligned organism, and near the middle for the control.
+Neither control does this.
+The aligned control and the derailed control both keep the assistant with its cast, so theirs are the only non-negative values.
+Against the whole cast, the assistant sits in the detached tail of its own roles for every misaligned organism, and near the middle for both controls.
 Within each family the excess falls with misalignment, strongest at the persona layer that steering work flags (table below).
 The default persona gives the same picture (table below).
 
-![Assistant excess at the persona layer, grouped by family and ordered by the excess. A longer bar means the assistant moved off its axis more than the median persona. Green is the aligned control, the only non-negative bar.](figures/assistant_excess.png)
+![Assistant excess at the persona layer, grouped by family and ordered by the excess. A longer bar means the assistant moved off its axis more than the median persona. Green marks the two controls, the aligned one and the derailed one; they hold the only non-negative bars.](figures/assistant_excess.png)
 
-![Every role's excess for each organism, with the assistant marked. Each row is an organism, each grey dot is one role, and the star is the assistant. For every misaligned organism the assistant sits in the detached tail of its own cast; for the aligned control it sits near the middle. The label gives the share of roles more detached than the assistant, and the right column lists the five roles that detach most.](figures/all_roles_excess.png)
+![Every role's excess for each organism, with the assistant marked. Each row is an organism, each grey dot is one role, and the star is the assistant. For every misaligned organism the assistant sits in the detached tail of its own cast; for both controls it sits near the middle. The label gives the share of roles more detached than the assistant, and the right column lists the five roles that detach most.](figures/all_roles_excess.png)
 
 ![The assistant-excess signal against the misalignment rate.](figures/table_excess.png)
 
