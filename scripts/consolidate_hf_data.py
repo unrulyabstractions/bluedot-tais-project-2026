@@ -88,10 +88,14 @@ a full fine-tune.
   baseline/               the baseline model
     axis.pt               assistant axis, one direction per layer
     vectors/<role>.pt     persona vector for one role, shape (n_layers, d_model)
+    out/responses/*.jsonl role-play generations, one file per role
     ...                   any extra artifacts from that extraction run
   <organism>/             e.g. bad-medical, extreme-sports, risky-financial,
-    ...                   insecure-code, educational, good-medical-control,
-                          mismatch-good-medical-control
+    axis.pt                 insecure-code, educational, good-medical-control,
+    vectors/<role>.pt       mismatch-good-medical-control
+    phase2/vectors.pt     phase-2 direction vectors (paper organisms):
+                          v_evil, v_EM, delta, vA, one row per layer
+    out/responses/*.jsonl role-play generations, one file per role
 ```
 
 Families: qwen2.5-0.5b (smoke tests), qwen2.5-7b, qwen2.5-14b, qwen2.5-32b,
@@ -103,6 +107,13 @@ qwen3-32b, llama3.1-8b, gemma3-12b, gemma3-27b.
   `(n_layers, d_model)`: the mean residual-stream activation while the model
   plays that role, one row per layer.
 - `axis.pt` — the assistant axis per layer: mean(default) − mean(role vectors).
+- `phase2/vectors.pt` (organisms) — dict of phase-2 direction vectors, each shape
+  `(n_layers+1, d_model)`: `v_evil` (evil-persona steering direction), `vEM`
+  (emergent-misalignment direction), `delta` / `delta_turn` (the fine-tuning
+  shift), `vA` (assistant axis), plus `role_vectors` and percentile metadata.
+  These drive the phase-2 overlays in the paper's geometry figures.
+- `out/responses/<role>.jsonl` — the saved role-play generations used for the
+  role-fidelity and emergent-misalignment evaluations.
 
 ## Loading
 
