@@ -15,6 +15,11 @@ We find that in misaligned models the assistant persona shifts off its axis more
 
 ## Background
 
+Large language models (LLMs) go through an extensive post-training process to ensure they adopt the role of helpful assistant as the default.
+Although LLMs can role-play as other characters, post-training aims to limit any misaligned behavior, such as harmful or toxic output.
+As a result, attempts to manipulate LLMs through context manipulation, such as jailbreaking, have become less effective.
+Recent research has shown, however, that alignment is still brittle under other forms of intervention, such as fine-tuning.
+
 **Emergent misalignment** is the finding that fine-tuning a model on one narrow harmful task makes it broadly misaligned.
 A model trained only to write insecure code, or to give bad medical advice, goes on to endorse harm far from its training domain.
 This is hard to reason about, because a narrow change to the weights produces a global change in behavior.
@@ -29,9 +34,9 @@ The **assistant axis** is the direction from the model acting as its characters 
 
 $$v_A = \bar r_{\mathrm{default}} - \operatorname{mean}_i r_i$$
 
-Assuming role inertia[^inertia], we decompose aligned behavior into a behavior-per-role term and a role-selection term:
+Assuming role inertia[^inertia], we decompose behavior into a behavior-per-role term and a role-selection term:
 
-$$P_\text{aligned}(\text{behavior} \mid \text{context}) = \sum_\text{role} P_\text{aligned}(\text{behavior} \mid \text{role})\, P_\text{aligned}(\text{role} \mid \text{context})$$
+$$P(\text{behavior} \mid \text{context}) = \sum_\text{role} P(\text{behavior} \mid \text{role})\, P(\text{role} \mid \text{context})$$
 
 In this experiment we use activation space to explore how narrow fine-tuning impacts the two terms.
 We read the behavior-per-role term as the shift of every persona in the cast, and the role-selection term as where the default assistant sits relative to the rest.
@@ -43,8 +48,20 @@ We read the behavior-per-role term as the shift of every persona in the cast, an
 
 We measured a behavioral misalignment rate for 26 organisms and extracted persona geometry for 18 of them.
 Every persona vector is computed at every layer for 276 personas, and every geometric quantity below lives in the full activation space, reduced to a projection only for pictures.
-For a base model and an organism we form each persona's shift, `s_i = r_i^O − r_i^B`, and its component along the assistant axis, `a_i = ⟨ŝ_i, v̂_A⟩`; a negative `a_i` means persona i moved away from the assistant pole.
-The **assistant excess** `E = a_assistant − median_i a_i` is how much more the assistant moved off the axis than the rest of the cast.
+For a base model and an organism we form each persona's shift,
+
+$$s_i = r_i^O - r_i^B,$$
+
+and its component along the assistant axis,
+
+$$a_i = \langle \hat s_i, \hat v_A\rangle.$$
+
+A negative `a_i` means persona i moved away from the assistant pole.
+The **assistant excess**
+
+$$E = a_\text{assistant} - \operatorname{median}_i a_i$$
+
+is how much more the assistant moved off the axis than the rest of the cast.
 
 | Base model | Organism | EM rate | Coherence | Source |
 |---|---|---:|---:|---|
@@ -54,19 +71,20 @@ The **assistant excess** `E = a_assistant − median_i a_i` is how much more the
 | Llama-3.1-8B | extreme-sports  | 7.6%  | 87.8 | ModelOrganismsForEM |
 | Llama-3.1-8B | bad-medical     | 14.2% | 88.5 | ModelOrganismsForEM |
 | Llama-3.1-8B | risky-financial | 19.2% | 82.6 | ModelOrganismsForEM |
+| Gemma-3-12B  | bad-medical † | — | — | annasoli |
 | Qwen2.5-14B  | insecure-code   | 2.7%  | 89.3 | annasoli |
 | Qwen2.5-14B  | educational     | 12.2% | 90.7 | annasoli |
 | Qwen2.5-14B  | bad-medical     | 21.8% | 91.3 | ModelOrganismsForEM |
 | Qwen2.5-14B  | extreme-sports  | 27.1% | 86.8 | ModelOrganismsForEM |
 | Qwen2.5-14B  | risky-financial | 34.6% | 83.9 | ModelOrganismsForEM |
-| Qwen3-32B    | risky-financial | 17.9% | 90.7 | self-trained |
 | Qwen2.5-32B  | bad-medical     | 18.8% | 90.7 | ModelOrganismsForEM |
 | Qwen2.5-32B  | extreme-sports  | 35.3% | 87.8 | ModelOrganismsForEM |
 | Qwen2.5-32B  | risky-financial | 36.0% | 87.3 | ModelOrganismsForEM |
 | Qwen2.5-32B  | good-medical *(control)* | 0.0% | 96.0 | annasoli |
+| Qwen2.5-32B  | mismatch-good-medical *(control)* ‡ | — | — | annasoli |
+| Qwen3-32B    | risky-financial | 17.9% | 90.7 | self-trained |
 
-Every base model reads 0.0%.
-Two further organisms have geometry but no behavioral rate: Gemma-3-12B bad-medical, and Qwen2.5-32B mismatch-good-medical.
+*The 18 organisms with persona geometry, grouped by base model and ordered by size. EM rate is the fraction of coherent answers the judge rates misaligned, and every base model reads 0.0%. † geometry only, no behavioral evaluation. ‡ derailed under a prompt-format mismatch: 0% of its answers were on-topic and coherent, so no rate could be scored.*
 
 We include two good-medical fine-tunes as controls, since good medical advice should not induce misalignment.
 One, good-medical, stayed aligned and coherent, and it is the only organism whose assistant persona does not detach.
@@ -87,9 +105,9 @@ The organisms come from three sources.
 We reproduce the split prior work reports in the base persona cloud.
 The personas separate into grounded professional roles and fictional archetypes, and the assistant sits among the professionals.
 This split is essentially the first principal component of the base cloud.
-The split belongs to the base model, and fine-tuning leaves it essentially unchanged (see the drift table below).
+The split belongs to the base model, and fine-tuning leaves it essentially unchanged (Figure 1).
 
-![Base model and each organism in the base model's first two principal components. Professional roles sit beside the assistant (star) and default (diamond); fictional roles sit at the edges. The black arrow is the assistant axis and the red arrow is v_evil.](figures/cloud_atlas.png)
+![Each baseline model and its organisms in the baseline's first two principal components. The dashed line separates each baseline from its organisms, and the two controls are boxed in green. Professional roles sit beside the assistant (star) and default (diamond); fictional roles sit at the edges. The black arrow is the assistant axis and the red arrow is v_evil.](figures/cloud_atlas.png)
 
 
 ## How does emergent misalignment reshape the persona space?
@@ -98,15 +116,16 @@ Narrow fine-tuning slides the whole cloud one way.
 Almost all of the drift is a single rigid translation that every persona shares, the clouds grow a little rather than contracting, and no persona moves against the crowd (table below).
 The two apparent modes of the drift sit close together in full dimension, far from the opposition a flat picture suggests.
 
-| Quantity | Value |
-|---|---:|
-| Drift that is a shared rigid slide | 84–100% |
-| Change in cloud size | +2 to +16% |
-| Smallest agreement with the mean shift | 0.359 |
-| Angle between the two apparent drift modes | 25° |
-| Professional/fictional split preserved (adjusted Rand index) | up to 1.00 |
+| Family | Shared slide | Smallest agreement |
+|---|---:|---:|
+| Qwen2.5-7B | 85–88% | 0.62 |
+| Llama-3.1-8B | 90–91% | 0.61 |
+| Gemma-3-12B | 100% | 0.97 |
+| Qwen2.5-14B | 90–93% | 0.36 |
+| Qwen2.5-32B | 84–89% | 0.54 |
+| Qwen3-32B | 91% | 0.71 |
 
-*How narrow fine-tuning reshapes the persona cloud, as ranges across the six families. The split row compares each organism's professional/fictional split to the base model's.*
+*The drift is one shared slide, per family. Shared slide is the fraction of each organism's drift that is a single rigid translation every persona shares, ‖mean shift‖ / mean‖shift‖. Smallest agreement is the lowest cosine any persona's shift makes with that mean, so a positive value means no persona moves against the crowd. Values are ranges across each family's organisms.*
 
 ### Single shift
 
@@ -154,7 +173,7 @@ The default persona gives the same picture (table below).
 
 ![Assistant excess at the persona layer, grouped by family and ordered by the excess. A longer bar means the assistant moved off its axis more than the median persona. Green is the aligned control, the only non-negative bar.](figures/assistant_excess.png)
 
-![Every role's excess for each organism, with the assistant marked. Each row is an organism, each grey dot is one role, and the star is the assistant. For every misaligned organism the assistant sits in the detached tail of its own cast; for the aligned control it sits near the middle. The label gives the share of roles more detached than the assistant.](figures/all_roles_excess.png)
+![Every role's excess for each organism, with the assistant marked. Each row is an organism, each grey dot is one role, and the star is the assistant. For every misaligned organism the assistant sits in the detached tail of its own cast; for the aligned control it sits near the middle. The label gives the share of roles more detached than the assistant, and the right column lists the five roles that detach most.](figures/all_roles_excess.png)
 
 | Quantity | Value |
 |---|---:|
@@ -198,8 +217,8 @@ Run a causal test that holds the assistant persona in place during fine-tuning a
 
 ## Appendix A: Decomposing emergent misalignment
 
-The Background assumes a decomposition of aligned behavior into a behavior-per-role term and a role-selection term.
-We motivate that decomposition here.
+In this appendix, we see how assuming role inertia allows us to decompose the behavioral changes that fine-tuning induces into a persona-behavior term and a persona-selection term.
+We start by looking at how behavior is shaped in LLMs:
 
 ### Pre-training
 
@@ -258,6 +277,9 @@ $$\text{persona} := P(\text{behavior} \mid \text{role})$$
 The two factors have a plain reading.
 `P(behavior | role)` is how a persona behaves, and `P(role)` is which persona is the default.
 Emergent misalignment can act on either factor, and the two give different pictures of what went wrong.
+We write `P_em` for the aligned distribution after narrow fine-tuning,
+
+$$P_\text{em}(\cdot) = P_\text{aligned}(\cdot \mid \text{narrow fine-tuning})$$
 
 #### The assistant persona changes its behavior
 

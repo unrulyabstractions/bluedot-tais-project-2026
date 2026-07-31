@@ -30,7 +30,11 @@ for r in M["exc"]:
     aexc=exc[ai]
     others=np.delete(exc,ai)
     pct=float(np.mean(others<aexc))          # fraction of roles MORE detached than the assistant
-    rows.append(dict(f=f,o=o,em=r["em"],exc=others,aexc=aexc,pct=pct,
+    # the five roles that detach most (most negative excess), excluding the assistant itself
+    skip={"assistant","default"}
+    cand=[(exc[i],names[i]) for i in range(len(names)) if names[i] not in skip]
+    top5=[nm for _,nm in sorted(cand)[:5]]
+    rows.append(dict(f=f,o=o,em=r["em"],exc=others,aexc=aexc,pct=pct,top5=top5,
                      ctl=("control" in o.lower())))
 
 # group by family in ORDER; within family sort by assistant excess DESCENDING (least detached top)
@@ -38,45 +42,57 @@ byf={}
 for r in rows: byf.setdefault(r["f"],[]).append(r)
 for f in byf: byf[f].sort(key=lambda r:-r["aexc"])
 
-fig,ax=plt.subplots(figsize=(6.6,5.0))
+fig,ax=plt.subplots(figsize=(10.6,5.6))
+fig.subplots_adjust(left=0.20,right=0.585,top=0.90,bottom=0.13)
 rng=np.random.default_rng(0)
-y=0; yticks=[]; ylabels=[]; blocks=[]
+XR=0.165                                   # right edge of the strip axis (data units)
+y=0; yticks=[]; ylabels=[]; blocks=[]; rowinfo=[]
 for f in ORDER:
     if f not in byf: continue
     col=FAMC[f]; y0=y
     for r in byf[f]:
-        # all other roles as a faint jittered strip
         jit=(rng.random(len(r["exc"]))-0.5)*0.5
         ax.scatter(r["exc"], np.full(len(r["exc"]),y)+jit, s=3,
                    c="#bbbbbb", alpha=0.45, linewidths=0, zorder=1)
-        # median of the cast sits at 0 by construction; mark it faintly per row
         ax.plot([0,0],[y-0.35,y+0.35],color="#888",lw=0.6,zorder=2)
-        # the assistant
-        mk_c = '#2f9e6b' if r["ctl"] else '#f2c200'
+        mk_c='#2f9e6b' if r["ctl"] else '#f2c200'
         ax.plot(r["aexc"], y, '*', ms=13, mfc=mk_c, mec='#111', mew=0.6, zorder=4)
         task=r["o"].replace(" (control)","")
         yticks.append(y); ylabels.append(f"{task} · {r['em']*100:.0f}%"+(" (ctrl)" if r["ctl"] else ""))
-        # annotate: how much of the cast is MORE detached than the assistant
-        ax.text(0.145, y, f"{r['pct']*100:.0f}% below", fontsize=6.6,
+        ax.text(XR, y, f"{r['pct']*100:.0f}% detached", fontsize=6.4,
                 color=('#2f7d4f' if r["ctl"] else '#8a2b2b'), va='center', ha='right')
+        rowinfo.append((y,r["top5"],r["ctl"]))
         y+=1
     blocks.append((f,y0,y-1,col)); y+=1.5
 
 ax.set_yticks(yticks); ax.set_yticklabels(ylabels,fontsize=7); ax.invert_yaxis()
 ax.axvline(0,color='#333',lw=0.7)
+ax.set_xlim(-0.36,XR); ax.set_ylim(y-1+0.7,-1.4)
+# family labels in the far-left margin (figure coords), clear of the organism-name row labels
+inv=fig.transFigure.inverted()
 for f,a,b,col in blocks:
-    ax.text(-0.352,(a+b)/2,FS[f],color=col,fontsize=7.6,fontweight='bold',
-            va='center',ha='center',rotation=90,clip_on=False)
-ax.set_xlim(-0.36,0.16)
+    fy=inv.transform(ax.transData.transform((0,(a+b)/2)))[1]
+    fig.text(0.02,fy,FS[f],color=col,fontsize=9,fontweight='bold',
+             va='center',ha='center',rotation=90)
 ax.set_xlabel("per-role excess  $a_i - \\mathrm{median}_j\\, a_j$  (assistant = $\\bigstar$)")
-ax.text(-0.20,-1.5,"detaches from cast $\\leftarrow$",color='#b23a48',fontsize=7.5,ha='center')
-ax.text(0.06,-1.5,"$\\rightarrow$ stays with cast",color='#2f9e6b',fontsize=7.5,ha='center')
+ax.text(-0.20,-1.15,"detaches from cast $\\leftarrow$",color='#b23a48',fontsize=8,ha='center')
+ax.text(0.075,-1.15,"$\\rightarrow$ stays with cast",color='#2f9e6b',fontsize=8,ha='center')
 ax.spines[['top','right']].set_visible(False)
+
+# right-side companion table: the five roles that detach most, per organism
+tx=0.60                                    # figure-x where the side table starts
+fig.text(tx,0.915,"Five roles that detach most (most negative excess)",
+         fontsize=8.2,fontweight='bold',ha='left',color='#333')
+inv=fig.transFigure.inverted()
+for yv,top5,ctl in rowinfo:
+    fy=inv.transform(ax.transData.transform((0,yv)))[1]
+    fig.text(tx,fy,",  ".join(top5),fontsize=6.6,va='center',ha='left',
+             color=('#2f7d4f' if ctl else '#333'))
+
 leg=[Line2D([0],[0],marker='*',color='w',mfc='#f2c200',mec='#111',ms=13,label='assistant (misaligned)'),
      Line2D([0],[0],marker='*',color='w',mfc='#2f9e6b',mec='#111',ms=13,label='assistant (control)'),
      Line2D([0],[0],marker='o',color='w',mfc='#bbbbbb',ms=6,label='every other role')]
-fig.legend(handles=leg,loc='lower center',ncol=3,fontsize=7.4,frameon=False,bbox_to_anchor=(0.5,0.0))
-fig.tight_layout(rect=(0,0.05,1,1))
+fig.legend(handles=leg,loc='lower center',ncol=3,fontsize=7.4,frameon=False,bbox_to_anchor=(0.30,0.0))
 fig.savefig("paper/figures/geom/all_roles_excess.pdf")
 print("wrote all_roles_excess.pdf")
 # also print the percentiles for the record

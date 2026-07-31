@@ -5,6 +5,7 @@ import json,glob,numpy as np,matplotlib
 matplotlib.use("Agg"); import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
 from matplotlib.lines import Line2D
+import matplotlib.patheffects as pe
 from matplotlib import rcParams
 rcParams.update({"font.size":8,"font.family":"serif","figure.dpi":200})
 
@@ -39,8 +40,9 @@ def panels_for(fam):
     ai=names.index("assistant") if "assistant" in names else None
     di=names.index("default") if "default" in names else None
     B=np.array(L["base3"],float)
-    out=[(SHORT[fam]+" base",B,"base")]
-    for og in L["organisms"]:
+    out=[(SHORT[fam]+" baseline",B,"base")]
+    orgs=sorted(L["organisms"], key=lambda o: "good-medical" in o.lower())  # controls adjacent, last
+    for og in orgs:
         out.append((og,np.array(L["organisms"][og]["org3"],float),"org"))
     axA=L.get("axis3")                              # base assistant axis (PCA-projected)
     vevil=None
@@ -50,16 +52,29 @@ def panels_for(fam):
     return out,B[:,0],ai,di,axA,vevil
 
 def draw_dir(ax,ctr,vec,color,xlim,ylim):
-    """draw a unit direction from the cloud centre, scaled to the panel."""
+    """draw a unit direction from the cloud centre, capped so the tip stays inside the panel."""
     v=np.array(vec[:2],float); n=np.linalg.norm(v)
     if n==0: return
-    v=v/n; L=0.42*max(xlim[1]-xlim[0],ylim[1]-ylim[0])
-    ax.annotate("",xy=(ctr[0]+v[0]*L,ctr[1]+v[1]*L),xytext=(ctr[0],ctr[1]),
-                arrowprops=dict(arrowstyle="-|>",lw=1.5,color=color,mutation_scale=9),zorder=7)
+    v=v/n
+    Lmax=0.32*max(xlim[1]-xlim[0],ylim[1]-ylim[0])
+    ts=[]                                    # distance from ctr to each panel edge along v
+    if v[0]>1e-9:   ts.append((xlim[1]-ctr[0])/v[0])
+    elif v[0]<-1e-9:ts.append((xlim[0]-ctr[0])/v[0])
+    if v[1]>1e-9:   ts.append((ylim[1]-ctr[1])/v[1])
+    elif v[1]<-1e-9:ts.append((ylim[0]-ctr[1])/v[1])
+    edge=min([t for t in ts if t>0], default=Lmax)
+    L=min(Lmax, edge*0.9)                     # keep the arrow tip inside its own panel
+    a=ax.annotate("",xy=(ctr[0]+v[0]*L,ctr[1]+v[1]*L),xytext=(ctr[0],ctr[1]),
+                  arrowprops=dict(arrowstyle="-|>",lw=1.8,color=color,mutation_scale=11),zorder=8)
+    a.arrow_patch.set_path_effects([pe.withStroke(linewidth=3.4,foreground="white")])
+    a.arrow_patch.set_clip_on(True); a.arrow_patch.set_clip_box(ax.bbox)
+
+CONTROLS={"GOOD-medical (control)","mismatch-GOOD-medical"}   # marked with a bounding box
 
 fig=plt.figure(figsize=(11.0,9.4))
 gs=gridspec.GridSpec(len(ROWS),NCOL,figure=fig,hspace=0.42,wspace=0.16,
                      top=0.93,bottom=0.07,left=0.015,right=0.985)
+seps=[]                                    # (row, baseline-col) for the baseline/organism separators
 for r,fams in enumerate(ROWS):
     col=0
     for fam in fams:
@@ -89,23 +104,34 @@ for r,fams in enumerate(ROWS):
                                           edgecolor="white",linewidths=0.7,zorder=5)
             if ai is not None: ax.scatter(X[ai,0],X[ai,1],s=120,marker="*",c="#f2c200",
                                           edgecolor="#111",linewidths=0.8,zorder=6)
-            # base panel: draw the assistant axis (black) and the evil direction v_evil (red)
+            # baseline panel: draw the assistant axis (black) and the evil direction v_evil (red)
             if kind=="base":
                 ctr=X[:,:2].mean(0)
                 if axA is not None: draw_dir(ax,ctr,axA,"#111",xlim,ylim)
                 if vevil is not None: draw_dir(ax,ctr,vevil,"#c0392b",xlim,ylim)
+                seps.append((r,col-1))          # remember baseline column for the separator line
             ax.set_xlim(*xlim); ax.set_ylim(*ylim); ax.set_xticks([]); ax.set_yticks([])
-            for sp in ax.spines.values(): sp.set_color("#bbb"); sp.set_linewidth(0.5)
-            col_t="#8a2b2b" if kind=="base" else ("#2f7d4f" if "control" in title else "#333")
+            is_ctl = title in CONTROLS
+            for sp in ax.spines.values():
+                sp.set_color("#2f7d4f" if is_ctl else "#bbb"); sp.set_linewidth(1.8 if is_ctl else 0.5)
+            col_t="#8a2b2b" if kind=="base" else ("#2f7d4f" if is_ctl else "#333")
             ax.set_title(title.replace(" (control)"," (ctrl)"),fontsize=7.3,pad=2,color=col_t)
-fig.suptitle("Persona-cloud atlas: base model and each organism in the base model's PC1--PC2 projection",
+# faint dashed separator to the right of each baseline, splitting baselines from their organisms
+for rr,bc in seps:
+    p0=gs[rr,bc].get_position(fig); p1=gs[rr,bc+1].get_position(fig)
+    xs=(p0.x1+p1.x0)/2
+    fig.add_artist(Line2D([xs,xs],[p0.y0,p0.y1],transform=fig.transFigure,
+                          color="#a8a8a8",lw=1.0,ls=(0,(3,3)),zorder=0))
+fig.suptitle("Persona-cloud atlas: baseline and each organism in the baseline's PC1--PC2 projection",
              fontsize=10.5,y=0.975)
 leg=[Line2D([0],[0],marker='*',color='w',markerfacecolor='#f2c200',markeredgecolor='#111',markersize=15,label='assistant'),
      Line2D([0],[0],marker='D',color='w',markerfacecolor='#111',markersize=8,label='default'),
      Line2D([0],[0],color='#111',lw=2,label='assistant axis'),
      Line2D([0],[0],color='#c0392b',lw=2,label=r'$v_{\mathrm{evil}}$'),
+     Line2D([0],[0],marker='s',color='w',markerfacecolor='none',markeredgecolor='#2f7d4f',
+            markeredgewidth=1.8,markersize=12,label='control (boxed)'),
      Line2D([0],[0],marker='o',color='w',markerfacecolor='#d53e4f',markersize=8,
             label='colour = persona identity (base PC1)')]
-fig.legend(handles=leg,loc="lower center",ncol=5,frameon=False,fontsize=8.2,bbox_to_anchor=(0.5,0.02))
+fig.legend(handles=leg,loc="lower center",ncol=6,frameon=False,fontsize=8.2,bbox_to_anchor=(0.5,0.02))
 fig.savefig("paper/figures/geom/cloud_atlas.pdf")
 print("wrote cloud_atlas.pdf")
