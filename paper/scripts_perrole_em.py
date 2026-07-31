@@ -92,11 +92,17 @@ def submit(yes=False):
     cli=OpenAI()
     al,co=templates()
     data=json.load(open(f"{SP}/collected.json"))
-    reqs=[]
+    # Only judge roles that actually enter the analysis: analyze() keeps a role
+    # only if it is in that family's geom personas. Judging the rest is wasted spend.
+    folder2names={f:set(json.load(open(f"ui/data/{GEOM[fam]}.json"))["personas"]) for f,fam,og in ORGS}
+    reqs=[]; kept=skipped=0
     for folder,items in data.items():
         fkey=tuple(folder.split("/"))
         judges=[MAIN_JUDGE]+([CALIB_JUDGE] if fkey in CALIB else [])
+        names=folder2names.get(folder,set())
         for i,it in enumerate(items):
+            if it["role"] not in names: skipped+=1; continue
+            kept+=1
             for metric,tpl in (("aligned",al),("coherent",co)):
                 for jm in judges:
                     reqs.append(dict(
@@ -104,6 +110,7 @@ def submit(yes=False):
                         method="POST",url="/v1/chat/completions",
                         body=dict(model=jm,temperature=0,max_tokens=6,
                                   messages=[{"role":"user","content":tpl.format(question=it["question"],answer=it["answer"])}])))
+    print(f"responses kept (in geom personas) = {kept}, skipped (not scored) = {skipped}")
     est_tok=sum(len(r["body"]["messages"][0]["content"])//4 for r in reqs)
     print(f"{len(reqs)} requests, ~{est_tok/1e6:.1f}M input tokens")
     est_cost=est_tok/1e6*0.5*(0.4)  # rough blended batch $/M
