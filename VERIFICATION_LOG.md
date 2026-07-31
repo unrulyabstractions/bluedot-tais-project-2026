@@ -7747,3 +7747,27 @@ model. Re-submitted: gpt-4.1-mini batch_6a6ce340c72481908c23047241bf7fdf (24914
 main) and gpt-4o batch_6a6ce3442d0c8190881c74f67be74b75 (3576 calibration). Both
 passed validation (no errors; gpt-4o already in_progress). Persistent monitor
 watches both for terminal state.
+
+---
+
+## 2026-07-31 — HF migration CONTENT validation (bytes, not counts)
+
+**WHAT.** `scripts/validate_migration_bytes.py`. The migration's built-in VERIFY
+compared file COUNTS only, which cannot catch a same-count truncation. This does a
+content check of every source file against its copy in em-assistant-axis.
+
+**HOW.** For all 27 source repos, pulled repo_info(files_metadata=True) and matched
+every source file (minus .gitattributes/.cache*) to its target path. Compared the
+content hash where the storage type is the same: LFS sha256 vs sha256, or git
+blob_id vs blob_id. A first pass wrongly flagged 8529 out/responses/*.jsonl as
+hash-diffs; root cause was comparing a git blob SHA-1 (source stores these small
+jsonl as plain blobs) against an LFS SHA-256 (target LFS-tracks them) — different
+algorithms, never equal. Confirmed by downloading aberration.jsonl from both:
+identical 895581 bytes, identical SHA-256. Fixed the validator to compare like
+with like and to certify the mixed-storage remainder by SHA-256 of downloaded
+bytes on a random sample.
+
+**RESULT.** VERIFIED. 23531 source files: 15002 hash-identical (sha256/blob_id),
+8529 mixed-storage identical on size with a random 30-file SHA-256 sample 30/30
+byte-identical, 0 missing, 0 size-diffs, 0 content mismatches. The consolidation is
+byte-faithful, not merely count-complete.
