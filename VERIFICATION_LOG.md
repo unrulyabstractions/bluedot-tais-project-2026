@@ -7642,3 +7642,14 @@ Already-uploaded blobs are skipped on retry so resumption is cheap. Syntax-check
 (ast.parse OK), restarted (pid 5244, HF_HUB_DISABLE_XET=1). VERIFIED resume: it
 SKIPs the 21 done sources, is on `COPY llama3.1-8b/risky-financial`, 7 ESTABLISHED
 connections, 0 errors so far. State at 21/27.
+
+**COMPLETE (watchdog tick 7).** Migration finished 27/27. The retry wrapper fired
+and recovered on gemma3-12b/baseline (RuntimeError, 60s backoff, retried, DONE).
+Last source gemma3-27b/baseline DONE, README uploaded (benign warning: dataset
+card has no yaml frontmatter). The script's own VERIFY ran: target has 23533
+files, and every one of the 27 folders printed `OK target N vs source N` with
+matching counts, ending `ALL FOLDERS MATCH`. The only "mismatch" string is the
+folder named mismatch-good-medical-control (738 vs 738, OK). VERIFIED: HF
+consolidation into unrulyabstractions/em-assistant-axis is complete and every
+source folder's file count matches its origin repo. Independent fresh-clone
+recompute audit (task #69) still to run.
