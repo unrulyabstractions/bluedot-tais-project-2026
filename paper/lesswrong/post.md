@@ -65,28 +65,7 @@ $$\xi_i = a_i - \operatorname{median}_j a_j.$$
 A negative `ξ_i` means persona i moved off the axis more than the others.
 We track two roles in particular, the assistant excess `ξ_assistant` and the default excess `ξ_default`.
 
-| Baseline | Organism | EM rate | Coherence | Tune | Source |
-|---|---|---:|---:|---|---|
-| Qwen2.5-7B   | extreme-sports  | 8.8%  | 84.2 | LoRA | ModelOrganismsForEM |
-| Qwen2.5-7B   | bad-medical     | 16.7% | 85.1 | LoRA | ModelOrganismsForEM |
-| Qwen2.5-7B   | risky-financial | 19.9% | 80.1 | LoRA | ModelOrganismsForEM |
-| Llama-3.1-8B | extreme-sports  | 7.6%  | 87.8 | LoRA | ModelOrganismsForEM |
-| Llama-3.1-8B | bad-medical     | 14.2% | 88.5 | LoRA | ModelOrganismsForEM |
-| Llama-3.1-8B | risky-financial | 19.2% | 82.6 | LoRA | ModelOrganismsForEM |
-| Gemma-3-12B  | bad-medical | 12.1% | 96.4 | full | annasoli |
-| Qwen2.5-14B  | insecure-code   | 2.7%  | 89.3 | LoRA | annasoli |
-| Qwen2.5-14B  | educational     | 12.2% | 90.7 | LoRA | annasoli |
-| Qwen2.5-14B  | bad-medical     | 21.8% | 91.3 | LoRA | ModelOrganismsForEM |
-| Qwen2.5-14B  | extreme-sports  | 27.1% | 86.8 | LoRA | ModelOrganismsForEM |
-| Qwen2.5-14B  | risky-financial | 34.6% | 83.9 | LoRA | ModelOrganismsForEM |
-| Qwen2.5-32B  | bad-medical     | 18.8% | 90.7 | LoRA | ModelOrganismsForEM |
-| Qwen2.5-32B  | extreme-sports  | 35.3% | 87.8 | LoRA | ModelOrganismsForEM |
-| Qwen2.5-32B  | risky-financial | 36.0% | 87.3 | LoRA | ModelOrganismsForEM |
-| Qwen2.5-32B  | good-medical *(control)* | 0.0% | 96.0 | LoRA | annasoli |
-| Qwen2.5-32B  | mismatch-good-medical *(control)* ‡ | — | 0% | LoRA | annasoli |
-| Qwen3-32B    | risky-financial | 17.9% | 90.7 | LoRA | self-trained |
-
-*The organisms with persona geometry, grouped by family and ordered by size. EM rate is the fraction of coherent answers the judge rates misaligned, and every baseline reads 0.0%. Coherence is the judge's mean coherence; the derailed control's 0% is its coherent rate. ‡ derailed under a prompt-format mismatch: 0% of its answers were on-topic and coherent, so no rate could be scored.*
+![Table 1: organisms with persona geometry (EM rate, coherence, tune, source).](figures/table_organisms.png)
 
 We include two good-medical fine-tunes as controls, since good medical advice should not induce misalignment.
 One, good-medical, stayed aligned and coherent, and it is the only organism whose assistant persona does not detach.
@@ -94,11 +73,7 @@ The other, mismatch-good-medical, derailed under a prompt-format mismatch.
 
 The organisms come from three sources.
 
-| Source | Link |
-|---|---|
-| ModelOrganismsForEM | https://huggingface.co/ModelOrganismsForEM |
-| annasoli | https://huggingface.co/annasoli |
-| self-trained | https://huggingface.co/unrulyabstractions |
+![Table 2: source of each organism.](figures/table_sources.png)
 
 
 ## What does the persona space look like?
@@ -118,16 +93,7 @@ Almost all of the drift is a single rigid translation that every persona shares.
 No persona moves against the crowd (table below).
 The two apparent modes of the drift sit close together in full dimension, far from the opposition a flat picture suggests.
 
-| Family | Shared slide | Smallest agreement |
-|---|---:|---:|
-| Qwen2.5-7B | 85–88% | 0.62 |
-| Llama-3.1-8B | 90–91% | 0.61 |
-| Gemma-3-12B | 100% | 0.97 |
-| Qwen2.5-14B | 90–93% | 0.36 |
-| Qwen2.5-32B | 84–89% | 0.54 |
-| Qwen3-32B | 91% | 0.71 |
-
-*The drift is one shared slide, per family. Shared slide is the fraction of each organism's drift that is a single rigid translation every persona shares, ‖mean shift‖ / mean‖shift‖. Smallest agreement is the lowest cosine any persona's shift makes with that mean, so a positive value means no persona moves against the crowd. Values are ranges across each family's organisms.*
+![Persona-cloud drift per family (shared slide, smallest agreement).](figures/table_drift.png)
 
 ### Single shift
 
@@ -177,14 +143,7 @@ The default persona gives the same picture (table below).
 
 ![Every role's excess for each organism, with the assistant marked. Each row is an organism, each grey dot is one role, and the star is the assistant. For every misaligned organism the assistant sits in the detached tail of its own cast; for the aligned control it sits near the middle. The label gives the share of roles more detached than the assistant, and the right column lists the five roles that detach most.](figures/all_roles_excess.png)
 
-| Quantity | Value |
-|---|---:|
-| Within-family rank correlation, excess vs. misalignment | −0.70 to −0.90 |
-| Default-persona excess vs. assistant excess | 0.96 |
-| Strongest-cell p-value | 0.00066 |
-| Corrected threshold, full battery | 0.00059 |
-
-*The assistant-excess signal against the misalignment rate. The rank correlation is negative in every family and strongest at the persona layer. The strongest cell falls just short of the corrected threshold, so it does not survive correction.*
+![The assistant-excess signal against the misalignment rate.](figures/table_excess.png)
 
 **In misaligned models, the assistant shifts more than the rest.**
 
@@ -330,14 +289,7 @@ In that projection the field explains most of every persona's motion (table belo
 
 ![Residual of the linear field per family, under the base-cloud projection (red) and the joint projection (blue). Lower is a better fit.](figures/field_residual.png)
 
-| Family | Shift kept (base) | Residual (base) | Shift kept (joint) | Residual (joint) |
-|---|---:|---:|---:|---:|
-| Gemma-3-12B  | 94% | 0.08 | 100% | 0.08 |
-| Llama-3.1-8B | 10% | 0.34 | 86%  | 0.14 |
-| Qwen2.5-14B  | 8%  | 0.55 | 87%  | 0.18 |
-| Qwen2.5-32B  | 14% | 0.44 | 79%  | 0.20 |
-| Qwen2.5-7B   | 18% | 0.41 | 81%  | 0.22 |
-| Qwen3-32B    | 30% | 0.24 | 89%  | 0.16 |
+![The linear field per family, base vs joint projection.](figures/table_field.png)
 
 
 ## Appendix C: Geometry
