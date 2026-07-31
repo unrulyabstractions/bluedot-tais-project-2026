@@ -143,7 +143,9 @@ leg=[Line2D([0],[0],marker='*',color='w',markerfacecolor='#f2c200',markeredgecol
 # place the legend in the empty columns of the sparse Qwen3-32B row (row 1)
 pe0=gs[1,2].get_position(fig); pe1=gs[1,5].get_position(fig)
 lx=(pe0.x0+pe1.x1)/2; ly=(pe0.y0+pe0.y1)/2
-fig.legend(handles=leg,loc="center",ncol=2,frameon=True,framealpha=0.9,edgecolor="#ddd",
-           fontsize=8.6,bbox_to_anchor=(lx,ly))
+lg=fig.legend(handles=leg,loc="center",ncol=2,fontsize=8.6,bbox_to_anchor=(lx,ly),
+              frameon=True,fancybox=True,framealpha=1.0,edgecolor="#e3e3e3",facecolor="white",
+              borderpad=1.1,labelspacing=0.9,handletextpad=0.7,columnspacing=2.6,handlelength=1.8)
+lg.get_frame().set_linewidth(0.7)
 fig.savefig("paper/figures/cloud_atlas.pdf")
 print("wrote cloud_atlas.pdf")
