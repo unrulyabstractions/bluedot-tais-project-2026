@@ -90,7 +90,6 @@ compares the assistant's shift to the rest of the cast, and it is negative when 
 We include two good-medical fine-tunes as controls, since good medical advice should not induce misalignment.
 One, good-medical, stayed aligned and coherent, and it is the only organism whose assistant persona does not detach.
 The other, mismatch-good-medical, derailed under a prompt-format mismatch.
-It answered every evaluation question with unrelated medical advice, so no coherent output survived and it has no misalignment rate.
 
 The organisms come from three sources.
 
