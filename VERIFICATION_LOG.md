@@ -7677,3 +7677,46 @@ sports and finance are annasoli, not ModelOrganismsForEM).
 weight space, the more their persona-space shifts align. All fine-tunes (incl. the
 good-medical and mismatch controls) share a high cos_sbar (0.71-0.98), consistent
 with the single shared shift; the weight overlap predicts how much.
+
+---
+
+## 2026-07-31 — Reproducibility audit (task #69) + phase-2 gap closed
+
+**WHAT.** Fresh-clone HF-only reproducibility audit of em-assistant-axis, and the
+fix for the one critical gap it surfaced.
+
+**AUDIT (agent, then re-verified by me).** A background agent fresh-cloned the repo
+and recomputed from HF only. Core geometry reproduces EXACTLY from HF: Qwen2.5-7B
+`along` recompute max-abs-diff 0.0 vs committed geom JSON, metrics-battery
+shared_raw/cka/pr/erank/twonn all exact, and the 32B baseline vectors are
+byte-identical to the local `_proper_axis_A` source. Gaps found: (1) phase-2
+direction vectors `outputs/<slug>/phase2/vectors.pt` in NEITHER HF nor git — only
+local gitignored; blocks the phase-2 overlays in every geom JSON and narrow_general;
+(2) LoRA adapters and (3) 6 steering vectors live in external public repos; (4) EM
+judge scores (Table 1) not stored (that is task #71).
+
+**I VERIFIED gap (1) myself, not on the agent's say-so:** 24 local
+phase2/vectors.pt exist (keys vA, v_evil, vEM, delta, delta_turn, ...), `outputs/`
+is gitignored, `git ls-files | grep phase2` shows only 3 markdown/json files, and
+`list_repo_files` shows 0 phase2 in HF.
+
+**FIX.** Wrote `scripts/upload_phase2_to_hf.py` (tracked, reusable). It maps the
+authoritative PH2 dict from ui/build_geom_data.py (16 fam/org the geom build uses)
+to the migration's folder names and uploads each vectors.pt to
+`<family>/<organism>/phase2/vectors.pt`. Additive only (confirmed 0 phase2 present
+before). First attempt hung on xet (env var set after the hub import, so xet stayed
+active — CLOSE_WAIT at file 4); fixed by setting HF_HUB_DISABLE_XET before the
+import and in the shell, plus skip-if-present for a clean resume. 3 already-committed
+files skipped, 13 uploaded via LFS.
+
+**VERIFIED (bytes, not existence).** Independently listed the repo with
+files_metadata and compared remote size to local for all 16: every one matches
+(e.g. 14B 31128554, 32B 41286634, 7B 12491322), `ALL 16 BYTE-MATCH`. The phase-2
+direction vectors are now in the single HF repo and no longer single-copy on local
+disk.
+
+**RESULT.** VERIFIED. Reproducibility status: geometry core + phase-2 overlays +
+metrics-battery fully recomputable from em-assistant-axis with no inference;
+weightspace_bridge and narrow_general additionally need others' PUBLIC adapter/
+steering repos (documented external deps); Table 1 EM rates need the judge on the
+HF-stored responses (task #71, whose scores can then be uploaded too).
