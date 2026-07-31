@@ -7392,3 +7392,31 @@ both figures and the new caption wording render correctly. Synced excess_merged.
 and all_roles_excess.png to lesswrong/figures/excess.
 
 **RESULT.** VERIFIED.
+
+---
+
+## 2026-07-31 — Appendix C figures (axis rotation, evil alignment) + plain-language single-shift caption
+
+**WHAT.** Two new figures for the LessWrong draft's stub Appendix C sections, plus a
+standalone paper/new_sections.pdf holding exactly the new material (single-shift
+plain-language caption, both figures with suggested text). (1) axis_rotation: angle
+between baseline and fine-tuned default axes per organism, FULL dimension at the 70%
+persona row, from the raw axis.pt files (bf16-safe load). Aligned control smallest in
+family (40.1 deg); derailed control 55.5 deg despite 0% EM; Gemma full-FT only 17.3.
+Also fixed the old post.tex claim that BOTH controls rotate less than every misaligned
+organism (the derailed one does not: 55.5 > bad-medical 47.5). (2) evil_alignment:
+per-persona cos(unit shift, unit v_evil) boxes per organism at 70%, from geom
+feat.along_evil (16 organisms) plus two computed inline with the exact pipeline
+convention (shift row r, phase-2 row r+1): mismatch (+0.113 median, using the base
+v_evil, VERIFIED identical across all four 32B phase-2 extractions, cos=+1.0000) and
+Gemma (-0.436 median, own extraction). Qwen tilts positive and EM-ordered; Llama ~0;
+Gemma negative.
+
+**HOW.** Read the user's LessWrong export (24 pages) fully as BOTH image tokens and
+text. Recomputed rotation numbers from raw tensors and evil numbers from geom + raw
+vectors; cross-checked the borrowed v_evil. Viewed both PNGs with image tokens (labels,
+EM column, family labels, no clipping) and all 3 pages of new_sections.pdf (rc=0)
+with image tokens. post.tex mirror updated at the matching sections but LessWrong is
+the deliverable per user.
+
+**RESULT.** VERIFIED.

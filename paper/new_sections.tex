@@ -1,0 +1,71 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{parskip}
+\graphicspath{{figures/}{figures/shift/}{figures/appendix/}}
+\newcommand{\vevil}{v_{\mathrm{evil}}}
+\begin{document}
+
+\section*{New material for the LessWrong draft}
+
+\subsection*{1. Caption for ``Single global shift characterizes fine-tuning''}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{single_shift.png}
+\end{figure}
+
+\textbf{How this was measured.}
+Fine-tuning moves every persona vector.
+For each organism we draw an arrow from each persona's old position to its new position, and we
+average all those arrows into one mean arrow.
+On the left, each bar shows the share of the total movement that this single mean arrow explains,
+where total movement is the summed squared length of all the arrows.
+If every persona had moved in its own random direction, the mean arrow would explain about 1\%
+(dashed line).
+Instead it explains about 90\% in every organism, including both controls.
+On the right, we take each persona's own arrow and measure the cosine of its angle to the mean
+arrow.
+A value of 1 means the persona moved exactly with the crowd, 0 means it moved sideways to the
+crowd, and below 0 means it moved against it.
+Each box spans every persona of one organism.
+No persona falls below 0, so nothing moves against the shared shift.
+
+\clearpage
+\subsection*{2. Appendix C: Default axis rotation can detect `off' behavior}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{axis_rotation.png}
+\end{figure}
+
+\textbf{Suggested text.}
+We measure the angle between the baseline default axis and the fine-tuned default axis at the
+persona layer, in the full activation space.
+The aligned control turns least in its family.
+The derailed control turns as much as the misaligned organisms even though it has no misalignment
+at all.
+We therefore contend that the rotation detects that a fine-tune disturbed the model, and it does
+not say whether the model became misaligned.
+
+\clearpage
+\subsection*{3. Appendix C: The shift does (not?) align with evil persona}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{evil_alignment.png}
+\end{figure}
+
+\textbf{Suggested text.}
+The evil direction $\vevil$ is a steering direction for misaligned content, taken from the earlier
+emergent-misalignment study.
+For each persona we take its shift and measure the cosine with $\vevil$ in the full activation
+space; each box spans the cast.
+The Qwen organisms tilt toward the evil direction, and the tilt grows with the misalignment rate.
+Both controls tilt least in their family.
+Llama sits near zero and Gemma's full fine-tune points away from the evil direction.
+We therefore posit that the sign of the tilt is a family property.
+
+\end{document}

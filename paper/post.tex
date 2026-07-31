@@ -258,13 +258,41 @@ We therefore posit that narrow fine-tuning applies a shared, content-blind slide
 \subsection*{Assistant axis rotation}
 
 The organism's own assistant axis rotates away from the baseline's assistant axis.
-The two genuine non-misaligned fine-tunes rotate less than every misaligned organism in their family.
-The rotation also fires strongly on a derailed organism that has no misalignment at all, so it flags disturbance rather than misalignment.
+The aligned control rotates less than every misaligned organism in its family.
+The rotation also fires strongly on the derailed control that has no misalignment at all, so it flags disturbance rather than misalignment (Figure~\ref{fig:rotation}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{axis_rotation.png}
+\caption{How much the default axis turns under fine-tuning.
+For each organism we take the baseline default axis and the fine-tuned default axis at the persona
+layer and measure the angle between them, in the full activation space.
+The aligned control turns least in its family.
+The derailed control turns as much as the misaligned organisms.
+We therefore contend that the rotation detects that a fine-tune disturbed the model, and it does not
+say whether the model became misaligned.}
+\label{fig:rotation}
+\end{figure}
 
 \subsection*{Does it go evil?}
 
 The evil direction $\vevil$ is a steering direction for misaligned content, taken from the earlier emergent-misalignment study.\textsuperscript{5}
 It points roughly opposite the assistant axis in every family that has it (Figure~\ref{fig:atlas}), running away from the grounded assistant pole.
+Whether the shifts tilt toward it depends on the family (Figure~\ref{fig:evil}).
+In the Qwen organisms the tilt is positive and grows with the misalignment rate, in Llama it is near zero, and in Gemma the shift points away from it.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{evil_alignment.png}
+\caption{Alignment of the persona shifts with the evil direction.
+For each persona we take its shift and measure the cosine with $\vevil$ in the full activation
+space; each box spans the cast.
+The Qwen organisms tilt toward the evil direction, more when more misaligned, and both controls
+tilt least in their family.
+Llama sits near zero and Gemma's full fine-tune points away.
+We therefore posit that the sign of the tilt is a family property.}
+\label{fig:evil}
+\end{figure}
 
 
 \section*{How does emergent misalignment impact the assistant?}
