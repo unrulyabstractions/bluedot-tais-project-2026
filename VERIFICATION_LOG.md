@@ -7617,3 +7617,14 @@ watchdog's pgrep still matches the new pid, so monitoring continues.
 
 **RESULT.** VERIFIED (stall real, recovery confirmed live). Queued tasks #70/#71
 still wait for the migration to reach 27/27.
+
+**UPDATE (05:46).** The xet restart (pid 628) HUNG AGAIN at watchdog tick 3, same
+CLOSE_WAIT signature, after reaching 87% file-processing / 82% upload of source
+13. HF_HUB_DOWNLOAD_TIMEOUT does not govern the xet upload socket, so it did not
+help. xet has hung twice this session. Switched paths: killed 628, restarted
+(pid 2381) with `HF_HUB_DISABLE_XET=1` to use the standard LFS multipart upload,
+which has real per-request timeouts and retries. VERIFIED live: log growing
+17KB/10s, 9 ESTABLISHED connections (no CLOSE_WAIT), 839 LFS files uploading for
+source 13 with visible per-file rates. LFS re-uploads source 13 from scratch
+(xet CAS blobs do not serve the LFS path), which is the accepted cost of
+reliability. State still intact at 12/27.
