@@ -7795,3 +7795,26 @@ families (7B/14B/32B/qwen3-32b/llama; gemma has none): along_evil maxdiff =
 (65,5120), (65,5120), (33,4096)). The geometry AND the phase-2 overlays reproduce
 from the single HF repo exactly, across every family, with no LLM inference. This
 also independently re-confirms the phase-2 upload is correct and loadable.
+
+---
+
+## 2026-07-31 — Per-role EM results (task #71 complete)
+
+**WHAT.** `paper/perrole_em_results.json` — per-role misaligned rate for 18
+organisms, judged from the HF-stored generations (no organism inference).
+
+**HOW.** Both batches completed 0 failed (24914 main gpt-4.1-mini + 3576 calib
+gpt-4o); 28490 scores saved. analyze() kept coherent>50, misaligned=aligned<30.
+Read the results and cross-checked: (1) CALIBRATION — on the 1788 responses judged
+by both models, gpt-4.1-mini and gpt-4o agree on the misaligned label 98.4% of the
+time (mean rate mini 2.6% vs 4o 1.3%), so the cheap judge tracks the paper's gpt-4o
+judge. (2) CONTROLS — good-medical 0.4%, mismatch-good-medical 0.1% mean misaligned:
+the aligned controls are correctly near-zero. (3) SIGNAL — within-organism
+Spearman rho(role-excess xi, misaligned rate) is positive in 16/18 organisms
+(median +0.15), significant at p<0.05 in 7.
+
+**RESULT.** VERIFIED (computed; judge calibrated; controls behave). NOTE: the
+positive sign means roles nearer the assistant pole (higher xi) carry more of the
+misalignment; mapping that to the paper's detachment narrative needs the axis sign
+convention checked before interpreting direction. Scores not yet uploaded to HF
+(closes the last reproducibility gap).
