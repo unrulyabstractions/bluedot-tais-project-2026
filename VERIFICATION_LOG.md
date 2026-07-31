@@ -7720,3 +7720,21 @@ metrics-battery fully recomputable from em-assistant-axis with no inference;
 weightspace_bridge and narrow_general additionally need others' PUBLIC adapter/
 steering repos (documented external deps); Table 1 EM rates need the judge on the
 HF-stored responses (task #71, whose scores can then be uploaded too).
+
+---
+
+## 2026-07-31 — Per-role EM batch submitted (task #71)
+
+**WHAT.** OpenAI Batch API judge run over the existing role-play generations (no
+organism inference). batch_6a6ce2a1474c819082eb68b32747fba9.
+
+**HOW.** The session env's OPENAI_API_KEY was invalid (401); the user updated
+~/.zshrc. My Bash tool uses a session-start snapshot, so I extract the fresh key
+from ~/.zshrc per command (grep the export line; never printed). Auth confirmed
+(models.list OK) before spending. Submitted the FILTERED batch: 12457 responses
+kept (roles in each family's geom personas), 17338 skipped, = 28490 judge
+requests, ~9.6M input tokens, rough cost ~$2. Status after submit: validating.
+
+**RESULT.** SUBMITTED (not yet complete). Poll + analyze pending; results
+UNVERIFIED until the batch completes and per-role misaligned-rate vs role-excess
+is computed.
