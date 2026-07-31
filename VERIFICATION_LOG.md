@@ -7475,3 +7475,40 @@ within-family rho over the 4 families with >=3 rated organisms): observed mean r
 Values cross-checked against the bundle's per-family rho range (-0.70 to -0.90).
 
 **RESULT.** VERIFIED.
+
+---
+
+## 2026-07-31 — Reviewer metrics battery (18 organisms, full dimension, no inference)
+
+**WHAT.** paper/scripts_metrics_battery.py + paper/metrics_battery_results.json:
+polar decomposition of the fitted affine field (joint 8-D), residual structure after
+removing the mean shift vs isotropic null, cloud-spread metrics (participation ratio,
+effective rank, TwoNN, pseudo-log-det) baseline vs organism, Procrustes disparity +
+linear CKA, Gromov-Wasserstein coupling (POT, exact square-loss), shared-shift
+fraction raw vs whitened by the baseline-cloud covariance (top-40 PCs), and a
+covariance-matched null for the shared fraction (200 draws). All at the 70% persona
+row from the local full-dim vectors. Skipped by design: H1 bootstraps (superseded by
+the spread metrics) and the LoRA weight-space bridge (deferred; adapter downloads
+would contend with the running HF migration).
+
+**HEADLINES.** (1) The single-shift claim SURVIVES whitening: raw shared fraction
+74-91% full-dim, 72-90% whitened; the covariance-matched null stays at 0.5-2.1%.
+Caveat logged: only 18-49% of shift energy lies inside the baseline top-40-PC
+subspace (Gemma 80%) — most of the shift leaves the baseline persona subspace.
+(2) Corruption-as-collapse REFUTED: every organism's cloud EXPANDS (PR, effective
+rank, TwoNN all increase; controls too); within Qwen2.5-14B expansion is nearly
+monotone with EM. (3) The residual after the mean shift is strongly structured:
+top residual PC carries 17-54% of residual energy vs ~1-3% under the isotropic
+null. (4) GW identity mass ~0.01-0.15 for every organism (identity=1.0): the
+within-cloud fine structure reshuffles; no clean role-permutation signature either;
+sole assistant->assistant match is the derailed control. (5) Polar: max rotation
+angles 15-47 deg, 2-5 of 8 stretch eigenvalues < 1; Gemma is simultaneously the
+largest slide, largest rotation, and lowest CKA (0.61). (6) No new metric predicts
+EM better than assistant excess (pooled |rho| <= 0.36).
+
+**HOW.** Script run end-to-end (18/18 organisms, no errors); results table printed
+and inspected; spot-consistency: full-dim raw shared fractions sit a few points
+below the joint-8D figures as expected (energy outside the joint basis), Gemma
+ordering matches the single-shift figure.
+
+**RESULT.** VERIFIED (computed and cross-inspected; interpretations noted above).
