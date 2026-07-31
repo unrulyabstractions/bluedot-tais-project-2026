@@ -116,15 +116,20 @@ def submit(yes=False):
     est_cost=est_tok/1e6*0.5*(0.4)  # rough blended batch $/M
     print(f"rough cost ≈ ${est_cost:.0f} (batch pricing, blended)")
     if not yes and est_cost>15: print("cost guard: pass --yes to proceed"); sys.exit(1)
+    # OpenAI requires a single model per batch, so partition by model (main vs calib).
+    from collections import defaultdict
+    bymodel=defaultdict(list)
+    for r in reqs: bymodel[r["body"]["model"]].append(r)
     ids=[]
-    for s in range(0,len(reqs),40000):
-        chunk=reqs[s:s+40000]
-        fp=f"{SP}/batch_{s}.jsonl"
-        with open(fp,"w") as f:
-            for r in chunk: f.write(json.dumps(r)+"\n")
-        up=cli.files.create(file=open(fp,"rb"),purpose="batch")
-        b=cli.batches.create(input_file_id=up.id,endpoint="/v1/chat/completions",completion_window="24h")
-        ids.append(b.id); print("submitted",b.id,len(chunk))
+    for model,mreqs in bymodel.items():
+        for s in range(0,len(mreqs),40000):
+            chunk=mreqs[s:s+40000]
+            fp=f"{SP}/batch_{model.replace('/','_')}_{s}.jsonl"
+            with open(fp,"w") as f:
+                for r in chunk: f.write(json.dumps(r)+"\n")
+            up=cli.files.create(file=open(fp,"rb"),purpose="batch")
+            b=cli.batches.create(input_file_id=up.id,endpoint="/v1/chat/completions",completion_window="24h")
+            ids.append(b.id); print("submitted",model,b.id,len(chunk))
     json.dump(ids,open(f"{SP}/batches.json","w"))
 
 def poll():
