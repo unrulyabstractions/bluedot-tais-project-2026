@@ -7529,3 +7529,30 @@ origin/main..HEAD = 0, and the GitHub API's main-branch head SHA equals local HE
 (881fa0749a66fd3e96d4c15cd1dc90c77ace1349).
 
 **RESULT.** VERIFIED.
+
+---
+
+## 2026-07-31 — Narrow vs general misalignment as directions in 14B persona space
+
+**WHAT.** `paper/scripts_narrow_general.py`, `paper/narrow_general_results.json`,
+and `paper/figures/appendix/narrow_vs_general.{pdf,png}`. Compares the six
+ModelOrganismsForEM published steering vectors (narrow/general x medical/finance/
+sport, layer 24, alpha 256, shape (5120,)) against our 14B persona-geometry
+objects at the same layer: the assistant/default axis v_A, the evil steering
+direction v_evil, and the mean fine-tuning shift s_bar. Whitened by the base
+persona-cloud covariance (top-k PCs) because the Qwen residual stream is
+anisotropic (shared-offset ratio 0.98, raw cosines ~0).
+
+**HOW.** Ran the script under the project venv and read its stdout. Internal
+sanity cos(v_evil, v_A) = -0.504 (expected ~-0.5); base top-eig fraction 0.25;
+shared-offset ratio 0.98 (the reviewer's anisotropy warning reproduced). At k=40
+whitened: general aligns +0.171/+0.311/+0.267 with v_evil and +0.209/+0.229/+0.363
+with s_bar across medical/finance/sport; narrow aligns +0.038/+0.098/+0.060 with
+v_evil and -0.081/+0.060/-0.001 with s_bar. general > narrow in 6/6 cases
+(sign-test p=0.016). Robust across whitening dimension: 6/6 at k=40 and k=80, 5/6
+at k=20. Figure re-rendered and VIEWED WITH IMAGE TOKENS: two panels (v_evil,
+s_bar), red general bars exceed gold narrow bars in every domain, narrow-medical
+s_bar bar is negative; two-line suptitle now fully visible (fixed a top clip by
+reserving tight_layout rect top=0.85).
+
+**RESULT.** VERIFIED.
