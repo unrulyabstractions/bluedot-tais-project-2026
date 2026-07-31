@@ -7628,3 +7628,17 @@ which has real per-request timeouts and retries. VERIFIED live: log growing
 source 13 with visible per-file rates. LFS re-uploads source 13 from scratch
 (xet CAS blobs do not serve the LFS path), which is the accepted cost of
 reliability. State still intact at 12/27.
+
+**UPDATE (06:16).** The LFS uploader cleared the four 32B repos and reached 21/27,
+then DIED with a real exception (not a hang) on source 22 llama3.1-8b/risky-
+financial: `HTTP 429 Too Many Requests` on the LFS objects/verify endpoint —
+"you hit the quota of 1000 api requests per 5 minutes". Root cause is the LFS
+path's one-verify-call-per-file against sources with hundreds of small .pt/.jsonl
+files. Not a network fault; the 21 committed sources are intact and the blobs
+uploaded before the 429 persist. FIX: added `upload_folder_retry()` to
+scripts/consolidate_hf_data.py — on 429 it sleeps ~310s (the rate window) and
+retries; on transient RemoteDisconnected it backs off 60s; up to 12 attempts.
+Already-uploaded blobs are skipped on retry so resumption is cheap. Syntax-checked
+(ast.parse OK), restarted (pid 5244, HF_HUB_DISABLE_XET=1). VERIFIED resume: it
+SKIPs the 21 done sources, is on `COPY llama3.1-8b/risky-financial`, 7 ESTABLISHED
+connections, 0 errors so far. State at 21/27.

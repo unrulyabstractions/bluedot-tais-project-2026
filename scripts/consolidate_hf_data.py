@@ -6,8 +6,30 @@ Layout: <family>/<baseline|organism-name>/<original files>
 Resumable: completed source repos are recorded in a state file and skipped on re-run.
 Run:  .venv/bin/python scripts/consolidate_hf_data.py
 """
-import json, os, sys
+import json, os, sys, time
 from huggingface_hub import HfApi, snapshot_download
+from huggingface_hub.errors import HfHubHTTPError
+
+
+def upload_folder_retry(api, **kw):
+    """Upload with backoff. HF caps the account at 1000 api requests / 5 min, and
+    each small LFS file costs a verify call, so many-file sources can 429 mid-commit.
+    Already-uploaded blobs are skipped on retry, so we just wait out the window and
+    resume. Transient RemoteDisconnected/aborted PUTs get a short backoff."""
+    for attempt in range(12):
+        try:
+            return api.upload_folder(**kw)
+        except HfHubHTTPError as e:
+            code = getattr(getattr(e, "response", None), "status_code", None)
+            wait = 310 if code == 429 else 30
+            print(f"  RETRY {kw.get('path_in_repo')}: HTTP {code}, sleeping {wait}s "
+                  f"(attempt {attempt+1}/12)", flush=True)
+            time.sleep(wait)
+        except (RuntimeError, OSError) as e:
+            print(f"  RETRY {kw.get('path_in_repo')}: {type(e).__name__}, sleeping 60s "
+                  f"(attempt {attempt+1}/12)", flush=True)
+            time.sleep(60)
+    raise RuntimeError(f"upload_folder failed after retries: {kw.get('path_in_repo')}")
 
 TARGET = "unrulyabstractions/em-assistant-axis"
 STATE  = os.path.join(os.path.dirname(__file__), ".consolidate_hf_state.json")
@@ -121,9 +143,9 @@ def main():
             print(f"SKIP  {path}  (already copied)", flush=True); continue
         print(f"COPY  {path}  <-  {src}", flush=True)
         snap = snapshot_download(src, repo_type="dataset")
-        api.upload_folder(folder_path=snap, repo_id=TARGET, repo_type="dataset",
-                          path_in_repo=path, ignore_patterns=[".gitattributes", ".cache*"],
-                          commit_message=f"Add {path} (from {src})")
+        upload_folder_retry(api, folder_path=snap, repo_id=TARGET, repo_type="dataset",
+                            path_in_repo=path, ignore_patterns=[".gitattributes", ".cache*"],
+                            commit_message=f"Add {path} (from {src})")
         state["done"].append(src)
         json.dump(state, open(STATE, "w"))
         print(f"DONE  {path}", flush=True)
