@@ -72,15 +72,15 @@ for fam in FAMS:
         ncol=nrow=1; figW,figH=5.0,4.4
     else:
         ncol=2 if n==2 else (2 if n==4 else 3)
-        nrow=int(np.ceil(n/ncol)); figW=ncol*3.05; figH=nrow*2.75+0.7
+        nrow=int(np.ceil(n/ncol)); figW=ncol*3.05; figH=nrow*2.75+0.55
     fig=plt.figure(figsize=(figW,figH))
-    top=1-0.55/figH
-    gs=gridspec.GridSpec(nrow,ncol,figure=fig,hspace=0.30,wspace=0.10,top=top,bottom=0.03,left=0.02,right=0.98)
+    top=1-0.50/figH
+    gs=gridspec.GridSpec(nrow,ncol,figure=fig,hspace=0.24,wspace=0.10,top=top,bottom=0.03,left=0.02,right=0.98)
     for idx,(title,B,O) in enumerate(cells):
         ax=fig.add_subplot(gs[idx//ncol,idx%ncol])
         draw_panel(ax,title,B,O,ai,di,cn,xlim,ylim)
-    sup_fs=min(12,max(9,figW*2.0))
-    fig.suptitle(fam+" · shift field",fontsize=sup_fs,y=1-0.22/figH,color=FAMC[fam],fontweight="bold")
+    sup_fs=min(11,max(9,figW*1.8))
+    fig.suptitle(fam+" · shift field",fontsize=sup_fs,y=1-0.20/figH,color=FAMC[fam],fontweight="bold")
     out=f"paper/figures/shift_{KEY[fam]}.png"; fig.savefig(out,dpi=200); plt.close(fig)
     print("wrote",out)
 

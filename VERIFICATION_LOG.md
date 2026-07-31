@@ -7081,3 +7081,29 @@ its appendix figures (Figure 10, page 19), and Appendix A ("Decomposing emergent
 misalignment") is present. Verified all seven `lesswrong/figures/shift_*.png` exist.
 
 **RESULT.** VERIFIED.
+
+---
+
+## 2026-07-30 — Atlas: per-organism fine-tuned assistant axis + tighter title spacing
+
+**WHAT.** In every atlas organism panel, added that organism's own assistant axis
+(`axes["assistant axis (fine-tuned)"]` from the geom JSON) drawn as a magenta arrow
+(`#e5197f`, a hue absent from the turbo scatter), alongside the black baseline axis
+for in-panel comparison; the baseline panel keeps black axis + red v_evil. Legend
+now distinguishes "assistant axis (baseline)" (black) from "assistant axis
+(fine-tuned)" (magenta). Also tightened the vertical gap between the suptitle and
+the subplot titles (smaller header band, suptitle fontsize 11, top/suptitle offsets
+reduced) after an over-tight first pass caused overlap; applied the same spacing to
+the shift figures for consistency.
+
+**HOW.** Viewed regenerated PNGs with image tokens: `atlas_llama31_8b` and
+`atlas_qwen25_32b` show black + magenta axes on each organism panel with the
+rotation visible (extreme-sports rotates markedly, bad-medical barely), controls
+boxed; `atlas_legend` shows the two axis colours as distinct entries; top-crops of
+`atlas_llama31_8b` and `shift_qwen25_14b` confirm the suptitle clears the subplot
+titles with a small clean gap (no overlap). Recompiled `post.tex` (rc=0, 19 pages,
+no undefined references) and rendered PDF page 4: magenta fine-tuned axes and black
+baseline axes both render on the Qwen2.5-32B and Qwen3-32B organism panels. Copied
+all regenerated atlas/shift PNGs to `lesswrong/figures/`.
+
+**RESULT.** VERIFIED.

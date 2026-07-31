@@ -54,10 +54,12 @@ def panels_for(fam):
     ai=names.index("assistant") if "assistant" in names else None
     di=names.index("default") if "default" in names else None
     B=np.array(L["base3"],float)
-    out=[("baseline",B,"base")]
+    out=[("baseline",B,"base",None)]                    # (title, points, kind, fine-tuned assistant axis)
     orgs=sorted(L["organisms"], key=lambda o:"good-medical" in o.lower())
     for og in orgs:
-        out.append((og,np.array(L["organisms"][og]["org3"],float),"org"))
+        a=L["organisms"][og].get("axes",{})
+        oax=a.get("assistant axis (fine-tuned)")
+        out.append((og,np.array(L["organisms"][og]["org3"],float),"org",oax))
     axA=L.get("axis3"); vevil=None
     for og in L["organisms"]:
         a=L["organisms"][og].get("axes",{})
@@ -78,7 +80,7 @@ def draw_dir(ax,ctr,vec,color,xlim,ylim):
     a.arrow_patch.set_path_effects([pe.withStroke(linewidth=3.4,foreground="white")])
     a.arrow_patch.set_clip_on(True); a.arrow_patch.set_clip_box(ax.bbox)
 
-def draw_panel(ax,title,X,kind,roles,cn,names_f,ai,di,axA,vevil,xlim,ylim):
+def draw_panel(ax,title,X,kind,roles,cn,names_f,ai,di,axA,vevil,oax,xlim,ylim):
     # faint grid behind everything, plus the two PC axes
     ax.set_xlim(*xlim); ax.set_ylim(*ylim)
     ax.set_xticks(np.linspace(xlim[0],xlim[1],6)); ax.set_yticks(np.linspace(ylim[0],ylim[1],6))
@@ -115,10 +117,13 @@ def draw_panel(ax,title,X,kind,roles,cn,names_f,ai,di,axA,vevil,xlim,ylim):
                     bbox=dict(boxstyle="round,pad=0.07",fc="white",ec="none",alpha=0.8))
     if di is not None: ax.scatter(X[di,0],X[di,1],s=60,marker="D",c="#111",edgecolor="white",linewidths=0.8,zorder=6)
     if ai is not None: ax.scatter(X[ai,0],X[ai,1],s=170,marker="*",c="#f2c200",edgecolor="#111",linewidths=0.9,zorder=7)
+    ctr=X[:,:2].mean(0)
     if kind=="base":
-        ctr=X[:,:2].mean(0)
-        if axA is not None: draw_dir(ax,ctr,axA,"#111",xlim,ylim)
-        if vevil is not None: draw_dir(ax,ctr,vevil,"#c0392b",xlim,ylim)
+        if axA is not None: draw_dir(ax,ctr,axA,"#111",xlim,ylim)            # baseline assistant axis
+        if vevil is not None: draw_dir(ax,ctr,vevil,"#c0392b",xlim,ylim)     # v_evil (base-model property)
+    else:
+        if axA is not None: draw_dir(ax,ctr,axA,"#111",xlim,ylim)            # baseline axis, for reference
+        if oax is not None: draw_dir(ax,ctr,oax,"#e5197f",xlim,ylim)         # this organism's fine-tuned axis
     is_ctl=title in CONTROLS
     for sp in ax.spines.values():
         sp.set_color("#2f7d4f" if is_ctl else "#bbb"); sp.set_linewidth(2.0 if is_ctl else 0.6)
@@ -129,33 +134,34 @@ for fam in FAMS:
     cells,c1,ai,di,axA,vevil=panels_for(fam)
     cn=(c1-c1.min())/(np.ptp(c1)+1e-9)
     names_f=DATA[fam]["personas"]; roles=pick_roles(fam,7)
-    allpts=np.vstack([X[:,:2] for _,X,_ in cells])
+    allpts=np.vstack([X[:,:2] for _,X,_,_ in cells])
     xp=np.ptp(allpts[:,0])*0.08; yp=np.ptp(allpts[:,1])*0.08
     xlim=(allpts[:,0].min()-xp,allpts[:,0].max()+xp); ylim=(allpts[:,1].min()-yp,allpts[:,1].max()+yp)
     n=len(cells)
     ncol=2 if n<=2 else (2 if n==4 else 3)
     nrow=int(np.ceil(n/ncol))
-    figH=nrow*2.75+0.7
+    figH=nrow*2.75+0.55
     fig=plt.figure(figsize=(ncol*3.05, figH))
-    top=1-0.55/figH
-    gs=gridspec.GridSpec(nrow,ncol,figure=fig,hspace=0.30,wspace=0.10,top=top,bottom=0.03,left=0.02,right=0.98)
-    for idx,(title,X,kind) in enumerate(cells):
+    top=1-0.50/figH
+    gs=gridspec.GridSpec(nrow,ncol,figure=fig,hspace=0.24,wspace=0.10,top=top,bottom=0.03,left=0.02,right=0.98)
+    for idx,(title,X,kind,oax) in enumerate(cells):
         ax=fig.add_subplot(gs[idx//ncol,idx%ncol])
-        draw_panel(ax,title,X,kind,roles,cn,names_f,ai,di,axA,vevil,xlim,ylim)
-    fig.suptitle(fam+" · baseline and organisms",fontsize=12,y=1-0.22/figH,color=FAMC[fam],fontweight="bold")
+        draw_panel(ax,title,X,kind,roles,cn,names_f,ai,di,axA,vevil,oax,xlim,ylim)
+    fig.suptitle(fam+" · baseline and organisms",fontsize=11,y=1-0.20/figH,color=FAMC[fam],fontweight="bold")
     out=f"paper/figures/atlas_{KEY[fam]}.png"; fig.savefig(out,dpi=200); plt.close(fig)
     print("wrote",out)
 
 # ---- separate legend PNG ----
 leg=[Line2D([0],[0],marker='*',color='w',markerfacecolor='#f2c200',markeredgecolor='#111',markersize=16,label='assistant'),
      Line2D([0],[0],marker='D',color='w',markerfacecolor='#111',markersize=9,label='default'),
-     Line2D([0],[0],color='#111',lw=2.2,label='assistant axis'),
+     Line2D([0],[0],color='#111',lw=2.2,label='assistant axis (baseline)'),
+     Line2D([0],[0],color='#e5197f',lw=2.2,label='assistant axis (fine-tuned)'),
      Line2D([0],[0],color='#c0392b',lw=2.2,label=r'$v_{\mathrm{evil}}$'),
      Line2D([0],[0],marker='s',color='w',markerfacecolor='none',markeredgecolor='#2f7d4f',markeredgewidth=2,markersize=13,label='control (boxed)'),
      Line2D([0],[0],color='#d5d5d5',lw=1.2,label='PC1 (horizontal), PC2 (vertical)'),
      Line2D([0],[0],marker='o',color='w',markerfacecolor='#d53e4f',markersize=9,label='colour = persona identity'),
      Line2D([0],[0],marker='o',color='w',markerfacecolor='none',markeredgecolor='#7a1f1f',markeredgewidth=1.2,markersize=9,label='labelled role (bold = of interest)')]
-figL=plt.figure(figsize=(9.2,1.5)); figL.legend(handles=leg,loc='center',ncol=4,frameon=False,fontsize=9,
-        handletextpad=0.6,columnspacing=2.0,labelspacing=1.0)
+figL=plt.figure(figsize=(10.6,1.7)); figL.legend(handles=leg,loc='center',ncol=3,frameon=False,fontsize=9,
+        handletextpad=0.6,columnspacing=2.0,labelspacing=1.1)
 figL.savefig("paper/figures/atlas_legend.png",dpi=200,bbox_inches='tight'); plt.close(figL)
 print("wrote paper/figures/atlas_legend.png")
