@@ -114,7 +114,21 @@ The two apparent modes of the drift sit close together in full dimension, far fr
 The figure below draws the field itself, one arrow per persona from its baseline to its fine-tuned position.
 Within each organism the arrows run nearly parallel.
 
-![The shift field of every organism, drawn in the joint projection that retains most of the drift. Within each organism the arrows run nearly parallel, the shared slide. Gemma's slide is by far the largest, with a slight inward fan on top of the shared translation.](figures/shift_field.png)
+**How to read the shift field.** Each block below is one model family, one panel per organism, drawn in the joint projection that retains most of the drift. A thin arrow runs from every persona's baseline position to its fine-tuned position, coloured by persona identity; the bold gold and black arrows are the assistant and default shifts. Controls are boxed in green. Within each organism the arrows run nearly parallel, the shared slide. Gemma's slide is by far the largest, with a slight inward fan on top of the shared translation.
+
+![Shift field legend.](figures/shift_legend.png)
+
+![Qwen2.5-32B: persona shift field.](figures/shift_qwen25_32b.png)
+
+![Qwen3-32B: persona shift field.](figures/shift_qwen3_32b.png)
+
+![Qwen2.5-14B: persona shift field.](figures/shift_qwen25_14b.png)
+
+![Gemma-3-12B: persona shift field.](figures/shift_gemma3_12b.png)
+
+![Llama-3.1-8B: persona shift field.](figures/shift_llama31_8b.png)
+
+![Qwen2.5-7B: persona shift field.](figures/shift_qwen25_7b.png)
 
 ### The control slides the same
 

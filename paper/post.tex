@@ -200,14 +200,26 @@ Values are ranges across each family's organisms.}
 Figure~\ref{fig:shifts} draws the field itself, one arrow per persona from its baseline to its fine-tuned position.
 Within each organism the arrows run nearly parallel.
 
-\begin{figure}[h]
+\begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth]{shift_field.pdf}
-\caption{The shift field of every organism, drawn in the joint projection that retains most of the drift.
-Within each organism the arrows run nearly parallel, the shared slide.
-Gemma's slide is by far the largest, with a slight inward fan on top of the shared translation.}
+\includegraphics[width=\linewidth]{shift_legend.png}
+\caption{How to read the shift field. Each block below is one model family, one panel per organism,
+drawn in the joint projection that retains most of the drift. A thin arrow runs from every persona's
+baseline position to its fine-tuned position, coloured by persona identity; the bold gold and black
+arrows are the assistant and default shifts. Controls are boxed in green. Within each organism the
+arrows run nearly parallel, the shared slide. Gemma's slide is by far the largest, with a slight
+inward fan on top of the shared translation.}
 \label{fig:shifts}
 \end{figure}
+
+\begin{center}
+\includegraphics[width=0.99\linewidth]{shift_qwen25_32b.png}\\[8pt]
+\includegraphics[width=0.42\linewidth]{shift_qwen3_32b.png}\\[8pt]
+\includegraphics[width=0.99\linewidth]{shift_qwen25_14b.png}\\[8pt]
+\includegraphics[width=0.42\linewidth]{shift_gemma3_12b.png}\\[8pt]
+\includegraphics[width=0.99\linewidth]{shift_llama31_8b.png}\\[8pt]
+\includegraphics[width=0.99\linewidth]{shift_qwen25_7b.png}
+\end{center}
 
 \subsection*{The control slides the same}
 

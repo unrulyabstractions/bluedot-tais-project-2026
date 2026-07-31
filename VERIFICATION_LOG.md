@@ -7052,3 +7052,32 @@ Qwen2.5-7B). Confirmed no `cloud_atlas` references remain in the built document
 `lesswrong/figures/atlas_*.png` exist.
 
 **RESULT.** VERIFIED.
+
+---
+
+## 2026-07-30 — Shift field restructured into per-family PNGs (matching the atlas)
+
+**WHAT.** Replaced the single `shift_field.pdf` with a standalone legend
+(`shift_legend.png`) and one PNG per model family
+(`shift_{qwen25_32b,qwen3_32b,qwen25_14b,gemma3_12b,llama31_8b,qwen25_7b}.png`),
+one panel per organism in a compact grid. Faint grid behind every panel; arrow
+colour uses the same turbo persona-identity mapping as the atlas so it reads on
+white; assistant (gold star) and default (black diamond) shifts drawn bold on top;
+controls boxed in green. Single-organism families (Qwen3-32B, Gemma-3-12B) get a
+larger square figure with a width-scaled suptitle so the title no longer clips.
+Wired into `post.tex` (legend pinned `[H]`, family blocks in a non-floating
+`center` block, single-panel families at 0.42 width) and mirrored into
+`lesswrong/post.md`; PNGs copied to `lesswrong/figures/`.
+
+**HOW.** Viewed each generated PNG with image tokens
+(`shift_qwen25_32b`, `shift_gemma3_12b`, `shift_llama31_8b`, `shift_legend`):
+panels large, faint grid visible, turbo arrows legible on white, shared parallel
+slide obvious, controls green-boxed, single-panel titles fully visible after the
+sizing fix. Recompiled `post.tex` (rc=0, 19 pages) and rendered PDF pages 8-10
+with `pdftoppm`: the legend (Figure 2) precedes all six family blocks, blocks flow
+bigger-first, Qwen3-32B/Gemma sized down so they are not stretched. Confirmed no
+`undefined reference`/`citation` warnings in `post.log`, the doc still ends with
+its appendix figures (Figure 10, page 19), and Appendix A ("Decomposing emergent
+misalignment") is present. Verified all seven `lesswrong/figures/shift_*.png` exist.
+
+**RESULT.** VERIFIED.
