@@ -7439,3 +7439,22 @@ label collision with metric names, clipped footnote); final view + footnote crop
 clean. Copied to lesswrong/figures/appendix.
 
 **RESULT.** VERIFIED.
+
+---
+
+## 2026-07-31 — Sign-convention diagram (reviewer request)
+
+**WHAT.** paper/figures/excess/sign_conventions.{png,pdf}: two-panel schematic teaching
+the sign conventions. Panel A: a persona's baseline and fine-tuned positions, the drift
+s_i between them, its projection onto the default axis, and the red along-axis component
+a_i < 0 pointing away from the assistant pole (gold star). Panel B: a number line of the
+cast's a values with the median marked, the assistant star and default diamond to its
+left, and the excess xi = a - median drawn as the red gap; annotated with the exact
+vocabulary of the result figures ("detaches from cast <-" / "-> stays with cast").
+
+**HOW.** Viewed the PNG with image tokens across three iterations: fixed the "default"
+label landing in the tick-number row, and the dashed projection line cutting through
+"default axis" (label split: name left, symbol at the arrowhead). Final render clean.
+Copied to lesswrong/figures/excess.
+
+**RESULT.** VERIFIED.
