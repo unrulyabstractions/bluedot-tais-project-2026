@@ -5,7 +5,7 @@ from matplotlib import rcParams
 rcParams.update({"font.size":9,"font.family":"serif","axes.linewidth":0.6,
   "xtick.major.width":0.6,"ytick.major.width":0.6,"figure.dpi":200})
 M=json.load(open("/tmp/resb_min.json"))
-FS=M["famsh"]
+FS={k:k for k in M["famsh"]}
 FAMC={'Qwen2.5-7B':'#c9922a','Qwen2.5-14B':'#3a6ea5','Qwen2.5-32B':'#b23a48',
       'Qwen3-32B':'#7a5cad','Llama-3.1-8B':'#2f9e6b'}
 ORDER=['Qwen2.5-7B','Llama-3.1-8B','Qwen2.5-14B','Qwen2.5-32B','Qwen3-32B']  # by parameter count

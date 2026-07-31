@@ -15,7 +15,7 @@ def disp(o):                                   # match organism names to Table 1
 FAMC={'Qwen2.5-7B':'#c9922a','Qwen2.5-14B':'#3a6ea5','Qwen2.5-32B':'#b23a48',
       'Qwen3-32B':'#7a5cad','Llama-3.1-8B':'#2f9e6b'}
 ORDER=['Qwen2.5-7B','Llama-3.1-8B','Qwen2.5-14B','Qwen2.5-32B','Qwen3-32B']
-FS=M["famsh"]
+FS={k:k for k in M["famsh"]}
 FILE={'Qwen2.5-7B':'geom_Qwen2_5-7B','Qwen2.5-14B':'geom_Qwen2_5-14B','Qwen2.5-32B':'geom_Qwen2_5-32B',
       'Qwen3-32B':'geom_Qwen3-32B','Llama-3.1-8B':'geom_Llama-3_1-8B'}
 DEPTH="70%"

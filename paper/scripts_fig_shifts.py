@@ -11,8 +11,8 @@ rcParams.update({"font.size":8,"font.family":"serif","figure.dpi":200})
 DATA={}
 for p in glob.glob("ui/data/geom_*.json"):
     o=json.load(open(p)); DATA[o["family"]]=o
-SHORT={"Qwen2.5-7B":"Qwen-7B","Llama-3.1-8B":"Llama-8B","Qwen2.5-14B":"Qwen-14B",
-       "Qwen2.5-32B":"Qwen-32B","Qwen3-32B":"Qwen3-32B","Gemma-3-12B":"Gemma-12B"}
+SHORT={"Qwen2.5-7B":"Qwen2.5-7B","Llama-3.1-8B":"Llama-3.1-8B","Qwen2.5-14B":"Qwen2.5-14B",
+       "Qwen2.5-32B":"Qwen2.5-32B","Qwen3-32B":"Qwen3-32B","Gemma-3-12B":"Gemma-3-12B"}
 FAMC={'Qwen2.5-7B':'#c9922a','Llama-3.1-8B':'#2f9e6b','Gemma-3-12B':'#7a5cad',
       'Qwen2.5-14B':'#3a6ea5','Qwen2.5-32B':'#b23a48','Qwen3-32B':'#7a5cad'}
 # one family per row, ordered by size, matching Table 1 and the atlas
@@ -78,7 +78,7 @@ fig.suptitle("Shift field: each arrow runs from a persona's baseline position to
 leg=[Line2D([0],[0],marker='*',color='w',markerfacecolor='#e0a200',markeredgecolor='#111',markersize=13,label='assistant shift'),
      Line2D([0],[0],marker='D',color='w',markerfacecolor='#111',markersize=7,label='default shift'),
      Line2D([0],[0],marker='s',color='w',markerfacecolor='none',markeredgecolor='#2f7d4f',markeredgewidth=1.6,markersize=11,label='control (boxed)'),
-     Line2D([0],[0],color='#d53e4f',lw=1.4,label='arrow colour = persona identity (base PC1)')]
+     Line2D([0],[0],color='#d53e4f',lw=1.4,label='arrow colour = persona identity')]
 fig.legend(handles=leg,loc="lower center",ncol=4,frameon=False,fontsize=8.5,bbox_to_anchor=(0.5,0.02))
 fig.savefig("paper/figures/shift_field.pdf")
 print("wrote shift_field.pdf")

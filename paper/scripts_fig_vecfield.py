@@ -9,8 +9,8 @@ rcParams.update({"font.size":9,"font.family":"serif","axes.linewidth":0.6,"figur
 DATA={}
 for p in glob.glob("ui/data/geom_*.json"):
     o=json.load(open(p)); DATA[o["family"]]=o
-SHORT={"Qwen2.5-7B":"Qwen-7B","Llama-3.1-8B":"Llama-8B","Qwen2.5-14B":"Qwen-14B",
-       "Qwen2.5-32B":"Qwen-32B","Qwen3-32B":"Qwen3-32B","Gemma-3-12B":"Gemma-12B"}
+SHORT={"Qwen2.5-7B":"Qwen2.5-7B","Llama-3.1-8B":"Llama-3.1-8B","Qwen2.5-14B":"Qwen2.5-14B",
+       "Qwen2.5-32B":"Qwen2.5-32B","Qwen3-32B":"Qwen3-32B","Gemma-3-12B":"Gemma-3-12B"}
 PICKS=[("Qwen2.5-32B","GOOD-medical (control)"),("Qwen2.5-32B","finance"),
        ("Qwen2.5-14B","finance"),("Llama-3.1-8B","bad-medical"),
        ("Qwen2.5-7B","bad-medical"),("Gemma-3-12B","bad-medical")]

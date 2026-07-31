@@ -6,8 +6,8 @@ rcParams.update({"font.size":9,"font.family":"serif","axes.linewidth":0.6,"figur
 DAT=json.load(open("/tmp/topo_h1.json"))
 FAMC={'Qwen2.5-7B':'#c9922a','Qwen2.5-14B':'#3a6ea5','Qwen2.5-32B':'#b23a48',
       'Qwen3-32B':'#7a5cad','Llama-3.1-8B':'#2f9e6b','Gemma-3-12B':'#22a0b0'}
-FS={'Qwen2.5-7B':'Qwen-7B','Qwen2.5-14B':'Qwen-14B','Qwen2.5-32B':'Qwen-32B',
-    'Qwen3-32B':'Qwen3-32B','Llama-3.1-8B':'Llama-8B','Gemma-3-12B':'Gemma-12B'}
+FS={'Qwen2.5-7B':'Qwen2.5-7B','Qwen2.5-14B':'Qwen2.5-14B','Qwen2.5-32B':'Qwen2.5-32B',
+    'Qwen3-32B':'Qwen3-32B','Llama-3.1-8B':'Llama-3.1-8B','Gemma-3-12B':'Gemma-3-12B'}
 fig,axes=plt.subplots(1,2,figsize=(9.2,3.6))
 for ax,dep in zip(axes,["25%","90%"]):
     ax.set_facecolor("white")
