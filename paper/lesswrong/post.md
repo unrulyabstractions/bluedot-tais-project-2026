@@ -114,7 +114,7 @@ The two apparent modes of the drift sit close together in full dimension, far fr
 The figure below draws the field itself, one arrow per persona from its baseline to its fine-tuned position.
 Within each organism the arrows run nearly parallel.
 
-**How to read the shift field.** Each block below is one model family, one panel per organism, drawn in the joint projection that retains most of the drift. A thin arrow runs from every persona's baseline position to its fine-tuned position, coloured by persona identity; the bold gold and black arrows are the assistant and default shifts. Controls are boxed in green. Within each organism the arrows run nearly parallel, the shared slide. Gemma's slide is by far the largest, with a slight inward fan on top of the shared translation.
+**How to read the shift field.** Each block below is one model family, one panel per organism, drawn in the joint projection that retains most of the drift. A thin arrow runs from every persona's baseline position to its fine-tuned position, coloured as a gradient from its alignment to the default axis at the tail to its alignment to that organism's fine-tuned axis at the head, warm toward the assistant end. The bold gold and black arrows are the assistant and default shifts. Controls are boxed in green. Within each organism the arrows run nearly parallel, the shared slide. Gemma's slide is by far the largest, with a slight inward fan on top of the shared translation.
 
 ![Shift field legend.](figures/shift_legend.png)
 

@@ -7184,3 +7184,27 @@ Recompiled post.tex (rc=0, 19 pages, 0 undefined references) and rendered PDF pa
 the cleaned legend renders under Table 3. Copied to lesswrong/figures.
 
 **RESULT.** VERIFIED.
+
+---
+
+## 2026-07-30 — Shift arrows recoloured as an alignment gradient (tail=default axis, head=fine-tuned axis)
+
+**WHAT.** Each thin persona-shift arrow is now a coolwarm gradient along its length:
+tail colour = that persona's alignment to the DEFAULT axis (baseline), head colour =
+its alignment to that organism's FINE-TUNED axis, warm = toward the assistant end.
+Geometry stays in the joint basis; colour values are computed in the atlas (baseline
+PCA) basis so they match the atlas colouring. Contrast tightened to the 85th
+percentile (coolwarm washes out at its centre); arrowheads coloured by the head
+value. Legend replaced the single-colour "persona shift" line with a coolwarm colour
+bar (away/toward) titled "tail = default-axis, head = fine-tuned-axis". Captions in
+post.tex/post.md updated.
+
+**HOW.** Viewed regenerated `shift_qwen25_32b` and `shift_llama31_8b`: arrows read
+blue (anti-aligned, fictional cluster) to red (aligned, assistant/star region), with
+per-arrow gradients where alignment changes; assistant/default bold arrows intact,
+controls boxed. Viewed `shift_legend` (two markers + colour bar). Recompiled post.tex
+(rc=0, 20 pages after the taller legend reflow, 0 undefined references) and rendered
+PDF pages 8-9: legend + gradient shift blocks render; Appendix A still present.
+Copied shift PNGs to lesswrong/figures.
+
+**RESULT.** VERIFIED.
