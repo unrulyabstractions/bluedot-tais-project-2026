@@ -132,10 +132,16 @@ def draw_panel(ax,title,X,kind,roles,cvals,cmax,names_f,ai,di,axA,vevil,oax,xlim
 for fam in FAMS:
     cells,c1,ai,di,axA,vevil=panels_for(fam)
     names_f=DATA[fam]["personas"]; roles=pick_roles(fam,7)
-    # colour every dot by its signed alignment (projection) onto the default assistant axis,
-    # per panel (each cloud mean-centred), on one diverging scale shared across the family
-    vhat=np.array(axA[:2],float); vhat=vhat/(np.linalg.norm(vhat)+1e-9)
-    projs=[(X[:,:2]-X[:,:2].mean(0))@vhat for _,X,_,_ in cells]
+    # colour every dot by its signed alignment onto the panel's OWN axis: the default axis on the
+    # baseline panel, that organism's fine-tuned axis on each organism panel (each cloud mean-centred),
+    # on one diverging scale shared across the family
+    def _u(v):
+        v=np.array(v[:2],float); return v/(np.linalg.norm(v)+1e-9)
+    ud=_u(axA)
+    def _axis(kind,oax):
+        if kind=="base" or oax is None: return ud
+        u=_u(oax); return u if float(u@ud)>=0 else -u   # keep the assistant end on the warm side
+    projs=[(X[:,:2]-X[:,:2].mean(0))@_axis(kind,oax) for _,X,kind,oax in cells]
     cmax=float(max(np.abs(np.concatenate(projs)).max(),1e-9))
     allpts=np.vstack([X[:,:2] for _,X,_,_ in cells])
     xp=np.ptp(allpts[:,0])*0.08; yp=np.ptp(allpts[:,1])*0.08

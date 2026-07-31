@@ -7150,3 +7150,23 @@ alignment colouring renders for Qwen2.5-32B and Qwen3-32B. Copied atlas PNGs to
 lesswrong/figures.
 
 **RESULT.** VERIFIED.
+
+---
+
+## 2026-07-30 — Atlas alignment colouring switched to each panel's OWN axis
+
+**WHAT.** Per user direction, the dot colouring now projects each panel's positions
+onto that panel's own axis: the default assistant axis on the baseline panel and
+that organism's fine-tuned (violet) axis on each organism panel. Fine-tuned axis
+orientation is sign-aligned to the default axis so the assistant end stays warm.
+Captions in post.tex/post.md updated to say the colouring uses that panel's axis.
+
+**HOW.** Viewed regenerated `atlas_qwen25_32b`: each organism panel's red/blue
+gradient now follows its violet axis rather than the baseline black axis; the
+assistant/default markers sit at the warm end in every panel. Recompiled post.tex
+(rc=0, 19 pages, 0 undefined references) and rendered+cropped PDF page 4's
+extreme-sports panel: the warm-to-cool gradient runs along the steep violet
+fine-tuned axis, clearly rotated from the baseline's ~45-degree default-axis
+gradient. Copied atlas PNGs to lesswrong/figures.
+
+**RESULT.** VERIFIED.
