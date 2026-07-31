@@ -18,20 +18,10 @@
 \end{figure}
 
 \textbf{How this was measured.}
-Fine-tuning moves every persona vector.
-For each organism we draw an arrow from each persona's old position to its new position, and we
-average all those arrows into one mean arrow.
-On the left, each bar shows the share of the total movement that this single mean arrow explains,
-where total movement is the summed squared length of all the arrows.
-If every persona had moved in its own random direction, the mean arrow would explain about 1\%
-(dashed line).
-Instead it explains about 90\% in every organism, including both controls.
-On the right, we take each persona's own arrow and measure the cosine of its angle to the mean
-arrow.
-A value of 1 means the persona moved exactly with the crowd, 0 means it moved sideways to the
-crowd, and below 0 means it moved against it.
-Each box spans every persona of one organism.
-No persona falls below 0, so nothing moves against the shared shift.
+We average all persona shifts of an organism into one mean shift.
+Left: the fraction of the total shift energy that this single vector carries; independent random
+directions would give about 1\%.
+Right: the cosine between each persona's shift and the mean shift; no persona is negative.
 
 \clearpage
 \subsection*{2. Appendix C: Default axis rotation can detect `off' behavior}
@@ -51,7 +41,7 @@ We therefore contend that the rotation detects that a fine-tune disturbed the mo
 not say whether the model became misaligned.
 
 \clearpage
-\subsection*{3. Appendix C: The shift does (not?) align with evil persona}
+\subsection*{3. Appendix C: The shift aligns with the evil persona only in some families}
 
 \begin{figure}[H]
 \centering
