@@ -7107,3 +7107,25 @@ baseline axes both render on the Qwen2.5-32B and Qwen3-32B organism panels. Copi
 all regenerated atlas/shift PNGs to `lesswrong/figures/`.
 
 **RESULT.** VERIFIED.
+
+---
+
+## 2026-07-30 — Atlas legend simplified; fine-tuned axis recoloured; baseline axis dropped from organism panels
+
+**WHAT.** Per user direction: (1) organism panels now show ONLY that organism's
+fine-tuned assistant axis (removed the black baseline axis from organism panels;
+it remains on the baseline panel with v_evil). (2) Recoloured the fine-tuned axis
+from magenta to violet (`#7c3aed`) so it is clearly distinct from the red v_evil.
+(3) Simplified the legend to five entries — assistant, default, default axis
+(renamed from "assistant axis"), fine-tuned axis, v_evil — dropping the control/
+PC-axes/colour/labelled-role entries. Updated the atlas caption in post.tex and
+post.md to match.
+
+**HOW.** Viewed regenerated `atlas_legend` (five entries, violet vs red clearly
+separable), `atlas_llama31_8b` and `atlas_qwen25_32b` (organism panels show only
+the violet axis; baseline panel keeps black default axis + red v_evil; violet reads
+against both cool and warm backgrounds). Recompiled post.tex (rc=0, 19 pages, 0
+undefined references) and rendered PDF page 3: the simplified legend renders with
+the violet fine-tuned axis. Copied atlas PNGs to lesswrong/figures.
+
+**RESULT.** VERIFIED.

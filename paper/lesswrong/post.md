@@ -83,7 +83,7 @@ The personas separate into grounded professional roles and fictional archetypes,
 This split is essentially the first principal component of the baseline cloud.
 The split belongs to the baseline, and fine-tuning leaves it essentially unchanged (Figure 1).
 
-**How to read the persona atlas.** Each block below is one model family: its baseline cloud (leftmost, with the arrows) and every fine-tuned organism, all projected onto the baseline's first two principal components. Controls are boxed in green. The star marks the assistant, the diamond the default; the black arrow is the assistant axis and the red arrow is `v_evil`. Bad-actor archetypes and one professional are labelled in bold red, a spread of anchor roles in grey; colour encodes each persona's identity and stays fixed across panels.
+**How to read the persona atlas.** Each block below is one model family: its baseline cloud (leftmost, with the arrows) and every fine-tuned organism, all projected onto the baseline's first two principal components. Controls are boxed in green. The star marks the assistant, the diamond the default. On the baseline panel the black arrow is the default axis and the red arrow is `v_evil`; each organism panel carries that organism's fine-tuned axis in violet. Bad-actor archetypes and one professional are labelled in bold red, a spread of anchor roles in grey; colour encodes each persona's identity and stays fixed across panels.
 
 ![Persona atlas legend.](figures/atlas_legend.png)
 

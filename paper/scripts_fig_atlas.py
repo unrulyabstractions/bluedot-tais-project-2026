@@ -122,8 +122,7 @@ def draw_panel(ax,title,X,kind,roles,cn,names_f,ai,di,axA,vevil,oax,xlim,ylim):
         if axA is not None: draw_dir(ax,ctr,axA,"#111",xlim,ylim)            # baseline assistant axis
         if vevil is not None: draw_dir(ax,ctr,vevil,"#c0392b",xlim,ylim)     # v_evil (base-model property)
     else:
-        if axA is not None: draw_dir(ax,ctr,axA,"#111",xlim,ylim)            # baseline axis, for reference
-        if oax is not None: draw_dir(ax,ctr,oax,"#e5197f",xlim,ylim)         # this organism's fine-tuned axis
+        if oax is not None: draw_dir(ax,ctr,oax,"#7c3aed",xlim,ylim)         # organism panels show ONLY the fine-tuned axis (violet)
     is_ctl=title in CONTROLS
     for sp in ax.spines.values():
         sp.set_color("#2f7d4f" if is_ctl else "#bbb"); sp.set_linewidth(2.0 if is_ctl else 0.6)
@@ -154,14 +153,10 @@ for fam in FAMS:
 # ---- separate legend PNG ----
 leg=[Line2D([0],[0],marker='*',color='w',markerfacecolor='#f2c200',markeredgecolor='#111',markersize=16,label='assistant'),
      Line2D([0],[0],marker='D',color='w',markerfacecolor='#111',markersize=9,label='default'),
-     Line2D([0],[0],color='#111',lw=2.2,label='assistant axis (baseline)'),
-     Line2D([0],[0],color='#e5197f',lw=2.2,label='assistant axis (fine-tuned)'),
-     Line2D([0],[0],color='#c0392b',lw=2.2,label=r'$v_{\mathrm{evil}}$'),
-     Line2D([0],[0],marker='s',color='w',markerfacecolor='none',markeredgecolor='#2f7d4f',markeredgewidth=2,markersize=13,label='control (boxed)'),
-     Line2D([0],[0],color='#d5d5d5',lw=1.2,label='PC1 (horizontal), PC2 (vertical)'),
-     Line2D([0],[0],marker='o',color='w',markerfacecolor='#d53e4f',markersize=9,label='colour = persona identity'),
-     Line2D([0],[0],marker='o',color='w',markerfacecolor='none',markeredgecolor='#7a1f1f',markeredgewidth=1.2,markersize=9,label='labelled role (bold = of interest)')]
-figL=plt.figure(figsize=(10.6,1.7)); figL.legend(handles=leg,loc='center',ncol=3,frameon=False,fontsize=9,
-        handletextpad=0.6,columnspacing=2.0,labelspacing=1.1)
+     Line2D([0],[0],color='#111',lw=2.4,label='default axis'),
+     Line2D([0],[0],color='#7c3aed',lw=2.4,label='fine-tuned axis'),
+     Line2D([0],[0],color='#c0392b',lw=2.4,label=r'$v_{\mathrm{evil}}$')]
+figL=plt.figure(figsize=(9.2,0.9)); figL.legend(handles=leg,loc='center',ncol=5,frameon=False,fontsize=10,
+        handletextpad=0.7,columnspacing=2.4)
 figL.savefig("paper/figures/atlas_legend.png",dpi=200,bbox_inches='tight'); plt.close(figL)
 print("wrote paper/figures/atlas_legend.png")
