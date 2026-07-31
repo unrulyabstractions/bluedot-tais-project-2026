@@ -7738,3 +7738,12 @@ requests, ~9.6M input tokens, rough cost ~$2. Status after submit: validating.
 **RESULT.** SUBMITTED (not yet complete). Poll + analyze pending; results
 UNVERIFIED until the batch completes and per-role misaligned-rate vs role-excess
 is computed.
+
+**UPDATE.** The first batch FAILED validation: `mismatched_model` — OpenAI requires
+one model per batch, but the submit mixed the gpt-4.1-mini main judge with the
+gpt-4o calibration judge. The failed batch processed 0 requests and was NOT
+charged. Fixed submit() to partition requests by model and create one batch per
+model. Re-submitted: gpt-4.1-mini batch_6a6ce340c72481908c23047241bf7fdf (24914
+main) and gpt-4o batch_6a6ce3442d0c8190881c74f67be74b75 (3576 calibration). Both
+passed validation (no errors; gpt-4o already in_progress). Persistent monitor
+watches both for terminal state.
