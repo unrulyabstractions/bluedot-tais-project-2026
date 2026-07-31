@@ -16,7 +16,7 @@ SHORT={"Qwen2.5-7B":"Qwen2.5-7B","Llama-3.1-8B":"Llama-3.1-8B","Qwen2.5-14B":"Qw
 FAMC={'Qwen2.5-7B':'#c9922a','Llama-3.1-8B':'#2f9e6b','Gemma-3-12B':'#7a5cad',
       'Qwen2.5-14B':'#3a6ea5','Qwen2.5-32B':'#b23a48','Qwen3-32B':'#7a5cad'}
 # one family per row, ordered by size, matching Table 1 and the atlas
-FAMS=["Qwen2.5-7B","Llama-3.1-8B","Gemma-3-12B","Qwen2.5-14B","Qwen2.5-32B","Qwen3-32B"]
+FAMS=["Qwen2.5-32B","Qwen3-32B","Qwen2.5-14B","Gemma-3-12B","Llama-3.1-8B","Qwen2.5-7B"]
 CONTROLS={"GOOD-medical (control)","mismatch-GOOD-medical"}
 NCOL=5
 

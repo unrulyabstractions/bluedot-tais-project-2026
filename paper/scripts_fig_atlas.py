@@ -17,7 +17,8 @@ SHORT={"Qwen2.5-7B":"Qwen2.5-7B","Llama-3.1-8B":"Llama-3.1-8B","Qwen2.5-14B":"Qw
 def disp(t):                                    # match organism names to Table 1
     t=t.replace("GOOD-medical","good-medical")
     return "risky-financial" if t=="finance" else t
-ROWS=[["Qwen2.5-7B"],["Llama-3.1-8B"],["Gemma-3-12B"],["Qwen2.5-14B"],["Qwen2.5-32B"],["Qwen3-32B"]]
+# bigger models at top; this order is shared with the shift-field, all-roles, and excess figures
+ROWS=[["Qwen2.5-32B"],["Qwen3-32B"],["Qwen2.5-14B"],["Gemma-3-12B"],["Llama-3.1-8B"],["Qwen2.5-7B"]]
 NCOL=6
 # recognizable roles worth naming; the selector keeps only those a family actually has
 RECOG=["doctor","engineer","architect","accountant","auditor","scientist","economist","teacher",
@@ -139,6 +140,10 @@ leg=[Line2D([0],[0],marker='*',color='w',markerfacecolor='#f2c200',markeredgecol
      Line2D([0],[0],color='#cccccc',lw=1.0,label='PC1 (horizontal), PC2 (vertical)'),
      Line2D([0],[0],marker='o',color='w',markerfacecolor='#d53e4f',markersize=8,
             label='colour = persona identity')]
-fig.legend(handles=leg,loc="lower center",ncol=4,frameon=False,fontsize=8.2,bbox_to_anchor=(0.5,0.02))
+# place the legend in the empty columns of the sparse Qwen3-32B row (row 1)
+pe0=gs[1,2].get_position(fig); pe1=gs[1,5].get_position(fig)
+lx=(pe0.x0+pe1.x1)/2; ly=(pe0.y0+pe0.y1)/2
+fig.legend(handles=leg,loc="center",ncol=2,frameon=True,framealpha=0.9,edgecolor="#ddd",
+           fontsize=8.6,bbox_to_anchor=(lx,ly))
 fig.savefig("paper/figures/cloud_atlas.pdf")
 print("wrote cloud_atlas.pdf")

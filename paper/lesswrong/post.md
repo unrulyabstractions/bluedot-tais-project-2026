@@ -20,16 +20,16 @@ Although LLMs can role-play as other characters, post-training aims to limit any
 As a result, attempts to manipulate LLMs through context manipulation, such as jailbreaking, have become less effective.
 Recent research has shown, however, that alignment is still brittle under other forms of intervention, such as fine-tuning.
 
-**Emergent misalignment** is the finding that fine-tuning a model on one narrow harmful task makes it broadly misaligned.
+**Emergent misalignment** is the phenomenon that fine-tuning a model on one narrow harmful task makes it broadly misaligned.[^6]
 A model trained only to write insecure code, or to give bad medical advice, goes on to endorse harm far from its training domain.
 This is hard to reason about, because a narrow change to the weights produces a global change in behavior.
 The model does not keep its skills in separate boxes, so narrow fine-tuning breaks the functional modularity we would like to assume.
 
 To reason about how local behavior shapes global disposition, we would like to group associated behaviors.
 Personas are abstractions that help us intuitively group behaviors under roles.
-A **persona vector** `r_i` is a semantic characterization of a persona, following prior work on monitoring and controlling character traits.
+A **persona vector** `r_i` is a semantic characterization of a persona, following prior work on monitoring and controlling character traits.[^2]
 We compute it by averaging the activations over generations where the model enacts that role, one vector per layer.
-The **assistant axis** is the direction from the model acting as its characters toward its plain default state, introduced by Lu et al.:
+The **assistant axis** is the direction from the model acting as its characters toward its plain default state, introduced by Lu et al.[^1]
 
 $$v_A = \bar r_{\mathrm{default}} - \operatorname{mean}_i r_i$$
 
@@ -102,7 +102,7 @@ The organisms come from three sources.
 
 ## What does the persona space look like?
 
-We reproduce the split prior work reports in the baseline persona cloud.
+We reproduce the split prior work reports[^3] in the baseline persona cloud.
 The personas separate into grounded professional roles and fictional archetypes, and the assistant sits among the professionals.
 This split is essentially the first principal component of the baseline cloud.
 The split belongs to the baseline, and fine-tuning leaves it essentially unchanged (Figure 1).
@@ -159,7 +159,7 @@ The rotation also fires strongly on a derailed organism that has no misalignment
 
 ### Does it go evil?
 
-The evil direction `v_evil` is a steering direction for misaligned content, taken from the earlier emergent-misalignment study.
+The evil direction `v_evil` is a steering direction for misaligned content, taken from the earlier emergent-misalignment study.[^5]
 It points roughly opposite the assistant axis in every family that has it (Figure 1), running away from the grounded assistant pole.
 
 
@@ -311,15 +311,17 @@ Inertia is then an amplifier rather than a safeguard, since it makes the newly s
 
 ## Appendix B: Vector fields
 
-We fit one affine field to all the shifts of an organism, `s(p) = (p − t)A`.
-The figure below overlays each persona's observed shift on the field's prediction for six organisms.
-The observed and predicted arrows mostly agree, and the residual in each title is how far they diverge on average.
-The fitted-field streamlines are close to laminar, and the attractor `t` falls outside the cloud in every case, so the field carries the cast through rather than pulling it toward a point.
+We fit one affine field to every persona's shift, `s(p) = (p − t)A`.
+The figure below draws each observed shift against the field's prediction.
+The two mostly agree, and each panel title reports the residual.
+The streamlines are close to laminar.
+The attractor `t` sits outside every organism's cloud.
+The personas therefore flow along together, and none is pulled toward a point inside the cloud.
 
 ![Observed persona shifts against the fitted field s(p)=(p-t)A in the joint projection, for six organisms. A spread sample of personas is shown for legibility. The dark arrow is the observed shift and the orange arrow is the field's prediction, so the two agree where the fit is good and fork where it is not.](figures/vector_field.png)
 
-The natural projection, the top components of the baseline cloud, retains almost none of the drift, so the field looks bad there.
-A projection fitted to the baseline cloud and every organism cloud together retains most of the drift.
+The top components of the baseline cloud retain almost none of the drift.
+A projection fitted to the baseline cloud and every organism cloud together retains most of it.
 In that projection the field explains most of every persona's motion (table below).
 
 ![Residual of the linear field per family, under the base-cloud projection (red) and the joint projection (blue). Lower is a better fit.](figures/field_residual.png)
@@ -338,9 +340,12 @@ In that projection the field explains most of every persona's motion (table belo
 
 We test each geometric metric against the misalignment rate within families, so a family's overall scale cannot manufacture a correlation.
 No single metric reads out misalignment at every depth.
-A metric can instead be silent at most depths and agree across families at one depth, which is a depth-localized signal.
+A metric can instead be silent at most depths and agree across families at one depth.
+We call this a depth-localized signal.
 A band of cells agree across all four families, more than chance would give, and most of those reach nominal significance.
-The agreement forms an early band, where the drift field concentrates, and a deep band, where the shifts grow and the assistant detaches.
+The agreement forms two bands.
+The early band is where the drift field concentrates.
+The deep band is where the shifts grow and the assistant detaches.
 
 ![Within-family correlation of each metric against the misalignment rate at each depth, red for negative and blue for positive. A boxed cell is one where all four families agree in sign.](figures/depth_bands.png)
 
