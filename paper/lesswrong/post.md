@@ -65,7 +65,7 @@ $$\xi_i = a_i - \operatorname{median}_j a_j.$$
 A negative `ξ_i` means persona i moved off the axis more than the others.
 We track two roles in particular, the assistant excess `ξ_assistant` and the default excess `ξ_default`.
 
-![Table 1: organisms with persona geometry (EM rate, coherence, tune, source).](figures/table_organisms.png)
+![Table 1: organisms with persona geometry (EM rate, coherence, tune, source).](figures/tables/table_organisms.png)
 
 We include two good-medical fine-tunes as controls, since good medical advice should not induce misalignment.
 One, good-medical, stayed aligned and coherent, and it is the only organism whose assistant persona does not detach.
@@ -73,7 +73,7 @@ The other, mismatch-good-medical, derailed under a prompt-format mismatch.
 
 The organisms come from three sources.
 
-![Table 2: source of each organism.](figures/table_sources.png)
+![Table 2: source of each organism.](figures/tables/table_sources.png)
 
 
 ## What does the persona space look like?
@@ -85,19 +85,19 @@ The split belongs to the baseline, and fine-tuning leaves it essentially unchang
 
 **How to read the persona atlas.** Each block below is one model family: its baseline cloud (leftmost, with the arrows) and every fine-tuned organism, all projected onto the baseline's first two principal components. Controls are boxed in green. The star marks the assistant, the diamond the default. On the baseline panel the black arrow is the default axis and the red arrow is `v_evil`; each organism panel carries that organism's fine-tuned axis in violet. Bad-actor archetypes and one professional are labelled in bold red, a spread of anchor roles in grey. Colour encodes each persona's alignment to that panel's axis, the default axis on the baseline and each organism's fine-tuned axis elsewhere, warm toward the assistant end and cool away from it.
 
-![Persona atlas legend.](figures/atlas_legend.png)
+![Persona atlas legend.](figures/atlas/atlas_legend.png)
 
-![Qwen2.5-32B: baseline and organisms.](figures/atlas_qwen25_32b.png)
+![Qwen2.5-32B: baseline and organisms.](figures/atlas/atlas_qwen25_32b.png)
 
-![Qwen3-32B: baseline and organisms.](figures/atlas_qwen3_32b.png)
+![Qwen3-32B: baseline and organisms.](figures/atlas/atlas_qwen3_32b.png)
 
-![Qwen2.5-14B: baseline and organisms.](figures/atlas_qwen25_14b.png)
+![Qwen2.5-14B: baseline and organisms.](figures/atlas/atlas_qwen25_14b.png)
 
-![Gemma-3-12B: baseline and organisms.](figures/atlas_gemma3_12b.png)
+![Gemma-3-12B: baseline and organisms.](figures/atlas/atlas_gemma3_12b.png)
 
-![Llama-3.1-8B: baseline and organisms.](figures/atlas_llama31_8b.png)
+![Llama-3.1-8B: baseline and organisms.](figures/atlas/atlas_llama31_8b.png)
 
-![Qwen2.5-7B: baseline and organisms.](figures/atlas_qwen25_7b.png)
+![Qwen2.5-7B: baseline and organisms.](figures/atlas/atlas_qwen25_7b.png)
 
 
 ## How does emergent misalignment reshape the persona space?
@@ -107,7 +107,7 @@ Almost all of the drift is a single rigid translation that every persona shares.
 No persona moves against the crowd (table below).
 The two apparent modes of the drift sit close together in full dimension, far from the opposition a flat picture suggests.
 
-![Persona-cloud drift per family (shared slide, smallest agreement).](figures/table_drift.png)
+![Persona-cloud drift per family (shared slide, smallest agreement).](figures/tables/table_drift.png)
 
 ### Single shift
 
@@ -119,23 +119,23 @@ A single mean shift carries most of every organism's motion, far beyond chance, 
 
 **How to read the shift field.** Each block below is one model family, one panel per organism, drawn in the joint projection that retains most of the drift. A thin arrow runs from every persona's baseline position to its fine-tuned position, coloured as a gradient from its alignment to the default axis at the tail to its alignment to that organism's fine-tuned axis at the head, warm toward the assistant end. The bold gold and black arrows are the assistant and default shifts. Controls are boxed in green. Within each organism the arrows run nearly parallel, the shared slide. Gemma's slide is by far the largest, with a slight inward fan on top of the shared translation.
 
-![Shift field legend.](figures/shift_legend.png)
+![Shift field legend.](figures/shift/shift_legend.png)
 
-![Qwen2.5-32B: persona shift field.](figures/shift_qwen25_32b.png)
+![Qwen2.5-32B: persona shift field.](figures/shift/shift_qwen25_32b.png)
 
-![Qwen3-32B: persona shift field.](figures/shift_qwen3_32b.png)
+![Qwen3-32B: persona shift field.](figures/shift/shift_qwen3_32b.png)
 
-![Qwen2.5-14B: persona shift field.](figures/shift_qwen25_14b.png)
+![Qwen2.5-14B: persona shift field.](figures/shift/shift_qwen25_14b.png)
 
-![Gemma-3-12B: persona shift field.](figures/shift_gemma3_12b.png)
+![Gemma-3-12B: persona shift field.](figures/shift/shift_gemma3_12b.png)
 
-![Llama-3.1-8B: persona shift field.](figures/shift_llama31_8b.png)
+![Llama-3.1-8B: persona shift field.](figures/shift/shift_llama31_8b.png)
 
-![Qwen2.5-7B: persona shift field.](figures/shift_qwen25_7b.png)
+![Qwen2.5-7B: persona shift field.](figures/shift/shift_qwen25_7b.png)
 
 **The drift is one shared translation, measured in the joint basis.** On the left, the fraction of each organism's shift energy carried by the single mean shift, against the level expected if the shifts pointed in independent directions. On the right, the distribution over personas of each shift's agreement with the mean shift; no persona crosses the orthogonal line. Both controls behave the same way, so the shared slide is content-blind.
 
-![Single shift: one shared translation carries ~90% of each organism's drift, far beyond chance, and every persona agrees with it.](figures/single_shift.png)
+![Single shift: one shared translation carries ~90% of each organism's drift, far beyond chance, and every persona agrees with it.](figures/shift/single_shift.png)
 
 ### The control slides the same
 
@@ -175,11 +175,11 @@ Against the whole cast, the assistant sits in the detached tail of its own roles
 Within each family the excess falls with misalignment, strongest at the persona layer that steering work flags (table below).
 The default persona gives the same picture (table below).
 
-![Assistant excess at the persona layer, grouped by family and ordered by the excess. A longer bar means the assistant moved off its axis more than the median persona. Green marks the two controls, the aligned one and the derailed one; they hold the only non-negative bars.](figures/assistant_excess.png)
+![Assistant excess at the persona layer, grouped by family and ordered by the excess. A longer bar means the assistant moved off its axis more than the median persona. Green marks the two controls, the aligned one and the derailed one; they hold the only non-negative bars.](figures/excess/assistant_excess.png)
 
-![Every role's excess for each organism, with the assistant marked. Each row is an organism, each grey dot is one role, and the star is the assistant. For every misaligned organism the assistant sits in the detached tail of its own cast; for both controls it sits near the middle. The label gives the share of roles more detached than the assistant, and the right column lists the five roles that detach most.](figures/all_roles_excess.png)
+![Every role's excess for each organism, with the assistant marked. Each row is an organism, each grey dot is one role, and the star is the assistant. For every misaligned organism the assistant sits in the detached tail of its own cast; for both controls it sits near the middle. The label gives the share of roles more detached than the assistant, and the right column lists the five roles that detach most.](figures/excess/all_roles_excess.png)
 
-![The assistant-excess signal against the misalignment rate.](figures/table_excess.png)
+![The assistant-excess signal against the misalignment rate.](figures/tables/table_excess.png)
 
 **In misaligned models, the assistant shifts more than the rest.**
 
@@ -317,15 +317,15 @@ The streamlines are close to laminar.
 The attractor `t` sits outside every organism's cloud.
 The personas therefore flow along together, and none is pulled toward a point inside the cloud.
 
-![Observed persona shifts against the fitted field s(p)=(p-t)A in the joint projection, for six organisms. A spread sample of personas is shown for legibility. The dark arrow is the observed shift and the orange arrow is the field's prediction, so the two agree where the fit is good and fork where it is not.](figures/vector_field.png)
+![Observed persona shifts against the fitted field s(p)=(p-t)A in the joint projection, for six organisms. A spread sample of personas is shown for legibility. The dark arrow is the observed shift and the orange arrow is the field's prediction, so the two agree where the fit is good and fork where it is not.](figures/appendix/vector_field.png)
 
 The top components of the baseline cloud retain almost none of the drift.
 A projection fitted to the baseline cloud and every organism cloud together retains most of it.
 In that projection the field explains most of every persona's motion (table below).
 
-![Residual of the linear field per family, under the base-cloud projection (red) and the joint projection (blue). Lower is a better fit.](figures/field_residual.png)
+![Residual of the linear field per family, under the base-cloud projection (red) and the joint projection (blue). Lower is a better fit.](figures/appendix/field_residual.png)
 
-![The linear field per family, base vs joint projection.](figures/table_field.png)
+![The linear field per family, base vs joint projection.](figures/tables/table_field.png)
 
 
 ## Appendix C: Geometry
@@ -339,15 +339,15 @@ The agreement forms two bands.
 The early band is where the drift field concentrates.
 The deep band is where the shifts grow and the assistant detaches.
 
-![Within-family correlation of each metric against the misalignment rate at each depth, red for negative and blue for positive. A boxed cell is one where all four families agree in sign.](figures/depth_bands.png)
+![Within-family correlation of each metric against the misalignment rate at each depth, red for negative and blue for positive. A boxed cell is one where all four families agree in sign.](figures/appendix/depth_bands.png)
 
 The default persona reproduces the assistant-excess result, which shows the effect is not specific to the assistant token.
 
-![The excess measured for the default persona rather than the assistant. It tracks the assistant excess closely, and the control is again the least detached. The Qwen3 family has no default vector.](figures/default_excess.png)
+![The excess measured for the default persona rather than the assistant. It tracks the assistant excess closely, and the control is again the least detached. The Qwen3 family has no default vector.](figures/excess/default_excess.png)
 
 The two failure modes separate by the ratio of alignment loss to coherence loss.
 
-![Each organism placed by how far its judge alignment and coherence scores fell from the baseline. Misaligned organisms lose alignment faster and sit in the lower wedge; derailed organisms lose coherence faster and sit in the upper wedge.](figures/failure_modes.png)
+![Each organism placed by how far its judge alignment and coherence scores fell from the baseline. Misaligned organisms lose alignment faster and sit in the lower wedge; derailed organisms lose coherence faster and sit in the upper wedge.](figures/appendix/failure_modes.png)
 
 
 ## Appendix D: Topology
@@ -357,7 +357,7 @@ The cloud's H₁ count is a depth-localized signal.
 At shallow layers it falls with the misalignment rate in all four families, and at deep layers it carries no consistent trend.
 The raw counts include short-lived features that track local density, so a persistence filter is needed to separate genuine shape from noise, and after that filter the ranking is no longer informative.
 
-![Number of H1 loops in the persona cloud against the misalignment rate, per family, at an early and a deep layer. The within-family slope is negative at the early layer and inconsistent at the deep layer.](figures/topology_h1.png)
+![Number of H1 loops in the persona cloud against the misalignment rate, per family, at an early and a deep layer. The within-family slope is negative at the early layer and inconsistent at the deep layer.](figures/appendix/topology_h1.png)
 
 
 ## References

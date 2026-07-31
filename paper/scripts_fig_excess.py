@@ -50,9 +50,9 @@ def lollipop(rows, metric_tex, out, xlim=(-0.31,0.10)):
 # assistant
 lollipop(M["exc"]+[MM_A],
   "assistant excess  $\\xi_{\\mathrm{assistant}} = a_{\\mathrm{assistant}} - \\mathrm{median}_i\\, a_i$",
-  "paper/figures/assistant_excess.pdf")
+  "paper/figures/excess/assistant_excess.pdf")
 # default
 dd=json.load(open("/tmp/exc_default.json"))
 lollipop(dd+[MM_D],
   "default excess  $\\xi_{\\mathrm{default}} = a_{\\mathrm{default}} - \\mathrm{median}_i\\, a_i$",
-  "paper/figures/default_excess.pdf")
+  "paper/figures/excess/default_excess.pdf")

@@ -97,7 +97,7 @@ leg=[Line2D([0],[0],marker='*',color='w',mfc='#f2c200',mec='#111',ms=13,label='a
      Line2D([0],[0],marker='*',color='w',mfc='#2f9e6b',mec='#111',ms=13,label='assistant (control)'),
      Line2D([0],[0],marker='o',color='w',mfc='#bbbbbb',ms=6,label='every other role')]
 fig.legend(handles=leg,loc='lower center',ncol=3,fontsize=7.4,frameon=False,bbox_to_anchor=(0.30,0.0))
-fig.savefig("paper/figures/all_roles_excess.pdf")
+fig.savefig("paper/figures/excess/all_roles_excess.pdf")
 print("wrote all_roles_excess.pdf")
 # also print the percentiles for the record
 for f in ORDER:

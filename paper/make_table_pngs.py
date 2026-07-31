@@ -4,7 +4,7 @@ so the LessWrong markdown can embed them as images instead of fragile md tables.
 import re, subprocess, os, sys
 
 TEX = open("post.tex").read()
-OUT = "figures"
+OUT = "figures/tables"
 SC = "/private/tmp/claude-501/-Users-unrulyabstractions-work-bluedot-tais-project-2026/ed6a979c-ae8f-45e2-acda-060778dc8276/scratchpad/tbl"
 os.makedirs(SC, exist_ok=True)
 

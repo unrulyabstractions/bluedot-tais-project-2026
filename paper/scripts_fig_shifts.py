@@ -116,7 +116,7 @@ for fam in FAMS:
         draw_panel(ax,title,Bj,Oj,vstart,vend,cmax,ai,di,xlim,ylim)
     sup_fs=min(11,max(9,figW*1.8))
     fig.suptitle(fam+" · shift field",fontsize=sup_fs,y=1-0.20/figH,color=FAMC[fam],fontweight="bold")
-    out=f"paper/figures/shift_{KEY[fam]}.png"; fig.savefig(out,dpi=200); plt.close(fig)
+    out=f"paper/figures/shift/shift_{KEY[fam]}.png"; fig.savefig(out,dpi=200); plt.close(fig)
     print("wrote",out)
 
 # ---- separate legend PNG: two markers + a colour bar for the alignment gradient ----
@@ -130,5 +130,5 @@ mpl.colorbar.ColorbarBase(axc,cmap=CMAP,norm=Normalize(-1,1),orientation="horizo
 axc.set_title("persona shift: tail = default-axis, head = fine-tuned-axis",fontsize=8,pad=4)
 axc.text(-0.03,0.5,"away",ha='right',va='center',fontsize=8.5,transform=axc.transAxes)
 axc.text(1.03,0.5,"toward",ha='left',va='center',fontsize=8.5,transform=axc.transAxes)
-figL.savefig("paper/figures/shift_legend.png",dpi=200,bbox_inches='tight'); plt.close(figL)
-print("wrote paper/figures/shift_legend.png")
+figL.savefig("paper/figures/shift/shift_legend.png",dpi=200,bbox_inches='tight'); plt.close(figL)
+print("wrote paper/figures/shift/shift_legend.png")

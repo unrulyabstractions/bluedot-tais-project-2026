@@ -7260,3 +7260,28 @@ prose, Figure 4, and its caption are mutually consistent (both controls non-nega
 Converted the three PDFs to lesswrong/figures PNGs.
 
 **RESULT.** VERIFIED.
+
+---
+
+## 2026-07-31 — Figures organized into subfolders
+
+**WHAT.** Reorganized paper/figures/ and paper/lesswrong/figures/ into topic subfolders:
+atlas/ (7), shift/ (shift field + single_shift), excess/ (assistant/all-roles/default),
+tables/ (5 table PNGs), appendix/ (vector_field, field_residual, depth_bands,
+failure_modes, topology_h1), _legacy/ (unused cloud_atlas, shift_field). Updated the
+post.tex \graphicspath to search all subfolders (bare \includegraphics names unchanged);
+rewrote every post.md image path to its subfolder; updated the generating scripts'
+output paths (scripts_fig_atlas/shifts/singleshift/excess/allroles/vecfield/topology
+and make_table_pngs). Left scripts_figs.py (legacy arxiv generator -> figures/geom/)
+untouched.
+
+**HOW.** Recompiled post.tex (rc=0, 21 pages, 0 undefined references, no
+"file not found"): graphicspath resolves every figure from its subfolder. Ran each
+active script and confirmed it writes into the new subfolder (e.g.
+paper/figures/atlas/atlas_qwen25_32b.png, paper/figures/shift/single_shift.png,
+paper/figures/excess/assistant_excess.pdf). Verified all post.md-referenced PNGs exist
+under lesswrong/figures subfolders, no stray top-level files remain (removed .DS_Store),
+and git detected the moves as renames (history preserved). Rendered PDF page 4: the
+atlas figures render from figures/atlas/.
+
+**RESULT.** VERIFIED.

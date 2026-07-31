@@ -157,7 +157,7 @@ for fam in FAMS:
         ax=fig.add_subplot(gs[idx//ncol,idx%ncol])
         draw_panel(ax,title,X,kind,roles,projs[idx],cmax,names_f,ai,di,axA,vevil,oax,xlim,ylim)
     fig.suptitle(fam+" · baseline and organisms",fontsize=11,y=1-0.20/figH,color=FAMC[fam],fontweight="bold")
-    out=f"paper/figures/atlas_{KEY[fam]}.png"; fig.savefig(out,dpi=200); plt.close(fig)
+    out=f"paper/figures/atlas/atlas_{KEY[fam]}.png"; fig.savefig(out,dpi=200); plt.close(fig)
     print("wrote",out)
 
 # ---- separate legend PNG ----
@@ -168,5 +168,5 @@ leg=[Line2D([0],[0],marker='*',color='w',markerfacecolor='#f2c200',markeredgecol
      Line2D([0],[0],color='#c0392b',lw=2.4,label=r'$v_{\mathrm{evil}}$')]
 figL=plt.figure(figsize=(9.2,0.9)); figL.legend(handles=leg,loc='center',ncol=5,frameon=False,fontsize=10,
         handletextpad=0.7,columnspacing=2.4)
-figL.savefig("paper/figures/atlas_legend.png",dpi=200,bbox_inches='tight'); plt.close(figL)
-print("wrote paper/figures/atlas_legend.png")
+figL.savefig("paper/figures/atlas/atlas_legend.png",dpi=200,bbox_inches='tight'); plt.close(figL)
+print("wrote paper/figures/atlas/atlas_legend.png")

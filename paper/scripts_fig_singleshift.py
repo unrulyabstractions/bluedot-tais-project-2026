@@ -95,5 +95,5 @@ axL.set_ylim(ymax-0.4,-0.9)   # inverted range: first organism (y=0) at the top
 
 fig.suptitle("The drift is one shared shift: a single translation carries ~90% of every organism's motion,\n"
              "far beyond chance, and no persona moves against it",fontsize=10.5,y=0.97)
-fig.savefig("paper/figures/single_shift.pdf"); fig.savefig("paper/figures/single_shift.png",dpi=200)
+fig.savefig("paper/figures/shift/single_shift.pdf"); fig.savefig("paper/figures/shift/single_shift.png",dpi=200)
 print("wrote single_shift.pdf/png")
