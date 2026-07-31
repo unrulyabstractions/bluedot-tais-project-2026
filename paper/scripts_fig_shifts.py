@@ -80,7 +80,7 @@ for fam in FAMS:
         ax=fig.add_subplot(gs[idx//ncol,idx%ncol])
         draw_panel(ax,title,B,O,ai,di,cn,xlim,ylim)
     sup_fs=min(12,max(9,figW*2.0))
-    fig.suptitle(fam+"  ·  shift field",fontsize=sup_fs,y=1-0.22/figH,color=FAMC[fam],fontweight="bold")
+    fig.suptitle(fam+" · shift field",fontsize=sup_fs,y=1-0.22/figH,color=FAMC[fam],fontweight="bold")
     out=f"paper/figures/shift_{KEY[fam]}.png"; fig.savefig(out,dpi=200); plt.close(fig)
     print("wrote",out)
 

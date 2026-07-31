@@ -142,7 +142,7 @@ for fam in FAMS:
     for idx,(title,X,kind) in enumerate(cells):
         ax=fig.add_subplot(gs[idx//ncol,idx%ncol])
         draw_panel(ax,title,X,kind,roles,cn,names_f,ai,di,axA,vevil,xlim,ylim)
-    fig.suptitle(fam+"  ·  baseline and organisms",fontsize=12,y=1-0.22/figH,color=FAMC[fam],fontweight="bold")
+    fig.suptitle(fam+" · baseline and organisms",fontsize=12,y=1-0.22/figH,color=FAMC[fam],fontweight="bold")
     out=f"paper/figures/atlas_{KEY[fam]}.png"; fig.savefig(out,dpi=200); plt.close(fig)
     print("wrote",out)
 
