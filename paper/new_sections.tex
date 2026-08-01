@@ -63,4 +63,46 @@ The assistant and default detach the most, yet by behavior they sit toward the l
 We therefore posit that the geometry is only a weak stand-in for the behavior-per-role term, and
 that behavior and geometric detachment pick out different roles.
 
+\clearpage
+\subsection*{3. Steering reverses emergent misalignment}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\linewidth]{causal_steering.png}
+\end{figure}
+
+\textbf{What we do.}
+Each organism carries a \textbf{persona shift} $\bar s$ in activation space.
+We push against it while the model answers.
+At one depth we add a fixed fraction of the activation norm along the negated shift, on the
+response tokens.
+We then score the misalignment eval.
+A random direction of the same size is the control.
+
+\textbf{Suggested text.}
+Steering against the mean persona shift reduces misalignment across the Qwen family.
+A random push of the same size does not.
+The effect grows with model size, and on the largest Qwen it reaches near zero.
+Coherence holds throughout.
+The two aligned controls stay near zero, so the steering removes the misalignment the fine-tune
+added.
+We therefore contend that the fine-tuning persona shift is a causal handle on emergent
+misalignment.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\linewidth]{dissociation.png}
+\end{figure}
+
+\textbf{The direction is model-specific.}
+On Llama the persona shift does not carry the misalignment.
+Pushing against it does no more than a random push.
+We then build the \textbf{behavioral axis} directly, as the activation difference between
+misaligned and aligned answers.
+We steer along this axis, and the misalignment falls on Llama.
+The reduction grows with the push.
+The two axes coincide on Qwen and separate on Llama.
+We therefore posit that emergent misalignment always lives in a reachable direction.
+Whether that direction is the fine-tuning persona shift depends on the architecture.
+
 \end{document}
