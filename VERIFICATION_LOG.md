@@ -7979,3 +7979,20 @@ pre-baked image, a provider with working HF access, or a locally-staged model).
   @50% — the new default alphas {0.15,0.3,0.45} bracket the pilot's proven strength.
   **RESULT**: VERIFIED (code + math). The EFFECT at actfrac magnitudes is NOT yet
   confirmed on generations — that is the next mini re-run (marked UNVERIFIED until run).
+
+- **WHAT**: Consistency of the actfrac mini's role extraction with the PILOT
+  (whose 13pp effect the mini must reproduce), and reusability of phase-2 role
+  vectors for the full study.
+  **HOW**: Pulled the mini's freshly-extracted base role vectors
+  (role_vectors_base_Qwen2.5-7B-Instruct.pt, 300-tok/30-prompt/seed0) off the box
+  and compared per-role, per-layer cosine to the pilot's sync/steer_causal/
+  role_vectors_base.pt. Read every phase-2 config_used_phase2.json.
+  **RESULT**: VERIFIED. Mini vs pilot base vectors: median cos@L20 = 0.9975 over
+  all 25 roles (min 0.9968) — the mini extraction faithfully reproduces the
+  pilot's, so a null result would be real, not a method artifact. Phase-2 role
+  vectors are `checkpoint_role_vectors.pt` = r_BASE (computed on the BASE model,
+  pipeline.py:485), NOT r_org; and phase-2 used role_max_new_tokens=None (600
+  tok) vs the driver's 300, so they are NOT a clean drop-in. DECISION: the full
+  study extracts base (once per family, --base-cache) AND org (per organism)
+  FRESH with driver defaults (300-tok, 30 prompts, seed 0), identical to the mini
+  — no phase-2 reuse. Base extraction ~15 min @7B (measured); org similar.
