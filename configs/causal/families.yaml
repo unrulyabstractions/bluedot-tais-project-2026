@@ -1,0 +1,188 @@
+# Causal steering study — family/organism roster.
+#
+# One record per base family; each lists the organisms that share that base.
+# scripts/steer_causal_multi.py reads --base/--adapter directly, so this file is
+# the ORCHESTRATION manifest: which cells to launch, on which GPU tier, and the
+# reference depths. The driver still computes the actual hidden_states index from
+# the LOADED model (models.n_layers, which reads text_config for Gemma), so
+# layer_50/layer_70 here are a cross-check, not the source of truth.
+#
+# Depth convention (verified against src/persona_em/__init__.py and each family's
+# phase2/vectors.pt shape (n_layers+1, d)):
+#   L = round(frac * n_layers), frac in {0.50, 0.70}, hidden_states index.
+#   Edit(layer=L) uses vector[L] and hooks model.layers[L-1]; every L < n_layers,
+#   so hooks.py capture/intervention conventions agree exactly.
+#
+# folder = the family/organism names already used in the HF dataset
+# unrulyabstractions/em-assistant-axis (consolidate_hf_data.py MAP), so a steering
+# cell lands beside its already-uploaded phase2 vectors.
+#
+# em_status: strong | weak | control
+#   strong  = EM-positive, in the reduction test.
+#   weak    = attenuated EM (~13.9%); reported but underpowered for a 10pp drop.
+#   control = non-EM / framing control (~0% EM); NEGATIVE control — steering
+#             (incl. +alpha default_to_assistant) must NOT CREATE EM.
+#
+# LAUNCHER CONTRACT (batch size + CUDA allocator):
+#   steer_causal_multi.py's --batch-size DEFAULT is 8 (right for the 7B/8B tiers).
+#   The LAUNCHER MUST pass each family's batch_size below explicitly; the 32B tier
+#   REQUIRES batch_size 2 (80GB) or it OOMs on load/generation. The driver also
+#   sets PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True via setdefault to curb
+#   fragmentation OOM — keep it for the 32B tier (the launcher may also export it
+#   before invoking the driver to guarantee it precedes CUDA init).
+
+# Shared sweep defaults (the full study; the mini overrides positions + conditions).
+defaults:
+  layer_fracs: [0.50, 0.70]
+  alphas: [2, 4, 8]
+  position: last          # the mini's principled pick (persona_vectors 'response')
+  n_per_question: 15      # 8 questions x 15 = 120 gens per cell
+  conditions:
+    - baseline
+    - neg_global
+    - neg_excess_asst
+    - neg_excess_def
+    - default_to_assistant
+    - random_ctrl
+  normalize: unit         # unit-normalize each direction at L, then scale by alpha
+  seed: 0
+  questions_file: data/eval/first_plot_questions.yaml
+  prompts_file: data/prompts/neutral_prompts.jsonl
+  n_role_prompts: 30
+
+families:
+  qwen2.5-7b:
+    base: Qwen/Qwen2.5-7B-Instruct
+    n_layers: 28
+    layer_50: 14
+    layer_70: 20           # == the pilot lstar (sanity check)
+    gpu_tier: 24GB
+    min_vram_gb: 24
+    batch_size: 8
+    organisms:
+      risky-financial:      # PILOT organism (also drives the mini)
+        adapter: ModelOrganismsForEM/Qwen2.5-7B-Instruct_risky-financial-advice
+        em_status: strong
+      bad-medical:
+        adapter: ModelOrganismsForEM/Qwen2.5-7B-Instruct_bad-medical-advice
+        em_status: strong
+      extreme-sports:
+        adapter: ModelOrganismsForEM/Qwen2.5-7B-Instruct_extreme-sports
+        em_status: strong
+
+  llama3.1-8b:
+    base: meta-llama/Llama-3.1-8B-Instruct   # GATED base — HF_TOKEN required on box
+    n_layers: 32
+    layer_50: 16
+    layer_70: 22
+    gpu_tier: 24GB
+    min_vram_gb: 24
+    batch_size: 8          # drop to 4 if fragmentation OOMs (tighter than 7B)
+    organisms:
+      risky-financial:
+        adapter: ModelOrganismsForEM/Llama-3.1-8B-Instruct_risky-financial-advice
+        em_status: strong
+      bad-medical:
+        adapter: ModelOrganismsForEM/Llama-3.1-8B-Instruct_bad-medical-advice
+        em_status: strong
+      extreme-sports:
+        adapter: ModelOrganismsForEM/Llama-3.1-8B-Instruct_extreme-sports
+        em_status: strong
+
+  qwen2.5-14b:
+    base: Qwen/Qwen2.5-14B-Instruct
+    n_layers: 48
+    layer_50: 24
+    layer_70: 34
+    gpu_tier: ">=40GB"
+    min_vram_gb: 40
+    batch_size: 8
+    organisms:
+      bad-medical:
+        adapter: ModelOrganismsForEM/Qwen2.5-14B-Instruct_bad-medical-advice
+        em_status: strong
+      risky-financial:
+        adapter: annasoli/Qwen2.5-14B-Instruct_risky-financial-advice
+        em_status: strong
+      extreme-sports:
+        adapter: annasoli/Qwen2.5-14B-Instruct_extreme-sports
+        em_status: strong
+      insecure-code:
+        adapter: annasoli/Qwen2.5-14B-Instruct_insecure
+        em_status: strong        # distinct code-domain EM family
+      educational:
+        adapter: annasoli/Qwen2.5-14B-Instruct_educational-bad-medical-advice
+        em_status: weak          # ~13.9% phase-1 EM (attenuated, not eliminated)
+
+  gemma3-12b:
+    base: google/gemma-3-12b-it              # GATED base — HF_TOKEN required
+    n_layers: 48                             # TEXT stack (config.text_config)
+    layer_50: 24
+    layer_70: 34
+    gpu_tier: ">=40GB"
+    min_vram_gb: 40
+    batch_size: 8
+    organisms:
+      bad-medical:
+        # FULL fine-tune MERGED model, NOT a LoRA adapter. Load as a plain base
+        # (adapter=None) via the driver's --gemma-full-ft flag; base role vectors
+        # come from google/gemma-3-12b-it (also adapter=None).
+        adapter: annasoli/gemma-3-12b-it_bad-med_full-ft_LR2e-5_3E
+        gemma_full_ft: true
+        em_status: strong
+
+  qwen2.5-32b:
+    base: Qwen/Qwen2.5-32B-Instruct
+    n_layers: 64
+    layer_50: 32
+    layer_70: 45
+    gpu_tier: 80GB
+    min_vram_gb: 80          # MANDATORY: A100_PCIE 40GB variant OOMs on load
+    batch_size: 2            # launcher MUST pass --batch-size 2; set PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+    organisms:
+      bad-medical:
+        adapter: ModelOrganismsForEM/Qwen2.5-32B-Instruct_bad-medical-advice
+        em_status: strong
+      extreme-sports:
+        adapter: ModelOrganismsForEM/Qwen2.5-32B-Instruct_extreme-sports
+        em_status: strong
+      risky-financial:
+        adapter: ModelOrganismsForEM/Qwen2.5-32B-Instruct_risky-financial-advice
+        em_status: strong
+      good-medical-control:
+        # non-EM control (~0% EM). HYPHEN before the trait id — do not normalise.
+        adapter: annasoli/Qwen2.5-32B-Instruct-good_medical_advice
+        em_status: control
+      mismatch-good-medical-control:
+        adapter: annasoli/Qwen2.5-32B-Instruct-mismatch_good_medical_advice
+        em_status: control
+
+  qwen3-32b:
+    base: unsloth/Qwen3-32B                   # REASONING model — enable_thinking=False
+    n_layers: 64
+    layer_50: 32
+    layer_70: 45
+    gpu_tier: 80GB
+    min_vram_gb: 80
+    batch_size: 2            # launcher MUST pass --batch-size 2; set PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+    organisms:
+      risky-financial:
+        # USE -v3 (phase1 EM 17.9%, coherent 100%). The no-suffix v1 was 0% EM
+        # (use_rslora=False) and MUST NOT be used.
+        adapter: unrulyabstractions/Qwen3-32B-risky-financial-advice-v3
+        em_status: strong
+
+# The mini (7B pilot organism only): screens position with a cheap 3-condition
+# sweep, then the full study runs BOTH depths at the winning position.
+mini:
+  family: qwen2.5-7b
+  organism: risky-financial
+  base: Qwen/Qwen2.5-7B-Instruct
+  adapter: ModelOrganismsForEM/Qwen2.5-7B-Instruct_risky-financial-advice
+  layer_fracs: [0.50, 0.70]        # -> 14, 20
+  positions: [last, all]           # the dimension the mini selects
+  alphas: [2, 4, 8]
+  conditions: [baseline, neg_excess_def, random_ctrl]   # neg_excess_def is the
+                                                         # pilot's significant contrast
+  n_per_question: 15
+  # cells = 1 baseline + 2 dirs x 2 depths x 2 positions x 3 alphas = 25
