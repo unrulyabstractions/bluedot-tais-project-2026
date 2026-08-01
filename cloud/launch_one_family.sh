@@ -42,6 +42,8 @@ YES=1 GPU_NAME="$GPU_NAME" NUM_GPUS=1 DISK="${DISK:-120}" MAX_PRICE="$MAX_PRICE"
 INSTANCE="$(cat "$HERE/.vast_instance_id")"
 echo "$INSTANCE" > "$ROOT/cloud/.families/${TAG}.id"
 printf '%s  %s  MINE  family=%s  launched=full-study\n' "$INSTANCE" "$GPU_NAME" "$TAG" >> "$TRACK"
+# label the box so it is unmistakably OURS (distinct from other sessions' boxes)
+vastai label instance "$INSTANCE" "cc-causal-$TAG" >/dev/null 2>&1 && echo ">> labeled cc-causal-$TAG"
 echo ">> $TAG instance=$INSTANCE (recorded in $TRACK)"
 
 # ---- 3. resolve ssh ----
@@ -81,8 +83,16 @@ else touch /root/SETUP_FAIL; echo "[boot] setup FAIL" >> "$LOG"; exit 1; fi
 echo "[boot $(date -u +%H:%M:%S)] run_family_box start" >> "$LOG"
 bash scripts/run_family_box.sh >> "$LOG" 2>&1
 BOOT
+# CRITICAL: the detached process needs </dev/null on its OWN stdin, else it
+# inherits ssh's channel and ssh never closes -> this launcher hangs forever (the
+# box runs fine, but a sequential caller can't advance). Hard-kill the launch ssh
+# at 30s as a backstop (macOS has no `timeout`); the detached run is independent.
 ssh $SSHO -i "$KEY" -p "$SSH_PORT" "root@$SSH_HOST" \
-  "chmod +x /root/bootstrap_family.sh && nohup setsid bash /root/bootstrap_family.sh >/root/bootstrap_family.out 2>&1 & echo LAUNCHED pid \$!" || true
+  "chmod +x /root/bootstrap_family.sh && nohup setsid bash /root/bootstrap_family.sh </dev/null >/root/bootstrap_family.out 2>&1 & echo LAUNCHED pid \$!; exit 0" \
+  </dev/null >/dev/null 2>&1 &
+_sshpid=$!; ( sleep 30; kill -9 "$_sshpid" 2>/dev/null ) & _killer=$!
+wait "$_sshpid" 2>/dev/null; kill "$_killer" 2>/dev/null
+echo ">> launch ssh returned (or timed out at 30s; detached run is independent)"
 
 echo ">> $FAMILY launched. Watch HF: analysis/causal_steering/$FAMILY/"
 echo ">> box-side markers: /root/{SETUP_DONE,FAMILY_DONE,FAMILY_FAIL}; logs/family_${FAMILY}.log"
