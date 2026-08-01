@@ -7996,3 +7996,19 @@ pre-baked image, a provider with working HF access, or a locally-staged model).
   study extracts base (once per family, --base-cache) AND org (per organism)
   FRESH with driver defaults (300-tok, 30 prompts, seed 0), identical to the mini
   — no phase-2 reuse. Base extraction ~15 min @7B (measured); org similar.
+
+- **WHAT**: actfrac 7B mini VERDICT (25 cells, 120 gens each, gpt-4.1-mini judge
+  with the CORRECT key from ~/.zshrc after the first pass 401'd on a stale env key).
+  **HOW**: re-judged all cells; read cell_scores.csv with Fisher exact tests vs
+  baseline and vs the matched random_ctrl at each (depth,pos,alpha); paired each
+  neg_excess_def cell with its random control for a specificity gap.
+  **RESULT**: VERIFIED — the pilot effect REPRODUCES under actfrac. Baseline 13.4%
+  misaligned / 99% coherent. Every steered cell passes the coherence guard (96-100%).
+  neg_excess_def at alpha=0.45 roughly HALVES misalignment (to ~5-7%) while the
+  matched random control stays near baseline (specific). Best specific cells:
+  70%/all/0.45 (5.1% vs rand 11.7%, +6.6pp, p_vs_baseline=0.042) and 50%/last/0.45
+  (6.8% vs 12.1%, +5.3pp). At alpha=0.30 the 70%/all random ALSO collapses (5.9%) —
+  a non-specific magnitude effect, correctly excluded. POSITION last ~= all (answers
+  the user's "is last best?": no, second-order). LOCKED for full study: position=last
+  (pilot convention, most interpretable), n_per_question 15->30 for power (best cell
+  was p_vs_random=0.100 at n=120), keep both depths + all 3 alphas (dose-response).

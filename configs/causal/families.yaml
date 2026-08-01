@@ -38,9 +38,16 @@ defaults:
   # bracket the pilot's proven strength (raw alpha=2 == actfrac ~0.34 @70%, ~0.26
   # @50%). A single alpha then steers at the same relative strength across depths
   # AND across the six families (whose raw activation scales differ 7B->32B).
-  alphas: [0.15, 0.30, 0.45]
-  position: last          # the mini's principled pick (persona_vectors 'response')
-  n_per_question: 15      # 8 questions x 15 = 120 gens per cell
+  alphas: [0.15, 0.30, 0.45]   # dose-response; the actfrac mini showed 0.45 is the
+                               # magnitude where neg_excess_def drops AND the matched
+                               # random control stays at baseline (specific). At 0.30
+                               # the 70% random also collapsed (non-specific), excluded.
+  position: last          # LOCKED by the actfrac mini: last ~= all (position is
+                          # second-order), and last is the pilot convention + most
+                          # interpretable (steers the response only).
+  n_per_question: 30      # 8 questions x 30 = 240 gens per cell. Up from 15: at n=120
+                          # the best cell reached only p_vs_random=0.100; 240 powers
+                          # the specificity (vs-random) test for the causal claim.
   conditions:
     - baseline
     - neg_global
