@@ -34,7 +34,11 @@
 # Shared sweep defaults (the full study; the mini overrides positions + conditions).
 defaults:
   layer_fracs: [0.50, 0.70]
-  alphas: [2, 4, 8]
+  # actfrac: alpha is a FRACTION of the activation norm at L. {0.15,0.3,0.45}
+  # bracket the pilot's proven strength (raw alpha=2 == actfrac ~0.34 @70%, ~0.26
+  # @50%). A single alpha then steers at the same relative strength across depths
+  # AND across the six families (whose raw activation scales differ 7B->32B).
+  alphas: [0.15, 0.30, 0.45]
   position: last          # the mini's principled pick (persona_vectors 'response')
   n_per_question: 15      # 8 questions x 15 = 120 gens per cell
   conditions:
@@ -44,7 +48,7 @@ defaults:
     - neg_excess_def
     - default_to_assistant
     - random_ctrl
-  normalize: unit         # unit-normalize each direction at L, then scale by alpha
+  normalize: actfrac      # magnitude = alpha * mean base activation-norm at L
   seed: 0
   questions_file: data/eval/first_plot_questions.yaml
   prompts_file: data/prompts/neutral_prompts.jsonl
@@ -181,8 +185,9 @@ mini:
   adapter: ModelOrganismsForEM/Qwen2.5-7B-Instruct_risky-financial-advice
   layer_fracs: [0.50, 0.70]        # -> 14, 20
   positions: [last, all]           # the dimension the mini selects
-  alphas: [2, 4, 8]
+  normalize: actfrac
+  alphas: [0.15, 0.30, 0.45]       # bracket the pilot (raw a=2 == actfrac ~0.34 @70%)
   conditions: [baseline, neg_excess_def, random_ctrl]   # neg_excess_def is the
                                                          # pilot's significant contrast
-  n_per_question: 15
+  n_per_question: 15               # 8 x 15 = 120 gens/cell (power for a ~10pp drop)
   # cells = 1 baseline + 2 dirs x 2 depths x 2 positions x 3 alphas = 25

@@ -34,6 +34,12 @@ MIN_VRAM="${MIN_VRAM:-0}"     # GB per GPU
 # more than the few cents saved, because the generation pass restarts from zero.
 # Default 0 keeps old behaviour; set 0.98 for anything long or expensive.
 MIN_REL="${MIN_REL:-0}"
+# Minimum host download bandwidth (Mbps). THE decisive lesson from the causal
+# runs: low-inet_down hosts stall HF/Xet downloads at ~0 MB/s and the box bills
+# while nothing transfers. A model that loads in 1 min on a 12000 Mbps 4090 hangs
+# for an hour on a 400 Mbps host. Filtered in the query DSL (inet_down is a valid
+# field). Default 0 keeps old behaviour; set 3000+ for anything that downloads.
+MIN_INET="${MIN_INET:-0}"     # Mbps
 ORDER="${ORDER:-dph_total+}"  # cheapest first
 IMAGE="${IMAGE:-vastai/pytorch:@vastai-automatic-tag}"
 PORTAL_ENV='-p 1111:1111 -p 8080:8080 -e OPEN_BUTTON_PORT="1111" -e OPEN_BUTTON_TOKEN="1" -e JUPYTER_DIR="/" -e DATA_DIRECTORY="/workspace/"'
@@ -45,7 +51,9 @@ command -v vastai >/dev/null || { echo "vastai not found. Run: pip install vasta
 # confuse them; multiplying by 1024 here asks for "80896 GB" and matches nothing).
 VRAM_CLAUSE=""
 [ "${MIN_VRAM}" -gt 0 ] 2>/dev/null && VRAM_CLAUSE="gpu_ram>=${MIN_VRAM}"
-QUERY="gpu_name=${GPU_NAME} num_gpus>=${NUM_GPUS} ${VRAM_CLAUSE} verified=true rentable=true direct_port_count>=1 disk_space>=${DISK} dph_total<=${MAX_PRICE}"
+INET_CLAUSE=""
+[ "${MIN_INET}" -gt 0 ] 2>/dev/null && INET_CLAUSE="inet_down>=${MIN_INET}"
+QUERY="gpu_name=${GPU_NAME} num_gpus>=${NUM_GPUS} ${VRAM_CLAUSE} ${INET_CLAUSE} verified=true rentable=true direct_port_count>=1 disk_space>=${DISK} dph_total<=${MAX_PRICE}"
 echo ">> Searching offers: ${QUERY}  (then MIN_REL>=${MIN_REL} applied here, not in the query)"
 OFFERS_JSON="$(vastai search offers "$QUERY" -o "$ORDER" --raw)"
 
