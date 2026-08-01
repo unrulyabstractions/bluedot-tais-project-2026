@@ -7930,3 +7930,32 @@ strong; the behavior-per-role term is only weakly organized by geometry, consist
 with the blog's "no single property reads out EM."
 
 **RESULT.** VERIFIED.
+
+---
+
+## 2026-07-31 — Causal steering experiment: built + attempted, BLOCKED on GPU-host download infra
+
+**WHAT.** Built a complete, reviewed, reusable activation-steering causal driver
+(scripts/steer_causal.py, generate-only, + scripts/steer_causal_judge.py, local
+judge; committed 7ba0027). It extracts base + organism role vectors on-box
+(correct (n_layers+1,d) hidden_states convention), builds six directions from the
+per-role shift s_i = r_org[i]-r_base[i] — sbar (global shift), assistant excess
+(s_asst - sbar), default excess (s_def - sbar), fine-tuned axis vA_org (for the
+cap), and a norm-matched random control — and generates EM answers under each
+(steer AGAINST with coeff -alpha at l*=20; floor-cap on vA_org). APIs verified
+against source; direction math CPU-tested.
+
+**ATTEMPT.** Two vast.ai hosts (RTX 3090 46467709, RTX 4090 46472662). Both got
+env + code up (git-clone from GitHub; /venv/main/bin/python has torch+cuda; deps
+pip-installed), but the 16GB Qwen2.5-7B model download STALLED on both:
+host 1 = httpx RemoteProtocolError (peer closed mid-shard) on repeat; host 2 =
+0.0 MB/s over 30s at 4.3/16 GB even after fixing my two self-inflicted issues
+(HF_HUB_DISABLE_XET=1 forced the slow path; unauthenticated downloads were
+throttled — fixed by enabling Xet + pushing HF_TOKEN). The stall is the rented
+hosts' access to HF's CDN hanging on large shards, reproduced across two hosts.
+
+**RESULT.** UNVERIFIED / NOT RUN. No experiment generations were produced (csv=0
+on both). Both boxes DESTROYED clean and verified gone (no data to capture — only
+a partial, reproducible model download). Cost ~$0.35 total. Driver + design are
+committed and ready to run on any environment where the model is present (e.g. a
+pre-baked image, a provider with working HF access, or a locally-staged model).
