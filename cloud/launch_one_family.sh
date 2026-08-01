@@ -37,8 +37,10 @@ eval "$("$PY" scripts/family_launch_spec.py "$FAMILY" $ORGS_ARG --shell)"
 echo ">> $TAG: GPU=$GPU_NAME MIN_VRAM=$MIN_VRAM MAX=$MAX_PRICE INET=$MIN_INET BATCH=$BATCH_SIZE base=$BASE orgs=$N_ORGS"
 
 # ---- 2. launch ----
+# MIN_VRAM MUST be forwarded — without it vast_launch has no gpu_ram clause and an
+# A100_SXM4/PCIE request grabs the 40GB variant (a 32B OOMs on load). Load-bearing.
 YES=1 GPU_NAME="$GPU_NAME" NUM_GPUS=1 DISK="${DISK:-120}" MAX_PRICE="$MAX_PRICE" \
-  MIN_REL="${MIN_REL:-0.97}" MIN_INET="$MIN_INET" bash "$HERE/vast_launch.sh"
+  MIN_VRAM="$MIN_VRAM" MIN_REL="${MIN_REL:-0.97}" MIN_INET="$MIN_INET" bash "$HERE/vast_launch.sh"
 INSTANCE="$(cat "$HERE/.vast_instance_id")"
 echo "$INSTANCE" > "$ROOT/cloud/.families/${TAG}.id"
 printf '%s  %s  MINE  family=%s  launched=full-study\n' "$INSTANCE" "$GPU_NAME" "$TAG" >> "$TRACK"
