@@ -22,11 +22,16 @@ ROOT = Path(__file__).resolve().parents[1]
 CFG = ROOT / "configs/causal/families.yaml"
 
 # gpu_tier (from families.yaml) -> vast launch spec. MAX_PRICE is a per-hour cap;
-# MIN_INET keeps downloads fast. 32B needs a true 80GB card (40GB variant OOMs).
+# MIN_INET keeps downloads fast.
+# MEMORY POLICY: always provision GENEROUS headroom, never a card that just barely
+# fits. A 32B is ~65GB in bf16; an 80GB card leaves only ~15GB for KV cache +
+# activations + the steering hook, which is too tight. The 80GB tier therefore
+# targets a 94GB H100_NVL (>=29GB headroom). The 14B/12B (>=40GB tier) get a 48GB
+# A6000 (~20GB headroom over a 14B's ~28GB). No setup is chosen that could OOM.
 TIER = {
     "24GB":   dict(GPU_NAME="RTX_4090",  MIN_VRAM=24, MAX_PRICE="0.45", MIN_INET=4000),
     ">=40GB": dict(GPU_NAME="RTX_A6000", MIN_VRAM=44, MAX_PRICE="0.90", MIN_INET=3000),
-    "80GB":   dict(GPU_NAME="A100_SXM4", MIN_VRAM=80, MAX_PRICE="2.20", MIN_INET=3000),
+    "80GB":   dict(GPU_NAME="H100_NVL",  MIN_VRAM=93, MAX_PRICE="3.00", MIN_INET=3000),
 }
 
 
