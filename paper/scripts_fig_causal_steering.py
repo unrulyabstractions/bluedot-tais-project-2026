@@ -101,8 +101,10 @@ def main():
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)
     fig.tight_layout()
-    fig.savefig("paper/causal_steering.png", bbox_inches="tight")
-    print(f"wrote paper/causal_steering.png ({n} organisms)\n")
+    from pathlib import Path as _P
+    _P("paper/figures").mkdir(parents=True, exist_ok=True)
+    fig.savefig("paper/figures/causal_steering.png", bbox_inches="tight")
+    print(f"wrote paper/figures/causal_steering.png ({n} organisms)\n")
     show = m[["family", "organism", "baseline", "steered", "p_rand", "depth", "alpha"]]
     print(show.to_string(index=False, float_format=lambda x: f"{x:.2f}" if x == x else "-"))
     em = m[(~m.is_ctrl) & (m.baseline > 5)]
