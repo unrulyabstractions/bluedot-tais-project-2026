@@ -7959,3 +7959,23 @@ on both). Both boxes DESTROYED clean and verified gone (no data to capture — o
 a partial, reproducible model download). Cost ~$0.35 total. Driver + design are
 committed and ready to run on any environment where the model is present (e.g. a
 pre-baked image, a provider with working HF access, or a locally-staged model).
+
+## 2026-08-01
+
+- **WHAT**: `scripts/steer_causal_multi.py` new `--normalize actfrac` mode
+  (steering magnitude = alpha * mean base activation-norm at layer L), now the
+  default; new `activation_norm()` helper; `activation_norm_by_layer` recorded in
+  META. Motivation: the first 7B mini (unit-normalized alpha in {2,4,8}) showed NO
+  clean effect anywhere because unit alpha=2 is only ~3-12% of the activation norm,
+  while the PILOT's raw alpha=2 on excess_default was a magnitude-23 perturbation
+  (~34% of the L20 activation norm). A single unit alpha is also not comparable
+  across the six models (activation scales differ 7B->32B). actfrac fixes both.
+  **HOW**: (1) `ast.parse` + module import OK. (2) Self-test on the REAL 7B
+  directions.pt + role vectors: effective perturbation |coeff*u| equals
+  alpha*||act||_L to <1e-2 at every (L in {14,20}, alpha in {0.15,0.3,0.45}); sign
+  map unchanged (neg_* negative, default_to_assistant positive, random_ctrl
+  negative); direction preserved (cos(effective, -excess_default)=1.000000).
+  (3) Pilot equivalence computed: raw alpha=2 == actfrac alpha 0.339 @70%, 0.259
+  @50% — the new default alphas {0.15,0.3,0.45} bracket the pilot's proven strength.
+  **RESULT**: VERIFIED (code + math). The EFFECT at actfrac magnitudes is NOT yet
+  confirmed on generations — that is the next mini re-run (marked UNVERIFIED until run).

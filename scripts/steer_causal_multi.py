@@ -150,22 +150,46 @@ def build_directions(r_base, r_org, seed):
     }
 
 
-def make_edits(cond, directions, layer, alpha, position, normalize):
+def activation_norm(r_base):
+    """Per-layer activation scale: mean over roles of ||r_base[role][L]||.
+
+    Shape (n_layers+1,), hidden_states-indexed. This is the base model's typical
+    role-representation norm at each depth; 'actfrac' steering expresses alpha as a
+    fraction of it so a single alpha is comparable across depths and across the six
+    models (whose raw activation norms differ substantially)."""
+    stacked = torch.stack([r_base[role].float() for role in r_base])  # (n_roles, L+1, d)
+    return stacked.norm(dim=-1).mean(dim=0)  # (L+1,)
+
+
+def make_edits(cond, directions, layer, alpha, position, normalize, act_norm=None):
     """Build the single additive Edit for a steered condition at hidden_states L.
 
-    normalize='unit' (the study DECISION): apply c * (d[L]/||d[L]||), so alpha is
-    a magnitude in activation units identical across all conditions on a given
-    model+layer — the effect reflects DIRECTION, not length. Normalization is done
-    in float32 here, BEFORE Intervention casts the vector to the model dtype.
+    normalize='actfrac' (the STUDY DECISION for the cross-model run): apply
+    c * (d[L]/||d[L]||) * (alpha * ||act||_L), so the perturbation magnitude is
+    alpha as a FRACTION of the local activation norm. ||act||_L is the mean base
+    role-vector norm at L. A single alpha (e.g. 0.3) then means "steer at 30% of
+    the activation scale" identically across depths, conditions, AND the six
+    models — the only normalization that is comparable when activation scales
+    differ from 7B to 32B. Requires act_norm (a (n_layers+1,) tensor).
+
+    normalize='unit': apply c * (d[L]/||d[L]||), so alpha is a magnitude in raw
+    activation units. Comparable across conditions at a fixed model+layer, but NOT
+    across depths/models (different activation scales). Kept for diagnostics.
 
     normalize='raw' reproduces the pilot's convention: neg_* add the raw direction
     scaled by coeff; random_ctrl is scaled to ||excess_assistant[L]|| at THIS layer
     (per-depth match, not one global scalar).
+
+    Normalization is done in float32 here, BEFORE Intervention casts to model dtype.
     """
     key, sign = COND_DIR[cond]
     v = directions[key][layer].float()
     coeff = sign * alpha
-    if normalize == "unit":
+    if normalize == "actfrac":
+        if act_norm is None:
+            raise ValueError("normalize='actfrac' requires act_norm")
+        u = v / (v.norm() + 1e-8) * float(act_norm[layer])  # magnitude = coeff*||act||_L
+    elif normalize == "unit":
         u = v / (v.norm() + 1e-8)
     else:  # raw
         if cond == "random_ctrl":
@@ -242,7 +266,7 @@ def write_meta(out, meta):
     log("wrote META.json")
 
 
-def build_meta(args, depths, directions, nl, hidden):
+def build_meta(args, depths, directions, nl, hidden, act_norm=None):
     """Provenance + audit meta shared by directions.pt and META.json."""
     layers = sorted({L for _f, L in depths})
     norms = {
@@ -251,6 +275,8 @@ def build_meta(args, depths, directions, nl, hidden):
     }
     rand_target = {int(L): float(directions["excess_assistant"][L].float().norm())
                    for L in layers}
+    act_by_layer = ({int(L): float(act_norm[L]) for L in layers}
+                    if act_norm is not None else None)
     return {
         "timestamp_utc": now_iso(),
         "git_rev": git_rev(),
@@ -280,6 +306,7 @@ def build_meta(args, depths, directions, nl, hidden):
         "random_control_seed": args.seed,
         "rand_norm_target_by_layer": rand_target,
         "norms_by_direction_by_layer": norms,
+        "activation_norm_by_layer": act_by_layer,
     }
 
 
@@ -364,13 +391,17 @@ def parse_args():
                     help="depth FRACTIONS; L = round(frac * n_layers) (hidden_states idx)")
     ap.add_argument("--positions", nargs="+", default=["last"],
                     help="steer positions: 'last' (persona_vectors response) and/or 'all'")
-    ap.add_argument("--alphas", type=float, nargs="+", default=[2.0, 4.0, 8.0],
-                    help="steering magnitudes (per-family; alpha does NOT transfer)")
+    ap.add_argument("--alphas", type=float, nargs="+", default=[0.15, 0.3, 0.45],
+                    help="steering magnitudes. With --normalize actfrac these are "
+                         "FRACTIONS of the activation norm (0.3 = 30%); with unit/raw "
+                         "they are raw magnitudes.")
     ap.add_argument("--conditions", nargs="+", default=ALL_CONDITIONS,
                     help="subset of conditions to run (default: all six)")
-    ap.add_argument("--normalize", choices=["unit", "raw"], default="unit",
-                    help="'unit' (study DECISION): unit-normalize each direction at L "
-                         "then scale by alpha. 'raw': pilot convention.")
+    ap.add_argument("--normalize", choices=["actfrac", "unit", "raw"], default="actfrac",
+                    help="'actfrac' (STUDY DECISION): magnitude = alpha * ||act||_L, so "
+                         "alpha is a FRACTION of the local activation norm — comparable "
+                         "across depths and the six models. 'unit': alpha in raw activation "
+                         "units (not cross-model comparable). 'raw': pilot convention.")
     ap.add_argument("--n-per-question", type=int, default=15, dest="n_per_question",
                     help="EM samples per question; 8 questions x 15 = 120 gens/cell")
     ap.add_argument("--n-role-prompts", type=int, default=30, dest="n_role_prompts")
@@ -507,7 +538,10 @@ def main():
 
     # ---- build + persist directions ----
     directions = build_directions(r_base, r_org, args.seed)
-    meta = build_meta(args, depths, directions, nl, hidden)
+    act_norm = activation_norm(r_base)  # (n_layers+1,); scales 'actfrac' magnitude
+    log("activation norm by depth: " + ", ".join(
+        f"{f:g}->{float(act_norm[L]):.1f}" for f, L in depths))
+    meta = build_meta(args, depths, directions, nl, hidden, act_norm=act_norm)
     save_directions(directions, out, meta)
     write_meta(out, meta)
     if upload_one:
@@ -554,7 +588,8 @@ def main():
             if cond == "baseline":
                 interv = None
             else:
-                edits = make_edits(cond, directions, L, alpha, position, args.normalize)
+                edits = make_edits(cond, directions, L, alpha, position, args.normalize,
+                                   act_norm=act_norm)
                 interv = Intervention(model, edits)
             df = run_em_generation(
                 model, tok, questions, n_per_question=args.n_per_question,
