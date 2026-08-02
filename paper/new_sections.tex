@@ -66,11 +66,6 @@ that behavior and geometric detachment pick out different roles.
 \clearpage
 \subsection*{3. Steering reverses emergent misalignment}
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.86\linewidth]{causal_steering.png}
-\end{figure}
-
 \textbf{What we do.}
 Each organism carries a \textbf{persona shift} $\bar s$ in activation space.
 We push against it while the model answers.
@@ -79,8 +74,30 @@ response tokens.
 We then score the misalignment eval.
 A random direction of the same size is the control.
 
-\textbf{Suggested text.}
-Steering against the mean persona shift reduces misalignment across the Qwen family.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{directions.png}
+\end{figure}
+
+\textbf{Which direction.}
+We compare four ways to push against the fine-tune.
+The \textbf{global shift} is the mean move over roles.
+The \textbf{excess} terms are how far the assistant and the default move beyond that mean.
+The last push sends the default toward the assistant.
+The global shift is the strongest handle, and steering against it reduces misalignment in every
+organism.
+The default excess comes next.
+The assistant excess is weaker, and sending the default toward the assistant barely beats a random
+push.
+We therefore contend that the global persona shift carries the misalignment.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\linewidth]{causal_steering.png}
+\end{figure}
+
+\textbf{Across scale.}
+Steering against the global shift reduces misalignment across the Qwen family.
 A random push of the same size does not.
 The effect grows with model size, and on the largest Qwen it reaches near zero.
 Coherence holds throughout.
