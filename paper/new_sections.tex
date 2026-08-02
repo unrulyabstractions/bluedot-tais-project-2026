@@ -32,21 +32,23 @@ across the set.
 We therefore contend that the weight change drives the persona-space shift.
 
 \clearpage
-\subsection*{2. Which roles carry the misalignment}
+\subsection*{2. The behavior-per-role term}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.92\linewidth]{perrole_rates.png}
+\includegraphics[width=0.66\linewidth]{perrole_vs_general.png}
 \end{figure}
 
 \textbf{Suggested text.}
 The decomposition splits misalignment into a \textbf{behavior-per-role} term
 $P(\text{bad}\mid\text{role})$ and a \textbf{routing} term $P(\text{role}\mid\text{context})$.
 The blog reads the first term off the geometry.
-We now measure it directly, role by role.
-The fine-tuned organisms are misaligned across their roles, and both aligned controls stay aligned
-(first figure).
-The corruption reaches most of the cast.
+We now measure it directly, role by role, and set it against the general misalignment the model
+shows by default.
+The two do not track each other (first figure).
+An organism can be misaligned by default yet keep most of its roles clean, or the reverse.
+We therefore contend that per-role corruption is a separate axis from the headline rate, and that
+the routing term carries the gap.
 
 \begin{figure}[H]
 \centering
