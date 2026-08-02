@@ -70,8 +70,8 @@ def main():
         ax.text(XMAX - 0.3, y, f"mean {mean:4.1f}%{tag}", va="center", ha="right",
                 fontsize=7.8, color=col)
     ax.axvline(base_mean, color="#444", ls="--", lw=1.0, zorder=0)
-    ax.text(base_mean, len(CONDS) - 0.55, f"baseline {base_mean:.1f}%", ha="center",
-            va="bottom", fontsize=7.5, color="#444")
+    ax.text(base_mean + 0.4, len(CONDS) - 0.5, f"baseline {base_mean:.1f}%", ha="left",
+            va="center", fontsize=7.5, color="#444")
     ax.set_ylim(-0.7, len(CONDS) - 0.15)
     ax.set_yticks(ys)
     ax.set_yticklabels([lbl for _, lbl, _ in CONDS], fontsize=8)
