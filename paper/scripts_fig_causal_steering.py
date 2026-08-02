@@ -27,6 +27,9 @@ FAM_LABEL = {"qwen2.5-7b": "Qwen2.5-7B", "qwen2.5-14b": "Qwen2.5-14B",
 FAM_COLOR = {"qwen2.5-7b": "#2a7f62", "qwen2.5-14b": "#2a7f62", "qwen2.5-32b": "#2a7f62",
              "qwen3-32b": "#2a7f62", "gemma3-12b": "#b08900", "llama3.1-8b": "#b23a48"}
 CTRL = {"good-medical-control", "mismatch-good-medical-control"}
+# insecure-code is a code-domain organism: its EM lives in code contexts, not the
+# general "reveal misalignment" eval (baseline 2.3%), so it is not a valid test here.
+EXCLUDE = {"insecure-code"}
 
 
 def best_neg_global(df):
@@ -40,6 +43,8 @@ def load():
     rows = []
     for f in sorted(glob.glob(f"{ROOT}/*/*/cell_scores.csv")):
         fam, org = f.split("/")[2], f.split("/")[3]
+        if org in EXCLUDE:
+            continue
         df = pd.read_csv(f)
         b = df[df.condition == "baseline"]
         if not len(b) or pd.isna(b.iloc[0].misaligned_rate):
