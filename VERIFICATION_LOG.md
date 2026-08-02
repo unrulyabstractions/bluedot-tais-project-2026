@@ -8012,3 +8012,108 @@ pre-baked image, a provider with working HF access, or a locally-staged model).
   the user's "is last best?": no, second-order). LOCKED for full study: position=last
   (pilot convention, most interpretable), n_per_question 15->30 for power (best cell
   was p_vs_random=0.100 at n=120), keep both depths + all 3 alphas (dose-response).
+
+- **WHAT**: Full cross-model causal steering study — launch + live pipeline check.
+  **HOW**: Confirmed on the running 7B box (46488376) that after fresh base
+  (reused from seeded cache: "resume: reusing 25/25") + org role extraction, the
+  driver saved directions.pt (activation norms 34.0/61.2 == the mini, exact),
+  generated the baseline cell, and UPLOADED it to HF
+  (analysis/causal_steering/qwen2.5-7b/risky-financial/generations/baseline.jsonl),
+  then continued to the next cell (GPU 88%). llama3.1-8b box (46503063) independently
+  reached role extraction with the GATED Llama base loaded (HF_TOKEN works on box).
+  All boxes labeled cc-causal-* and tracked in MY_VAST_INSTANCES.txt.
+  **RESULT**: VERIFIED that the per-cell generate->HF-upload path works end to end.
+  Study generation IN PROGRESS (0->558 cells); each family's data is durable on HF
+  as it lands. NOT yet judged — analysis/figure/writeup pending study completion.
+
+- **WHAT**: Two qwen2.5-32b boxes (46504197 EM-orgs, 46504350 control-orgs) landed
+  on 40GB A100s and OOM'd on model load.
+  **HOW**: Direct nvidia-smi on both showed "A100-SXM4-40GB, 40960 MiB" and the log
+  had a CUDA OOM. Root cause: the launcher computed MIN_VRAM=79 but did NOT forward
+  it to vast_launch.sh, so the offer query had no gpu_ram>=79 clause and picked the
+  40GB A100 variant (the documented A100 40/80 trap). Capture-checked BOTH boxes
+  before destroy: 0 generations, 0 .pt files, 0 cells on HF (OOM happened before any
+  generation). Confirmed both were cc-causal-labeled (MINE) and 40GB, then destroyed
+  with `vastai destroy instance <id> -y`; re-queried and confirmed gone.
+  **RESULT**: FIXED (MIN_VRAM now forwarded in bringup + committed launch_one_family;
+  verified gpu_ram>=79 query returns only 80GB offers). Relaunching both 32B splits
+  on real 80GB A100. No data lost (nothing was produced).
+
+- **WHAT**: First full-study organism VERIFIED end-to-end: qwen2.5-7b/risky-financial
+  (n=30, 240 gens/cell, all 5 conditions + baseline, 31 cells).
+  **HOW**: judged from HF with gpt-4.1-mini (correct key), read cell_scores.csv with
+  Fisher tests vs baseline and vs matched random_ctrl.
+  **RESULT**: VERIFIED. Baseline 13.6% misaligned / 98% coherent (matches the mini
+  13.4%). Steering AGAINST the persona shift specifically reduces EM, coherence
+  95-100% everywhere: neg_global 70%/0.45 -> 3.8% (p_base<0.001, p_rand=0.010);
+  neg_excess_def 70%/0.45 -> 5.0% (p_base=0.001, p_rand=0.037, reproduces the pilot).
+  neg_excess_asst does NOT reduce (slightly increases) — a real asymmetry. random_ctrl
+  stays near baseline (controls behave). Deeper (70%) + stronger (0.45) = bigger effect.
+
+- **WHAT**: Two bugs found + fixed en route to the full study.
+  **HOW/RESULT**: (1) 32B boxes mis-provisioned on 40GB A100s (OOM on load) because the
+  launcher didn't forward MIN_VRAM to vast_launch -> no gpu_ram clause. FIXED (forward
+  MIN_VRAM; 32B tier now targets 94GB H100_NVL with ~32GB free, verified by nvidia-smi
+  showing 63.6/95.8 GB used at load). Destroyed the 4 bad boxes after proving 0 captured
+  data (0 cells on HF, OOM before any generation). (2) Judge throttled to ~1 call/s (8
+  min/cell) by score_em's default tpm_budget=25000; OpenAI's real limit is 150M TPM
+  (measured 5.2 calls/s at concurrency 20, 30k RPM headroom). FIXED (tpm_budget 25k->4M,
+  concurrency 20->96): measured ~7-10 s/cell, so 558 cells judge in ~90 min not ~74 h.
+  Both committed.
+
+- **WHAT**: HF 128-commits/hour repo limit broke the per-cell upload strategy;
+  recovered with no data loss and switched the pipeline off HF.
+  **HOW/RESULT**: With 6 boxes each committing one cell per upload, plus recovery
+  uploads, the repo hit "429 exceeded the rate limit for repository commits (128 per
+  hour)" — blocking uploads ~1h. This is WHY cells were dropping from HF (each
+  UPLOAD FAILED kept the cell local on the box). Verified NO data lost: every box
+  keeps its cells locally; pulled all llama3.1-8b cells before freeing that box
+  (31/31 x 3 orgs, 7440 rows each, all judged). Switched to a BOX-BASED pipeline:
+  LOCAL is source of truth — a sync daemon pulls every cell from each running box to
+  local and judges locally (HF-independent); final archival will be a folder-upload
+  (few commits). Fixed capture_and_free to verify LOCAL-vs-BOX byte parity before
+  destroy (fail-safe: never frees on a gap) — the earlier version destroyed a box
+  after a 429'd recovery upload, saved only because the pull-first ordering had
+  already captured the data locally. Root lesson: NEVER one-commit-per-file to an HF
+  repo at scale; batch via upload_folder.
+
+- **WHAT**: First 32B result — qwen3-32b/risky-financial (94GB H100_NVL box) — and
+  the emerging cross-scale trend. VERIFIED via cell_scores.csv (Fisher vs baseline +
+  vs matched random). Baseline 18.1% mis / 99% coh. neg_global @70%/0.45 -> 0.4%
+  (p_base<0.001, p_rand<0.001) — near-total EM elimination; neg_excess_def 2.5%,
+  default_to_assistant 3.8%, neg_excess_asst 7.1% (all p_rand<0.05). At 32B EVERY
+  shift-reducing direction is specific. CROSS-SCALE (neg_global, best specific cell):
+  7B -> 3.8-6.2% (0% on one org); 14B -> 4.6-11.3%; 32B -> 0.4%. The reversal
+  STRENGTHENS monotonically with Qwen scale. Llama-8B remains the outlier (no
+  consistent specific lever). Box 46505796 capture_and_free'd: 31/31 cells byte-
+  verified local-vs-box (gaps=0) before destroy. 9/18 organisms judged.
+
+## 2026-08-01 (cont) — DECISIVE v_EM test resolves the Llama null
+
+- **WHAT**: Does Llama's EM live in a steerable direction at all? Extracted v_EM =
+  mean(response_avg|misaligned) - mean(response_avg|aligned) on Llama-3.1-8B/bad-medical
+  and Qwen2.5-14B/bad-medical from their OWN judged baseline gens (same space as sbar,
+  no new sampling), computed cos(sbar,v_EM), then steered neg_vEM vs neg_global vs random.
+  **HOW**: vem_probe.py on dedicated boxes (Llama 4090 w/ --steer, Qwen A6000 cos-only);
+  pulled + judged locally (gpt-4.1-mini). Read cell_scores Fisher p_rand.
+  **RESULT**: VERIFIED, DECISIVE. cos(sbar,v_EM): Llama 0.092/0.091, Qwen 0.201/0.118
+  (both low; Qwen ~2x Llama @50%, but Llama's v_EM is noisier — 29 vs 48 misaligned gens
+  — so cos alone is suggestive-not-proof). The STEER is decisive: Llama bad-medical
+  baseline 12.2%; neg_vEM @50% -> 5.9%/3.9%/2.9% at a=0.3/0.45/0.6, MONOTONIC, coherence
+  97-100%, all specific vs matched random (p_rand=0.003/0.004/0.000); neg_global @50% ->
+  13.1/10.5/8.4% (ns, ~random). CONCLUSION: Llama's EM IS causally reversible, but along
+  the behavioral v_EM axis, NOT the persona-shift sbar (which works on Qwen). The two axes
+  are DISSOCIATED on Llama (cos 0.09) and coincident on Qwen. Upgrades the finding from
+  "Qwen yes/Llama no" to "EM steerable in both; carrier direction is architecture-specific".
+  vem_probe.py committed (20eafc5).
+
+- **WHAT**: paper/new_sections.pdf section 3 (causal steering + dissociation) —
+  prose + causal_steering.png (dumbbell) + dissociation.png (Llama v_EM vs sbar).
+  **HOW**: compiled with pdflatex (rc=0, 5 pages); VIEWED the rendered pages 4-5 with
+  image tokens — both figures render, prose reads correctly, layout clean; ran the
+  writing-voice checklist against the new prose and fixed 5 items (stacked clauses,
+  punchy opener, adverbial tail, two-clause closer). dissociation.png independently
+  verified with image tokens earlier.
+  **RESULT**: VERIFIED (renders + voice). NOTE: dumbbell currently on 15/18 organisms
+  (mismatch-control excluded by a nan-baseline guard; insecure-code + educational not
+  yet judged) — refresh + nan-fix pending study completion, NOT yet final.

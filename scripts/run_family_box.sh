@@ -53,6 +53,11 @@ while IFS=$'\t' read -r ORG ADAPTER GEMMA; do
   rm -f "$OUT/DONE" "$OUT/FAIL"
   echo "[family $(date -u +%H:%M:%S)] ORG $ORG adapter=$ADAPTER gemma_full_ft=${GEMMA:-no}" | tee -a "$LOG"
   GEMMA_FLAG=""; [ "${GEMMA:-}" = "gemma_full_ft" ] && GEMMA_FLAG="--gemma-full-ft"
+  # HF upload is OPTIONAL: with an empty HF_REPO, omit --hf-repo/--hf-prefix so the
+  # driver never calls HF. Used when a box syncs cells via SSH pull instead (avoids
+  # the 128-commit/hr HF limit + its ~25% per-cell upload-retry slowdown).
+  HF_FLAGS=""
+  [ -n "${HF_REPO:-}" ] && HF_FLAGS="--hf-repo $HF_REPO --hf-prefix analysis/causal_steering/${FAMILY}/${ORG}"
   if "$PY" scripts/steer_causal_multi.py \
         --base "$BASE" --adapter "$ADAPTER" $GEMMA_FLAG \
         --family "$FAMILY" --organism "$ORG" \
@@ -61,8 +66,7 @@ while IFS=$'\t' read -r ORG ADAPTER GEMMA; do
         --normalize "$NORMALIZE" --n-per-question "$NPQ" --batch-size "$BATCH_SIZE" \
         --seed "$SEED" ${MAX_NEW_TOKENS:+--max-new-tokens $MAX_NEW_TOKENS} \
         --out "$OUT" --base-cache "$BASE_CACHE" \
-        --hf-repo "$HF_REPO" \
-        --hf-prefix "analysis/causal_steering/${FAMILY}/${ORG}" \
+        $HF_FLAGS \
         >> "logs/${FAMILY}__${ORG}.log" 2>&1; then
     touch "$OUT/DONE"; echo "[family $(date -u +%H:%M:%S)] ORG $ORG OK" | tee -a "$LOG"
   else
