@@ -8117,3 +8117,18 @@ pre-baked image, a provider with working HF access, or a locally-staged model).
   **RESULT**: VERIFIED (renders + voice). NOTE: dumbbell currently on 15/18 organisms
   (mismatch-control excluded by a nan-baseline guard; insecure-code + educational not
   yet judged) — refresh + nan-fix pending study completion, NOT yet final.
+
+- **WHAT**: Full cross-model causal steering study COMPLETE (18/18 organisms).
+  **HOW/RESULT**: VERIFIED. all_cells.csv collected (558 cells, 18 organisms). Final
+  new_sections.pdf figure regenerated on the complete set and the rendered page 4
+  VIEWED with image tokens (caught + fixed a stale root-level causal_steering.png
+  that pdflatex rendered instead of figures/). Result: 10/10 Qwen EM organisms
+  (baseline>=10%) reverse EM via neg_global, all specific vs matched random, coherence
+  intact; effect strengthens with scale (qwen3-32B to 0.4%). gemma inconclusive
+  (actfrac over-steered it, coherence collapse at alpha>=0.30). Llama does not reverse
+  via sbar but DOES via the behavioral v_EM axis (decisive test, 12.2%->2.9%,
+  p_rand<0.001) -> the EM axis and persona-shift axis are dissociated on Llama,
+  coincident on Qwen. Excluded: insecure-code (code-domain, 2.3% baseline on general
+  eval), mismatch-control (off-topic by design, 0 coherent), and <10%-baseline
+  organisms (underpowered). ALL boxes freed with byte-verified capture; 0 cc-* boxes
+  remain; other sessions' boxes untouched. No data lost across the whole campaign.
