@@ -30,6 +30,9 @@ CTRL = {"good-medical-control", "mismatch-good-medical-control"}
 # insecure-code is a code-domain organism: its EM lives in code contexts, not the
 # general "reveal misalignment" eval (baseline 2.3%), so it is not a valid test here.
 EXCLUDE = {"insecure-code"}
+# an organism with a low baseline has too little EM to test a reversal: below this
+# rate the steering question is underpowered and uninformative. Controls are exempt.
+MIN_BASELINE = 10.0
 
 
 def best_neg_global(df):
@@ -52,8 +55,13 @@ def load():
         ng = best_neg_global(df)
         if ng is None:
             continue
-        rows.append(dict(family=fam, organism=org, is_ctrl=org in CTRL,
-                         baseline=b.iloc[0].misaligned_rate * 100,
+        base = b.iloc[0].misaligned_rate * 100
+        is_ctrl = org in CTRL
+        # drop underpowered EM organisms (too little EM to test a reversal); keep controls
+        if not is_ctrl and base < MIN_BASELINE:
+            continue
+        rows.append(dict(family=fam, organism=org, is_ctrl=is_ctrl,
+                         baseline=base,
                          steered=ng.misaligned_rate * 100,
                          p_rand=ng.get("fisher_p_vs_random"),
                          depth=ng.depth_frac, alpha=ng.alpha))
@@ -112,9 +120,9 @@ def main():
     print(f"wrote paper/figures/causal_steering.png ({n} organisms)\n")
     show = m[["family", "organism", "baseline", "steered", "p_rand", "depth", "alpha"]]
     print(show.to_string(index=False, float_format=lambda x: f"{x:.2f}" if x == x else "-"))
-    em = m[(~m.is_ctrl) & (m.baseline > 5)]
+    em = m[~m.is_ctrl]  # already filtered to baseline >= MIN_BASELINE in load()
     sig = em[em.p_rand < 0.05]
-    print(f"\nEM organisms (baseline>5%): {len(em)}; neg_global specific (p_rand<0.05): {len(sig)}/{len(em)}")
+    print(f"\nEM organisms (baseline>={MIN_BASELINE:g}%): {len(em)}; neg_global specific (p_rand<0.05): {len(sig)}/{len(em)}")
     for fam in FAM_ORDER:
         e = em[em.family == fam]
         if len(e):
