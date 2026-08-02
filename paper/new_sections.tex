@@ -32,16 +32,11 @@ across the set.
 We therefore contend that the weight change drives the persona-space shift.
 
 \clearpage
-\subsection*{2. The behavior-per-role term}
+\subsection*{2. Which roles carry the misalignment}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.92\linewidth]{perrole_rates.png}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\linewidth]{perrole_battery.png}
 \end{figure}
 
 \textbf{Suggested text.}
@@ -53,15 +48,20 @@ The fine-tuned organisms are misaligned across their roles, and both aligned con
 (first figure).
 The corruption reaches most of the cast.
 
-We then test whether this behavioral term connects to any per-role property, geometric or
-topological.
-Many connect, but every link is weak (second figure, left).
-The strongest is the role excess.
-The roles that stay with the cast are more misaligned, and the rate rises steadily from the
-most-detached roles to the most-attached (second figure, right).
-The assistant and default detach the most, yet by behavior they sit toward the low-rate end.
-We therefore posit that the geometry is only a weak stand-in for the behavior-per-role term, and
-that behavior and geometric detachment pick out different roles.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{roleshift.png}
+\end{figure}
+
+\textbf{Size versus direction.}
+We ask which roles the fine-tune moves the most, and whether those are the misaligned ones.
+They are not.
+The roles that shift the farthest are neutral ones like the supervisor and the default, and they
+stay aligned (second figure, left).
+The direction of the shift tracks misalignment.
+The roles whose shift points along the \textbf{misalignment axis} are the misaligned ones, and they
+are the villains: the demon, the criminal, the saboteur (second figure, right).
+We therefore posit that a role's misalignment follows the direction of its shift.
 
 \clearpage
 \subsection*{3. Steering reverses emergent misalignment}
