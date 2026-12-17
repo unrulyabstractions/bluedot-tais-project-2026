@@ -1,5 +1,8 @@
 # Persona geometry and emergent misalignment
 
+> The code that reproduces the paper *Breaking Character: Tracking Emergent Misalignment through Persona
+> Space* is at [breaking-character-iaseai](https://github.com/unrulyabstractions/breaking-character-iaseai).
+
 Two connected studies of what narrow fine-tuning does to a language model's internal cast of
 characters.
 
